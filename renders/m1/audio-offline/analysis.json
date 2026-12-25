@@ -1,0 +1,392 @@
+{
+  "generatedAt": "2026-12-25T17:29:15.588Z",
+  "sampleRate": 48000,
+  "renderSeconds": 9.78,
+  "mix": {
+    "master": 0.8,
+    "musicBus": 0.7,
+    "ambientBus": 0.5,
+    "sfxBus": 0.8,
+    "reverbReturn": 1,
+    "reverbSend": {
+      "ambient": 0.25,
+      "sfx": 0.18
+    },
+    "delayTime": 0.536,
+    "delayFeedback": 0.32,
+    "delayTone": 2400,
+    "compressor": {
+      "threshold": -10,
+      "knee": 12,
+      "ratio": 3,
+      "attack": 0.006,
+      "release": 0.22
+    },
+    "instruments": {
+      "harp": 1,
+      "harpHigh": 1,
+      "flute": 0.3,
+      "pad": 0.48,
+      "bass": 0.24,
+      "shaker": 1,
+      "frameDrum": 0.85,
+      "sparkle": 1
+    },
+    "sends": {
+      "harp": {
+        "reverb": 0.32,
+        "delay": 0.16
+      },
+      "harpHigh": {
+        "reverb": 0.4,
+        "delay": 0.28
+      },
+      "flute": {
+        "reverb": 0.38,
+        "delay": 0.2
+      },
+      "pad": {
+        "reverb": 0.3,
+        "delay": 0
+      },
+      "bass": {
+        "reverb": 0.04,
+        "delay": 0
+      },
+      "shaker": {
+        "reverb": 0.12,
+        "delay": 0
+      },
+      "frameDrum": {
+        "reverb": 0.14,
+        "delay": 0
+      },
+      "sparkle": {
+        "reverb": 0.5,
+        "delay": 0.35
+      }
+    }
+  },
+  "score": {
+    "bpm": 84,
+    "bars": 16,
+    "loopDuration": 45.714285714285715,
+    "events": 583
+  },
+  "files": [
+    {
+      "file": "origin-village.wav",
+      "kind": "music",
+      "stats": {
+        "durationSeconds": 48.71429166666667,
+        "peak": 0.8229057192802429,
+        "peakDb": -1.692998385470995,
+        "rms": 0.1170578264794389,
+        "rmsDb": -18.631990881858517,
+        "crestDb": 16.93899249638752,
+        "dcOffset": 0.00000949222185384289,
+        "clippedSamples": 0,
+        "spectralCentroidHz": 1737.9088409462995,
+        "spectralRolloffHz": 971.4910479632063,
+        "stereoCorrelation": 0.9408787710662551
+      },
+      "loudness": {
+        "integratedLufs": -15.8,
+        "lra": 1.4,
+        "truePeakDb": -1.6
+      },
+      "stems": [
+        {
+          "instrument": "harp",
+          "events": 128,
+          "peak": 0.6320028305053711,
+          "rmsDb": -22.24779497989458
+        },
+        {
+          "instrument": "harpHigh",
+          "events": 40,
+          "peak": 0.23255205154418945,
+          "rmsDb": -35.19190537031835
+        },
+        {
+          "instrument": "flute",
+          "events": 62,
+          "peak": 0.30708053112030026,
+          "rmsDb": -20.000681448086837
+        },
+        {
+          "instrument": "pad",
+          "events": 16,
+          "peak": 0.3290823268890381,
+          "rmsDb": -23.556943369401363
+        },
+        {
+          "instrument": "bass",
+          "events": 56,
+          "peak": 0.3183263397216797,
+          "rmsDb": -22.356493170883486
+        },
+        {
+          "instrument": "shaker",
+          "events": 192,
+          "peak": 0.5175238847732544,
+          "rmsDb": -37.730631818829806
+        },
+        {
+          "instrument": "frameDrum",
+          "events": 80,
+          "peak": 0.5017933726310729,
+          "rmsDb": -28.760263072038818
+        },
+        {
+          "instrument": "sparkle",
+          "events": 9,
+          "peak": 0.33749252557754517,
+          "rmsDb": -36.89699698100104
+        }
+      ]
+    },
+    {
+      "file": "ambient-village.wav",
+      "kind": "ambient",
+      "stats": {
+        "durationSeconds": 30,
+        "peak": 0.15022391080856323,
+        "peakDb": -16.465218722702602,
+        "rms": 0.025602891565491462,
+        "rmsDb": -31.83421966249704,
+        "crestDb": 15.36900093979444,
+        "dcOffset": -0.000044578743280987986,
+        "clippedSamples": 0,
+        "spectralCentroidHz": 1907.6692806232375,
+        "spectralRolloffHz": 2010.5574324324325,
+        "stereoCorrelation": 0.004772891082472317
+      },
+      "loudness": {
+        "integratedLufs": -28.2,
+        "lra": 3.3,
+        "truePeakDb": -16.5
+      }
+    },
+    {
+      "file": "sfx-step-grass.wav",
+      "kind": "sfx",
+      "stats": {
+        "durationSeconds": 0.13,
+        "peak": 0.0988231673836708,
+        "peakDb": -20.102824612816732,
+        "rms": 0.030485241066014777,
+        "rmsDb": -30.318207327765908,
+        "crestDb": 10.215382714949175,
+        "dcOffset": 0.0003960581972445053,
+        "clippedSamples": 0,
+        "spectralCentroidHz": 618.9752533413748,
+        "spectralRolloffHz": 134.765625,
+        "stereoCorrelation": 1
+      },
+      "loudness": {
+        "integratedLufs": -70,
+        "lra": 0,
+        "truePeakDb": -20.1
+      }
+    },
+    {
+      "file": "sfx-step-stone.wav",
+      "kind": "sfx",
+      "stats": {
+        "durationSeconds": 0.08502083333333334,
+        "peak": 0.15973182022571564,
+        "peakDb": -15.932171186075495,
+        "rms": 0.04055125530925584,
+        "rmsDb": -27.839913943510474,
+        "crestDb": 11.90774275743498,
+        "dcOffset": 0.0007686679519692451,
+        "clippedSamples": 0,
+        "spectralCentroidHz": 2236.750463131957,
+        "spectralRolloffHz": 117.1875,
+        "stereoCorrelation": 1
+      },
+      "loudness": {
+        "integratedLufs": -70,
+        "lra": 0,
+        "truePeakDb": -15.4
+      }
+    },
+    {
+      "file": "sfx-step-wood.wav",
+      "kind": "sfx",
+      "stats": {
+        "durationSeconds": 0.115,
+        "peak": 0.14178019762039185,
+        "peakDb": -16.967688452840154,
+        "rms": 0.037064255817630815,
+        "rmsDb": -28.620894305848708,
+        "crestDb": 11.653205853008554,
+        "dcOffset": 0.0004341799968546615,
+        "clippedSamples": 0,
+        "spectralCentroidHz": 698.8961543736287,
+        "spectralRolloffHz": 205.078125,
+        "stereoCorrelation": 1
+      },
+      "loudness": {
+        "integratedLufs": -70,
+        "lra": 0,
+        "truePeakDb": -16.9
+      }
+    },
+    {
+      "file": "sfx-ui-click.wav",
+      "kind": "sfx",
+      "stats": {
+        "durationSeconds": 0.056,
+        "peak": 0.07372083514928818,
+        "peakDb": -22.648195070070404,
+        "rms": 0.02204111948618654,
+        "rmsDb": -33.13532702188031,
+        "crestDb": 10.487131951809904,
+        "dcOffset": -0.000023228574827087522,
+        "clippedSamples": 0,
+        "spectralCentroidHz": 1015.1686300180519,
+        "spectralRolloffHz": 855.46875,
+        "stereoCorrelation": 1
+      },
+      "loudness": {
+        "integratedLufs": -70,
+        "lra": 0,
+        "truePeakDb": -22.6
+      }
+    },
+    {
+      "file": "sfx-ui-open.wav",
+      "kind": "sfx",
+      "stats": {
+        "durationSeconds": 0.35,
+        "peak": 0.06522437185049057,
+        "peakDb": -23.71180189443735,
+        "rms": 0.019952034650353247,
+        "rmsDb": -34.00025619266336,
+        "crestDb": 10.288454298226007,
+        "dcOffset": 0.0000012428030815982876,
+        "clippedSamples": 0,
+        "spectralCentroidHz": 2050.165664548146,
+        "spectralRolloffHz": 887.6953125,
+        "stereoCorrelation": 1
+      },
+      "loudness": {
+        "integratedLufs": -70,
+        "lra": 0,
+        "truePeakDb": -23.7
+      }
+    },
+    {
+      "file": "sfx-dialogue-blip.wav",
+      "kind": "sfx",
+      "stats": {
+        "durationSeconds": 0.08,
+        "peak": 0.07997491955757141,
+        "peakDb": -21.94092376153742,
+        "rms": 0.023316550350304173,
+        "rmsDb": -32.64671404794101,
+        "crestDb": 10.705790286403591,
+        "dcOffset": 0.0000017520394673139113,
+        "clippedSamples": 0,
+        "spectralCentroidHz": 1233.7355664690633,
+        "spectralRolloffHz": 515.625,
+        "stereoCorrelation": 1
+      },
+      "loudness": {
+        "integratedLufs": -70,
+        "lra": 0,
+        "truePeakDb": -21.9
+      }
+    },
+    {
+      "file": "sfx-chest-open.wav",
+      "kind": "sfx",
+      "stats": {
+        "durationSeconds": 1.03,
+        "peak": 0.0796855241060257,
+        "peakDb": -21.97241133164562,
+        "rms": 0.014815682556320549,
+        "rmsDb": -36.58556671680011,
+        "crestDb": 14.613155385154489,
+        "dcOffset": 0.00003115628109912718,
+        "clippedSamples": 0,
+        "spectralCentroidHz": 1456.4828288896745,
+        "spectralRolloffHz": 1455.7291666666667,
+        "stereoCorrelation": 0.9357856324966993
+      },
+      "loudness": {
+        "integratedLufs": -31.5,
+        "lra": 0,
+        "truePeakDb": -22
+      }
+    },
+    {
+      "file": "sfx-bell.wav",
+      "kind": "sfx",
+      "stats": {
+        "durationSeconds": 2.9,
+        "peak": 0.1751796305179596,
+        "peakDb": -15.130327879790977,
+        "rms": 0.028213396786477433,
+        "rmsDb": -30.990892465609306,
+        "crestDb": 15.860564585818329,
+        "dcOffset": -0.000001994165259356477,
+        "clippedSamples": 0,
+        "spectralCentroidHz": 435.3857644484777,
+        "spectralRolloffHz": 471.00694444444446,
+        "stereoCorrelation": 1
+      },
+      "loudness": {
+        "integratedLufs": -28.8,
+        "lra": 0,
+        "truePeakDb": -15.1
+      }
+    },
+    {
+      "file": "sfx-plaque.wav",
+      "kind": "sfx",
+      "stats": {
+        "durationSeconds": 0.26,
+        "peak": 0.0577104315161705,
+        "peakDb": -24.774913566888237,
+        "rms": 0.00902217195731259,
+        "rmsDb": -40.89377799521995,
+        "crestDb": 16.11886442833171,
+        "dcOffset": -0.0000012269441383663886,
+        "clippedSamples": 0,
+        "spectralCentroidHz": 10289.74815055527,
+        "spectralRolloffHz": 15902.34375,
+        "stereoCorrelation": 1
+      },
+      "loudness": {
+        "integratedLufs": -70,
+        "lra": 0,
+        "truePeakDb": -24.3
+      }
+    },
+    {
+      "file": "sfx-prompt.wav",
+      "kind": "sfx",
+      "stats": {
+        "durationSeconds": 0.5600208333333333,
+        "peak": 0.06939215958118439,
+        "peakDb": -23.17379192893852,
+        "rms": 0.01704609966329579,
+        "rmsDb": -35.36749953399785,
+        "crestDb": 12.19370760505933,
+        "dcOffset": 4.966328820380208e-7,
+        "clippedSamples": 0,
+        "spectralCentroidHz": 943.8030565690601,
+        "spectralRolloffHz": 1068.75,
+        "stereoCorrelation": 1
+      },
+      "loudness": {
+        "integratedLufs": -33,
+        "lra": 0,
+        "truePeakDb": -23.2
+      }
+    }
+  ]
+}
