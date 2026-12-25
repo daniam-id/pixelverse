@@ -1,0 +1,62 @@
+{
+  "consoleErrors": [],
+  "ctxTime": 28.28,
+  "phases": {
+    "music": {
+      "duration": 9.98,
+      "peakDb": -4.16,
+      "rmsDb": -18.54,
+      "centroidHz": 1575,
+      "clipped": 0,
+      "stereoCorr": 0.911
+    },
+    "muted": {
+      "duration": 1.54,
+      "peakDb": -240,
+      "rmsDb": -240,
+      "centroidHz": 0,
+      "clipped": 0,
+      "stereoCorr": 1
+    },
+    "unmuted": {
+      "duration": 1.45,
+      "peakDb": -5.52,
+      "rmsDb": -19.65,
+      "centroidHz": 1728,
+      "clipped": 0,
+      "stereoCorr": 0.904
+    },
+    "silence": {
+      "duration": 1.54,
+      "peakDb": -31.79,
+      "rmsDb": -48.36,
+      "centroidHz": 1104,
+      "clipped": 0,
+      "stereoCorr": 0.675
+    },
+    "ambient": {
+      "duration": 4.01,
+      "peakDb": -15.14,
+      "rmsDb": -30.82,
+      "centroidHz": 1846,
+      "clipped": 0,
+      "stereoCorr": 0.01
+    },
+    "ambientOff": {
+      "duration": 1.54,
+      "peakDb": -55.78,
+      "rmsDb": -74.14,
+      "centroidHz": 1487,
+      "clipped": 0,
+      "stereoCorr": 0
+    },
+    "bell": {
+      "duration": 2.99,
+      "peakDb": -15.11,
+      "rmsDb": -30.38,
+      "centroidHz": 421,
+      "clipped": 0,
+      "stereoCorr": 0.985
+    }
+  }
+}
