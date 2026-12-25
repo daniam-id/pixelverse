@@ -1,0 +1,416 @@
+{
+  "frameWidth": 48,
+  "frameHeight": 64,
+  "columns": 8,
+  "rows": 4,
+  "characters": {
+    "traveler": {
+      "file": "traveler.png",
+      "frames": {
+        "idle_down": {
+          "start": 0,
+          "n": 2,
+          "ax": 24,
+          "ay": 58,
+          "fps": 4
+        },
+        "idle_up": {
+          "start": 2,
+          "n": 2,
+          "ax": 24,
+          "ay": 58,
+          "fps": 4
+        },
+        "idle_left": {
+          "start": 4,
+          "n": 2,
+          "ax": 24,
+          "ay": 58,
+          "fps": 4
+        },
+        "idle_right": {
+          "start": 6,
+          "n": 2,
+          "ax": 24,
+          "ay": 58,
+          "fps": 4
+        },
+        "walk_down": {
+          "start": 8,
+          "n": 4,
+          "ax": 24,
+          "ay": 58,
+          "fps": 8
+        },
+        "walk_up": {
+          "start": 12,
+          "n": 4,
+          "ax": 24,
+          "ay": 58,
+          "fps": 8
+        },
+        "walk_left": {
+          "start": 16,
+          "n": 4,
+          "ax": 24,
+          "ay": 58,
+          "fps": 8
+        },
+        "walk_right": {
+          "start": 20,
+          "n": 4,
+          "ax": 24,
+          "ay": 58,
+          "fps": 8
+        },
+        "interact": {
+          "start": 24,
+          "n": 2,
+          "ax": 24,
+          "ay": 58,
+          "fps": 6
+        }
+      }
+    },
+    "elder": {
+      "file": "elder.png",
+      "frames": {
+        "idle_down": {
+          "start": 0,
+          "n": 2,
+          "ax": 24,
+          "ay": 58,
+          "fps": 4
+        },
+        "idle_up": {
+          "start": 2,
+          "n": 2,
+          "ax": 24,
+          "ay": 58,
+          "fps": 4
+        },
+        "idle_left": {
+          "start": 4,
+          "n": 2,
+          "ax": 24,
+          "ay": 58,
+          "fps": 4
+        },
+        "idle_right": {
+          "start": 6,
+          "n": 2,
+          "ax": 24,
+          "ay": 58,
+          "fps": 4
+        },
+        "walk_down": {
+          "start": 8,
+          "n": 4,
+          "ax": 24,
+          "ay": 58,
+          "fps": 8
+        },
+        "walk_up": {
+          "start": 12,
+          "n": 4,
+          "ax": 24,
+          "ay": 58,
+          "fps": 8
+        },
+        "walk_left": {
+          "start": 16,
+          "n": 4,
+          "ax": 24,
+          "ay": 58,
+          "fps": 8
+        },
+        "walk_right": {
+          "start": 20,
+          "n": 4,
+          "ax": 24,
+          "ay": 58,
+          "fps": 8
+        },
+        "interact": {
+          "start": 24,
+          "n": 2,
+          "ax": 24,
+          "ay": 58,
+          "fps": 6
+        }
+      }
+    },
+    "keeper": {
+      "file": "keeper.png",
+      "frames": {
+        "idle_down": {
+          "start": 0,
+          "n": 2,
+          "ax": 24,
+          "ay": 58,
+          "fps": 4
+        },
+        "idle_up": {
+          "start": 2,
+          "n": 2,
+          "ax": 24,
+          "ay": 58,
+          "fps": 4
+        },
+        "idle_left": {
+          "start": 4,
+          "n": 2,
+          "ax": 24,
+          "ay": 58,
+          "fps": 4
+        },
+        "idle_right": {
+          "start": 6,
+          "n": 2,
+          "ax": 24,
+          "ay": 58,
+          "fps": 4
+        },
+        "walk_down": {
+          "start": 8,
+          "n": 4,
+          "ax": 24,
+          "ay": 58,
+          "fps": 8
+        },
+        "walk_up": {
+          "start": 12,
+          "n": 4,
+          "ax": 24,
+          "ay": 58,
+          "fps": 8
+        },
+        "walk_left": {
+          "start": 16,
+          "n": 4,
+          "ax": 24,
+          "ay": 58,
+          "fps": 8
+        },
+        "walk_right": {
+          "start": 20,
+          "n": 4,
+          "ax": 24,
+          "ay": 58,
+          "fps": 8
+        },
+        "interact": {
+          "start": 24,
+          "n": 2,
+          "ax": 24,
+          "ay": 58,
+          "fps": 6
+        }
+      }
+    },
+    "herald": {
+      "file": "herald.png",
+      "frames": {
+        "idle_down": {
+          "start": 0,
+          "n": 2,
+          "ax": 24,
+          "ay": 58,
+          "fps": 4
+        },
+        "idle_up": {
+          "start": 2,
+          "n": 2,
+          "ax": 24,
+          "ay": 58,
+          "fps": 4
+        },
+        "idle_left": {
+          "start": 4,
+          "n": 2,
+          "ax": 24,
+          "ay": 58,
+          "fps": 4
+        },
+        "idle_right": {
+          "start": 6,
+          "n": 2,
+          "ax": 24,
+          "ay": 58,
+          "fps": 4
+        },
+        "walk_down": {
+          "start": 8,
+          "n": 4,
+          "ax": 24,
+          "ay": 58,
+          "fps": 8
+        },
+        "walk_up": {
+          "start": 12,
+          "n": 4,
+          "ax": 24,
+          "ay": 58,
+          "fps": 8
+        },
+        "walk_left": {
+          "start": 16,
+          "n": 4,
+          "ax": 24,
+          "ay": 58,
+          "fps": 8
+        },
+        "walk_right": {
+          "start": 20,
+          "n": 4,
+          "ax": 24,
+          "ay": 58,
+          "fps": 8
+        },
+        "interact": {
+          "start": 24,
+          "n": 2,
+          "ax": 24,
+          "ay": 58,
+          "fps": 6
+        }
+      }
+    },
+    "child": {
+      "file": "child.png",
+      "frames": {
+        "idle_down": {
+          "start": 0,
+          "n": 2,
+          "ax": 24,
+          "ay": 58,
+          "fps": 4
+        },
+        "idle_up": {
+          "start": 2,
+          "n": 2,
+          "ax": 24,
+          "ay": 58,
+          "fps": 4
+        },
+        "idle_left": {
+          "start": 4,
+          "n": 2,
+          "ax": 24,
+          "ay": 58,
+          "fps": 4
+        },
+        "idle_right": {
+          "start": 6,
+          "n": 2,
+          "ax": 24,
+          "ay": 58,
+          "fps": 4
+        },
+        "walk_down": {
+          "start": 8,
+          "n": 4,
+          "ax": 24,
+          "ay": 58,
+          "fps": 8
+        },
+        "walk_up": {
+          "start": 12,
+          "n": 4,
+          "ax": 24,
+          "ay": 58,
+          "fps": 8
+        },
+        "walk_left": {
+          "start": 16,
+          "n": 4,
+          "ax": 24,
+          "ay": 58,
+          "fps": 8
+        },
+        "walk_right": {
+          "start": 20,
+          "n": 4,
+          "ax": 24,
+          "ay": 58,
+          "fps": 8
+        },
+        "interact": {
+          "start": 24,
+          "n": 2,
+          "ax": 24,
+          "ay": 58,
+          "fps": 6
+        }
+      }
+    },
+    "stranger": {
+      "file": "stranger.png",
+      "frames": {
+        "idle_down": {
+          "start": 0,
+          "n": 2,
+          "ax": 24,
+          "ay": 58,
+          "fps": 4
+        },
+        "idle_up": {
+          "start": 2,
+          "n": 2,
+          "ax": 24,
+          "ay": 58,
+          "fps": 4
+        },
+        "idle_left": {
+          "start": 4,
+          "n": 2,
+          "ax": 24,
+          "ay": 58,
+          "fps": 4
+        },
+        "idle_right": {
+          "start": 6,
+          "n": 2,
+          "ax": 24,
+          "ay": 58,
+          "fps": 4
+        },
+        "walk_down": {
+          "start": 8,
+          "n": 4,
+          "ax": 24,
+          "ay": 58,
+          "fps": 8
+        },
+        "walk_up": {
+          "start": 12,
+          "n": 4,
+          "ax": 24,
+          "ay": 58,
+          "fps": 8
+        },
+        "walk_left": {
+          "start": 16,
+          "n": 4,
+          "ax": 24,
+          "ay": 58,
+          "fps": 8
+        },
+        "walk_right": {
+          "start": 20,
+          "n": 4,
+          "ax": 24,
+          "ay": 58,
+          "fps": 8
+        },
+        "interact": {
+          "start": 24,
+          "n": 2,
+          "ax": 24,
+          "ay": 58,
+          "fps": 6
+        }
+      }
+    }
+  }
+}
