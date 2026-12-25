@@ -25,12 +25,18 @@ import {
 } from './layout';
 import { HERO_SHOTS, PLAYER_START } from './layout';
 
+const CANOPY_MAP: Record<string, string> = {
+  '#1F4D3A': '#2C6647',
+  '#3E7C4F': '#5A9A55',
+  '#8FBF5A': '#A6D06A',
+};
+
 const AUTUMN_MAP: Record<string, string> = {
-  '#1F4D3A': '#B5533C',
-  '#3E7C4F': '#D98E3B',
-  '#8FBF5A': '#FFC857',
-  '#2E6F6E': '#A63A32',
-  '#1E5F6E': '#B5533C',
+  '#1F4D3A': '#C97A2E',
+  '#3E7C4F': '#E09A3A',
+  '#8FBF5A': '#FFD070',
+  '#2E6F6E': '#B5533C',
+  '#1E5F6E': '#C97A2E',
   '#4FB3BF': '#F2C14E',
   '#D9F2F0': '#F6E7C8',
 };
@@ -117,7 +123,7 @@ function buildPiece(kind: string, opts: KitOptions): KitPiece {
 
 export function buildVillage(library: MaterialLibrary): BuiltVillage {
   const tile = (id: MaterialId) => library.tileMeters(id);
-  const foliageWind = makeWindMaterial(library.get('foliage'), 0.14, 'foliage');
+  const foliageWind = makeWindMaterial(library.variant('foliage', 'canopy', { paletteMap: CANOPY_MAP }), 0.14, 'foliage');
   const foliagePine = makeWindMaterial(library.variant('foliage', 'pine', { color: '#c4d4cc' }), 0.1, 'foliage');
   const foliageAutumn = makeWindMaterial(
     library.variant('foliage', 'autumn', { paletteMap: AUTUMN_MAP }),
@@ -127,6 +133,7 @@ export function buildVillage(library: MaterialLibrary): BuiltVillage {
   const clothWind = makeWindMaterial(library.get('fabric_red'), 0.16, 'cloth');
   const clothTealWind = makeWindMaterial(library.get('fabric_teal'), 0.16, 'cloth');
   const clothCreamWind = makeWindMaterial(library.get('fabric_cream'), 0.16, 'cloth');
+  for (const m of [clothWind, clothTealWind, clothCreamWind]) m.side = THREE.DoubleSide;
 
   const providerFor = (variant?: string): MaterialProvider => (id) => {
     if (id === 'foliage') {

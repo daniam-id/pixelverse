@@ -39,6 +39,16 @@ function readBootParams(): BootParams {
   const quality = qualityRaw === 'high' || qualityRaw === 'medium' || qualityRaw === 'low' ? qualityRaw : null;
   const tRaw = q.get('t');
   const t = tRaw !== null && tRaw !== '' && Number.isFinite(Number(tRaw)) ? Number(tRaw) : null;
+  const camRaw = q.get('cam');
+  if (camRaw) {
+    const n = camRaw.split(',').map(Number);
+    if (n.length >= 6 && n.every((v) => Number.isFinite(v))) {
+      HERO_SHOTS[0] = { id: 'approach', title: 'Debug', subtitle: 'Debug', position: [n[0], n[1], n[2]], target: [n[3], n[4], n[5]], fov: n[6] ?? 32 };
+      if (!shot) {
+        return { shot: 'approach', quality, hud: q.get('hud') !== '0', frozenTime: t, reduced: q.get('reduced') === '1', muted: q.get('mute') === '1' };
+      }
+    }
+  }
   return {
     shot,
     quality,
@@ -259,7 +269,7 @@ export default function PixelverseCanvas() {
     <main className="pv-root" data-testid="pixelverse-root">
       {assets && (
         <Canvas
-          shadows
+          shadows="percentage"
           dpr={dpr}
           camera={{ fov: CAMERA_LIMITS.fov, near: 0.3, far: 900, position: [13, 12, 16] }}
           gl={{ antialias: quality !== 'low', powerPreference: 'high-performance', alpha: false, stencil: false, depth: true }}

@@ -2,7 +2,6 @@ import { BlendFunction, Effect } from 'postprocessing';
 import { Uniform, Vector2 } from 'three';
 
 const fragmentShader = /* glsl */ `
-uniform sampler2D inputBuffer;
 uniform vec2 uResolution;
 uniform float uTime;
 uniform float uExposure;
@@ -85,8 +84,8 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor)
   col = pow(col, vec3(1.0 / 2.2));
 
   float luma = dot(col, vec3(0.299, 0.587, 0.114));
-  col *= mix(vec3(0.94, 0.965, 1.075), vec3(1.075, 1.015, 0.925), smoothstep(0.12, 0.85, luma));
-  col = mix(col, col * col * (3.0 - 2.0 * col), 0.26);
+  col *= mix(vec3(0.965, 0.985, 1.045), vec3(1.045, 1.012, 0.955), smoothstep(0.12, 0.85, luma));
+  col = mix(col, col * col * (3.0 - 2.0 * col), 0.18);
   luma = dot(col, vec3(0.299, 0.587, 0.114));
   col = mix(vec3(luma), col, uSat);
   col = col * 0.985 + 0.015;
@@ -110,13 +109,13 @@ export class PixelverseGradeEffect extends Effect {
       uniforms: new Map<string, Uniform>([
         ['uResolution', new Uniform(new Vector2(1920, 1080))],
         ['uTime', new Uniform(0)],
-        ['uExposure', new Uniform(1.06)],
+        ['uExposure', new Uniform(1.14)],
         ['uTilt', new Uniform(1.0)],
         ['uFocusY', new Uniform(0.52)],
-        ['uVignette', new Uniform(0.34)],
-        ['uGrain', new Uniform(0.016)],
-        ['uSat', new Uniform(1.12)],
-        ['uGodRays', new Uniform(0.55)],
+        ['uVignette', new Uniform(0.24)],
+        ['uGrain', new Uniform(0.007)],
+        ['uSat', new Uniform(1.08)],
+        ['uGodRays', new Uniform(0.45)],
         ['uSunScreen', new Uniform(new Vector2(0.5, 0.5))],
         ['uSunVisible', new Uniform(0.0)],
         ['uReduced', new Uniform(0.0)],

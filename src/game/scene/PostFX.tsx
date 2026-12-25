@@ -25,11 +25,11 @@ export function PostFX({ quality, reducedMotion }: PostFXProps) {
     u.get('uReduced')!.value = reducedMotion ? 1 : 0;
     const high = quality === 'high';
     const medium = quality === 'medium';
-    u.get('uTilt')!.value = high ? 1.0 : medium ? 0.6 : 0.0;
-    u.get('uGodRays')!.value = high ? 0.55 : medium ? 0.3 : 0.0;
-    u.get('uGrain')!.value = high ? 0.016 : 0.012;
-    u.get('uVignette')!.value = high ? 0.34 : 0.28;
-    u.get('uExposure')!.value = 1.06;
+    u.get('uTilt')!.value = high ? 0.85 : medium ? 0.5 : 0.0;
+    u.get('uGodRays')!.value = high ? 0.45 : medium ? 0.25 : 0.0;
+    u.get('uGrain')!.value = high ? 0.007 : 0.005;
+    u.get('uVignette')!.value = high ? 0.24 : 0.2;
+    u.get('uExposure')!.value = 1.14;
     sunWorld.copy(camera.position).addScaledVector(SUN_DIRECTION, 500);
     projected.copy(sunWorld).project(camera);
     const visible = projected.z < 1 && Math.abs(projected.x) < 1.35 && Math.abs(projected.y) < 1.35;
@@ -41,8 +41,8 @@ export function PostFX({ quality, reducedMotion }: PostFXProps) {
     <EffectComposer multisampling={0} enableNormalPass={false} frameBufferType={THREE.HalfFloatType}>
       <Bloom
         mipmapBlur
-        intensity={quality === 'low' ? 0.42 : 0.62}
-        luminanceThreshold={0.78}
+        intensity={quality === 'low' ? 0.36 : 0.5}
+        luminanceThreshold={0.82}
         luminanceSmoothing={0.28}
         radius={0.72}
       />

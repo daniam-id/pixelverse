@@ -320,6 +320,22 @@ export function GameSystems({ built, navGrid, audio, frozenTime, reducedMotion }
         };
       },
       frameTimes: frameTimes.current,
+      debugNaN() {
+        const bad: Record<string, unknown>[] = [];
+        scene.traverse((o) => {
+          const m = o as THREE.Mesh;
+          if (!m.isMesh || !m.geometry) return;
+          m.geometry.computeBoundingSphere();
+          const r = m.geometry.boundingSphere?.radius ?? 0;
+          if (!Number.isFinite(r)) {
+            const pos = m.geometry.getAttribute('position');
+            let nanCount = 0;
+            for (let i = 0; i < pos.count; i++) if (!Number.isFinite(pos.getX(i)) || !Number.isFinite(pos.getY(i)) || !Number.isFinite(pos.getZ(i))) nanCount++;
+            bad.push({ name: m.name, type: m.geometry.type, material: (m.material as THREE.Material)?.name ?? '', parent: m.parent?.name ?? '', pos: [m.position.x, m.position.y, m.position.z], params: JSON.stringify((m.geometry as THREE.PlaneGeometry).parameters ?? {}), nanCount, count: pos.count });
+          }
+        });
+        return bad;
+      },
     };
     (window as unknown as { __pixelverse?: typeof api }).__pixelverse = api;
     return () => {

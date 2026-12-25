@@ -37,13 +37,13 @@ export function addWindow(
   b.box(frameMat, w + 0.26, h + 0.26, 0.12, fx, fy, fz, { ry });
   // recessed dark reveal
   const [rx, ry2, rz] = at(0, 0, 0.07);
-  b.box('shadowStone' as MaterialId, w + 0.04, h + 0.04, 0.1, rx, ry2, rz, { ry, color: '#6a6a6a' });
+  b.box('metal_iron', w + 0.04, h + 0.04, 0.1, rx, ry2, rz, { ry, color: '#6a6a6a' });
   // glowing pane
   const [px, py, pz] = at(0, 0, 0.1);
   if (opts.glow !== false) {
     b.box('window_glow', w, h, 0.06, px, py, pz, { ry, tile: 1 });
   } else {
-    b.box('deepTeal' as MaterialId, w, h, 0.06, px, py, pz, { ry, color: '#8a8a8a' });
+    b.box('fabric_teal', w, h, 0.06, px, py, pz, { ry, color: '#8a8a8a' });
   }
   // mullions
   const [mx, my, mz] = at(0, 0, 0.14);
@@ -197,7 +197,7 @@ export function addLantern(
 
 export function addChimney(b: KitBuilder, x: number, y: number, z: number, h: number, w = 0.8, mat: MaterialId = 'weathered_stone'): [number, number, number] {
   b.box(mat, w, h, w, x, y + h / 2, z);
-  b.box('shadowStone' as MaterialId, w + 0.18, 0.16, w + 0.18, x, y + h + 0.04, z);
+  b.box('weathered_stone', w + 0.18, 0.16, w + 0.18, x, y + h + 0.04, z);
   b.box(mat, w * 0.55, 0.22, w * 0.55, x, y + h + 0.2, z);
   return [x, y + h + 0.35, z];
 }
@@ -222,7 +222,7 @@ export function addCrate(b: KitBuilder, x: number, y: number, z: number, s = 1, 
 export function addSack(b: KitBuilder, x: number, y: number, z: number, s = 1): void {
   b.sphere('fabric_cream', 0.32 * s, x, y + 0.28 * s, z, { ws: 8, hs: 6 });
   b.cyl('fabric_cream', 0.1 * s, 0.16 * s, 0.2 * s, x, y + 0.6 * s, z, { seg: 6 });
-  b.cyl('sepia' as MaterialId, 0.12 * s, 0.12 * s, 0.05 * s, x, y + 0.64 * s, z, { seg: 6 });
+  b.cyl('timber', 0.12 * s, 0.12 * s, 0.05 * s, x, y + 0.64 * s, z, { seg: 6 });
 }
 
 export function addHayBale(b: KitBuilder, x: number, y: number, z: number, ry = 0, s = 1): void {
@@ -264,11 +264,11 @@ export function addSignBoard(b: KitBuilder, x: number, y: number, z: number, ry:
   b.box(mat, w, h, 0.04, px, py, pz, { ry, tile: 1 });
   // painted glyph marks
   const [gx, gy, gz] = at(-w * 0.22, 0.08, 0.08);
-  b.box('ink' as MaterialId, w * 0.28, 0.08, 0.02, gx, gy, gz, { ry, tile: 1 });
+  b.box('metal_iron', w * 0.28, 0.08, 0.02, gx, gy, gz, { ry, tile: 1, color: '#3a2a18' });
   const [g2x, g2y, g2z] = at(-w * 0.12, -0.1, 0.08);
-  b.box('ink' as MaterialId, w * 0.5, 0.07, 0.02, g2x, g2y, g2z, { ry, tile: 1 });
+  b.box('metal_iron', w * 0.5, 0.07, 0.02, g2x, g2y, g2z, { ry, tile: 1, color: '#3a2a18' });
   const [g3x, g3y, g3z] = at(w * 0.26, 0.1, 0.08);
-  b.box('waxRed' as MaterialId, 0.16, 0.16, 0.03, g3x, g3y, g3z, { ry, tile: 1 });
+  b.box('fabric_red', 0.16, 0.16, 0.03, g3x, g3y, g3z, { ry, tile: 1 });
 }
 
 /** Timber framing on a wall face at local z=0 facing +Z, rotated by ry around (x,z). */

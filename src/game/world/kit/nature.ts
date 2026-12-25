@@ -53,7 +53,7 @@ function jitteredBlob(radius: number, seed: number, detail = 1): THREE.BufferGeo
   // spherical-ish UVs scaled to tile
   const uv = geo.getAttribute('uv') as THREE.BufferAttribute;
   for (let i = 0; i < uv.count; i++) {
-    uv.setXY(i, uv.getX(i) * radius * 2, uv.getY(i) * radius * 1.4);
+    uv.setXY(i, uv.getX(i) * radius * 0.62, uv.getY(i) * radius * 0.44);
   }
   return geo;
 }

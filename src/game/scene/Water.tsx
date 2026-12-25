@@ -14,11 +14,11 @@ export function Water({ quality }: { quality: 'high' | 'medium' | 'low' }) {
         uniforms: {
           uTime: sharedUniforms.uTime,
           uSunDir: sharedUniforms.uSunDir,
-          uDeep: { value: COLORS.deepTeal },
-          uAqua: { value: COLORS.aqua },
-          uFoam: { value: COLORS.foam },
-          uSun: { value: COLORS.sunGold },
-          uFog: { value: COLORS.horizonPeach },
+          uDeep: { value: new THREE.Color('#134A55') },
+          uAqua: { value: new THREE.Color('#3E8E9A') },
+          uFoam: { value: new THREE.Color('#D9F2F0') },
+          uSun: { value: new THREE.Color('#FFE0A0') },
+          uFog: { value: new THREE.Color('#F4B582') },
         },
         vertexShader: /* glsl */ `
           varying vec2 vUv;
@@ -53,7 +53,7 @@ export function Water({ quality }: { quality: 'high' | 'medium' | 'low' }) {
             col = mix(col, uFoam, foamEdge * 0.85);
             // sun sparkle
             float sparkle = step(0.93, pvNoise(flow * 9.0 + vec2(uTime * 0.4, 0.0))) * (1.0 - edge);
-            col += uSun * sparkle * 0.8;
+            col += uSun * sparkle * 0.45;
             float dist = distance(vWorld, cameraPosition);
             float fogF = 1.0 - exp(-pow(dist * 0.0042, 2.0));
             col = mix(col, uFog, fogF * 0.85);
@@ -72,11 +72,11 @@ export function Water({ quality }: { quality: 'high' | 'medium' | 'low' }) {
     const topY = end.y + 0.05;
     const bottomY = CLOUD_SEA_Y + 1.5;
     const height = topY - bottomY;
-    const geo = new THREE.PlaneGeometry(3.6, height, 6, 18);
+    const geo = new THREE.PlaneGeometry(2.8, height, 6, 18);
     const pos = geo.getAttribute('position') as THREE.BufferAttribute;
     for (let i = 0; i < pos.count; i++) {
       const y = pos.getY(i);
-      const t = (height / 2 - y) / height; // 0 top -> 1 bottom
+      const t = Math.max(0, Math.min(1, (height / 2 - y) / height)); // 0 top -> 1 bottom
       const flare = 1 + t * 0.55;
       pos.setX(i, pos.getX(i) * flare);
       pos.setZ(i, Math.pow(t, 1.6) * 2.2 + Math.sin(pos.getX(i) * 1.2) * 0.12);
@@ -116,12 +116,12 @@ export function Water({ quality }: { quality: 'high' | 'medium' | 'low' }) {
           vec2 uv = vec2(vUv.x * 2.0, vUv.y * 3.0 + uTime * 0.85);
           vec3 t = texture2D(uMap, uv).rgb;
           float streak = pvNoise(vec2(vUv.x * 14.0, vUv.y * 6.0 + uTime * 2.2));
-          vec3 col = mix(uDeep, t, 0.75);
-          col = mix(col, uFoam, smoothstep(0.55, 0.9, streak) * 0.55);
+          vec3 col = mix(uDeep, t, 0.36);
+          col = mix(col, uFoam, smoothstep(0.68, 0.95, streak) * 0.4);
           float topFoam = smoothstep(0.12, 0.0, vUv.y);
           float bottomFade = smoothstep(0.0, 0.22, vUv.y);
-          col = mix(col, uFoam, topFoam * 0.8);
-          float alpha = (0.92 - topFoam * 0.1) * mix(0.25, 1.0, bottomFade);
+          col = mix(col, uFoam, topFoam * 0.6);
+          float alpha = (0.86 - topFoam * 0.1) * mix(0.2, 1.0, bottomFade);
           gl_FragColor = vec4(col, alpha);
         }
       `,

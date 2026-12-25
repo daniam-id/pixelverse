@@ -42,10 +42,10 @@ export function makeCloudPuffTexture(seed = 1): THREE.CanvasTexture {
     blobs.push([10 + rnd(i) * 44, 15 + rnd(i + 20) * 8, 5 + rnd(i + 40) * 7]);
   }
   const img = ctx.createImageData(64, 32);
-  const cLit = hexToRgb(PALETTE.cloudCream);
-  const cMid = hexToRgb(PALETTE.horizonPeach);
-  const cShade = hexToRgb(PALETTE.duskViolet);
-  const cSun = hexToRgb(PALETTE.sunGold);
+  const cLit = hexToRgb('#FFF3DC');
+  const cMid = hexToRgb('#F8BC88');
+  const cShade = hexToRgb('#D9A08E');
+  const cSun = hexToRgb('#FFE6B0');
   for (let y = 0; y < 32; y++) {
     for (let x = 0; x < 64; x++) {
       let field = 0;
@@ -67,7 +67,7 @@ export function makeCloudPuffTexture(seed = 1): THREE.CanvasTexture {
       img.data[idx] = c[0];
       img.data[idx + 1] = c[1];
       img.data[idx + 2] = c[2];
-      img.data[idx + 3] = Math.min(255, Math.round(field * 5 * 255));
+      img.data[idx + 3] = Math.min(255, Math.round(field * 3.6 * 255));
     }
   }
   ctx.putImageData(img, 0, 0);

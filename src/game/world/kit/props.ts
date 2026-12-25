@@ -111,8 +111,8 @@ export function createBellFrame(opts: KitOptions): KitPiece {
   b.sphere('metal_iron', 0.13, 0, 2.3, 0, { ws: 6, hs: 5 });
   b.box('metal_iron', 0.05, 0.5, 0.05, 0, 2.5, 0);
   // rope
-  b.cyl('fabric_cream', 0.035, 0.035, 1.6, 0.42, 2.1, 0.3, { seg: 5, rz: 0.12 });
-  b.sphere('fabric_cream', 0.1, 0.52, 1.32, 0.3, { ws: 6, hs: 4 });
+  b.cyl('parchment', 0.028, 0.028, 1.6, 0.42, 2.1, 0.3, { seg: 5, rz: 0.12, color: '#a8875a' });
+  b.sphere('parchment', 0.075, 0.52, 1.32, 0.3, { ws: 6, hs: 4, color: '#a8875a' });
   // rune plaque
   b.box('rune_stone', 1.1, 0.34, 0.12, 0, 0.95, 0.98);
   return finish('bell-frame', b, [{ type: 'circle', x: 0, z: 0, r: 1.3 }], { bell: [0, 2.7, 0], plaque: [0, 0.95, 1.3] });
@@ -218,14 +218,15 @@ export function createBanner(opts: KitOptions): BannerPiece {
   const piece = finish('banner', b, [{ type: 'circle', x: 0, z: 0, r: 0.35 }], { cloth: [0.55, 3.2, 0] });
   // cloth as a separate mesh with segments for wind
   const geo = new THREE.PlaneGeometry(0.95, 1.75, 4, 8);
-  const uv = geo.getAttribute('uv') as THREE.BufferAttribute;
-  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i), uv.getY(i));
+  const white = new Float32Array(geo.getAttribute('position').count * 3).fill(1);
+  geo.setAttribute('color', new THREE.BufferAttribute(white, 3));
   const cloth = new THREE.Mesh(geo, opts.materials(clothMat));
   cloth.name = 'banner-cloth';
   cloth.position.set(0.55, 3.15, 0.02);
   cloth.castShadow = true;
   // gold trim strip
   const trimGeo = new THREE.PlaneGeometry(0.95, 0.16, 4, 1);
+  trimGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(trimGeo.getAttribute('position').count * 3).fill(1), 3));
   const trim = new THREE.Mesh(trimGeo, opts.materials('gold'));
   trim.position.set(0, -0.86, 0.01);
   cloth.add(trim);

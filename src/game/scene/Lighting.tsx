@@ -25,7 +25,7 @@ export function Lighting({ quality, lights, focus = [0, 0, 0] }: LightingProps) 
   const maxLights = quality === 'high' ? 12 : quality === 'medium' ? 6 : 3;
 
   useEffect(() => {
-    scene.fog = new THREE.FogExp2(new THREE.Color('#E9A26B').getHex(), 0.0042);
+    scene.fog = new THREE.FogExp2(new THREE.Color('#F4B582').getHex(), 0.0072);
     return () => {
       scene.fog = null;
     };
@@ -43,12 +43,12 @@ export function Lighting({ quality, lights, focus = [0, 0, 0] }: LightingProps) 
 
   return (
     <group>
-      <hemisphereLight args={['#FFB870', '#3A2E5C', 0.95]} />
-      <ambientLight color="#5A4A8A" intensity={0.32} />
+      <hemisphereLight args={['#FFE2B8', '#6B5A8E', 1.25]} />
+      <ambientLight color="#8A7AB0" intensity={0.42} />
       <directionalLight
         ref={sunRef}
-        color="#FFD08A"
-        intensity={3.1}
+        color="#FFD9A6"
+        intensity={3.35}
         castShadow={quality !== 'low'}
         shadow-mapSize-width={shadowSize}
         shadow-mapSize-height={shadowSize}

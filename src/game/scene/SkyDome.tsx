@@ -9,11 +9,11 @@ export function SkyDome() {
         uniforms: {
           uTime: sharedUniforms.uTime,
           uSunDir: sharedUniforms.uSunDir,
-          uZenith: { value: COLORS.midnightIndigo },
-          uMid: { value: COLORS.duskViolet },
-          uHorizon: { value: COLORS.horizonPeach },
-          uSunColor: { value: COLORS.sunGold },
-          uCloudColor: { value: COLORS.cloudCream },
+          uZenith: { value: new THREE.Color('#2B3163') },
+          uMid: { value: new THREE.Color('#7A4E8C') },
+          uHorizon: { value: new THREE.Color('#FFB877') },
+          uSunColor: { value: new THREE.Color('#FFD98A') },
+          uCloudColor: { value: new THREE.Color('#FFE9C8') },
         },
         vertexShader: /* glsl */ `
           varying vec3 vDir;

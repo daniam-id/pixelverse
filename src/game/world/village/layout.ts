@@ -53,7 +53,7 @@ export const BUILDINGS: PlacedPiece[] = [
   { id: 'cottage', kind: 'cottage', x: -14.6, z: 1.4, rotY: 1.62 },
   { id: 'workshop', kind: 'workshop', x: 13.2, z: -0.2, rotY: -1.45 },
   { id: 'storehouse', kind: 'storehouse', x: 17.5, z: 7.5, rotY: -2.3 },
-  { id: 'windmill', kind: 'windmill', x: -15.6, z: 9.0, rotY: 0.5 },
+  { id: 'windmill', kind: 'windmill', x: -15.6, z: 9.0, rotY: 1.35 },
 ];
 
 export const PROPS: PlacedPiece[] = [
@@ -112,11 +112,11 @@ export const TREES: TreePlacement[] = [
   { id: 'tree-cottage', kind: 'tree', x: -20.4, z: 1.0, rotY: 2.6, variant: 'broadleaf', scale: 0.95 },
   { id: 'tree-windmill', kind: 'tree', x: -19.2, z: 12.6, rotY: 1.9, variant: 'broadleaf', scale: 1.0 },
   { id: 'tree-overlook-e', kind: 'tree', x: 8.8, z: 13.0, rotY: 0.2, variant: 'broadleaf', scale: 0.95 },
-  { id: 'tree-overlook-w', kind: 'tree', x: -1.2, z: 16.6, rotY: 1.4, variant: 'autumn', scale: 0.9 },
+  { id: 'tree-overlook-w', kind: 'tree', x: -8.2, z: 17.0, rotY: 1.4, variant: 'autumn', scale: 0.9 },
   { id: 'tree-autumn-1', kind: 'tree', x: 20.4, z: 2.0, rotY: 0.9, variant: 'autumn', scale: 1.05 },
   { id: 'tree-autumn-2', kind: 'tree', x: -20.2, z: 6.8, rotY: 2.2, variant: 'autumn', scale: 0.9 },
-  { id: 'tree-autumn-3', kind: 'tree', x: 4.6, z: 13.8, rotY: 0.3, variant: 'autumn', scale: 0.85 },
-  { id: 'tree-willow-1', kind: 'tree', x: -8.6, z: 12.2, rotY: 0.5, variant: 'willow', scale: 1.0 },
+  { id: 'tree-autumn-3', kind: 'tree', x: 10.2, z: 15.6, rotY: 0.3, variant: 'autumn', scale: 0.85 },
+  { id: 'tree-willow-1', kind: 'tree', x: -11.6, z: 15.2, rotY: 0.5, variant: 'willow', scale: 1.0 },
   { id: 'tree-willow-2', kind: 'tree', x: 2.4, z: 10.9, rotY: 1.7, variant: 'willow', scale: 0.95 },
   { id: 'tree-willow-3', kind: 'tree', x: 9.0, z: 3.4, rotY: 2.4, variant: 'willow', scale: 0.9 },
   { id: 'tree-north-1', kind: 'tree', x: 6.4, z: -14.2, rotY: 0.8, variant: 'broadleaf', scale: 1.0 },
@@ -133,6 +133,25 @@ export const TREES: TreePlacement[] = [
   { id: 'tree-pine-10', kind: 'tree', x: -20.4, z: -12.2, rotY: 2.7, variant: 'pine', scale: 1.2 },
   { id: 'tree-east-1', kind: 'tree', x: 20.4, z: -2.4, rotY: 0.5, variant: 'broadleaf', scale: 1.0 },
   { id: 'tree-east-2', kind: 'tree', x: 24.2, z: -8.6, rotY: 1.6, variant: 'pine', scale: 1.2 },
+  { id: 'tree-hill-1', kind: 'tree', x: -16.5, z: -23.5, rotY: 0.4, variant: 'pine', scale: 1.35 },
+  { id: 'tree-hill-2', kind: 'tree', x: -10.5, z: -27.5, rotY: 1.2, variant: 'broadleaf', scale: 1.15 },
+  { id: 'tree-hill-3', kind: 'tree', x: -3.5, z: -25.5, rotY: 2.1, variant: 'pine', scale: 1.4 },
+  { id: 'tree-hill-4', kind: 'tree', x: 3.5, z: -29.5, rotY: 0.8, variant: 'broadleaf', scale: 1.2 },
+  { id: 'tree-hill-5', kind: 'tree', x: 10.5, z: -24.0, rotY: 1.7, variant: 'pine', scale: 1.3 },
+  { id: 'tree-hill-6', kind: 'tree', x: 16.5, z: -28.5, rotY: 2.6, variant: 'broadleaf', scale: 1.15 },
+  { id: 'tree-hill-7', kind: 'tree', x: -22.5, z: -19.5, rotY: 0.9, variant: 'pine', scale: 1.45 },
+  { id: 'tree-hill-8', kind: 'tree', x: 22.5, z: -21.5, rotY: 1.4, variant: 'pine', scale: 1.35 },
+  { id: 'tree-hill-9', kind: 'tree', x: -0.5, z: -35.5, rotY: 0.2, variant: 'pine', scale: 1.5 },
+  { id: 'tree-hill-10', kind: 'tree', x: -8.5, z: -33.5, rotY: 1.9, variant: 'pine', scale: 1.4 },
+  { id: 'tree-hill-11', kind: 'tree', x: 14.0, z: -34.0, rotY: 0.6, variant: 'pine', scale: 1.45 },
+  { id: 'tree-hill-12', kind: 'tree', x: 26.5, z: -30.0, rotY: 2.3, variant: 'broadleaf', scale: 1.2 },
+  { id: 'tree-east-3', kind: 'tree', x: 28.5, z: -4.0, rotY: 0.7, variant: 'broadleaf', scale: 1.15 },
+  { id: 'tree-east-4', kind: 'tree', x: 31.5, z: 2.0, rotY: 1.8, variant: 'pine', scale: 1.3 },
+  { id: 'tree-east-5', kind: 'tree', x: 29.5, z: 8.5, rotY: 2.5, variant: 'broadleaf', scale: 1.1 },
+  { id: 'tree-east-6', kind: 'tree', x: 33.0, z: -10.0, rotY: 0.3, variant: 'pine', scale: 1.4 },
+  { id: 'tree-west-1', kind: 'tree', x: -24.5, z: -8.0, rotY: 1.1, variant: 'pine', scale: 1.3 },
+  { id: 'tree-west-2', kind: 'tree', x: -26.0, z: 2.0, rotY: 2.0, variant: 'broadleaf', scale: 1.1 },
+  { id: 'tree-west-3', kind: 'tree', x: -25.0, z: 10.0, rotY: 0.5, variant: 'pine', scale: 1.25 },
 ];
 
 export interface RockPlacement extends PlacedPiece {
@@ -158,7 +177,7 @@ export const ROCKS: RockPlacement[] = [
   { id: 'rock-small-2', kind: 'rock', x: 9.6, z: 11.8, rotY: 1.1, variant: 'small', scale: 1.1 },
   { id: 'rock-small-3', kind: 'rock', x: -18.6, z: 6.6, rotY: 2.3, variant: 'small', scale: 0.9 },
   { id: 'rock-small-4', kind: 'rock', x: 17.0, z: 1.6, rotY: 0.5, variant: 'small', scale: 1.0 },
-  { id: 'rock-small-5', kind: 'rock', x: -1.8, z: 13.4, rotY: 1.7, variant: 'small', scale: 0.9 },
+  { id: 'rock-small-5', kind: 'rock', x: -3.0, z: 12.0, rotY: 1.7, variant: 'small', scale: 0.9 },
 ];
 
 export const NPCS: NpcDef[] = [
