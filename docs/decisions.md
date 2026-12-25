@@ -50,9 +50,45 @@ This log records every decision that shapes the build, newest last. Each entry s
 - **Why:** Adam's rule: never invent personal portfolio facts.
 - **Cost if wrong:** None; placeholders are replaced in the content pass.
 
+## D-008 — Keep live Web Audio synthesis for M1 audio; offline render as evaluation and fallback (2026-12-25)
+
+- **Decision:** Ship the M1 audio prototype as live Web Audio synthesis (`src/game/audio/`): a 16-bar Origin Village theme (Karplus-Strong harp, flute, pad, bass, shaker, frame drum, sparkle), a generated ambient bed (wind, stream, FM birds, fireflies), ten synthesized SFX, a generated stereo convolution reverb, dotted-eighth delay, 16-voice SFX cap, smooth mute/volume, gesture unlock, and visibility suspend/resume — with zero audio files. Keep `tools/audio/render-offline.ts` as the objective evaluation harness and the fallback path for rendered files.
+- **Alternatives:** Offline-rendered WAV/OGG loops with sample-based playback (Node/ffmpeg or Howler); hybrid (offline music + live SFX/ambient); Tone.js.
+- **Why:** Live synthesis keeps the asset budget at zero audio files (~15 KB gzip of engine code), stays fully adaptive, and measured cleanly: offline reference render peaks at −1.69 dBFS / −15.8 LUFS with 0 clipped samples; a real-Chromium capture matches within 0.3 dB RMS (music) and 0.01 dB (ambient), mutes to digital silence, and logs zero console errors. The composition has real harmonic movement (Dmaj9–Bm7–Gmaj7–A6 / F#m7–Bm7–Em9–A7sus4 / Gmaj7–A6–F#m7–Bm7–Em9–A7sus4–Dmaj9/F#–A7sus4), a developing 62-note melody, and humanized timing/velocity.
+- **Cost if wrong:** If a human listening pass finds the synthesized timbres below the bar, render the same score offline to OGG (the renderer and score already exist) and switch music to sample playback (hybrid), keeping live SFX/ambient. This adds ~0.5–1 MB per theme and loses live music adaptivity, but requires no rewrite of the engine contract.
+- **Known limitations:** Audio quality has not been auditioned by ear; evaluation is by construction, objective signal analysis, and live Chromium capture. Only one theme and one ambient bed exist in M1. Full report: `renders/m1/audio-report.md`.
+
+## D-009 — Original visual identity system (2026-12-25)
+
+- **Decision:** Adopt the identity documented in `docs/visual-identity.md` and the six 1920×1080 plates under `renders/m1/identity/`: 25-color palette with five location color scripts; four self-hosted OFL typefaces (Pixelify Sans for the wordmark, Alegreya for narrative/display, Inter for UI, JetBrains Mono for numerals); chunky 1:2.5 pixel characters on a 48×64 grid with a 24×58 anchor; architectural language of limestone plinths, timber framing, terracotta/teal roofs, lanterns, rune stones and banners; golden-hour key light with dusk-violet fill and ember/gold practicals; magic expressed as rune cyan, portal violet and ember orange.
+- **Alternatives:** Generic HD-2D pastiche; a single flat UI font; stock icon sets.
+- **Why:** Adam's requirement 3 asks for an original signature identity, with HD-2D games as quality references rather than templates. The system is codified in code (`src/game/theme/palette.ts`, `typography.ts`, `fonts.css`), in the 3D kit and shaders, and in the HUD so every surface draws from the same tokens.
+- **Cost if wrong:** A palette or type change touches `palette.ts`/`fonts.css` and the generated atlases; the generators re-run deterministically.
+
+## D-010 — Production-method evaluation: procedural code-drawn assets and procedural geometry kept for M1 (2026-12-25)
+
+- **Decision:** Keep code-drawn textures (`tools/textures/`), code-drawn sprites (`tools/sprites/`) and procedural Three.js geometry (`src/game/world/kit/`) as the shipped pipeline. Evaluate alternatives where quality falls short and record the outcome here.
+- **Alternatives evaluated:** (a) AI image generation for textures/sprites — rejected for shipped assets because it breaks palette exactness, tileability and reproducibility, and the brief reserves generation for moodboard/concept only; (b) licensed asset packs — rejected because the identity must be original; (c) Blender-authored hero models — unavailable on the paired device and unnecessary at this scale; (d) hand-painted atlases — slower to iterate and harder to keep palette-exact than the generator.
+- **Where procedural fell short and what was done:** tree canopies read as noisy low-poly blobs in the first renders — fixed with a lighter palette-remapped canopy variant, larger leaf-cluster UVs and a wind shader; the cloud sea read as a purple checkerboard — fixed with a warmer palette, softer dithering and larger billows; distant isles read as flat beige cutouts — fixed with vertex-colored haze silhouettes merged into one mesh plus stronger atmospheric fog; the waterfall had a NaN top row — fixed by clamping the UV parameter; banner cloths rendered black because raw planes lacked vertex colors — fixed by adding white color attributes and double-sided cloth.
+- **Cost if wrong:** If a future review still finds a specific asset below the bar, that asset can be replaced by a hand-authored or offline-rendered file without changing the material/sprite contracts (manifest + PNG).
+
+## D-011 — Draw-call accounting: main-pass meshes vs total GPU calls (2026-12-25)
+
+- **Decision:** Report both `mainCalls` (visible meshes in the scene graph — the artist-controlled budget) and `calls` (`renderer.info.render.calls` accumulated across shadow map, main pass, bloom mip chain and grade pass in one frame). Apply the quality-gate budgets (≤150/100/70) to `mainCalls` and publish total GPU calls alongside.
+- **Why:** With post-processing and a shadow map, total GPU calls are roughly 2× the scene's mesh count; conflating the two hides where cost comes from. Measured M1: 63 main-pass meshes at every tier; total GPU calls 122 High, 122 Medium, 84 Low; triangles 141k / 135k / 70k.
+- **Cost if wrong:** If a reviewer expects total calls under 150/100/70, Medium (122) and Low (84) would exceed the Low budget; the breakdown in `renders/m1/perf.json` makes the trade-off explicit.
+
+## D-012 — Hero camera shots are authored poses outside the walkable area (2026-12-25)
+
+- **Decision:** The four hero shots (`HERO_SHOTS` in `src/game/world/village/layout.ts`) are fixed camera poses that may sit outside the walkable nav bounds (e.g. over the cliff for the overlook). They are used for the benchmark screenshots and for the in-game "Camera · Hero Shots" switcher. A `?cam=x,y,z,tx,ty,tz,fov` URL parameter exists for art-direction iteration.
+- **Why:** The benchmark needs repeatable, composed 1920×1080 frames; the follow camera is for play.
+- **Cost if wrong:** Hero poses must be re-checked whenever the layout moves; `tests/unit/nav.test.ts` validates their fov and elevation.
+
 ## Known Limitations (living list)
 
 - Paired device has no GPU; frame times measured under SwiftShader are not representative of capable desktop hardware.
 - Blender is not installed; geometry is procedural Three.js. Alternatives are evaluated if quality falls short.
 - Real portfolio content is not yet available; all personal content is placeholder.
-- Audio quality is judged by a structured listening report; live synthesis vs offline-rendered audio is evaluated in Task 9.
+- Audio quality is judged by a structured listening report (`renders/m1/audio-report.md`); a human listening pass is still pending.
+- Tree canopies and the cloud sea are the most stylized elements of the scene; see D-010 for the mitigations applied.
+- Mobile Low tier runs at 4.5 FPS on the paired device's software renderer; the ≥ 30 FPS mobile gate needs a hardware device pass.

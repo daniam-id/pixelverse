@@ -119,7 +119,7 @@ export function GameUI({
       <div className="pv-hud-top">
         <div className="pv-loc">
           <div className="pv-loc-mark" aria-hidden="true">
-            P
+            <img src="/assets/ui/mark.svg" alt="" width={26} height={26} />
           </div>
           <div>
             <div className="pv-loc-title">Origin Village</div>
@@ -382,7 +382,7 @@ export function LoadingScreen({ visible, note }: { visible: boolean; note?: stri
   return (
     <div className="pv-loading-screen" role="status" aria-busy="true" data-testid="pv-loading">
       <div className="pv-loading-inner">
-        <div className="pv-loading-wordmark">PIXELVERSE</div>
+        <img className="pv-loading-logo" src="/assets/ui/wordmark.svg" alt="PIXELVERSE" width={710} height={168} />
         <div className="pv-loading-sub">Every Adventure Tells a Story</div>
         <div className="pv-loading-bar">
           <span />

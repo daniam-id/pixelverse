@@ -31,6 +31,7 @@ export interface AudioLike {
   playMusic(theme: 'origin-village' | 'silence'): void;
   playSfx(id: SfxId): void;
   setAmbient?(id: 'village' | 'none'): void;
+  getState?(): { unlocked: boolean; muted: boolean; volume: number; theme: string };
 }
 
 export interface GameSystemsProps {
@@ -118,6 +119,7 @@ export function GameSystems({ built, navGrid, audio, frozenTime, reducedMotion }
   };
 
   useFrame((_, delta) => {
+    gl.info.reset();
     const now = performance.now();
     const rawFrameMs = now - lastFrameAt.current;
     lastFrameAt.current = now;
@@ -254,7 +256,7 @@ export function GameSystems({ built, navGrid, audio, frozenTime, reducedMotion }
   // expose debug / test API
   useEffect(() => {
     const api = {
-      ready: true,
+      ready: false,
       version: 'm1',
       setShot(id: string | null) {
         const store = useGameStore.getState();
@@ -287,8 +289,19 @@ export function GameSystems({ built, navGrid, audio, frozenTime, reducedMotion }
         const p95 = sorted.length ? sorted[Math.floor(sorted.length * 0.95)] : 0;
         const max = sorted.length ? sorted[sorted.length - 1] : 0;
         const store = useGameStore.getState();
+        let mainCalls = 0;
+        let casters = 0;
+        scene.traverse((o) => {
+          const m = o as THREE.Mesh;
+          if (m.isMesh && m.visible) {
+            mainCalls++;
+            if (m.castShadow) casters++;
+          }
+        });
         return {
           calls: info.render.calls,
+          mainCalls,
+          casters,
           triangles: info.render.triangles,
           points: info.render.points,
           lines: info.render.lines,
@@ -317,25 +330,11 @@ export function GameSystems({ built, navGrid, audio, frozenTime, reducedMotion }
           volume: store.volume,
           heroShot: store.heroShot,
           toast: store.toast,
+          audioUnlocked: store.audioUnlocked,
         };
       },
       frameTimes: frameTimes.current,
-      debugNaN() {
-        const bad: Record<string, unknown>[] = [];
-        scene.traverse((o) => {
-          const m = o as THREE.Mesh;
-          if (!m.isMesh || !m.geometry) return;
-          m.geometry.computeBoundingSphere();
-          const r = m.geometry.boundingSphere?.radius ?? 0;
-          if (!Number.isFinite(r)) {
-            const pos = m.geometry.getAttribute('position');
-            let nanCount = 0;
-            for (let i = 0; i < pos.count; i++) if (!Number.isFinite(pos.getX(i)) || !Number.isFinite(pos.getY(i)) || !Number.isFinite(pos.getZ(i))) nanCount++;
-            bad.push({ name: m.name, type: m.geometry.type, material: (m.material as THREE.Material)?.name ?? '', parent: m.parent?.name ?? '', pos: [m.position.x, m.position.y, m.position.z], params: JSON.stringify((m.geometry as THREE.PlaneGeometry).parameters ?? {}), nanCount, count: pos.count });
-          }
-        });
-        return bad;
-      },
+      audioState: () => (audio && typeof audio.getState === 'function' ? audio.getState() : null),
     };
     (window as unknown as { __pixelverse?: typeof api }).__pixelverse = api;
     return () => {

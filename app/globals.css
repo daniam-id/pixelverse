@@ -1,3 +1,5 @@
+@import '../src/game/theme/fonts.css';
+
 :root {
   --pv-ink: #2b2118;
   --pv-parchment: #f3e6c9;
@@ -19,7 +21,7 @@ body {
   overflow: hidden;
   background: var(--pv-indigo);
   color: var(--pv-parchment);
-  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
 }
 
 .pv-loading {

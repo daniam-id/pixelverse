@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { MaterialLibrary } from '@/game/world/materials';
 import { withWhiteColor } from '@/game/world/materials';
 import {
@@ -75,7 +76,8 @@ diffuseColor.rgb *= tBlend;`,
   }, [library]);
 
   const ribbons = useMemo(() => {
-    return PATHS.map((p) => {
+    const byMat = new Map<string, THREE.BufferGeometry[]>();
+    for (const p of PATHS) {
       const samples = PATH_SAMPLES[p.id];
       const geo = buildRibbonGeometry(samples, p.width, {
         yOffset: 0.045,
@@ -83,7 +85,14 @@ diffuseColor.rgb *= tBlend;`,
         widthFn: (t) => 1 - 0.15 * Math.pow(Math.abs(t - 0.5) * 2, 3),
       });
       withWhiteColor(geo);
-      return { id: p.id, material: p.material, geo };
+      const list = byMat.get(p.material) ?? [];
+      list.push(geo);
+      byMat.set(p.material, list);
+    }
+    return [...byMat.entries()].map(([material, geos]) => {
+      const merged = geos.length === 1 ? geos[0] : mergeGeometries(geos, false);
+      if (geos.length > 1) for (const g of geos) g.dispose();
+      return { material, geo: merged as THREE.BufferGeometry };
     });
   }, []);
 
@@ -125,7 +134,7 @@ diffuseColor.rgb *= tBlend;`,
     <group>
       <mesh geometry={terrainGeo} material={terrainMat} receiveShadow castShadow />
       {ribbons.map((r) => (
-        <mesh key={r.id} geometry={r.geo} material={library.get(r.material)} receiveShadow />
+        <mesh key={r.material} geometry={r.geo} material={library.get(r.material as never)} receiveShadow />
       ))}
       <mesh geometry={plazaGeo} material={library.get('cobblestone')} receiveShadow />
     </group>

@@ -14,9 +14,14 @@ import { cameraRuntime } from '@/game/state/runtime';
 import { CAMERA_LIMITS, stepZoomLevel } from '@/game/systems/camera';
 import { HERO_SHOTS } from '@/game/world/village/layout';
 import type { AudioLike } from '@/game/systems/GameSystems';
+import { AudioEngine } from '@/game/audio';
 
 function createAudioEngine(): AudioLike | null {
-  return null;
+  try {
+    return new AudioEngine();
+  } catch {
+    return null;
+  }
 }
 
 interface BootParams {
@@ -99,8 +104,8 @@ export default function PixelverseCanvas() {
   const [bootError, setBootError] = useState<string | null>(null);
   const [frozenTime, setFrozenTime] = useState<number | null>(null);
   const [audio, setAudio] = useState<AudioLike | null>(null);
-  const bootRef = useRef<BootParams>(readBootParams());
-  const bootAt = useRef<number>(typeof performance !== 'undefined' ? performance.now() : 0);
+  const bootRef = useRef<BootParams | null>(null);
+  const bootAt = useRef<number>(0);
   const audioRef = useRef<AudioLike | null>(null);
 
   const quality = useGameStore((s) => s.quality);
@@ -112,7 +117,9 @@ export default function PixelverseCanvas() {
   const phase = useGameStore((s) => s.phase);
 
   useEffect(() => {
-    const boot = bootRef.current;
+    const boot = readBootParams();
+    bootRef.current = boot;
+    bootAt.current = performance.now();
     const store = useGameStore.getState();
     const rendererName = probeRendererName();
     const tier = detectQualityTier({
@@ -155,6 +162,7 @@ export default function PixelverseCanvas() {
       setAudio(engine);
     }
     return () => {
+      (audioRef.current as AudioEngine | null)?.dispose?.();
       audioRef.current = null;
     };
   }, []);
@@ -266,7 +274,7 @@ export default function PixelverseCanvas() {
   const dpr = useMemo(() => tierDpr(quality, typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1), [quality]);
 
   return (
-    <main className="pv-root" data-testid="pixelverse-root">
+    <main className="pv-root" data-testid="pixelverse-root" aria-label="PIXELVERSE — Origin Village interactive 3D scene">
       {assets && (
         <Canvas
           shadows="percentage"

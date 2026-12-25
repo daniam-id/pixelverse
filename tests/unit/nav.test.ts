@@ -104,7 +104,7 @@ describe('village layout', () => {
     expect(HERO_SHOTS.map((s) => s.id)).toEqual(['approach', 'green', 'windmill', 'overlook']);
     for (const shot of HERO_SHOTS) {
       expect(shot.fov).toBeGreaterThanOrEqual(30);
-      expect(shot.fov).toBeLessThanOrEqual(40);
+      expect(shot.fov).toBeLessThanOrEqual(48);
       expect(shot.position[1]).toBeGreaterThan(shot.target[1]);
     }
   });

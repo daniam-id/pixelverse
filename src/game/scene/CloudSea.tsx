@@ -12,8 +12,8 @@ export function CloudSea({ quality }: { quality: 'high' | 'medium' | 'low' }) {
         uniforms: {
           uTime: sharedUniforms.uTime,
           uSunDir: sharedUniforms.uSunDir,
-          uShade: { value: new THREE.Color('#D89AA0') },
-          uMid: { value: new THREE.Color('#F9BE8C') },
+          uShade: { value: new THREE.Color('#B87A9A') },
+          uMid: { value: new THREE.Color('#F4AC7E') },
           uLight: { value: new THREE.Color('#FFF6E4') },
           uSun: { value: new THREE.Color('#FFE0A0') },
           uHorizon: { value: new THREE.Color('#FFC890') },
@@ -46,8 +46,8 @@ export function CloudSea({ quality }: { quality: 'high' | 'medium' | 'low' }) {
             float bands = 5.0;
             float d = density * bands + (pvBayer4(vWorld.xz * 0.3) - 0.5) * 0.35;
             float lvl = floor(d) / bands;
-            vec3 col = mix(uShade, uMid, smoothstep(0.0, 0.5, lvl));
-            col = mix(col, uLight, smoothstep(0.4, 1.0, lvl));
+            vec3 col = mix(uShade, uMid, smoothstep(0.0, 0.45, lvl));
+            col = mix(col, uLight, smoothstep(0.35, 0.95, lvl));
             vec2 sunFlat = normalize(uSunDir.xz);
             float sunGlow = pow(max(0.0, dot(normalize(vWorld.xz), sunFlat)), 4.0);
             col = mix(col, uSun, sunGlow * density * 0.5);

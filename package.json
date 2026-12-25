@@ -14,7 +14,8 @@
     "assets:textures": "tsx tools/textures/generate.ts",
     "assets:sprites": "tsx tools/sprites/export.ts",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "perf": "tsx scripts/perf.ts"
   },
   "dependencies": {
     "@react-three/drei": "10.7.9",

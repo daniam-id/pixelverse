@@ -30,7 +30,8 @@ describe('camera orbit and zoom', () => {
   });
 
   it('offers three zoom levels and clamps wheel zoom', () => {
-    let s = createOrbitState();
+    const s0 = createOrbitState();
+    let s = s0;
     s = stepZoomLevel(s, -1);
     expect(s.targetDistance).toBe(14);
     s = stepZoomLevel(s, -1);
@@ -45,7 +46,7 @@ describe('camera orbit and zoom', () => {
   });
 
   it('damps toward targets and snaps under reduced motion', () => {
-    let s = orbitBy(createOrbitState(), 0.3, 0.1);
+    const s = orbitBy(createOrbitState(), 0.3, 0.1);
     const damped = dampOrbit(s, 1 / 60);
     expect(damped.yaw).toBeGreaterThan(s.yaw);
     expect(damped.yaw).toBeLessThan(damped.targetYaw);

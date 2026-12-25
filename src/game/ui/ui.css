@@ -9,8 +9,9 @@
   --pv-gold-deep: #c98f2c;
   --pv-teal: #1e5f6e;
   --pv-ember: #e2703a;
-  --pv-display: 'Cormorant Garamond', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --pv-display: 'Alegreya', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
   --pv-body: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --pv-wordmark: 'Pixelify Sans', 'Alegreya', Georgia, serif;
   position: fixed;
   inset: 0;
   z-index: 10;
@@ -56,11 +57,14 @@
   display: grid;
   place-items: center;
   background: radial-gradient(circle at 35% 30%, #ffd98a, #e2703a 70%);
-  color: #2b2118;
-  font-family: var(--pv-display);
-  font-weight: 700;
-  font-size: 20px;
   box-shadow: inset 0 0 0 1px rgba(255, 240, 200, 0.5);
+  overflow: hidden;
+}
+
+.pv-loc-mark img {
+  width: 26px;
+  height: 26px;
+  display: block;
 }
 
 .pv-loc-title {
@@ -87,8 +91,8 @@
 }
 
 .pv-icon-btn {
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   border-radius: 12px;
   border: 1px solid rgba(242, 193, 78, 0.35);
   background: linear-gradient(160deg, rgba(27, 31, 59, 0.85), rgba(42, 47, 85, 0.75));
@@ -212,7 +216,7 @@
 
 .pv-shots-label {
   font-size: 10px;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: rgba(246, 234, 208, 0.72);
   text-shadow: 0 1px 4px rgba(10, 12, 28, 0.6);
@@ -229,8 +233,9 @@
 }
 
 .pv-shot-btn {
-  padding: 6px 12px;
-  border-radius: 9px;
+  padding: 10px 14px;
+  min-height: 44px;
+  border-radius: 10px;
   border: 1px solid transparent;
   background: transparent;
   color: rgba(246, 234, 208, 0.82);
@@ -320,7 +325,8 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 16px;
+  min-height: 44px;
+  padding: 10px 18px;
   border-radius: 10px;
   border: 1px solid #c98f2c;
   background: linear-gradient(170deg, #f7d47a, #e9b44c);
@@ -387,10 +393,10 @@
 
 .pv-panel-close {
   position: absolute;
-  top: 16px;
-  right: 16px;
-  width: 34px;
-  height: 34px;
+  top: 14px;
+  right: 14px;
+  width: 44px;
+  height: 44px;
   border-radius: 10px;
   border: 1px solid rgba(201, 143, 44, 0.5);
   background: rgba(255, 255, 255, 0.4);
@@ -545,11 +551,18 @@
   padding: 24px;
 }
 
+.pv-loading-logo {
+  width: min(440px, 74vw);
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 6px 24px rgba(242, 193, 78, 0.28));
+}
+
 .pv-loading-wordmark {
-  font-family: var(--pv-display);
+  font-family: var(--pv-wordmark);
   font-size: clamp(44px, 8vw, 84px);
   font-weight: 700;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.08em;
   line-height: 1;
   color: #fdf3da;
   text-shadow: 0 2px 0 #c98f2c, 0 0 40px rgba(242, 193, 78, 0.35);

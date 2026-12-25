@@ -1,0 +1,82 @@
+{
+  "measuredAt": "2026-12-25T18:18:00.401Z",
+  "note": "Frame times measured in headless Chromium on the SwiftShader software rasterizer (no GPU). They are a low-end proxy, not representative of hardware-accelerated browsers.",
+  "tiers": {
+    "high": {
+      "viewport": "1920x1080",
+      "quality": "high",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "frameMs": {
+        "avg": 1426.6374998092651,
+        "p95": 4841.799999237061,
+        "max": 4841.799999237061,
+        "samples": 8
+      },
+      "fps": 0.7009489096800662,
+      "calls": 122,
+      "mainCalls": 63,
+      "triangles": 141475,
+      "points": 195,
+      "textures": 109,
+      "geometries": 67,
+      "loadMs": 4230
+    },
+    "medium": {
+      "viewport": "1920x1080",
+      "quality": "medium",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "frameMs": {
+        "avg": 1118.2444445292156,
+        "p95": 3938.099998474121,
+        "max": 3938.099998474121,
+        "samples": 9
+      },
+      "fps": 0.8942588580630089,
+      "calls": 122,
+      "mainCalls": 63,
+      "triangles": 135381,
+      "points": 110,
+      "textures": 109,
+      "geometries": 67,
+      "loadMs": 3287
+    },
+    "low": {
+      "viewport": "1920x1080",
+      "quality": "low",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "frameMs": {
+        "avg": 802.9700000762939,
+        "p95": 2592.2000007629395,
+        "max": 2592.2000007629395,
+        "samples": 10
+      },
+      "fps": 1.245376539478418,
+      "calls": 84,
+      "mainCalls": 63,
+      "triangles": 70267,
+      "points": 56,
+      "textures": 107,
+      "geometries": 67,
+      "loadMs": 2712
+    }
+  },
+  "mobile": {
+    "viewport": "390x844",
+    "quality": "low",
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "frameMs": {
+      "avg": 173.88571428571427,
+      "p95": 445,
+      "max": 665.7000007629395,
+      "samples": 35
+    },
+    "fps": 5.750903713440684,
+    "calls": 69,
+    "mainCalls": 63,
+    "triangles": 69273,
+    "points": 56,
+    "textures": 105,
+    "geometries": 52,
+    "loadMs": 1586
+  }
+}

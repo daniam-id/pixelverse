@@ -8,11 +8,12 @@ import { makeGlowTexture } from './proceduralTextures';
 const HAZE = new THREE.Color('#F4B582');
 
 function haze(hex: string, amount: number): THREE.Color {
-  return new THREE.Color(hex).lerp(HAZE, amount);
+  const q = Math.round(amount * 3) / 3;
+  return new THREE.Color(hex).lerp(HAZE, q);
 }
 
 class SilhouetteBuilder {
-  private parts = new Map<string, THREE.BufferGeometry[]>();
+  private geos: THREE.BufferGeometry[] = [];
 
   add(
     geo: THREE.BufferGeometry,
@@ -29,20 +30,25 @@ class SilhouetteBuilder {
     if (opts.ry) g.rotateY(opts.ry);
     if (opts.rz) g.rotateZ(opts.rz);
     g.translate(x, y, z);
-    const key = color.getHexString();
-    const list = this.parts.get(key) ?? [];
-    list.push(g);
-    this.parts.set(key, list);
+    const count = g.getAttribute('position').count;
+    const colors = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      colors[i * 3] = color.r;
+      colors[i * 3 + 1] = color.g;
+      colors[i * 3 + 2] = color.b;
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    g.deleteAttribute('uv');
+    this.geos.push(g);
   }
 
   build(): THREE.Group {
     const group = new THREE.Group();
     group.name = 'distant-isles';
-    for (const [hex, geos] of this.parts) {
-      const merged = geos.length === 1 ? geos[0] : mergeGeometries(geos, false);
-      if (!merged) continue;
-      if (geos.length > 1) for (const g of geos) g.dispose();
-      const mesh = new THREE.Mesh(merged, new THREE.MeshBasicMaterial({ color: new THREE.Color(`#${hex}`), fog: true }));
+    const merged = mergeGeometries(this.geos, false);
+    for (const g of this.geos) g.dispose();
+    if (merged) {
+      const mesh = new THREE.Mesh(merged, new THREE.MeshBasicMaterial({ vertexColors: true, fog: true }));
       mesh.frustumCulled = false;
       group.add(mesh);
     }
@@ -80,15 +86,15 @@ export function DistantIsles({ quality }: { quality: 'high' | 'medium' | 'low' }
 
     // --- Gate Islet (south-west): stone arch + glowing portal ---
     {
-      const gx = -30;
-      const gy = -4;
-      const gz = 56;
-      const h = 0.16;
+      const gx = -25;
+      const gy = -2.5;
+      const gz = 48;
+      const h = 0.12;
       const gr = 2.65;
       const cs = Math.cos(gr);
       const sn = Math.sin(gr);
       const at = (lx: number, lz: number): [number, number] => [gx + lx * cs + lz * sn, gz - lx * sn + lz * cs];
-      addIslandBase(b, gx, gy, gz, 6.4, 9, h);
+      addIslandBase(b, gx, gy, gz, 7.6, 10.5, h);
       b.add(archRingGeometry(2.4, 3.3, 1.4, 10, 1), haze('#8C7B5E', 0.08), gx, gy + 0.1, gz, { ry: gr });
       for (const side of [-1, 1]) {
         const [px, pz] = at(side * 3.0, 0);
@@ -113,9 +119,9 @@ export function DistantIsles({ quality }: { quality: 'high' | 'medium' | 'low' }
             float a = atan(p.y, p.x);
             float swirl = sin(a * 3.0 + r * 7.0 - uTime * 1.6) * 0.5 + 0.5;
             float core = smoothstep(1.0, 0.15, r);
-            vec3 col = mix(uA, uB, swirl * 0.7 + core * 0.3);
-            col *= 0.55 + core * 0.85;
-            gl_FragColor = vec4(col, core * 0.88);
+            vec3 col = mix(uA, uB, swirl * 0.8 + core * 0.2);
+            col *= 0.5 + core * 0.7;
+            gl_FragColor = vec4(col, core * 0.92);
           }
         `,
         transparent: true,

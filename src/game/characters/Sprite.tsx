@@ -33,7 +33,7 @@ export function Sprite({ library, character, runtime, scale = 1, shadow = true }
         uMap: { value: tex },
         uFrameOffset: { value: new THREE.Vector2(0, 0) },
         uFrameScale: { value: new THREE.Vector2(1 / columns, 1 / rows) },
-        uAnchor: { value: new THREE.Vector2((fw * 0.5 - idle.ax) * PX * scale, (fh * 0.5 - idle.ay) * PX * scale) },
+        uAnchor: { value: new THREE.Vector2((fw * 0.5 - idle.ax) * PX * scale, (idle.ay - fh * 0.5) * PX * scale) },
         uSize: { value: new THREE.Vector2(fw * PX * scale, fh * PX * scale) },
         uAmbient: { value: new THREE.Color('#9a8fc0') },
         uSun: { value: new THREE.Color('#ffd08a') },
@@ -110,7 +110,7 @@ export function Sprite({ library, character, runtime, scale = 1, shadow = true }
     const row = Math.floor(slot / columns);
     const u = material.uniforms;
     u.uFrameOffset.value.set(col / columns, 1 - (row + 1) / rows);
-    u.uAnchor.value.set((fw * 0.5 - frame.ax) * PX * scale, (fh * 0.5 - frame.ay) * PX * scale);
+    u.uAnchor.value.set((fw * 0.5 - frame.ax) * PX * scale, (frame.ay - fh * 0.5) * PX * scale);
     if (shadowRef.current) {
       shadowRef.current.visible = runtime.visible;
       shadowRef.current.position.set(runtime.x, runtime.y + 0.05, runtime.z);
