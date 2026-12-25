@@ -1,0 +1,71 @@
+import { useMemo } from 'react';
+import * as THREE from 'three';
+import { COLORS, GLSL_COMMON, sharedUniforms } from './shared';
+
+export function SkyDome() {
+  const material = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        uniforms: {
+          uTime: sharedUniforms.uTime,
+          uSunDir: sharedUniforms.uSunDir,
+          uZenith: { value: COLORS.midnightIndigo },
+          uMid: { value: COLORS.duskViolet },
+          uHorizon: { value: COLORS.horizonPeach },
+          uSunColor: { value: COLORS.sunGold },
+          uCloudColor: { value: COLORS.cloudCream },
+        },
+        vertexShader: /* glsl */ `
+          varying vec3 vDir;
+          void main() {
+            vDir = position;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: /* glsl */ `
+          uniform float uTime;
+          uniform vec3 uSunDir;
+          uniform vec3 uZenith;
+          uniform vec3 uMid;
+          uniform vec3 uHorizon;
+          uniform vec3 uSunColor;
+          uniform vec3 uCloudColor;
+          varying vec3 vDir;
+          ${GLSL_COMMON}
+          void main() {
+            vec3 dir = normalize(vDir);
+            float h = dir.y;
+            vec3 col = mix(uHorizon, uMid, smoothstep(0.02, 0.30, h));
+            col = mix(col, uZenith, smoothstep(0.22, 0.72, h));
+            vec3 sunFlat = normalize(vec3(uSunDir.x, 0.0, uSunDir.z));
+            float sunAz = pow(max(dot(normalize(vec3(dir.x, 0.0, dir.z)), sunFlat), 0.0), 3.0);
+            col = mix(col, uSunColor * 0.85, sunAz * (1.0 - smoothstep(0.0, 0.38, abs(h))) * 0.38);
+            col = mix(col, mix(uHorizon, uCloudColor, 0.35), smoothstep(0.0, -0.22, h));
+            float sd = max(dot(dir, normalize(uSunDir)), 0.0);
+            float halo = pow(sd, 18.0) * 0.42 + pow(sd, 5.0) * 0.2;
+            col += uSunColor * halo;
+            float disk = smoothstep(0.99935, 0.99975, sd);
+            col = mix(col, vec3(1.0, 0.93, 0.78) * 1.7, disk);
+            float az = atan(dir.z, dir.x);
+            vec2 cuv = vec2(az * 1.4 + uTime * 0.003, h * 5.0);
+            float c = pvFbm(cuv * vec2(1.0, 2.4) + 3.0);
+            float cirrus = smoothstep(0.55, 0.8, c) * smoothstep(0.06, 0.28, h) * (1.0 - smoothstep(0.5, 0.85, h));
+            col = mix(col, mix(uHorizon, uCloudColor, 0.55) * 1.1, cirrus * 0.5);
+            vec2 suv = dir.xz / (abs(dir.y) + 0.4) * 90.0;
+            float star = step(0.997, pvHash(floor(suv))) * smoothstep(0.42, 0.85, h);
+            col += vec3(0.8, 0.85, 1.0) * star * 0.6;
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `,
+        side: THREE.BackSide,
+        depthWrite: false,
+        fog: false,
+      }),
+    [],
+  );
+  return (
+    <mesh material={material} frustumCulled={false} renderOrder={-100}>
+      <sphereGeometry args={[600, 32, 24]} />
+    </mesh>
+  );
+}

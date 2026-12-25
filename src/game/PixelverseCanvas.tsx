@@ -1,37 +1,320 @@
 'use client';
 
-import { Canvas, useFrame } from '@react-three/fiber';
-import { OrbitControls } from '@react-three/drei';
-import { useRef } from 'react';
-import type { Mesh } from 'three';
+import { Canvas, useThree } from '@react-three/fiber';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import * as THREE from 'three';
+import { loadMaterialLibrary, type MaterialLibrary } from '@/game/world/materials';
+import { loadSpriteLibrary, type SpriteLibrary } from '@/game/characters/spriteData';
+import { World } from '@/game/scene/World';
+import { GameUI, LoadingScreen } from '@/game/ui/GameUI';
+import { useGameStore } from '@/game/state/store';
+import { detectQualityTier, tierDpr, type QualityTier } from '@/game/systems/quality';
+import { attachInput } from '@/game/systems/input';
+import { cameraRuntime } from '@/game/state/runtime';
+import { CAMERA_LIMITS, stepZoomLevel } from '@/game/systems/camera';
+import { HERO_SHOTS } from '@/game/world/village/layout';
+import type { AudioLike } from '@/game/systems/GameSystems';
 
-function ProofCube() {
-  const ref = useRef<Mesh>(null);
-  useFrame((_, dt) => {
-    if (ref.current) ref.current.rotation.y += dt * 0.4;
-  });
-  return (
-    <mesh ref={ref} position={[0, 0.5, 0]} castShadow receiveShadow>
-      <boxGeometry args={[1, 1, 1]} />
-      <meshStandardMaterial color="#F2A65A" roughness={0.6} metalness={0.05} />
-    </mesh>
-  );
+function createAudioEngine(): AudioLike | null {
+  return null;
+}
+
+interface BootParams {
+  shot: string | null;
+  quality: QualityTier | null;
+  hud: boolean;
+  frozenTime: number | null;
+  reduced: boolean;
+  muted: boolean;
+}
+
+function readBootParams(): BootParams {
+  if (typeof window === 'undefined') {
+    return { shot: null, quality: null, hud: true, frozenTime: null, reduced: false, muted: false };
+  }
+  const q = new URLSearchParams(window.location.search);
+  const shotRaw = q.get('shot');
+  const shot = HERO_SHOTS.some((s) => s.id === shotRaw) ? shotRaw : null;
+  const qualityRaw = q.get('quality');
+  const quality = qualityRaw === 'high' || qualityRaw === 'medium' || qualityRaw === 'low' ? qualityRaw : null;
+  const tRaw = q.get('t');
+  const t = tRaw !== null && tRaw !== '' && Number.isFinite(Number(tRaw)) ? Number(tRaw) : null;
+  return {
+    shot,
+    quality,
+    hud: q.get('hud') !== '0',
+    frozenTime: t,
+    reduced: q.get('reduced') === '1',
+    muted: q.get('mute') === '1',
+  };
+}
+
+function probeRendererName(): string {
+  try {
+    const c = document.createElement('canvas');
+    const gl = (c.getContext('webgl2') || c.getContext('webgl')) as WebGLRenderingContext | null;
+    if (!gl) return '';
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    const name = ext ? (gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) as string) : (gl.getParameter(gl.RENDERER) as string);
+    const lose = gl.getExtension('WEBGL_lose_context');
+    lose?.loseContext();
+    return name ?? '';
+  } catch {
+    return '';
+  }
+}
+
+function InputBridge({
+  onInteract,
+  onToggleHelp,
+  onToggleAtlas,
+  onEscape,
+  onZoomStep,
+}: {
+  onInteract: () => void;
+  onToggleHelp: () => void;
+  onToggleAtlas: () => void;
+  onEscape: () => void;
+  onZoomStep: (dir: 1 | -1) => void;
+}) {
+  const { gl, camera } = useThree();
+  useEffect(() => {
+    return attachInput(gl.domElement, camera, { onInteract, onToggleHelp, onToggleAtlas, onEscape, onZoomStep });
+  }, [gl, camera, onInteract, onToggleHelp, onToggleAtlas, onEscape, onZoomStep]);
+  return null;
 }
 
 export default function PixelverseCanvas() {
+  const [assets, setAssets] = useState<{ library: MaterialLibrary; sprites: SpriteLibrary } | null>(null);
+  const [bootError, setBootError] = useState<string | null>(null);
+  const [frozenTime, setFrozenTime] = useState<number | null>(null);
+  const [audio, setAudio] = useState<AudioLike | null>(null);
+  const bootRef = useRef<BootParams>(readBootParams());
+  const bootAt = useRef<number>(typeof performance !== 'undefined' ? performance.now() : 0);
+  const audioRef = useRef<AudioLike | null>(null);
+
+  const quality = useGameStore((s) => s.quality);
+  const reducedMotion = useGameStore((s) => s.reducedMotion);
+  const muted = useGameStore((s) => s.muted);
+  const volume = useGameStore((s) => s.volume);
+  const audioUnlocked = useGameStore((s) => s.audioUnlocked);
+  const heroShot = useGameStore((s) => s.heroShot);
+  const phase = useGameStore((s) => s.phase);
+
+  useEffect(() => {
+    const boot = bootRef.current;
+    const store = useGameStore.getState();
+    const rendererName = probeRendererName();
+    const tier = detectQualityTier({
+      rendererName,
+      isMobile: typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches,
+      viewportWidth: typeof window !== 'undefined' ? window.innerWidth : 1920,
+      deviceMemory: (navigator as unknown as { deviceMemory?: number }).deviceMemory,
+      override: boot.quality,
+    });
+    store.setQuality(tier, boot.quality !== null);
+    store.setReducedMotion(boot.reduced || (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches));
+    store.setMuted(boot.muted);
+    store.setHudVisible(boot.hud);
+    store.setHeroShot(boot.shot);
+    setFrozenTime(boot.frozenTime);
+    if (boot.shot) {
+      cameraRuntime.mode = 'hero';
+      cameraRuntime.heroId = boot.shot;
+    }
+
+    let cancelled = false;
+    (async () => {
+      try {
+        const [library, sprites] = await Promise.all([loadMaterialLibrary(), loadSpriteLibrary()]);
+        if (cancelled) return;
+        setAssets({ library, sprites });
+      } catch (err) {
+        if (!cancelled) setBootError(String(err));
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    const engine = createAudioEngine();
+    if (engine) {
+      audioRef.current = engine;
+      setAudio(engine);
+    }
+    return () => {
+      audioRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    audioRef.current?.setMuted(muted);
+  }, [muted, audio]);
+
+  useEffect(() => {
+    audioRef.current?.setVolume(volume);
+  }, [volume, audio]);
+
+  const unlockAudio = useCallback(() => {
+    const engine = audioRef.current;
+    if (!engine) return;
+    const store = useGameStore.getState();
+    if (store.audioUnlocked) return;
+    void engine.unlock().then(() => {
+      store.setAudioUnlocked(true);
+      engine.playMusic('origin-village');
+      engine.setAmbient?.('village');
+    });
+  }, []);
+
+  useEffect(() => {
+    const onGesture = () => unlockAudio();
+    window.addEventListener('pointerdown', onGesture, { passive: true });
+    window.addEventListener('keydown', onGesture);
+    return () => {
+      window.removeEventListener('pointerdown', onGesture);
+      window.removeEventListener('keydown', onGesture);
+    };
+  }, [unlockAudio]);
+
+  const onInteract = useCallback(() => {
+    const store = useGameStore.getState();
+    if (store.dialogue) {
+      store.closeDialogue();
+      audioRef.current?.playSfx('ui-click');
+      return;
+    }
+    if (store.helpOpen) store.setHelpOpen(false);
+    if (store.atlasOpen) store.setAtlasOpen(false);
+  }, []);
+
+  const onToggleHelp = useCallback(() => {
+    const store = useGameStore.getState();
+    store.setAtlasOpen(false);
+    store.setHelpOpen(!store.helpOpen);
+    audioRef.current?.playSfx('ui-open');
+  }, []);
+
+  const onToggleAtlas = useCallback(() => {
+    const store = useGameStore.getState();
+    store.setHelpOpen(false);
+    store.setAtlasOpen(!store.atlasOpen);
+    audioRef.current?.playSfx('ui-open');
+  }, []);
+
+  const onEscape = useCallback(() => {
+    const store = useGameStore.getState();
+    if (store.dialogue) store.closeDialogue();
+    if (store.helpOpen) store.setHelpOpen(false);
+    if (store.atlasOpen) store.setAtlasOpen(false);
+  }, []);
+
+  const onZoomStep = useCallback((dir: 1 | -1) => {
+    cameraRuntime.targetDistance = stepZoomLevel(cameraRuntime, dir).targetDistance;
+  }, []);
+
+  const onSelectShot = useCallback((id: string | null) => {
+    const store = useGameStore.getState();
+    store.setHeroShot(id);
+    if (id) {
+      cameraRuntime.mode = 'hero';
+      cameraRuntime.heroId = id;
+    } else {
+      cameraRuntime.mode = 'follow';
+      cameraRuntime.heroId = null;
+    }
+    audioRef.current?.playSfx('ui-click');
+  }, []);
+
+  const onReady = useCallback(() => {
+    const store = useGameStore.getState();
+    const api = (window as unknown as { __pixelverse?: { ready: boolean } }).__pixelverse;
+    if (api) api.ready = true;
+    store.setLoadMs(Math.round(performance.now() - bootAt.current));
+    store.setPhase('ready');
+  }, []);
+
+  const onQualityChange = useCallback((q: QualityTier) => {
+    useGameStore.getState().setQuality(q, true);
+  }, []);
+
+  const onVolumeChange = useCallback((v: number) => {
+    useGameStore.getState().setVolume(v);
+  }, []);
+
+  const onReducedMotionChange = useCallback((v: boolean) => {
+    useGameStore.getState().setReducedMotion(v);
+  }, []);
+
+  const onToggleMute = useCallback(() => {
+    const store = useGameStore.getState();
+    store.setMuted(!store.muted);
+  }, []);
+
+  const dpr = useMemo(() => tierDpr(quality, typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1), [quality]);
+
   return (
     <main className="pv-root" data-testid="pixelverse-root">
-      <Canvas shadows camera={{ position: [3.2, 2.4, 3.6], fov: 35 }} dpr={[1, 2]}>
-        <color attach="background" args={['#1B1F3B']} />
-        <hemisphereLight args={['#F6E7C8', '#3E7C4F', 0.9]} />
-        <directionalLight position={[4, 6, 3]} intensity={2.2} color="#FFC857" castShadow />
-        <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-          <planeGeometry args={[12, 12]} />
-          <meshStandardMaterial color="#3E7C4F" roughness={0.95} />
-        </mesh>
-        <ProofCube />
-        <OrbitControls enablePan={false} />
-      </Canvas>
+      {assets && (
+        <Canvas
+          shadows
+          dpr={dpr}
+          camera={{ fov: CAMERA_LIMITS.fov, near: 0.3, far: 900, position: [13, 12, 16] }}
+          gl={{ antialias: quality !== 'low', powerPreference: 'high-performance', alpha: false, stencil: false, depth: true }}
+          onCreated={({ gl }) => {
+            gl.toneMapping = THREE.NoToneMapping;
+            gl.outputColorSpace = THREE.SRGBColorSpace;
+            gl.info.autoReset = false;
+          }}
+        >
+          <World
+            library={assets.library}
+            sprites={assets.sprites}
+            audio={audio}
+            quality={quality}
+            reducedMotion={reducedMotion}
+            frozenTime={frozenTime}
+            heroShot={heroShot}
+            onReady={onReady}
+          />
+          <InputBridge
+            onInteract={onInteract}
+            onToggleHelp={onToggleHelp}
+            onToggleAtlas={onToggleAtlas}
+            onEscape={onEscape}
+            onZoomStep={onZoomStep}
+          />
+        </Canvas>
+      )}
+      {!assets && !bootError && <LoadingScreen visible note="Painting Origin Village at golden hour…" />}
+      {bootError && (
+        <div className="pv-loading-screen" role="alert">
+          <div className="pv-loading-inner">
+            <div className="pv-loading-wordmark">PIXELVERSE</div>
+            <div className="pv-loading-note">The scene could not start: {bootError}</div>
+          </div>
+        </div>
+      )}
+      {assets && phase === 'loading' && <LoadingScreen visible note="Lighting the lanterns…" />}
+      {assets && (
+        <GameUI
+          muted={muted}
+          volume={volume}
+          reducedMotion={reducedMotion}
+          quality={quality}
+          audioUnlocked={audioUnlocked}
+          onToggleMute={onToggleMute}
+          onUnlockAudio={unlockAudio}
+          onSelectShot={onSelectShot}
+          onCloseOverlay={onEscape}
+          onQualityChange={onQualityChange}
+          onVolumeChange={onVolumeChange}
+          onReducedMotionChange={onReducedMotionChange}
+          onInteract={onInteract}
+        />
+      )}
     </main>
   );
 }
