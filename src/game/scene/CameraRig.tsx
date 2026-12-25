@@ -58,7 +58,7 @@ export function CameraRig({ heroShots, colliders, reducedMotion }: CameraRigProp
       const py = ty + oy * t;
       const pz = tz + oz * t;
       if (isBlocked(px, pz, 0.3, colliders) || py < terrainHeight(px, pz) + 0.5) {
-        eff = Math.max(8, cameraRuntime.distance * (t - 0.12));
+        eff = Math.max(CAMERA_LIMITS.minDistance, cameraRuntime.distance * (t - 0.12));
         break;
       }
     }

@@ -429,13 +429,14 @@ export function createWindmill(opts: KitOptions): WindmillPiece {
     sb.box('timber', 0.12, armLen * 0.72, 0.1, fx - Math.cos(a + Math.PI / 2) * 0.62, fy - Math.sin(a + Math.PI / 2) * 0.62, 0.16, { rz: a });
     for (let k = 0; k < 5; k++) {
       const d = armLen * (0.28 + k * 0.16);
-      sb.box('timber', 1.3, 0.1, 0.1, Math.cos(a) * d, Math.sin(a) * d, 0.17, { rz: a });
+      sb.box('timber', 1.16, 0.13, 0.1, Math.cos(a) * d, Math.sin(a) * d, 0.19, { rz: a });
     }
-    // sail cloth
+    // sail cloth: cream panel with a red outer trim and a red edge stripe
     const sx = Math.cos(a) * (armLen * 0.63);
     const sy = Math.sin(a) * (armLen * 0.63);
-    sb.box('fabric_cream', 1.05, armLen * 0.64, 0.05, sx, sy, 0.1, { rz: a });
-    sb.box('fabric_red', 1.05, 0.28, 0.06, Math.cos(a) * (armLen * 0.95), Math.sin(a) * (armLen * 0.95), 0.1, { rz: a });
+    sb.box('fabric_cream', 0.92, armLen * 0.64, 0.05, sx, sy, 0.09, { rz: a });
+    sb.box('fabric_red', 0.92, 0.3, 0.06, Math.cos(a) * (armLen * 0.95), Math.sin(a) * (armLen * 0.95), 0.1, { rz: a });
+    sb.box('fabric_red', 0.18, armLen * 0.64, 0.06, sx + Math.cos(a + Math.PI / 2) * 0.37, sy + Math.sin(a + Math.PI / 2) * 0.37, 0.11, { rz: a });
   }
   const sails = sb.build('windmill-sails');
   sails.position.set(0, 7.7, 2.62);

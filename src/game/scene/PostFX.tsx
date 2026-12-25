@@ -1,9 +1,9 @@
-import { useMemo, useRef } from 'react';
+import { useMemo } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Bloom, EffectComposer } from '@react-three/postprocessing';
 import * as THREE from 'three';
 import { PixelverseGradeEffect } from './PixelverseGradeEffect';
-import { sharedUniforms, SUN_DIRECTION } from './shared';
+import { sharedUniforms } from './shared';
 
 export interface PostFXProps {
   quality: 'high' | 'medium' | 'low';
@@ -12,13 +12,9 @@ export interface PostFXProps {
 
 export function PostFX({ quality, reducedMotion }: PostFXProps) {
   const effect = useMemo(() => new PixelverseGradeEffect(), []);
-  const { camera, size } = useThree();
-  const sunWorld = useMemo(() => new THREE.Vector3(), []);
-  const projected = useMemo(() => new THREE.Vector3(), []);
-  const frameRef = useRef(0);
+  const { size } = useThree();
 
   useFrame(() => {
-    frameRef.current++;
     const u = effect.uniforms;
     u.get('uResolution')!.value.set(size.width, size.height);
     u.get('uTime')!.value = sharedUniforms.uTime.value;
@@ -26,15 +22,9 @@ export function PostFX({ quality, reducedMotion }: PostFXProps) {
     const high = quality === 'high';
     const medium = quality === 'medium';
     u.get('uTilt')!.value = high ? 0.85 : medium ? 0.5 : 0.0;
-    u.get('uGodRays')!.value = high ? 0.45 : medium ? 0.25 : 0.0;
     u.get('uGrain')!.value = high ? 0.007 : 0.005;
     u.get('uVignette')!.value = high ? 0.24 : 0.2;
-    u.get('uExposure')!.value = 1.14;
-    sunWorld.copy(camera.position).addScaledVector(SUN_DIRECTION, 500);
-    projected.copy(sunWorld).project(camera);
-    const visible = projected.z < 1 && Math.abs(projected.x) < 1.35 && Math.abs(projected.y) < 1.35;
-    u.get('uSunScreen')!.value.set(projected.x * 0.5 + 0.5, projected.y * 0.5 + 0.5);
-    u.get('uSunVisible')!.value = visible ? 1 : 0;
+    u.get('uExposure')!.value = 1.08;
   });
 
   return (

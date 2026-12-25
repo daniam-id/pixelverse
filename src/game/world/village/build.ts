@@ -18,6 +18,7 @@ import {
   TREES,
   groundY,
   walkHeight,
+  type Facing,
   type HeroShot,
   type InteractableDef,
   type NpcDef,
@@ -26,9 +27,9 @@ import {
 import { HERO_SHOTS, PLAYER_START } from './layout';
 
 const CANOPY_MAP: Record<string, string> = {
-  '#1F4D3A': '#2C6647',
-  '#3E7C4F': '#5A9A55',
-  '#8FBF5A': '#A6D06A',
+  '#1F4D3A': '#3A7A54',
+  '#3E7C4F': '#6AA65E',
+  '#8FBF5A': '#B4D47C',
 };
 
 const AUTUMN_MAP: Record<string, string> = {
@@ -55,7 +56,7 @@ export interface BuiltVillage {
   interactables: (InteractableDef & { y: number })[];
   npcs: (NpcDef & { y: number })[];
   heroShots: HeroShot[];
-  playerStart: { x: number; y: number; z: number };
+  playerStart: { x: number; y: number; z: number; facing: Facing };
   bounds: THREE.Box3;
 }
 
@@ -337,7 +338,7 @@ export function buildVillage(library: MaterialLibrary): BuiltVillage {
     interactables,
     npcs,
     heroShots: HERO_SHOTS,
-    playerStart: { x: PLAYER_START.x, y: walkHeight(PLAYER_START.x, PLAYER_START.z), z: PLAYER_START.z },
+    playerStart: { x: PLAYER_START.x, y: walkHeight(PLAYER_START.x, PLAYER_START.z), z: PLAYER_START.z, facing: PLAYER_START.facing },
     bounds,
   };
 }

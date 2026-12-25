@@ -23,14 +23,14 @@ export interface PlayerRuntime extends SpriteRuntime {
 }
 
 export const playerRuntime: PlayerRuntime = {
-  x: 13.5,
+  x: 1.4,
   y: 0,
-  z: 13.8,
+  z: 0.6,
   vx: 0,
   vz: 0,
   speed: 0,
-  facing: -2.45,
-  anim: 'idle_up',
+  facing: 0,
+  anim: 'idle_down',
   animTime: 0,
   moving: false,
   interacting: false,

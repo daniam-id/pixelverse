@@ -95,18 +95,34 @@ export function DistantIsles({ quality }: { quality: 'high' | 'medium' | 'low' }
       const sn = Math.sin(gr);
       const at = (lx: number, lz: number): [number, number] => [gx + lx * cs + lz * sn, gz - lx * sn + lz * cs];
       addIslandBase(b, gx, gy, gz, 7.6, 10.5, h);
-      b.add(archRingGeometry(2.4, 3.3, 1.4, 10, 1), haze('#8C7B5E', 0.08), gx, gy + 0.1, gz, { ry: gr });
+      // rock strata under the island
+      b.add(new THREE.ConeGeometry(6.2, 7.5, 9, 2), haze('#4A3A6E', h), gx, gy - 8.2, gz, { rx: Math.PI, ry: gr });
+      b.add(new THREE.CylinderGeometry(7.9, 7.6, 0.7, 10), haze('#6E5E4E', h), gx, gy - 1.4, gz, { ry: gr });
+      b.add(new THREE.CylinderGeometry(7.2, 7.4, 0.5, 10), haze('#3E7C4F', h), gx, gy + 0.2, gz, { ry: gr });
+      // stone dais + arch
+      b.add(new THREE.CylinderGeometry(4.2, 4.6, 0.5, 12), haze('#8C7B5E', 0.06), gx, gy + 0.55, gz, { ry: gr });
+      b.add(archRingGeometry(2.4, 3.3, 1.4, 10, 1), haze('#8C7B5E', 0.06), gx, gy + 0.8, gz, { ry: gr });
       for (const side of [-1, 1]) {
         const [px, pz] = at(side * 3.0, 0);
-        b.add(new THREE.BoxGeometry(1.1, 2.6, 1.5), haze('#C9B48A', h), px, gy + 1.3, pz, { ry: gr });
-        b.add(new THREE.BoxGeometry(1.4, 0.4, 1.8), haze('#8C7B5E', h), px, gy + 2.8, pz, { ry: gr });
+        b.add(new THREE.BoxGeometry(1.1, 2.6, 1.5), haze('#C9B48A', 0.06), px, gy + 2.1, pz, { ry: gr });
+        b.add(new THREE.BoxGeometry(1.4, 0.4, 1.8), haze('#8C7B5E', 0.06), px, gy + 3.6, pz, { ry: gr });
+        b.add(new THREE.BoxGeometry(0.5, 0.5, 0.5), haze('#F2C14E', 0.1), px, gy + 4.05, pz, { ry: gr });
       }
-      const [t1x, t1z] = at(-4.2, 1.2);
-      const [t2x, t2z] = at(4.4, -1.4);
-      addTree(b, t1x, gy, t1z, 1.0, h);
-      addTree(b, t2x, gy, t2z, 0.8, h);
+      const [t1x, t1z] = at(-4.6, 1.4);
+      const [t2x, t2z] = at(4.8, -1.6);
+      const [t3x, t3z] = at(-3.4, -3.2);
+      const [t4x, t4z] = at(3.6, 3.4);
+      addTree(b, t1x, gy + 0.4, t1z, 1.15, h);
+      addTree(b, t2x, gy + 0.4, t2z, 0.95, h);
+      addTree(b, t3x, gy + 0.4, t3z, 0.85, h);
+      addTree(b, t4x, gy + 0.4, t4z, 0.8, h);
       const [wfx, wfz] = at(1.2, 5.6);
       addWaterfall(b, wfx, gy - 0.6, wfz, 1.6, 9, h);
+      // stepping stones toward the arch
+      for (let i = 0; i < 4; i++) {
+        const [sx, sz] = at((i - 1.5) * 0.9, 4.6 - i * 0.9);
+        b.add(new THREE.CylinderGeometry(0.42, 0.46, 0.12, 7), haze('#C9B48A', 0.1), sx, gy + 0.42, sz);
+      }
       const portalMat = new THREE.ShaderMaterial({
         uniforms: { uTime: sharedUniforms.uTime, uA: { value: COLORS.portalViolet }, uB: { value: COLORS.runeCyan } },
         vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
@@ -132,7 +148,7 @@ export function DistantIsles({ quality }: { quality: 'high' | 'medium' | 'low' }
       });
       const portal = new THREE.Mesh(new THREE.CircleGeometry(2.35, 24), portalMat);
       const [px, pz] = at(0, 0.25);
-      portal.position.set(px, gy + 2.35, pz);
+      portal.position.set(px, gy + 3.05, pz);
       portal.rotation.y = gr;
       glows.push(portal);
     }
@@ -182,33 +198,18 @@ export function DistantIsles({ quality }: { quality: 'high' | 'medium' | 'low' }
     ];
     for (let i = 0; i < isles.length; i++) {
       const [x, y, z, r, s] = isles[i];
-      const h = 0.56;
+      const h = 0.68;
       addIslandBase(b, x, y, z, r, r * 1.5, h, i * 1.3);
-      if (i % 3 === 0) addTower(b, x, y, z, r * 1.6, r * 0.22, h);
-      else if (i % 3 === 1) {
+      if (i % 3 === 0) {
+        addTree(b, x - r * 0.2, y, z, s * 1.8, h);
+        addTree(b, x + r * 0.3, y, z + r * 0.15, s * 1.3, h);
+      } else if (i % 3 === 1) {
         addTree(b, x - r * 0.3, y, z, s * 1.6, h);
         addTree(b, x + r * 0.35, y, z + r * 0.2, s * 1.2, h);
       } else {
         addTree(b, x, y, z, s * 2.2, h);
         addWaterfall(b, x + r * 0.2, y - 0.5, z + r * 0.8, r * 0.25, r * 1.4, h);
       }
-    }
-
-    // --- Journey Tower on the north peak ---
-    {
-      const h = 0.52;
-      const tx = 12;
-      const ty = 4;
-      const tz = -112;
-      b.add(new THREE.ConeGeometry(11, 16, 8), haze('#8C7B5E', h), tx, ty + 6, tz);
-      b.add(new THREE.CylinderGeometry(2.0, 3.0, 20, 10), haze('#C9B48A', h), tx, ty + 22, tz);
-      b.add(new THREE.CylinderGeometry(3.3, 3.3, 0.7, 10), haze('#8C7B5E', h), tx, ty + 31.6, tz);
-      b.add(new THREE.ConeGeometry(3.0, 5.2, 10), haze('#2E6F6E', h), tx, ty + 34.6, tz);
-      b.add(new THREE.SphereGeometry(1.1, 10, 8), haze('#FFD98A', 0.15), tx, ty + 37.8, tz);
-      const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: '#FFD98A', transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
-      glow.position.set(tx, ty + 37.8, tz);
-      glow.scale.set(22, 22, 1);
-      glows.push(glow);
     }
 
     // --- Skill Sanctuary silhouette on the east hill ---
@@ -228,22 +229,6 @@ export function DistantIsles({ quality }: { quality: 'high' | 'medium' | 'low' }
       orbGlow.position.set(sx, sy + 3.6, sz);
       orbGlow.scale.set(12, 12, 1);
       glows.push(orbGlow);
-    }
-
-    // --- Project Kingdom silhouette on the north plateau ---
-    {
-      const h = 0.5;
-      const kx = -6;
-      const ky = 8;
-      const kz = -96;
-      b.add(new THREE.BoxGeometry(18, 5, 2.2), haze('#8C7B5E', h), kx, ky + 2.5, kz);
-      for (const side of [-1, 1]) {
-        b.add(new THREE.BoxGeometry(4.2, 10, 4.2), haze('#C9B48A', h), kx + side * 7.5, ky + 5, kz);
-        b.add(new THREE.ConeGeometry(3.4, 3.4, 4), haze('#2E6F6E', h), kx + side * 7.5, ky + 11.7, kz, { ry: Math.PI / 4 });
-        b.add(new THREE.PlaneGeometry(1.4, 4.2), haze('#A63A32', h), kx + side * 4.2, ky + 5.6, kz + 1.3);
-      }
-      b.add(new THREE.BoxGeometry(5.2, 6.4, 2.4), haze('#4A4038', h), kx, ky + 3.2, kz);
-      b.add(new THREE.BoxGeometry(3.0, 4.2, 0.4), haze('#FF8A3D', 0.2), kx, ky + 2.4, kz + 1.25);
     }
 
     const g = b.build();

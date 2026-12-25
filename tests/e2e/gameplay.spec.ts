@@ -10,7 +10,7 @@ test.describe('gameplay — desktop', () => {
     const errors = await boot(page, 'quality=low');
     await expect(page.getByTestId('pixelverse-ui')).toBeVisible();
     await expect(page.getByText('Origin Village', { exact: true })).toBeVisible();
-    await expect(page.getByText('Benchmark Scene · Milestone 1')).toBeVisible();
+    await expect(page.getByText('A Village Above the Clouds')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Open help and settings' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Open Atlas (Milestone 2 placeholder)' })).toBeVisible();
 
@@ -50,7 +50,7 @@ test.describe('gameplay — desktop', () => {
   test('click-to-move walks the traveler toward the clicked ground point', async ({ page }) => {
     const errors = await boot(page, 'quality=low');
     const start = await stats(page);
-    await page.mouse.click(600, 420);
+    await page.mouse.click(640, 600);
     await page.waitForFunction(
       ([x0, z0]) => {
         const p = window.__pixelverse!.stats().player;
@@ -190,6 +190,8 @@ test.describe('gameplay — mobile 390×844', () => {
     await waitForPrompt(page, 'bell');
     await page.locator('.pv-mobile-interact').tap();
     await page.waitForFunction(() => window.__pixelverse!.getState().bellRung === true, null, { timeout: 20_000 });
+    await teleport(page, 1.4, 0.6);
+    await page.waitForTimeout(900);
 
     fs.mkdirSync(path.resolve('renders/m1'), { recursive: true });
     await page.screenshot({ path: path.resolve('renders/m1/mobile-gameplay.png') });

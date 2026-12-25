@@ -185,7 +185,7 @@ export const NPCS: NpcDef[] = [
   { id: 'child', character: 'child', name: 'Village Child', x: -4.0, z: 3.4, facing: 'right', placeholder: true },
 ];
 
-export const PLAYER_START = { x: 13.5, z: 13.8, facing: 'up' as Facing };
+export const PLAYER_START = { x: 1.4, z: 0.6, facing: 'down' as Facing };
 
 export const HERO_SHOTS: HeroShot[] = [
   {

@@ -14,10 +14,10 @@ export function Water({ quality }: { quality: 'high' | 'medium' | 'low' }) {
         uniforms: {
           uTime: sharedUniforms.uTime,
           uSunDir: sharedUniforms.uSunDir,
-          uDeep: { value: new THREE.Color('#134A55') },
-          uAqua: { value: new THREE.Color('#3E8E9A') },
-          uFoam: { value: new THREE.Color('#D9F2F0') },
-          uSun: { value: new THREE.Color('#FFE0A0') },
+          uDeep: { value: new THREE.Color('#0F3F4C') },
+          uAqua: { value: new THREE.Color('#256B78') },
+          uFoam: { value: new THREE.Color('#E8F4EE') },
+          uSun: { value: new THREE.Color('#FFD9A0') },
           uFog: { value: new THREE.Color('#F4B582') },
         },
         vertexShader: /* glsl */ `
@@ -47,13 +47,14 @@ export function Water({ quality }: { quality: 'high' | 'medium' | 'low' }) {
             float n1 = pvFbm(flow * 2.0);
             float n2 = pvNoise(flow * 5.0 + vec2(0.0, -uTime * 0.9));
             float ripple = smoothstep(0.45, 0.72, n1 * 0.7 + n2 * 0.35);
-            vec3 col = mix(uDeep, uAqua, smoothstep(0.15, 0.85, n1 * 0.6 + (1.0 - edge) * 0.45));
-            col = mix(col, uFoam, ripple * 0.42);
-            float foamEdge = smoothstep(0.72, 0.98, edge + n2 * 0.16);
-            col = mix(col, uFoam, foamEdge * 0.85);
-            // sun sparkle
-            float sparkle = step(0.93, pvNoise(flow * 9.0 + vec2(uTime * 0.4, 0.0))) * (1.0 - edge);
-            col += uSun * sparkle * 0.45;
+            vec3 col = mix(uDeep, uAqua, smoothstep(0.15, 0.85, n1 * 0.55 + (1.0 - edge) * 0.4));
+            float skyRefl = smoothstep(0.4, 0.9, n1 * 0.6 + n2 * 0.4);
+            col = mix(col, uSun, skyRefl * 0.28);
+            col = mix(col, uFoam, ripple * 0.22);
+            float foamEdge = smoothstep(0.82, 0.99, edge + n2 * 0.12);
+            col = mix(col, uFoam, foamEdge * 0.5);
+            float sparkle = step(0.95, pvNoise(flow * 9.0 + vec2(uTime * 0.4, 0.0))) * (1.0 - edge);
+            col += uSun * sparkle * 0.32;
             float dist = distance(vWorld, cameraPosition);
             float fogF = 1.0 - exp(-pow(dist * 0.0042, 2.0));
             col = mix(col, uFog, fogF * 0.85);

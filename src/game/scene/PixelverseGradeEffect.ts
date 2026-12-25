@@ -10,9 +10,6 @@ uniform float uFocusY;
 uniform float uVignette;
 uniform float uGrain;
 uniform float uSat;
-uniform float uGodRays;
-uniform vec2 uSunScreen;
-uniform float uSunVisible;
 uniform float uReduced;
 
 float pvGradeHash(vec2 p) {
@@ -59,32 +56,12 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor)
     col = pvSample(uv);
   }
 
-  if (uSunVisible > 0.01 && uGodRays > 0.01) {
-    vec2 dir = uSunScreen - uv;
-    float dist = length(dir);
-    vec3 rays = vec3(0.0);
-    float wsum = 0.0;
-    for (int i = 1; i <= 8; i++) {
-      float t = float(i) / 8.0;
-      vec2 suv = uv + dir * t * 0.85;
-      vec3 s = texture2D(inputBuffer, suv).rgb;
-      float lum = dot(s, vec3(0.299, 0.587, 0.114));
-      float bright = max(0.0, lum - 0.8);
-      float w = 1.0 - t * 0.7;
-      rays += s * bright * w;
-      wsum += w;
-    }
-    rays /= max(wsum, 0.001);
-    float falloff = smoothstep(1.15, 0.08, dist);
-    col += rays * uGodRays * uSunVisible * falloff * 1.5;
-  }
-
   col *= uExposure;
   col = pvAces(col);
   col = pow(col, vec3(1.0 / 2.2));
 
   float luma = dot(col, vec3(0.299, 0.587, 0.114));
-  col *= mix(vec3(0.965, 0.985, 1.045), vec3(1.045, 1.012, 0.955), smoothstep(0.12, 0.85, luma));
+  col *= mix(vec3(0.94, 0.97, 1.075), vec3(1.045, 1.012, 0.955), smoothstep(0.12, 0.85, luma));
   col = mix(col, col * col * (3.0 - 2.0 * col), 0.18);
   luma = dot(col, vec3(0.299, 0.587, 0.114));
   col = mix(vec3(luma), col, uSat);
@@ -109,15 +86,12 @@ export class PixelverseGradeEffect extends Effect {
       uniforms: new Map<string, Uniform>([
         ['uResolution', new Uniform(new Vector2(1920, 1080))],
         ['uTime', new Uniform(0)],
-        ['uExposure', new Uniform(1.14)],
+        ['uExposure', new Uniform(1.08)],
         ['uTilt', new Uniform(1.0)],
         ['uFocusY', new Uniform(0.52)],
         ['uVignette', new Uniform(0.24)],
         ['uGrain', new Uniform(0.007)],
-        ['uSat', new Uniform(1.08)],
-        ['uGodRays', new Uniform(0.45)],
-        ['uSunScreen', new Uniform(new Vector2(0.5, 0.5))],
-        ['uSunVisible', new Uniform(0.0)],
+        ['uSat', new Uniform(1.02)],
         ['uReduced', new Uniform(0.0)],
       ]),
     });

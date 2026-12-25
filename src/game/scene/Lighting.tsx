@@ -43,12 +43,12 @@ export function Lighting({ quality, lights, focus = [0, 0, 0] }: LightingProps) 
 
   return (
     <group>
-      <hemisphereLight args={['#FFE2B8', '#6B5A8E', 1.25]} />
-      <ambientLight color="#8A7AB0" intensity={0.42} />
+      <hemisphereLight args={['#FFD9B8', '#5E4E96', 1.15]} />
+      <ambientLight color="#7A6AB8" intensity={0.5} />
       <directionalLight
         ref={sunRef}
-        color="#FFD9A6"
-        intensity={3.35}
+        color="#FFC98A"
+        intensity={3.6}
         castShadow={quality !== 'low'}
         shadow-mapSize-width={shadowSize}
         shadow-mapSize-height={shadowSize}

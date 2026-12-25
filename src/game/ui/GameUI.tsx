@@ -23,6 +23,36 @@ export interface GameUIProps {
   onInteract: () => void;
 }
 
+function SpeakerIcon({ muted }: { muted: boolean }) {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true" shapeRendering="crispEdges">
+      <rect x="2" y="6" width="2" height="4" fill="currentColor" />
+      <rect x="4" y="4" width="2" height="8" fill="currentColor" />
+      <rect x="6" y="2" width="2" height="12" fill="currentColor" />
+      {muted ? (
+        <>
+          <rect x="10" y="4" width="1" height="1" fill="#e2703a" />
+          <rect x="11" y="5" width="1" height="1" fill="#e2703a" />
+          <rect x="12" y="6" width="1" height="1" fill="#e2703a" />
+          <rect x="13" y="7" width="1" height="1" fill="#e2703a" />
+          <rect x="14" y="8" width="1" height="1" fill="#e2703a" />
+          <rect x="10" y="11" width="1" height="1" fill="#e2703a" />
+          <rect x="11" y="10" width="1" height="1" fill="#e2703a" />
+          <rect x="12" y="9" width="1" height="1" fill="#e2703a" />
+          <rect x="13" y="8" width="1" height="1" fill="#e2703a" />
+          <rect x="14" y="7" width="1" height="1" fill="#e2703a" />
+        </>
+      ) : (
+        <>
+          <rect x="10" y="5" width="1" height="6" fill="currentColor" />
+          <rect x="12" y="3" width="1" height="10" fill="currentColor" />
+          <rect x="14" y="1" width="1" height="14" fill="currentColor" />
+        </>
+      )}
+    </svg>
+  );
+}
+
 function Joystick() {
   const baseRef = useRef<HTMLDivElement>(null);
   const knobRef = useRef<HTMLDivElement>(null);
@@ -123,7 +153,7 @@ export function GameUI({
           </div>
           <div>
             <div className="pv-loc-title">Origin Village</div>
-            <div className="pv-loc-sub">Benchmark Scene · Milestone 1</div>
+            <div className="pv-loc-sub">A Village Above the Clouds</div>
           </div>
         </div>
         <div className="pv-actions">
@@ -138,7 +168,7 @@ export function GameUI({
               onToggleMute();
             }}
           >
-            {muted ? '🔇' : '🔊'}
+            <SpeakerIcon muted={muted} />
           </button>
           <button
             type="button"
@@ -369,7 +399,7 @@ export function GameUI({
               onInteract();
             }}
           >
-            Use
+            USE
           </button>
         </>
       )}

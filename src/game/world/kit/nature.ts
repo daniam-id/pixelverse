@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { MaterialId } from '../materials';
 import { KitBuilder } from './builder';
 import type { Collider, KitOptions, KitPiece } from './types';
@@ -33,8 +34,8 @@ function finish(name: string, b: KitBuilder, colliders: Collider[], sockets: Rec
 }
 
 function jitteredBlob(radius: number, seed: number, detail = 1): THREE.BufferGeometry {
-  const geo = new THREE.IcosahedronGeometry(radius, detail);
-  const pos = geo.getAttribute('position') as THREE.BufferAttribute;
+  const raw = new THREE.IcosahedronGeometry(radius, detail);
+  const pos = raw.getAttribute('position') as THREE.BufferAttribute;
   const rnd = mulberry32(seed);
   const cache = new Map<string, number>();
   for (let i = 0; i < pos.count; i++) {
@@ -44,13 +45,15 @@ function jitteredBlob(radius: number, seed: number, detail = 1): THREE.BufferGeo
     const key = `${x.toFixed(3)},${y.toFixed(3)},${z.toFixed(3)}`;
     let f = cache.get(key);
     if (f === undefined) {
-      f = 0.82 + rnd() * 0.36;
+      f = 0.86 + rnd() * 0.28;
       cache.set(key, f);
     }
-    pos.setXYZ(i, x * f, y * f * 0.88, z * f);
+    pos.setXYZ(i, x * f, y * f * 0.9, z * f);
   }
+  raw.deleteAttribute('normal');
+  const geo = mergeVertices(raw, 1e-4);
+  raw.dispose();
   geo.computeVertexNormals();
-  // spherical-ish UVs scaled to tile
   const uv = geo.getAttribute('uv') as THREE.BufferAttribute;
   for (let i = 0; i < uv.count; i++) {
     uv.setXY(i, uv.getX(i) * radius * 0.62, uv.getY(i) * radius * 0.44);
@@ -68,11 +71,11 @@ export function createTree(opts: KitOptions & { variant?: TreeVariant }): KitPie
 
   if (variant === 'pine') {
     b.cyl('bark', 0.2 * scale, 0.34 * scale, 2.6 * scale, 0, 1.3 * scale, 0, { seg: 8 });
-    const tiers = 4;
+    const tiers = 6;
     for (let i = 0; i < tiers; i++) {
-      const r = (2.0 - i * 0.38) * scale;
-      const y = (2.5 + i * 1.15) * scale;
-      b.cone('foliage', r, 1.9 * scale, 0, y + 0.6 * scale, 0, { seg: 9, color: i === 0 ? '#9aa89a' : i === tiers - 1 ? '#ffffff' : '#d2d8d2' });
+      const r = (1.85 - i * 0.27) * scale;
+      const y = (2.3 + i * 0.82) * scale;
+      b.cone('foliage', r, 1.45 * scale, 0, y + 0.5 * scale, 0, { seg: 12, color: i === 0 ? '#9aa89a' : i === tiers - 1 ? '#ffffff' : i % 2 ? '#d2d8d2' : '#c2ccc2' });
     }
     return finish('pine', b, [{ type: 'circle', x: 0, z: 0, r: 0.5 * scale }], { canopy: [0, 4.5 * scale, 0] });
   }
@@ -112,14 +115,20 @@ export function createTree(opts: KitOptions & { variant?: TreeVariant }): KitPie
   b.cyl('bark', 0.14 * scale, 0.22 * scale, 1.7 * scale, 0.6 * scale, 3.5 * scale, 0.15, { seg: 7, rz: -0.65 });
   b.cyl('bark', 0.14 * scale, 0.22 * scale, 1.7 * scale, -0.6 * scale, 3.5 * scale, -0.1, { seg: 7, rz: 0.65 });
   const clumps: [number, number, number, number, string][] = [
-    [0, 5.6, 0, 2.0, '#ffffff'],
-    [1.7, 4.9, 0.5, 1.55, '#e2e8e2'],
-    [-1.7, 4.9, -0.4, 1.55, '#e2e8e2'],
-    [0.5, 4.7, 1.7, 1.45, '#d4dcd4'],
-    [-0.5, 4.8, -1.7, 1.45, '#d4dcd4'],
-    [1.1, 6.2, -0.8, 1.3, '#ffffff'],
-    [-1.1, 6.1, 0.8, 1.3, '#f2f5f2'],
-    [0, 4.3, 0, 1.6, '#b8c2b8'],
+    [0, 5.7, 0, 1.55, '#ffffff'],
+    [1.45, 5.1, 0.45, 1.3, '#e2e8e2'],
+    [-1.45, 5.1, -0.35, 1.3, '#e2e8e2'],
+    [0.45, 4.9, 1.45, 1.25, '#d4dcd4'],
+    [-0.45, 5.0, -1.45, 1.25, '#d4dcd4'],
+    [1.0, 6.3, -0.7, 1.15, '#ffffff'],
+    [-1.0, 6.2, 0.7, 1.15, '#f2f5f2'],
+    [0, 4.4, 0, 1.35, '#b8c2b8'],
+    [1.9, 5.9, 0.9, 1.0, '#eef2ee'],
+    [-1.9, 5.8, -0.8, 1.0, '#e2e8e2'],
+    [0.2, 6.9, 0.3, 1.05, '#ffffff'],
+    [0.9, 4.6, -1.2, 1.0, '#c8d2c8'],
+    [-0.9, 4.7, 1.2, 1.0, '#d4dcd4'],
+    [0.1, 5.5, -1.9, 0.95, '#dce4dc'],
   ];
   for (let i = 0; i < clumps.length; i++) {
     const [x, y, z, r, color] = clumps[i];

@@ -12,11 +12,11 @@ export function CloudSea({ quality }: { quality: 'high' | 'medium' | 'low' }) {
         uniforms: {
           uTime: sharedUniforms.uTime,
           uSunDir: sharedUniforms.uSunDir,
-          uShade: { value: new THREE.Color('#B87A9A') },
-          uMid: { value: new THREE.Color('#F4AC7E') },
-          uLight: { value: new THREE.Color('#FFF6E4') },
-          uSun: { value: new THREE.Color('#FFE0A0') },
-          uHorizon: { value: new THREE.Color('#FFC890') },
+          uShade: { value: new THREE.Color('#96729F') },
+          uMid: { value: new THREE.Color('#F2A87C') },
+          uLight: { value: new THREE.Color('#FFF3DC') },
+          uSun: { value: new THREE.Color('#FFE6B4') },
+          uHorizon: { value: new THREE.Color('#F6AE7C') },
         },
         vertexShader: /* glsl */ `
           varying vec3 vWorld;
@@ -37,22 +37,24 @@ export function CloudSea({ quality }: { quality: 'high' | 'medium' | 'low' }) {
           varying vec3 vWorld;
           ${GLSL_COMMON}
           void main() {
-            vec2 p = vWorld.xz * 0.012;
+            vec2 p = vWorld.xz * 0.013;
             float t = uTime * 0.01;
             vec2 q = vec2(p.x + t, p.y + t * 0.35);
             float w = pvFbm(q * 1.1 + pvFbm(q * 0.55 + t * 0.4) * 0.9);
-            float n = pvFbm(q * 2.6 + vec2(w * 1.6, -t * 0.6));
-            float density = smoothstep(0.22, 0.78, n * 0.5 + w * 0.6);
-            float bands = 5.0;
-            float d = density * bands + (pvBayer4(vWorld.xz * 0.3) - 0.5) * 0.35;
+            float n = pvFbm(q * 2.8 + vec2(w * 1.7, -t * 0.6));
+            float density = smoothstep(0.24, 0.76, n * 0.52 + w * 0.58);
+            float bands = 6.0;
+            float d = density * bands + (pvBayer4(vWorld.xz * 0.34) - 0.5) * 0.55;
             float lvl = floor(d) / bands;
-            vec3 col = mix(uShade, uMid, smoothstep(0.0, 0.45, lvl));
-            col = mix(col, uLight, smoothstep(0.35, 0.95, lvl));
+            vec3 col = mix(uShade, uMid, smoothstep(0.0, 0.42, lvl));
+            col = mix(col, uLight, smoothstep(0.38, 0.92, lvl));
+            float crest = smoothstep(0.68, 1.0, lvl);
+            col = mix(col, uSun, crest * 0.5);
             vec2 sunFlat = normalize(uSunDir.xz);
             float sunGlow = pow(max(0.0, dot(normalize(vWorld.xz), sunFlat)), 4.0);
-            col = mix(col, uSun, sunGlow * density * 0.5);
+            col = mix(col, uSun, sunGlow * density * 0.45);
             float dist = length(vWorld.xz);
-            col = mix(col, uHorizon, smoothstep(70.0, 380.0, dist));
+            col = mix(col, uHorizon, smoothstep(150.0, 560.0, dist));
             gl_FragColor = vec4(col, 1.0);
           }
         `,

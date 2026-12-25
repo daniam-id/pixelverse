@@ -40,7 +40,7 @@ describe('navigation grid and A* pathfinding', () => {
   });
 
   it('finds a path from the arrival point to the village green', () => {
-    const path = findPath({ x: PLAYER_START.x, z: PLAYER_START.z }, { x: -1, z: 0.5 }, grid);
+    const path = findPath({ x: 13.5, z: 13.8 }, { x: -1, z: 0.5 }, grid);
     expect(path.length).toBeGreaterThanOrEqual(2);
     const last = path[path.length - 1];
     expect(Math.hypot(last.x + 1, last.z - 0.5)).toBeLessThan(0.8);

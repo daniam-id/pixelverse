@@ -53,7 +53,7 @@ export function World({ library, sprites, audio, quality, reducedMotion, frozenT
   const navGrid = useMemo(() => buildNavGrid(built.colliders), [built]);
 
   useEffect(() => {
-    resetPlayerRuntime(built.playerStart.x, walkHeight(built.playerStart.x, built.playerStart.z), built.playerStart.z, facingToAngle('up'));
+    resetPlayerRuntime(built.playerStart.x, walkHeight(built.playerStart.x, built.playerStart.z), built.playerStart.z, facingToAngle(built.playerStart.facing));
     cameraRuntime.mode = 'follow';
     cameraRuntime.heroId = null;
   }, [built]);

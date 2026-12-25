@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { PALETTE } from '@/game/theme/palette';
 
 /** Direction from the world toward the sun: west-south-west, golden-hour elevation (~24°). */
-export const SUN_DIRECTION = new THREE.Vector3(-0.62, 0.4, 0.42).normalize();
+export const SUN_DIRECTION = new THREE.Vector3(-0.66, 0.32, 0.44).normalize();
 
 export const sharedUniforms = {
   uTime: { value: 0 },
