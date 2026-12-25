@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PIXELVERSE · Plate 06 · Lighting &amp; Magic</title>
+<link rel="stylesheet" href="/theme/fonts.css">
+<link rel="stylesheet" href="/tools/identity/sheets.css">
+<style>
+  .title-row { display: flex; align-items: flex-end; justify-content: space-between; height: 62px; }
+  .title-row h1 { margin: 0; font-family: 'Pixelify Sans', monospace; font-weight: 700; font-size: 38px; line-height: 1; color: #f6e7c8; letter-spacing: 0.01em; }
+  .title-row h1 em { font-style: normal; color: #f2c14e; }
+  .title-row .sub { margin-top: 6px; font-family: 'Alegreya', Georgia, serif; font-style: italic; font-size: 17px; color: #c9b48a; }
+  .title-row .right { width: 560px; text-align: right; }
+  .title-row .rtext { font-family: 'Alegreya', Georgia, serif; font-size: 13.5px; line-height: 1.4; color: #f6e7c8; }
+  .title-row .rmeta { margin-top: 5px; font-family: 'JetBrains Mono', monospace; font-weight: 600; font-size: 9.5px; color: #f2c14e; letter-spacing: 0.06em; }
+
+  .sec-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; }
+  .sec-head .n { font-family: 'JetBrains Mono', monospace; font-weight: 600; font-size: 10px; color: #f2c14e; }
+  .sec-head .t { font-family: 'Inter', sans-serif; font-weight: 600; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: #f6e7c8; }
+  .sec-head .r { margin-left: auto; font-family: 'JetBrains Mono', monospace; font-size: 9px; color: #c9b48a; }
+
+  .main { display: flex; gap: 24px; margin-top: 14px; height: 844px; }
+  .left { width: 900px; display: flex; flex-direction: column; }
+  .right { flex: 1; display: flex; flex-direction: column; border-left: 1px solid rgba(242,193,78,0.25); padding-left: 24px; }
+
+  .diagram-wrap { position: relative; width: 800px; height: 520px; margin: 0 auto; border: 1px solid rgba(242,193,78,0.3); background: rgba(27,31,59,0.5); }
+  .diagram-wrap canvas { width: 800px; height: 520px; image-rendering: pixelated; display: block; }
+  .diagram-wrap svg { position: absolute; inset: 0; width: 800px; height: 520px; }
+
+  .legend { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; margin-top: 10px; }
+  .leg { display: flex; gap: 7px; align-items: flex-start; }
+  .leg .n { flex: none; width: 15px; height: 15px; border-radius: 50%; background: #f2c14e; color: #1b1f3b; font-family: 'Inter', sans-serif; font-weight: 600; font-size: 8.5px; display: grid; place-items: center; margin-top: 1px; }
+  .leg .t { font-family: 'Inter', sans-serif; font-weight: 600; font-size: 9px; color: #f6e7c8; line-height: 1.25; }
+  .leg .d { font-family: 'Inter', sans-serif; font-weight: 500; font-size: 8.5px; color: #c9b48a; line-height: 1.3; }
+
+  .budget { display: flex; gap: 6px; margin-top: 10px; }
+  .bud { flex: 1; border: 1px solid rgba(242,193,78,0.24); padding: 6px 8px; display: flex; align-items: center; gap: 7px; }
+  .bud i { width: 10px; height: 10px; display: block; flex: none; border: 1px solid rgba(246,231,200,0.25); }
+  .bud b { font-family: 'Inter', sans-serif; font-weight: 600; font-size: 8px; letter-spacing: 0.1em; text-transform: uppercase; color: #c9b48a; }
+  .bud span { margin-left: auto; font-family: 'JetBrains Mono', monospace; font-weight: 600; font-size: 10px; color: #f6e7c8; }
+
+  .daynight { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 12px; }
+  .dn { border: 1px solid rgba(242,193,78,0.22); background: rgba(58,46,92,0.28); padding: 7px 8px 6px; }
+  .dn .sky { height: 34px; position: relative; border: 1px solid rgba(246,231,200,0.18); overflow: hidden; }
+  .dn .sky i { position: absolute; width: 8px; height: 8px; border-radius: 50%; }
+  .dn .nm { margin-top: 5px; font-family: 'Pixelify Sans', monospace; font-weight: 700; font-size: 13px; color: #f6e7c8; line-height: 1; }
+  .dn .tm { font-family: 'JetBrains Mono', monospace; font-size: 8px; color: #f2c14e; margin-top: 2px; }
+  .dn .rl { margin-top: 4px; font-family: 'Inter', sans-serif; font-weight: 500; font-size: 7.5px; line-height: 1.35; color: #c9b48a; }
+  .dn .rl b { color: #f6e7c8; font-weight: 600; }
+
+  .fx-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .fx { border: 1px solid rgba(242,193,78,0.22); background: rgba(58,46,92,0.3); padding: 10px 12px 9px; display: flex; flex-direction: column; }
+  .fx canvas { width: 256px; height: 176px; image-rendering: pixelated; display: block; border: 1px solid rgba(246,231,200,0.16); margin: 0 auto; }
+  .fx .fn { margin-top: 7px; font-family: 'Pixelify Sans', monospace; font-weight: 700; font-size: 17px; color: #f6e7c8; line-height: 1; }
+  .fx .fs { margin-top: 3px; font-family: 'Inter', sans-serif; font-weight: 600; font-size: 7.5px; letter-spacing: 0.12em; text-transform: uppercase; color: #f2c14e; }
+  .fx .frow { display: flex; align-items: center; gap: 5px; margin-top: 5px; }
+  .fx .frow .fk { width: 42px; font-family: 'Inter', sans-serif; font-weight: 600; font-size: 7px; letter-spacing: 0.1em; text-transform: uppercase; color: #c9b48a; }
+  .fx .frow .chips { display: flex; gap: 3px; }
+  .fx .frow .chips i { width: 14px; height: 10px; display: block; border: 1px solid rgba(246,231,200,0.25); }
+  .fx .frow .fv { font-family: 'Inter', sans-serif; font-weight: 500; font-size: 8px; line-height: 1.3; color: #f6e7c8; }
+  .fx .frow .fv.mono { font-family: 'JetBrains Mono', monospace; font-size: 7.5px; color: #c9b48a; }
+
+  .magic-rules { margin-top: 12px; border-top: 1px solid rgba(242,193,78,0.25); padding-top: 10px; }
+  .mr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 20px; }
+  .mr { display: flex; gap: 8px; align-items: baseline; }
+  .mr b { font-family: 'JetBrains Mono', monospace; font-weight: 600; font-size: 8.5px; color: #f2c14e; }
+  .mr span { font-family: 'Inter', sans-serif; font-weight: 500; font-size: 8.5px; line-height: 1.4; color: #f6e7c8; }
+  .mr span em { font-style: normal; color: #ffc857; font-weight: 600; }
+  .tiers { margin-top: 8px; display: flex; gap: 8px; }
+  .tier { flex: 1; border: 1px solid rgba(242,193,78,0.22); padding: 5px 8px; font-family: 'Inter', sans-serif; font-size: 8px; line-height: 1.35; color: #c9b48a; }
+  .tier b { display: block; font-weight: 600; font-size: 8px; letter-spacing: 0.12em; text-transform: uppercase; color: #f2c14e; margin-bottom: 2px; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="frame"></div>
+  <div class="plate-head">
+    <div class="brand">
+      <img src="/assets/ui/mark.svg" alt="">
+      <span class="word">PIXELVERSE</span>
+      <span class="slash"></span>
+      <span class="sub">Visual Identity System</span>
+    </div>
+    <div class="plate-id"><span class="num">PLATE 06 / 06</span><span class="name">Lighting &amp; Magic</span></div>
+  </div>
+
+  <div class="content">
+    <div class="title-row">
+      <div>
+        <h1>Lighting <em>&amp; Magic</em></h1>
+        <div class="sub">Golden-hour key, cool fill, warm practicals, emissive magic · six effect swatches</div>
+      </div>
+      <div class="right"><div class="rtext">One sun from the upper-left, a violet sky fill, warm windows and lanterns, and magic that glows without lighting the scene. Shadows lean cool; fog carries the horizon.</div><div class="rmeta">KEY 35° · FILL 0.55 · PRACTICAL 1.2 · EMISSIVE 2.0</div></div>
+    </div>
+
+    <div class="main">
+      <div class="left">
+        <div class="sec-head"><span class="n">01</span><span class="t">Lighting Behavior · Golden Hour</span><span class="r">ORIGIN VILLAGE · KEY FROM UPPER-LEFT</span></div>
+        <div class="diagram-wrap">
+          <canvas id="diagram" width="200" height="130"></canvas>
+          <svg viewBox="0 0 800 520" id="diagramOverlay"></svg>
+        </div>
+        <div class="legend" id="legend"></div>
+        <div class="budget">
+          <div class="bud"><i style="background:#FFC857"></i><b>Key</b><span>2.2</span></div>
+          <div class="bud"><i style="background:#3A2E5C"></i><b>Fill</b><span>0.55</span></div>
+          <div class="bud"><i style="background:#FF8A3D"></i><b>Practical</b><span>1.2</span></div>
+          <div class="bud"><i style="background:#7FE3E0"></i><b>Emissive</b><span>2.0</span></div>
+          <div class="bud"><i style="background:#F2A65A"></i><b>Fog</b><span>0.008</span></div>
+        </div>
+        <div class="daynight" id="daynight"></div>
+      </div>
+
+      <div class="right">
+        <div class="sec-head"><span class="n">02</span><span class="t">Magical Effects · Six Swatches</span><span class="r">PALETTE COLORS ONLY · PIXEL-SNAPPED</span></div>
+        <div class="fx-grid" id="fxGrid"></div>
+        <div class="magic-rules">
+          <div class="sec-head"><span class="n">03</span><span class="t">Magic Rules</span><span class="r">EMISSIVE IS NEVER LIT</span></div>
+          <div class="mr-grid">
+            <div class="mr"><b>M1</b><span>Emissive pixels are drawn on the effects layer and <em>never receive scene lighting</em>; they only add bloom.</span></div>
+            <div class="mr"><b>M2</b><span>Magic is <em>Rune Cyan</em> or <em>Portal Violet</em>. Warm practicals stay <em>Ember Orange</em> and <em>Gold</em>.</span></div>
+            <div class="mr"><b>M3</b><span>Particles snap to the pixel grid; soft alpha becomes a 4×4 ordered dither, never a blur.</span></div>
+            <div class="mr"><b>M4</b><span>Every effect has a still state and stops under <em>prefers-reduced-motion</em>; bloom is the only motion.</span></div>
+          </div>
+          <div class="tiers">
+            <div class="tier"><b>High</b>All six effects, bloom, god rays, 100% particles, 2048 shadows.</div>
+            <div class="tier"><b>Medium</b>All six effects, bloom, 60% particles, 1024 shadows.</div>
+            <div class="tier"><b>Low</b>Emissive cores only, no bloom, 8 particles, shadows off.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="plate-foot">
+    <span>PIXELVERSE · Art Direction Bible · M1 Origin Village Benchmark</span>
+    <span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span>
+    <span>Plate 06 · Lighting &amp; Magic</span>
+  </div>
+</div>
+<script src="/data.js"></script>
+<script src="/tools/identity/pixel.js"></script>
+<script src="/tools/identity/lighting-scene.js"></script>
+<script>
+  const P = PV_DATA.palette;
+  PV_LIGHTING.drawLighting(document.getElementById('diagram'));
+
+  // diagram markers (art px * 4)
+  const marks = [
+    [1, 74, 55], [2, 166, 38], [3, 110, 76], [4, 173, 82], [5, 140, 92], [6, 100, 102],
+  ].map(([n, x, y]) => {
+    const mx = x * 4, my = y * 4;
+    return `<g><circle cx="${mx}" cy="${my}" r="11" fill="#F2C14E" stroke="#1B1F3B" stroke-width="2.5"/><text x="${mx}" y="${my + 3.6}" text-anchor="middle" font-family="Inter, sans-serif" font-weight="600" font-size="11" fill="#1B1F3B">${n}</text></g>`;
+  }).join('');
+  document.getElementById('diagramOverlay').innerHTML = marks;
+
+  const legend = [
+    ['Key light', 'Sun Gold #FFC857 · 35° elevation, upper-left · 2.2 intensity · shadows on.'],
+    ['Cool fill', 'Dusk Violet #3A2E5C · hemisphere sky bounce · 0.55 intensity · no shadows.'],
+    ['Warm practicals', 'Ember Orange #FF8A3D + Gold #F2C14E · windows, lanterns · 1.2 · no shadows.'],
+    ['Emissive magic', 'Rune Cyan #7FE3E0 · bloom only · never lit by the scene.'],
+    ['Shadows', '1.6× object height, cast lower-right · violet, never black.'],
+    ['Fog', 'Horizon Peach #F2A65A · exponential height fog · density 0.008.'],
+  ];
+  document.getElementById('legend').innerHTML = legend.map(([t, d], i) => `<div class="leg"><span class="n">${i + 1}</span><div><div class="t">${t}</div><div class="d">${d}</div></div></div>`).join('');
+
+  const daynight = [
+    { name: 'Golden hour', time: '17:42', sky: ['#1B1F3B', '#3A2E5C', '#F2A65A', '#FFC857'], sun: '#FFC857', sunPos: [72, 62], roles: 'Sky <b>Dusk Violet → Horizon Peach</b> · Key <b>Sun Gold</b> · Fill <b>Dusk Violet</b> · Fog <b>Horizon Peach</b>' },
+    { name: 'Sunset', time: '18:30', sky: ['#1B1F3B', '#3A2E5C', '#B5533C', '#F2A65A'], sun: '#FF8A3D', sunPos: [72, 72], roles: 'Sky <b>Dusk Violet → Terracotta</b> · Key <b>Gold</b> · Fill <b>Dusk Violet</b> · Fog <b>Horizon Peach</b>' },
+    { name: 'Blue hour', time: '19:15', sky: ['#1B1F3B', '#1E5F6E', '#3A2E5C', '#4FB3BF'], sun: '#7FE3E0', sunPos: [72, 40], roles: 'Sky <b>Midnight Indigo → Deep Teal</b> · Key <b>Rune Cyan</b> · Fill <b>Midnight Indigo</b> · Fog <b>Dusk Violet</b>' },
+    { name: 'Night', time: '22:00', sky: ['#1B1F3B', '#1B1F3B', '#3A2E5C', '#3A2E5C'], sun: '#F2C14E', sunPos: [72, 26], roles: 'Sky <b>Midnight Indigo → Dusk Violet</b> · Key <b>Gold</b> · Fill <b>Midnight Indigo</b> · Fog <b>Dusk Violet</b>' },
+  ];
+  document.getElementById('daynight').innerHTML = daynight.map((d) => `<div class="dn"><div class="sky" style="background:linear-gradient(180deg, ${d.sky[0]} 0%, ${d.sky[1]} 34%, ${d.sky[2]} 68%, ${d.sky[3]} 100%)"><i style="background:${d.sun};left:${d.sunPos[0]}%;top:${d.sunPos[1]}%"></i></div><div class="nm">${d.name}</div><div class="tm">${d.time} · 10-MIN CYCLE</div><div class="rl">${d.roles}</div></div>`).join('');
+
+  const grid = document.getElementById('fxGrid');
+  for (const fx of PV_LIGHTING.effects) {
+    const el = document.createElement('div');
+    el.className = 'fx';
+    el.innerHTML = `<canvas id="fx-${fx.id}" width="64" height="44"></canvas>
+      <div class="fn">${fx.name}</div>
+      <div class="fs">${fx.sub}</div>
+      <div class="frow"><span class="fk">Colors</span><div class="chips">${fx.colors.map((c) => `<i style="background:${P[c]}" title="${c}"></i>`).join('')}</div><span class="fv mono">${fx.colors.map((c) => P[c]).join(' ')}</span></div>
+      <div class="frow"><span class="fk">Motion</span><span class="fv">${fx.motion}</span></div>
+      <div class="frow"><span class="fk">Blend</span><span class="fv">${fx.blend}</span></div>`;
+    grid.appendChild(el);
+    PV_LIGHTING.drawEffect(document.getElementById(`fx-${fx.id}`), fx.id);
+  }
+
+  PV.ready();
+</script>
+</body>
+</html>
