@@ -1,0 +1,173 @@
+{
+  "texelDensity": 32,
+  "materials": {
+    "limestone": {
+      "size": 32,
+      "tileMeters": 1,
+      "albedo": "limestone_albedo.png",
+      "normal": "limestone_normal.png",
+      "roughness": "limestone_rough.png"
+    },
+    "weathered_stone": {
+      "size": 32,
+      "tileMeters": 1,
+      "albedo": "weathered_stone_albedo.png",
+      "normal": "weathered_stone_normal.png",
+      "roughness": "weathered_stone_rough.png"
+    },
+    "mossy_stone": {
+      "size": 32,
+      "tileMeters": 1,
+      "albedo": "mossy_stone_albedo.png",
+      "normal": "mossy_stone_normal.png",
+      "roughness": "mossy_stone_rough.png"
+    },
+    "cliff_rock": {
+      "size": 64,
+      "tileMeters": 2,
+      "albedo": "cliff_rock_albedo.png",
+      "normal": "cliff_rock_normal.png",
+      "roughness": "cliff_rock_rough.png"
+    },
+    "plaster": {
+      "size": 32,
+      "tileMeters": 1,
+      "albedo": "plaster_albedo.png",
+      "normal": "plaster_normal.png",
+      "roughness": "plaster_rough.png"
+    },
+    "timber": {
+      "size": 32,
+      "tileMeters": 1,
+      "albedo": "timber_albedo.png",
+      "normal": "timber_normal.png",
+      "roughness": "timber_rough.png"
+    },
+    "wood_planks": {
+      "size": 32,
+      "tileMeters": 1,
+      "albedo": "wood_planks_albedo.png",
+      "normal": "wood_planks_normal.png",
+      "roughness": "wood_planks_rough.png"
+    },
+    "roof_terracotta": {
+      "size": 32,
+      "tileMeters": 1,
+      "albedo": "roof_terracotta_albedo.png",
+      "normal": "roof_terracotta_normal.png",
+      "roughness": "roof_terracotta_rough.png"
+    },
+    "roof_teal": {
+      "size": 32,
+      "tileMeters": 1,
+      "albedo": "roof_teal_albedo.png",
+      "normal": "roof_teal_normal.png",
+      "roughness": "roof_teal_rough.png"
+    },
+    "roof_thatch": {
+      "size": 32,
+      "tileMeters": 1,
+      "albedo": "roof_thatch_albedo.png",
+      "normal": "roof_thatch_normal.png",
+      "roughness": "roof_thatch_rough.png"
+    },
+    "grass": {
+      "size": 64,
+      "tileMeters": 2,
+      "albedo": "grass_albedo.png",
+      "normal": "grass_normal.png",
+      "roughness": "grass_rough.png"
+    },
+    "dirt_path": {
+      "size": 64,
+      "tileMeters": 2,
+      "albedo": "dirt_path_albedo.png",
+      "normal": "dirt_path_normal.png",
+      "roughness": "dirt_path_rough.png"
+    },
+    "cobblestone": {
+      "size": 64,
+      "tileMeters": 2,
+      "albedo": "cobblestone_albedo.png",
+      "normal": "cobblestone_normal.png",
+      "roughness": "cobblestone_rough.png"
+    },
+    "foliage": {
+      "size": 64,
+      "tileMeters": 2,
+      "albedo": "foliage_albedo.png",
+      "normal": "foliage_normal.png",
+      "roughness": "foliage_rough.png"
+    },
+    "bark": {
+      "size": 64,
+      "tileMeters": 2,
+      "albedo": "bark_albedo.png",
+      "normal": "bark_normal.png",
+      "roughness": "bark_rough.png"
+    },
+    "fabric_red": {
+      "size": 32,
+      "tileMeters": 1,
+      "albedo": "fabric_red_albedo.png",
+      "normal": "fabric_red_normal.png",
+      "roughness": "fabric_red_rough.png"
+    },
+    "fabric_teal": {
+      "size": 32,
+      "tileMeters": 1,
+      "albedo": "fabric_teal_albedo.png",
+      "normal": "fabric_teal_normal.png",
+      "roughness": "fabric_teal_rough.png"
+    },
+    "fabric_cream": {
+      "size": 32,
+      "tileMeters": 1,
+      "albedo": "fabric_cream_albedo.png",
+      "normal": "fabric_cream_normal.png",
+      "roughness": "fabric_cream_rough.png"
+    },
+    "metal_iron": {
+      "size": 32,
+      "tileMeters": 1,
+      "albedo": "metal_iron_albedo.png",
+      "normal": "metal_iron_normal.png",
+      "roughness": "metal_iron_rough.png"
+    },
+    "gold": {
+      "size": 32,
+      "tileMeters": 1,
+      "albedo": "gold_albedo.png",
+      "normal": "gold_normal.png",
+      "roughness": "gold_rough.png"
+    },
+    "parchment": {
+      "size": 32,
+      "tileMeters": 1,
+      "albedo": "parchment_albedo.png",
+      "normal": "parchment_normal.png",
+      "roughness": "parchment_rough.png"
+    },
+    "window_glow": {
+      "size": 32,
+      "tileMeters": 1,
+      "albedo": "window_glow_albedo.png",
+      "normal": "window_glow_normal.png",
+      "roughness": "window_glow_rough.png"
+    },
+    "rune_stone": {
+      "size": 32,
+      "tileMeters": 1,
+      "albedo": "rune_stone_albedo.png",
+      "normal": "rune_stone_normal.png",
+      "roughness": "rune_stone_rough.png"
+    },
+    "water": {
+      "size": 32,
+      "tileMeters": 1,
+      "albedo": "water_albedo.png",
+      "normal": "water_normal.png",
+      "roughness": "water_rough.png"
+    }
+  }
+}
