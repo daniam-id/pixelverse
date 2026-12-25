@@ -33,7 +33,7 @@ test.describe('quality gates — bundle, assets, accessibility, perf artifact', 
       jsGzip += gzipSize(file);
     }
     expect(jsGzip).toBeLessThanOrEqual(600 * 1024);
-    const assetsSize = dirSize(path.join(outDir, 'assets')) + dirSize(path.join(outDir, 'fonts'));
+    const assetsSize = dirSize(path.join(outDir, 'assets')) + dirSize(path.join(outDir, 'fonts')) + dirSize(path.join(outDir, 'art'));
     expect(assetsSize).toBeLessThanOrEqual(30 * 1024 * 1024);
     fs.mkdirSync(path.resolve('renders/m1'), { recursive: true });
     fs.writeFileSync(
