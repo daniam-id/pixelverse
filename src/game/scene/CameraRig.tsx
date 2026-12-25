@@ -15,7 +15,7 @@ export interface CameraRigProps {
 }
 
 export function CameraRig({ heroShots, colliders, reducedMotion }: CameraRigProps) {
-  const { camera } = useThree();
+  const { camera, size } = useThree();
   const posRef = useRef(new THREE.Vector3(13, 12, 16));
   const lookRef = useRef(new THREE.Vector3(0, 2, 0));
   const prevMode = useRef<string>('follow');
@@ -50,15 +50,16 @@ export function CameraRig({ heroShots, colliders, reducedMotion }: CameraRigProp
     const ty = playerRuntime.y + 1.15;
     targetVec.current.set(tx, ty, tz);
 
-    const [ox, oy, oz] = cameraOffset(cameraRuntime.yaw, cameraRuntime.pitch, cameraRuntime.distance);
-    let eff = cameraRuntime.distance;
+    const dist = cameraRuntime.distance * (size.width < size.height ? 1.32 : 1);
+    const [ox, oy, oz] = cameraOffset(cameraRuntime.yaw, cameraRuntime.pitch, dist);
+    let eff = dist;
     for (let i = 1; i <= 10; i++) {
       const t = i / 10;
       const px = tx + ox * t;
       const py = ty + oy * t;
       const pz = tz + oz * t;
       if (isBlocked(px, pz, 0.3, colliders) || py < terrainHeight(px, pz) + 0.5) {
-        eff = Math.max(CAMERA_LIMITS.minDistance, cameraRuntime.distance * (t - 0.12));
+        eff = Math.max(CAMERA_LIMITS.minDistance, dist * (t - 0.12));
         break;
       }
     }
@@ -77,8 +78,9 @@ export function CameraRig({ heroShots, colliders, reducedMotion }: CameraRigProp
     lookRef.current.lerp(targetVec.current, kLook);
     cam.position.copy(posRef.current);
     cam.lookAt(lookRef.current);
-    if (Math.abs(cam.fov - CAMERA_LIMITS.fov) > 0.01) {
-      cam.fov = CAMERA_LIMITS.fov;
+    const targetFov = size.width < size.height ? 46 : CAMERA_LIMITS.fov;
+    if (Math.abs(cam.fov - targetFov) > 0.01) {
+      cam.fov = targetFov;
       cam.updateProjectionMatrix();
     }
   });

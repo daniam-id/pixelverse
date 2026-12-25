@@ -53,6 +53,37 @@ function SpeakerIcon({ muted }: { muted: boolean }) {
   );
 }
 
+function HelpIcon() {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true" shapeRendering="crispEdges">
+      <rect x="5" y="2" width="6" height="2" fill="currentColor" />
+      <rect x="4" y="4" width="2" height="2" fill="currentColor" />
+      <rect x="10" y="4" width="2" height="2" fill="currentColor" />
+      <rect x="10" y="6" width="2" height="2" fill="currentColor" />
+      <rect x="8" y="8" width="2" height="2" fill="currentColor" />
+      <rect x="8" y="12" width="2" height="2" fill="currentColor" />
+      <rect x="6" y="4" width="4" height="2" fill="currentColor" />
+    </svg>
+  );
+}
+
+function AtlasIcon() {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true" shapeRendering="crispEdges">
+      <rect x="2" y="3" width="5" height="10" fill="currentColor" />
+      <rect x="9" y="3" width="5" height="10" fill="currentColor" />
+      <rect x="7" y="4" width="2" height="9" fill="#f2c14e" />
+      <rect x="3" y="4" width="3" height="1" fill="#1b1f3b" />
+      <rect x="3" y="6" width="3" height="1" fill="#1b1f3b" />
+      <rect x="3" y="8" width="3" height="1" fill="#1b1f3b" />
+      <rect x="10" y="4" width="3" height="1" fill="#1b1f3b" />
+      <rect x="10" y="6" width="3" height="1" fill="#1b1f3b" />
+      <rect x="10" y="8" width="3" height="1" fill="#1b1f3b" />
+      <rect x="6" y="1" width="4" height="2" fill="#f2c14e" />
+    </svg>
+  );
+}
+
 function Joystick() {
   const baseRef = useRef<HTMLDivElement>(null);
   const knobRef = useRef<HTMLDivElement>(null);
@@ -180,7 +211,7 @@ export function GameUI({
               setHelpOpen(true);
             }}
           >
-            ?
+            <HelpIcon />
           </button>
           <button
             type="button"
@@ -192,7 +223,7 @@ export function GameUI({
               setAtlasOpen(true);
             }}
           >
-            ✦
+            <AtlasIcon />
           </button>
         </div>
       </div>
@@ -200,6 +231,7 @@ export function GameUI({
       {toast && (
         <div className="pv-toast" role="status" data-testid="pv-toast">
           {toast.text}
+          {toast.tag && <span className="pv-toast-tag">{toast.tag}</span>}
         </div>
       )}
 
@@ -247,7 +279,7 @@ export function GameUI({
         <div className="pv-dialogue" role="dialog" aria-modal="false" aria-label={dialogue.title} data-testid="pv-dialogue">
           <div className="pv-dialogue-head">
             <div className="pv-dialogue-title">{dialogue.title}</div>
-            {dialogue.placeholder && <span className="pv-badge">Placeholder</span>}
+            {dialogue.placeholder && <span className="pv-badge">Placeholder content</span>}
           </div>
           <p className="pv-dialogue-body">{dialogue.body}</p>
           <div className="pv-dialogue-foot">

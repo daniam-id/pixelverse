@@ -2,11 +2,11 @@ import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { COLORS, sharedUniforms } from '@/game/scene/shared';
-import { makeBlobShadowTexture } from '@/game/scene/proceduralTextures';
+import { makeBlobShadowTexture, makeGlowTexture } from '@/game/scene/proceduralTextures';
 import { directionFromFacing, type SpriteLibrary } from './spriteData';
 import type { SpriteRuntime } from '@/game/state/runtime';
 
-const PX = 2 / 64;
+const PX = 2.3 / 64;
 
 export interface SpriteProps {
   library: SpriteLibrary;
@@ -14,11 +14,14 @@ export interface SpriteProps {
   runtime: SpriteRuntime;
   scale?: number;
   shadow?: boolean;
+  lantern?: boolean;
 }
 
-export function Sprite({ library, character, runtime, scale = 1, shadow = true }: SpriteProps) {
+export function Sprite({ library, character, runtime, scale = 1, shadow = true, lantern = false }: SpriteProps) {
   const meshRef = useRef<THREE.Mesh>(null);
   const shadowRef = useRef<THREE.Mesh>(null);
+  const glowRef = useRef<THREE.Sprite>(null);
+  const poolRef = useRef<THREE.Mesh>(null);
   const ch = library.manifest.characters[character] ?? Object.values(library.manifest.characters)[0];
   const tex = library.textures.get(character) ?? library.textures.values().next().value;
   const fw = library.manifest.frameWidth;
@@ -91,7 +94,36 @@ export function Sprite({ library, character, runtime, scale = 1, shadow = true }
         map: makeBlobShadowTexture(),
         transparent: true,
         depthWrite: false,
-        opacity: 0.85,
+        opacity: 0.95,
+        color: '#140F22',
+      }),
+    [],
+  );
+
+  const glowMat = useMemo(
+    () =>
+      new THREE.SpriteMaterial({
+        map: makeGlowTexture('#FFF3C4', '#FFB45A'),
+        color: '#FFD08A',
+        transparent: true,
+        opacity: 0.55,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        fog: false,
+      }),
+    [],
+  );
+
+  const poolMat = useMemo(
+    () =>
+      new THREE.MeshBasicMaterial({
+        map: makeGlowTexture('#FFE2A8', '#FFB45A'),
+        color: '#FFC070',
+        transparent: true,
+        opacity: 0.32,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        fog: false,
       }),
     [],
   );
@@ -115,6 +147,18 @@ export function Sprite({ library, character, runtime, scale = 1, shadow = true }
       shadowRef.current.visible = runtime.visible;
       shadowRef.current.position.set(runtime.x, runtime.y + 0.05, runtime.z);
     }
+    if (lantern && glowRef.current && poolRef.current) {
+      const t = sharedUniforms.uTime.value;
+      const flicker = 0.86 + 0.14 * Math.sin(t * 7.3) * Math.sin(t * 13.1 + 1);
+      const rx = Math.cos(camAz);
+      const rz = -Math.sin(camAz);
+      glowRef.current.visible = runtime.visible;
+      glowRef.current.position.set(runtime.x + rx * 0.42 * scale, runtime.y + 0.82 * scale, runtime.z + rz * 0.42 * scale);
+      (glowRef.current.material as THREE.SpriteMaterial).opacity = 0.42 * flicker;
+      poolRef.current.visible = runtime.visible;
+      poolRef.current.position.set(runtime.x + rx * 0.3 * scale, runtime.y + 0.06, runtime.z + rz * 0.3 * scale);
+      (poolRef.current.material as THREE.MeshBasicMaterial).opacity = 0.32 * flicker;
+    }
   });
 
   return (
@@ -124,8 +168,16 @@ export function Sprite({ library, character, runtime, scale = 1, shadow = true }
       </mesh>
       {shadow && (
         <mesh ref={shadowRef} rotation={[-Math.PI / 2, 0, 0]} material={shadowMat} renderOrder={3}>
-          <planeGeometry args={[1.15 * scale, 0.62 * scale]} />
+          <planeGeometry args={[1.35 * scale, 0.74 * scale]} />
         </mesh>
+      )}
+      {lantern && (
+        <>
+          <sprite ref={glowRef} material={glowMat} scale={[1.05 * scale, 1.05 * scale, 1]} renderOrder={6} />
+          <mesh ref={poolRef} rotation={[-Math.PI / 2, 0, 0]} material={poolMat} renderOrder={4}>
+            <planeGeometry args={[2.6 * scale, 1.7 * scale]} />
+          </mesh>
+        </>
       )}
     </group>
   );

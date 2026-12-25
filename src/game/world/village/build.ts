@@ -5,6 +5,7 @@ import * as kit from '../kit';
 import type { Collider, KitOptions, KitPiece } from '../kit';
 import { makeWindMaterial } from '../windMaterial';
 import type { PointLightDef } from '@/game/scene/Lighting';
+import type { ArtLibrary } from '@/game/art/artData';
 import {
   BANNERS,
   BRIDGE,
@@ -122,7 +123,7 @@ function buildPiece(kind: string, opts: KitOptions): KitPiece {
   }
 }
 
-export function buildVillage(library: MaterialLibrary): BuiltVillage {
+export function buildVillage(library: MaterialLibrary, art?: ArtLibrary): BuiltVillage {
   const tile = (id: MaterialId) => library.tileMeters(id);
   const foliageWind = makeWindMaterial(library.variant('foliage', 'canopy', { paletteMap: CANOPY_MAP }), 0.14, 'foliage');
   const foliagePine = makeWindMaterial(library.variant('foliage', 'pine', { color: '#c4d4cc' }), 0.1, 'foliage');
@@ -234,6 +235,27 @@ export function buildVillage(library: MaterialLibrary): BuiltVillage {
       windmillSails = wm.sails;
       windmillHub = tp(0, 7.7, 2.62);
       windmillRotY = b.rotY;
+      const sailTex = art?.textures.get('sail');
+      if (sailTex) {
+        const sails = new THREE.Group();
+        sails.name = 'windmill-sails-pixel';
+        const sailMat = new THREE.MeshBasicMaterial({ map: sailTex, alphaTest: 0.5, side: THREE.DoubleSide, color: '#EFE3CE' });
+        const sailGeo = new THREE.PlaneGeometry(1.8, 5.4);
+        sailGeo.translate(0.9, 2.7, 0);
+        for (let i = 0; i < 4; i++) {
+          const m = new THREE.Mesh(sailGeo, sailMat);
+          m.rotation.z = (i / 4) * Math.PI * 2;
+          m.castShadow = true;
+          sails.add(m);
+        }
+        const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.7, 10), library.get('metal_iron'));
+        hub.rotation.x = Math.PI / 2;
+        sails.add(hub);
+        const cap = new THREE.Mesh(new THREE.SphereGeometry(0.26, 8, 6), library.get('gold'));
+        cap.position.z = 0.4;
+        sails.add(cap);
+        windmillSails = sails;
+      }
     }
   }
 
@@ -289,9 +311,10 @@ export function buildVillage(library: MaterialLibrary): BuiltVillage {
   // Fences
   for (const f of FENCES) place(f);
 
-  // Trees
+  // Trees are pixel-art billboards (TreeField); keep their trunk colliders here.
   for (const t of TREES) {
-    place(t, { variant: t.variant, scale: t.scale, provider: providerFor(t.variant) });
+    const r = (t.variant === 'pine' ? 0.5 : 0.62) * t.scale;
+    colliders.push({ type: 'circle', x: t.x, z: t.z, r });
   }
 
   // Rocks

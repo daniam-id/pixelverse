@@ -43,12 +43,12 @@ export function Lighting({ quality, lights, focus = [0, 0, 0] }: LightingProps) 
 
   return (
     <group>
-      <hemisphereLight args={['#FFD9B8', '#5E4E96', 1.15]} />
-      <ambientLight color="#7A6AB8" intensity={0.5} />
+      <hemisphereLight args={['#FFD9B8', '#5E4E96', 1.05]} />
+      <ambientLight color="#7A6AB8" intensity={0.58} />
       <directionalLight
         ref={sunRef}
         color="#FFC98A"
-        intensity={3.6}
+        intensity={3.1}
         castShadow={quality !== 'low'}
         shadow-mapSize-width={shadowSize}
         shadow-mapSize-height={shadowSize}
@@ -66,7 +66,7 @@ export function Lighting({ quality, lights, focus = [0, 0, 0] }: LightingProps) 
           key={i}
           position={[l.x, l.y, l.z]}
           color={l.color ?? '#FFB060'}
-          intensity={l.intensity ?? 9}
+          intensity={(l.intensity ?? 9) * 0.78}
           distance={l.distance ?? 9}
           decay={2}
         />

@@ -157,10 +157,9 @@ export function createSignpost(opts: KitOptions): KitPiece {
     [1.55, 1.9, 0.95],
   ];
   for (const [y, ry, w] of boards) {
-    b.box('wood_planks', w, 0.3, 0.08, 0, y, 0, { ry });
+    b.box('wood_planks', w, 0.62, 0.08, 0, y, 0, { ry });
     const [dx, dz] = [Math.cos(ry) * (w / 2 + 0.1), -Math.sin(ry) * (w / 2 + 0.1)];
     b.box('wood_planks', 0.24, 0.24, 0.08, dx, y, dz, { ry: ry + Math.PI / 4 });
-    b.box('parchment', w * 0.62, 0.14, 0.03, 0, y, 0, { ry, tile: 1 });
   }
   b.box('metal_iron', 0.06, 0.06, 0.5, 0, 2.85, 0.2);
   const l = addLantern(b, 0, 2.82, 0.42, 0, { bracket: false, scale: 0.8 });

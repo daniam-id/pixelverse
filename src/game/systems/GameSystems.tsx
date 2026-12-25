@@ -88,14 +88,14 @@ export function GameSystems({ built, navGrid, audio, frozenTime, reducedMotion }
     const store = useGameStore.getState();
     if (it.kind === 'bell') {
       store.setBellRung(true);
-      store.showToast('The village bell rings across the green. (Placeholder)');
+      store.showToast('The village bell rings across the green.', 'Placeholder');
       audio?.playSfx('bell');
       return;
     }
     if (it.kind === 'chest') {
       if (!store.chestOpened) {
         store.setChestOpened(true);
-        store.showToast("Keepsake found: Traveler's Compass (Placeholder)");
+        store.showToast("Keepsake found: Traveler's Compass", 'Placeholder');
         audio?.playSfx('chest-open');
       } else {
         audio?.playSfx('ui-open');

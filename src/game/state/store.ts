@@ -16,6 +16,7 @@ export interface PromptState {
 export interface ToastState {
   id: number;
   text: string;
+  tag?: string;
 }
 
 export interface GameStore {
@@ -44,7 +45,7 @@ export interface GameStore {
   openDialogue: (d: DialogueState) => void;
   closeDialogue: () => void;
   setPrompt: (p: PromptState | null) => void;
-  showToast: (text: string) => void;
+  showToast: (text: string, tag?: string) => void;
   clearToast: () => void;
   setHelpOpen: (open: boolean) => void;
   setAtlasOpen: (open: boolean) => void;
@@ -84,7 +85,7 @@ export const useGameStore = create<GameStore>((set) => ({
   openDialogue: (dialogue) => set({ dialogue }),
   closeDialogue: () => set({ dialogue: null }),
   setPrompt: (prompt) => set({ prompt }),
-  showToast: (text) => set({ toast: { id: toastCounter++, text } }),
+  showToast: (text, tag) => set({ toast: { id: toastCounter++, text, tag } }),
   clearToast: () => set({ toast: null }),
   setHelpOpen: (helpOpen) => set({ helpOpen }),
   setAtlasOpen: (atlasOpen) => set({ atlasOpen }),

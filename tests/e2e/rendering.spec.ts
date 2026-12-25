@@ -29,6 +29,18 @@ test.describe('rendering — hero shots at 1920×1080', () => {
   }
 });
 
+test.describe('rendering — desktop HUD at 1920×1080', () => {
+  test('hero shot "green" with the desktop HUD visible', async ({ page }) => {
+    const errors = await boot(page, 'shot=green&quality=high&hud=1&t=13.5');
+    await page.waitForTimeout(2500);
+    const s = await stats(page);
+    expect(s.heroShot).toBe('green');
+    fs.mkdirSync(path.resolve('renders/m1'), { recursive: true });
+    await page.screenshot({ path: path.resolve('renders/m1/hero-green-hud.png') });
+    await expectNoErrors(errors);
+  });
+});
+
 test.describe('rendering — quality tiers', () => {
   const budgets = {
     high: { calls: 150, triangles: 400_000 },

@@ -262,13 +262,6 @@ export function addSignBoard(b: KitBuilder, x: number, y: number, z: number, ry:
   b.box('timber', w + 0.14, h + 0.14, 0.08, fx, fy, fz, { ry });
   const [px, py, pz] = at(0, 0, 0.05);
   b.box(mat, w, h, 0.04, px, py, pz, { ry, tile: 1 });
-  // painted glyph marks
-  const [gx, gy, gz] = at(-w * 0.22, 0.08, 0.08);
-  b.box('metal_iron', w * 0.28, 0.08, 0.02, gx, gy, gz, { ry, tile: 1, color: '#3a2a18' });
-  const [g2x, g2y, g2z] = at(-w * 0.12, -0.1, 0.08);
-  b.box('metal_iron', w * 0.5, 0.07, 0.02, g2x, g2y, g2z, { ry, tile: 1, color: '#3a2a18' });
-  const [g3x, g3y, g3z] = at(w * 0.26, 0.1, 0.08);
-  b.box('fabric_red', 0.16, 0.16, 0.03, g3x, g3y, g3z, { ry, tile: 1 });
 }
 
 /** Timber framing on a wall face at local z=0 facing +Z, rotated by ry around (x,z). */

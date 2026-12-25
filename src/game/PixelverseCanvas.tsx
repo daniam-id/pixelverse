@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { loadMaterialLibrary, type MaterialLibrary } from '@/game/world/materials';
 import { loadSpriteLibrary, type SpriteLibrary } from '@/game/characters/spriteData';
+import { loadArtLibrary, type ArtLibrary } from '@/game/art/artData';
 import { World } from '@/game/scene/World';
 import { GameUI, LoadingScreen } from '@/game/ui/GameUI';
 import { useGameStore } from '@/game/state/store';
@@ -100,7 +101,7 @@ function InputBridge({
 }
 
 export default function PixelverseCanvas() {
-  const [assets, setAssets] = useState<{ library: MaterialLibrary; sprites: SpriteLibrary } | null>(null);
+  const [assets, setAssets] = useState<{ library: MaterialLibrary; sprites: SpriteLibrary; art: ArtLibrary } | null>(null);
   const [bootError, setBootError] = useState<string | null>(null);
   const [frozenTime, setFrozenTime] = useState<number | null>(null);
   const [audio, setAudio] = useState<AudioLike | null>(null);
@@ -143,9 +144,9 @@ export default function PixelverseCanvas() {
     let cancelled = false;
     (async () => {
       try {
-        const [library, sprites] = await Promise.all([loadMaterialLibrary(), loadSpriteLibrary()]);
+        const [library, sprites, art] = await Promise.all([loadMaterialLibrary(), loadSpriteLibrary(), loadArtLibrary()]);
         if (cancelled) return;
-        setAssets({ library, sprites });
+        setAssets({ library, sprites, art });
       } catch (err) {
         if (!cancelled) setBootError(String(err));
       }
@@ -290,6 +291,7 @@ export default function PixelverseCanvas() {
           <World
             library={assets.library}
             sprites={assets.sprites}
+            art={assets.art}
             audio={audio}
             quality={quality}
             reducedMotion={reducedMotion}

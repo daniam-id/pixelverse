@@ -84,8 +84,8 @@ test.describe('gameplay — desktop', () => {
     await page.keyboard.press('e');
     const dialogue = page.getByTestId('pv-dialogue');
     await expect(dialogue).toBeVisible();
-    await expect(dialogue).toContainText("Elder's House — Placeholder Plaque");
-    await expect(dialogue).toContainText('Placeholder');
+    await expect(dialogue).toContainText("Elder's House");
+    await expect(dialogue).toContainText('Placeholder content');
     await page.keyboard.press('Escape');
     await expect(dialogue).toBeHidden();
     await expectNoErrors(errors);
@@ -190,7 +190,7 @@ test.describe('gameplay — mobile 390×844', () => {
     await waitForPrompt(page, 'bell');
     await page.locator('.pv-mobile-interact').tap();
     await page.waitForFunction(() => window.__pixelverse!.getState().bellRung === true, null, { timeout: 20_000 });
-    await teleport(page, 1.4, 0.6);
+    await teleport(page, -0.6, 1.2);
     await page.waitForTimeout(900);
 
     fs.mkdirSync(path.resolve('renders/m1'), { recursive: true });

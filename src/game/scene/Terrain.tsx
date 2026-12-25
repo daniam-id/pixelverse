@@ -56,7 +56,14 @@ uniform sampler2D uCobble;
 uniform sampler2D uRock;
 varying vec4 vMask;
 varying vec3 vWPos;
-varying vec3 vWNormal;`,
+varying vec3 vWNormal;
+float pvB2(float a, float b) { return a * 2.0 + b * 3.0 - a * b * 4.0; }
+float pvBayer4(vec2 p) {
+  vec2 m = mod(floor(p), 4.0);
+  float lo = pvB2(mod(m.x, 2.0), mod(m.y, 2.0));
+  float hi = pvB2(floor(m.x / 2.0), floor(m.y / 2.0));
+  return (lo * 4.0 + hi + 0.5) / 16.0;
+}`,
         )
         .replace(
           '#include <map_fragment>',
@@ -67,11 +74,16 @@ vec3 tRockTop = texture2D(uRock, vWPos.xz / 2.0).rgb;
 vec3 tRockSide = texture2D(uRock, vec2(vWPos.x + vWPos.z, vWPos.y) / 2.0).rgb;
 float sideMix = smoothstep(0.45, 0.8, 1.0 - abs(vWNormal.y));
 vec3 tRock = mix(tRockTop, tRockSide, sideMix);
+vec2 pvCell = floor(vWPos.xz * 5.0);
+vec3 gPix = texture2D(uGrass, (pvCell + 0.5) / 10.0).rgb;
+float gLum = max(dot(gPix, vec3(0.299, 0.587, 0.114)), 0.001);
+float gQ = clamp(floor(gLum * 5.0 + pvBayer4(pvCell)) / 5.0, 0.0, 1.0);
+tGrass = mix(tGrass, gPix * (gQ / gLum), 0.9);
 vec3 tBlend = tGrass * vMask.x + tDirt * vMask.y + tCobble * vMask.z + tRock * vMask.w;
 diffuseColor.rgb *= tBlend;`,
         );
     };
-    mat.customProgramCacheKey = () => 'pv-terrain-v1';
+    mat.customProgramCacheKey = () => 'pv-terrain-v2';
     return mat;
   }, [library]);
 

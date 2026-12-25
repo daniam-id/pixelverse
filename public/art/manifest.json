@@ -1,0 +1,172 @@
+{
+  "generatedBy": "tools/pixelart",
+  "note": "Handcrafted pixel-art scene sprites drawn in code from the PIXELVERSE palette (see docs/asset-provenance.md).",
+  "trees": {
+    "file": "trees.png",
+    "cellW": 128,
+    "cellH": 192,
+    "cols": 4,
+    "rows": 2,
+    "anchorX": 64,
+    "anchorY": 188,
+    "sprites": {
+      "broadleaf-a": {
+        "col": 0,
+        "row": 0
+      },
+      "broadleaf-b": {
+        "col": 1,
+        "row": 0
+      },
+      "broadleaf-c": {
+        "col": 2,
+        "row": 0
+      },
+      "autumn-a": {
+        "col": 3,
+        "row": 0
+      },
+      "willow-a": {
+        "col": 0,
+        "row": 1
+      },
+      "pine-a": {
+        "col": 1,
+        "row": 1
+      },
+      "pine-b": {
+        "col": 2,
+        "row": 1
+      },
+      "bush-a": {
+        "col": 3,
+        "row": 1
+      }
+    }
+  },
+  "clouds": {
+    "horizon": {
+      "file": "clouds/cloud-horizon.png",
+      "w": 1024,
+      "h": 128
+    },
+    "far": {
+      "file": "clouds/cloud-far.png",
+      "w": 1024,
+      "h": 160
+    },
+    "mid": {
+      "file": "clouds/cloud-mid.png",
+      "w": 1024,
+      "h": 224
+    },
+    "near": {
+      "file": "clouds/cloud-near.png",
+      "w": 1024,
+      "h": 288
+    },
+    "sea": {
+      "file": "clouds/cloud-sea.png",
+      "w": 512,
+      "h": 512
+    }
+  },
+  "isles": {
+    "file": "isles.png",
+    "cellW": 512,
+    "cellH": 320,
+    "cols": 2,
+    "rows": 3,
+    "anchorX": 256,
+    "anchorY": 128,
+    "sprites": {
+      "gate": {
+        "col": 0,
+        "row": 0
+      },
+      "archive": {
+        "col": 1,
+        "row": 0
+      },
+      "workshop": {
+        "col": 0,
+        "row": 1
+      },
+      "sanctuary": {
+        "col": 1,
+        "row": 1
+      },
+      "journey-tower": {
+        "col": 0,
+        "row": 2
+      },
+      "far-isle": {
+        "col": 1,
+        "row": 2
+      }
+    }
+  },
+  "ridges": {
+    "far": {
+      "file": "ridges/ridge-far.png",
+      "w": 1024,
+      "h": 160
+    },
+    "mid": {
+      "file": "ridges/ridge-mid.png",
+      "w": 1024,
+      "h": 192
+    },
+    "near": {
+      "file": "ridges/ridge-near.png",
+      "w": 1024,
+      "h": 160
+    }
+  },
+  "signs": {
+    "file": "signs.png",
+    "cellW": 96,
+    "cellH": 64,
+    "cols": 4,
+    "rows": 2,
+    "sprites": {
+      "inn": {
+        "col": 0,
+        "row": 0
+      },
+      "windmill": {
+        "col": 1,
+        "row": 0
+      },
+      "green": {
+        "col": 2,
+        "row": 0
+      },
+      "elder": {
+        "col": 3,
+        "row": 0
+      },
+      "storehouse": {
+        "col": 0,
+        "row": 1
+      },
+      "workshop": {
+        "col": 1,
+        "row": 1
+      },
+      "arrival": {
+        "col": 2,
+        "row": 1
+      },
+      "overlook": {
+        "col": 3,
+        "row": 1
+      }
+    }
+  },
+  "sail": {
+    "file": "sail.png",
+    "w": 64,
+    "h": 192
+  }
+}

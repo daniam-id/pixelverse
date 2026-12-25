@@ -44,6 +44,13 @@ export function SkyDome() {
             float sd = max(dot(dir, normalize(uSunDir)), 0.0);
             float halo = pow(sd, 18.0) * 0.42 + pow(sd, 5.0) * 0.2;
             col += uSunColor * halo;
+            // soft sky shafts fanning out from the sun azimuth (no hard polygons)
+            float rayAz = atan(dir.z, dir.x);
+            float raySunAz = atan(sunFlat.z, sunFlat.x);
+            float rayDAz = rayAz - raySunAz;
+            float shafts = pow(max(0.0, cos(rayDAz * 5.0 + 0.4)), 10.0) + pow(max(0.0, cos(rayDAz * 9.0 - 0.7)), 14.0) * 0.55;
+            float shaftMask = smoothstep(0.02, 0.22, h) * (1.0 - smoothstep(0.3, 0.62, h)) * pow(max(0.0, dot(normalize(vec3(dir.x, 0.0, dir.z)), sunFlat)), 2.0);
+            col += uSunColor * shafts * shaftMask * 0.14;
             float disk = smoothstep(0.99935, 0.99975, sd);
             col = mix(col, vec3(1.0, 0.93, 0.78) * 1.7, disk);
             float az = atan(dir.z, dir.x);

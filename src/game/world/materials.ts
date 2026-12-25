@@ -188,7 +188,7 @@ function remapTexture(source: THREE.Texture, paletteMap: Record<string, string>)
 }
 
 const EMISSIVE_MATERIALS: Partial<Record<MaterialId, { emissive: string; intensity: number }>> = {
-  window_glow: { emissive: '#FFD98A', intensity: 1.5 },
+  window_glow: { emissive: '#FFC97A', intensity: 1.05 },
   rune_stone: { emissive: '#7FE3E0', intensity: 1.2 },
   gold: { emissive: '#F2C14E', intensity: 0.08 },
 };

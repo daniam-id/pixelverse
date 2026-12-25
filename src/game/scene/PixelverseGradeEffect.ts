@@ -61,7 +61,7 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor)
   col = pow(col, vec3(1.0 / 2.2));
 
   float luma = dot(col, vec3(0.299, 0.587, 0.114));
-  col *= mix(vec3(0.94, 0.97, 1.075), vec3(1.045, 1.012, 0.955), smoothstep(0.12, 0.85, luma));
+  col *= mix(vec3(0.9, 0.93, 1.12), vec3(1.04, 1.01, 0.96), smoothstep(0.1, 0.82, luma));
   col = mix(col, col * col * (3.0 - 2.0 * col), 0.18);
   luma = dot(col, vec3(0.299, 0.587, 0.114));
   col = mix(vec3(luma), col, uSat);
@@ -86,12 +86,12 @@ export class PixelverseGradeEffect extends Effect {
       uniforms: new Map<string, Uniform>([
         ['uResolution', new Uniform(new Vector2(1920, 1080))],
         ['uTime', new Uniform(0)],
-        ['uExposure', new Uniform(1.08)],
+        ['uExposure', new Uniform(1.02)],
         ['uTilt', new Uniform(1.0)],
         ['uFocusY', new Uniform(0.52)],
         ['uVignette', new Uniform(0.24)],
         ['uGrain', new Uniform(0.007)],
-        ['uSat', new Uniform(1.02)],
+        ['uSat', new Uniform(0.97)],
         ['uReduced', new Uniform(0.0)],
       ]),
     });

@@ -118,7 +118,9 @@ describe('village layout', () => {
     expect(NPCS.length).toBeGreaterThanOrEqual(2);
     for (const it of INTERACTABLES) {
       expect(it.placeholder).toBe(true);
-      expect(it.body.toLowerCase()).toContain('placeholder');
+      expect(it.body.length).toBeGreaterThan(20);
+      expect(it.body.toLowerCase()).not.toContain('placeholder');
+      expect(it.body).not.toContain('{');
     }
   });
 

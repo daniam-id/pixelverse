@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type { MaterialLibrary } from '@/game/world/materials';
 import type { SpriteLibrary } from '@/game/characters/spriteData';
+import type { ArtLibrary } from '@/game/art/artData';
 import { buildVillage } from '@/game/world/village/build';
 import { Village } from '@/game/world/village/Village';
 import { buildNavGrid } from '@/game/systems/nav';
@@ -14,7 +15,7 @@ import { SkyDome } from './SkyDome';
 import { CloudSea } from './CloudSea';
 import { Terrain } from './Terrain';
 import { Water } from './Water';
-import { DistantIsles } from './DistantIsles';
+import { CloudBanks, IsleField, RidgeLayers, SignPlanes, TreeField } from './PixelArt';
 import { Foliage } from './Foliage';
 import { Lighting } from './Lighting';
 import { PostFX } from './PostFX';
@@ -27,6 +28,7 @@ import type { QualityTier } from '@/game/systems/quality';
 export interface WorldProps {
   library: MaterialLibrary;
   sprites: SpriteLibrary;
+  art: ArtLibrary;
   audio: AudioLike | null;
   quality: QualityTier;
   reducedMotion: boolean;
@@ -48,8 +50,8 @@ function ReadySignal({ onReady }: { onReady: () => void }) {
   return null;
 }
 
-export function World({ library, sprites, audio, quality, reducedMotion, frozenTime, heroShot, onReady }: WorldProps) {
-  const built = useMemo(() => buildVillage(library), [library]);
+export function World({ library, sprites, art, audio, quality, reducedMotion, frozenTime, heroShot, onReady }: WorldProps) {
+  const built = useMemo(() => buildVillage(library, art), [library, art]);
   const navGrid = useMemo(() => buildNavGrid(built.colliders), [built]);
 
   useEffect(() => {
@@ -75,17 +77,21 @@ export function World({ library, sprites, audio, quality, reducedMotion, frozenT
   return (
     <>
       <SkyDome />
-      <CloudSea quality={quality} />
+      <RidgeLayers art={art} />
+      <CloudSea art={art} />
+      <IsleField art={art} />
+      <CloudBanks art={art} quality={quality} />
       <Terrain library={library} />
       <Water quality={quality} />
-      <DistantIsles quality={quality} />
+      <TreeField art={art} quality={quality} />
+      <SignPlanes art={art} />
       <Village built={built} reducedMotion={reducedMotion} />
       <Foliage quality={quality} colliders={built.colliders} smokeSources={built.smokeSources} />
       <Lighting quality={quality} lights={built.lights} />
       <CameraRig heroShots={built.heroShots} colliders={built.colliders} reducedMotion={reducedMotion} />
       <GameSystems built={built} navGrid={navGrid} audio={audio} frozenTime={frozenTime} reducedMotion={reducedMotion} />
       <PostFX quality={quality} reducedMotion={reducedMotion} />
-      <Sprite library={sprites} character="traveler" runtime={playerRuntime} />
+      <Sprite library={sprites} character="traveler" runtime={playerRuntime} lantern />
       {built.npcs.map((npc) => {
         const rt = npcRuntimes[npc.id];
         if (!rt) return null;
