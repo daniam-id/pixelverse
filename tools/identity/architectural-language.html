@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PIXELVERSE · Plate 04 · Architectural Language</title>
+<link rel="stylesheet" href="/theme/fonts.css">
+<link rel="stylesheet" href="/tools/identity/sheets.css">
+<style>
+  .title-row { display: flex; align-items: flex-end; justify-content: space-between; height: 62px; }
+  .title-row h1 { margin: 0; font-family: 'Pixelify Sans', monospace; font-weight: 700; font-size: 38px; line-height: 1; color: #2b2118; letter-spacing: 0.01em; }
+  .title-row h1 em { font-style: normal; color: #a63a32; }
+  .title-row .sub { margin-top: 6px; font-family: 'Alegreya', Georgia, serif; font-style: italic; font-size: 17px; color: #4a4038; }
+  .title-row .right { display: flex; align-items: center; gap: 16px; width: 620px; justify-content: flex-end; }
+  .title-row .intro { text-align: right; font-family: 'Alegreya', Georgia, serif; font-size: 13.5px; line-height: 1.4; color: #2b2118; }
+  .title-row .intro b { font-family: 'Inter', sans-serif; font-weight: 600; font-size: 9.5px; letter-spacing: 0.12em; text-transform: uppercase; color: #a63a32; }
+  .title-row .seal { width: 48px; height: 48px; font-size: 15px; }
+
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 18px; margin-top: 14px; }
+  .bplate { position: relative; height: 300px; border: 1px solid rgba(43,33,24,0.55); background: rgba(246,231,200,0.42); padding: 10px 12px 10px 12px; display: flex; flex-direction: column; }
+  .bplate::before, .bplate::after { content: ''; position: absolute; width: 6px; height: 6px; background: #2b2118; }
+  .bplate::before { top: -1px; left: -1px; }
+  .bplate::after { bottom: -1px; right: -1px; }
+  .bhead { display: flex; align-items: baseline; gap: 8px; height: 28px; border-bottom: 1px solid rgba(43,33,24,0.25); }
+  .bhead .no { font-family: 'JetBrains Mono', monospace; font-weight: 600; font-size: 10px; color: #a63a32; }
+  .bhead .nm { font-family: 'Pixelify Sans', monospace; font-weight: 700; font-size: 18px; color: #2b2118; line-height: 1; }
+  .bhead .tag { margin-left: auto; font-family: 'Inter', sans-serif; font-weight: 600; font-size: 8.5px; letter-spacing: 0.12em; text-transform: uppercase; color: #8a6a45; }
+  .bbody { display: flex; gap: 8px; flex: 1; padding-top: 6px; }
+  .elev { position: relative; width: 330px; height: 252px; flex: none; }
+  .elev canvas { width: 330px; height: 252px; image-rendering: pixelated; display: block; }
+  .elev svg { position: absolute; inset: 0; width: 330px; height: 252px; pointer-events: none; }
+  .callouts { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding-top: 2px; }
+  .bnote { font-family: 'Alegreya', Georgia, serif; font-style: italic; font-size: 12px; line-height: 1.3; color: #4a4038; margin-bottom: 3px; }
+  .callout { display: flex; gap: 5px; align-items: flex-start; }
+  .callout .n { flex: none; width: 13px; height: 13px; border-radius: 50%; background: #2b2118; color: #f6e7c8; font-family: 'Inter', sans-serif; font-weight: 600; font-size: 8px; display: grid; place-items: center; margin-top: 1px; }
+  .callout .txt { min-width: 0; }
+  .callout .t { font-family: 'Inter', sans-serif; font-weight: 600; font-size: 9.5px; color: #2b2118; line-height: 1.25; }
+  .callout .d { font-family: 'Inter', sans-serif; font-weight: 500; font-size: 8.5px; color: #6b5a45; line-height: 1.3; }
+
+  .grammar { margin-top: 14px; }
+  .ghead { display: flex; align-items: baseline; gap: 10px; border-bottom: 1px solid rgba(43,33,24,0.35); padding-bottom: 6px; }
+  .ghead .n { font-family: 'JetBrains Mono', monospace; font-weight: 600; font-size: 10px; color: #a63a32; }
+  .ghead .t { font-family: 'Inter', sans-serif; font-weight: 600; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: #2b2118; }
+  .ghead .r { margin-left: auto; font-family: 'JetBrains Mono', monospace; font-size: 9px; color: #6b5a45; }
+  .ggrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px 18px; margin-top: 8px; }
+  .gitem { display: flex; gap: 9px; align-items: center; }
+  .gitem canvas { width: 56px; height: 48px; image-rendering: pixelated; flex: none; border: 1px solid rgba(43,33,24,0.3); background: rgba(246,231,200,0.55); }
+  .gitem .gt { font-family: 'Inter', sans-serif; font-weight: 600; font-size: 9.5px; color: #2b2118; }
+  .gitem .gd { margin-top: 2px; font-family: 'Inter', sans-serif; font-weight: 500; font-size: 8.5px; line-height: 1.35; color: #5a4a38; }
+</style>
+</head>
+<body>
+<div class="sheet parchment-ground">
+  <div class="frame"></div>
+  <div class="plate-head">
+    <div class="brand">
+      <img src="/assets/ui/mark.svg" alt="">
+      <span class="word">PIXELVERSE</span>
+      <span class="slash"></span>
+      <span class="sub">Visual Identity System</span>
+    </div>
+    <div class="plate-id"><span class="num">PLATE 04 / 06</span><span class="name">Architectural Language</span></div>
+  </div>
+
+  <div class="content">
+    <div class="title-row">
+      <div>
+        <h1>Architectural <em>Language</em></h1>
+        <div class="sub">Origin Village · six buildings, one grammar</div>
+      </div>
+      <div class="right">
+        <div class="intro">Every building is assembled from the same kit of parts: a <b>stone plinth</b>, a <b>timber frame</b>, a steep <b>terracotta or teal roof</b>, a <b>rune lintel</b>, and a <b>lantern bracket</b>. Silhouette changes; grammar never does.</div>
+        <div class="seal">PV</div>
+      </div>
+    </div>
+
+    <div class="grid" id="grid"></div>
+
+    <div class="grammar">
+      <div class="ghead"><span class="n">07</span><span class="t">Shared Grammar · Ten Rules</span><span class="r">PIXEL UNITS · 1 UNIT = 1 TEXTURE PIXEL</span></div>
+      <div class="ggrid" id="ggrid"></div>
+    </div>
+  </div>
+
+  <div class="plate-foot">
+    <span>PIXELVERSE · Art Direction Bible · M1 Origin Village Benchmark</span>
+    <span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span>
+    <span>Plate 04 · Architecture</span>
+  </div>
+</div>
+<script src="/data.js"></script>
+<script src="/tools/identity/pixel.js"></script>
+<script src="/tools/identity/buildings.js"></script>
+<script>
+  const B = PV_BUILDINGS;
+  const grid = document.getElementById('grid');
+  B.order.forEach((key, idx) => {
+    const b = B.data[key];
+    const plate = document.createElement('div');
+    plate.className = 'bplate';
+    const markers = b.markers.map((m) => {
+      const mx = m.x * 3, my = m.y * 3;
+      return `<g><circle cx="${mx}" cy="${my}" r="8.5" fill="#2B2118" stroke="#F3E6C9" stroke-width="1.5"/><text x="${mx}" y="${my + 3}" text-anchor="middle" font-family="Inter, sans-serif" font-weight="600" font-size="9" fill="#F6E7C8">${m.n}</text></g>`;
+    }).join('');
+    plate.innerHTML = `
+      <div class="bhead"><span class="no">${String(idx + 1).padStart(2, '0')}</span><span class="nm">${b.name}</span><span class="tag">${b.tag}</span></div>
+      <div class="bbody">
+        <div class="elev"><canvas id="cv-${key}"></canvas><svg viewBox="0 0 330 252">${markers}</svg></div>
+        <div class="callouts">
+          <div class="bnote">${b.note}</div>
+          ${b.callouts.map(([t, d], i) => `<div class="callout"><span class="n">${i + 1}</span><div class="txt"><div class="t">${t}</div><div class="d">${d}</div></div></div>`).join('')}
+        </div>
+      </div>`;
+    grid.appendChild(plate);
+    drawElevation(document.getElementById(`cv-${key}`), key);
+  });
+
+  const grammar = [
+    ['plinth', 'Stone plinth', '3 px weathered stone, 1 px proud of wall, block joints every 4 px.'],
+    ['frame', 'Timber frame', '1 px shadow beams at corners, mid-span, and sill; sepia corner braces.'],
+    ['terracotta', 'Terracotta roof', '38° pitch, tile rows every 2 px, amber left slope, wax red shadow.'],
+    ['teal', 'Teal slate roof', 'Same pitch; deep teal base, aqua left slope, deep teal shadow.'],
+    ['lantern', 'Lantern bracket', 'Iron arm at two-thirds wall height; 3x4 gold lantern, ember core.'],
+    ['rune', 'Rune lintel', '3 px shadow beam over the door with three 2x2 rune cyan glyphs.'],
+    ['sails', 'Windmill sails', '4 diagonal spars, 4x4 cream cloth panels, gold hub and tips.'],
+    ['banner', 'Banner shapes', 'Swallowtail 4x7 wax red with gold stripe; pennant variant for gates.'],
+    ['windowDoor', 'Window & door', 'Window 4x5 ink frame, ember glow, sepia mullion. Door 6x10 arched.'],
+    ['chimney', 'Chimney & smoke', '4 px stack with cap; 3 cream puffs drifting right on the wind.'],
+  ];
+  const gg = document.getElementById('ggrid');
+  grammar.forEach(([kind, title, desc]) => {
+    const item = document.createElement('div');
+    item.className = 'gitem';
+    item.innerHTML = `<canvas id="g-${kind}"></canvas><div><div class="gt">${title}</div><div class="gd">${desc}</div></div>`;
+    gg.appendChild(item);
+    drawGrammar(document.getElementById(`g-${kind}`), kind);
+  });
+
+  PV.ready();
+</script>
+</body>
+</html>

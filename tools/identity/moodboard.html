@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PIXELVERSE · Plate 01 · Moodboard</title>
+<link rel="stylesheet" href="/theme/fonts.css">
+<link rel="stylesheet" href="/tools/identity/sheets.css">
+<style>
+  .scene-wrap { position: absolute; inset: 0; z-index: 1; background: #1b1f3b; }
+  #scene { position: absolute; inset: 0; width: 1920px; height: 1080px; image-rendering: pixelated; display: block; }
+  #glow { position: absolute; inset: 0; width: 1920px; height: 1080px; image-rendering: pixelated; filter: blur(26px) saturate(1.15); mix-blend-mode: screen; opacity: 0.62; display: block; }
+  .vignette { position: absolute; inset: 0; z-index: 2; background: radial-gradient(ellipse at 50% 44%, rgba(27,31,59,0) 48%, rgba(27,31,59,0.42) 100%); pointer-events: none; }
+  .top-shade { position: absolute; left: 0; right: 0; top: 0; height: 300px; z-index: 2; background: linear-gradient(180deg, rgba(27,31,59,0.72) 0%, rgba(27,31,59,0.28) 55%, rgba(27,31,59,0) 100%); pointer-events: none; }
+
+  .hero-copy { position: absolute; top: 58px; left: 64px; z-index: 10; width: 760px; }
+  .hero-kicker { display: flex; align-items: center; gap: 12px; font-family: 'Inter', sans-serif; font-weight: 600; font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: #f2c14e; }
+  .hero-kicker i { display: block; width: 34px; height: 2px; background: #f2c14e; }
+  .hero-wordmark { display: block; width: 600px; height: auto; margin: 14px 0 0 -6px; filter: drop-shadow(0 4px 0 rgba(27,31,59,0.55)); }
+  .hero-tagline { margin: 8px 0 0 2px; font-family: 'Alegreya', Georgia, serif; font-style: italic; font-weight: 400; font-size: 31px; line-height: 1.2; color: #f6e7c8; text-shadow: 0 2px 0 rgba(27,31,59,0.85), 0 0 18px rgba(27,31,59,0.55); }
+  .hero-sub { margin: 12px 0 0 2px; font-family: 'Inter', sans-serif; font-weight: 500; font-size: 13px; letter-spacing: 0.02em; color: #f6e7c8; opacity: 0.9; text-shadow: 0 1px 0 rgba(27,31,59,0.9); }
+  .hero-sub b { color: #ffc857; font-weight: 600; }
+
+  .mood-note { position: absolute; top: 62px; right: 64px; z-index: 10; text-align: right; width: 360px; }
+  .mood-note .k { font-family: 'Inter', sans-serif; font-weight: 600; font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: #f2c14e; }
+  .mood-note .t { margin-top: 8px; font-family: 'Pixelify Sans', monospace; font-weight: 700; font-size: 30px; line-height: 1; color: #f6e7c8; text-shadow: 0 2px 0 rgba(27,31,59,0.8); }
+  .mood-note .d { margin-top: 8px; font-family: 'Alegreya', Georgia, serif; font-style: italic; font-size: 18px; line-height: 1.35; color: #f6e7c8; text-shadow: 0 1px 0 rgba(27,31,59,0.85); }
+  .mood-note .m { margin-top: 14px; display: inline-flex; flex-direction: column; gap: 4px; align-items: flex-end; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 0.04em; color: #f6e7c8; background: rgba(27,31,59,0.78); border: 1px solid rgba(242,193,78,0.5); padding: 8px 12px; text-align: right; }
+  .mood-note .m b { color: #ffc857; font-weight: 600; }
+
+  .caption {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 118px; z-index: 20;
+    background: #1b1f3b; border-top: 2px solid #f2c14e;
+    display: flex; align-items: center; gap: 30px; padding: 0 48px;
+  }
+  .caption::before { content: ''; position: absolute; left: 0; right: 0; top: 2px; height: 1px; background: rgba(246,231,200,0.18); }
+  .cap-block { display: flex; flex-direction: column; gap: 8px; }
+  .cap-label { font-family: 'Inter', sans-serif; font-weight: 600; font-size: 9.5px; letter-spacing: 0.2em; text-transform: uppercase; color: #f2c14e; }
+  .chips { display: flex; gap: 5px; }
+  .chips i { display: block; width: 22px; height: 22px; border: 1px solid rgba(246,231,200,0.35); }
+  .cap-sub { font-family: 'Inter', sans-serif; font-weight: 500; font-size: 10.5px; color: #c9b48a; letter-spacing: 0.02em; }
+  .vrule { width: 1px; height: 70px; background: rgba(242,193,78,0.3); }
+  .specimens { flex: 1; display: flex; gap: 34px; align-items: flex-start; }
+  .spec { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  .spec .sample-display { font-family: 'Pixelify Sans', monospace; font-weight: 600; font-size: 27px; line-height: 1; color: #f2c14e; white-space: nowrap; }
+  .spec .sample-narrative { font-family: 'Alegreya', Georgia, serif; font-style: italic; font-weight: 400; font-size: 20px; line-height: 1.15; color: #f6e7c8; white-space: nowrap; }
+  .spec .sample-ui { font-family: 'Inter', sans-serif; font-weight: 500; font-size: 14px; line-height: 1.3; color: #f6e7c8; white-space: nowrap; padding-top: 6px; }
+  .spec .meta { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: #c9b48a; letter-spacing: 0.02em; }
+  .cap-right { display: flex; align-items: center; gap: 16px; }
+  .cap-right .seal { width: 50px; height: 50px; font-size: 16px; }
+  .cap-right .txt { text-align: right; }
+  .cap-right .p { font-family: 'JetBrains Mono', monospace; font-weight: 600; font-size: 12px; color: #f2c14e; letter-spacing: 0.06em; }
+  .cap-right .s { margin-top: 4px; font-family: 'Inter', sans-serif; font-weight: 500; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #c9b48a; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="scene-wrap">
+    <canvas id="scene" width="480" height="270"></canvas>
+    <canvas id="glow" width="480" height="270"></canvas>
+  </div>
+  <div class="top-shade"></div>
+  <div class="vignette"></div>
+
+  <div class="hero-copy">
+    <div class="hero-kicker"><i></i>PIXELVERSE · Visual Identity System · Plate 01</div>
+    <img class="hero-wordmark" src="/assets/ui/wordmark.svg" alt="PIXELVERSE">
+    <div class="hero-tagline">Every adventure tells a story.</div>
+    <div class="hero-sub">Golden hour over <b>Hearthspire</b> · Origin Village, the first playable district</div>
+  </div>
+
+  <div class="mood-note">
+    <div class="k">Moodboard · Concept Reference</div>
+    <div class="t">GOLDEN HOUR</div>
+    <div class="d">A handcrafted diorama above the cloud sea: chunky pixel forms, warm lanterns, cool violet shadows.</div>
+    <div class="m"><span><b>KEY 35°</b> upper-left</span><span><b>FILL</b> dusk violet</span><span><b>PRACTICALS</b> ember + gold</span></div>
+  </div>
+
+  <div class="caption">
+    <div class="cap-block">
+      <div class="cap-label">Origin Village Color Script</div>
+      <div class="chips" id="chips"></div>
+      <div class="cap-sub">10 of 25 master colors · warm key, cool fill</div>
+    </div>
+    <div class="vrule"></div>
+    <div class="specimens">
+      <div class="spec">
+        <div class="sample-display">Origin Village</div>
+        <div class="meta">DISPLAY · PIXELIFY SANS 600 · 27 PX</div>
+      </div>
+      <div class="spec">
+        <div class="sample-narrative">The lanterns wake as the sun goes down.</div>
+        <div class="meta">NARRATIVE · ALEGREYA ITALIC 400 · 20 PX</div>
+      </div>
+      <div class="spec">
+        <div class="sample-ui">Explore the village · Open Atlas · Sound</div>
+        <div class="meta">UI · INTER 500 · 14 PX</div>
+      </div>
+    </div>
+    <div class="vrule"></div>
+    <div class="cap-right">
+      <div class="txt">
+        <div class="p">PLATE 01 / 06</div>
+        <div class="s">Original art, drawn in code</div>
+        <div class="s">M1 · 2026-12-25</div>
+      </div>
+      <div class="seal">PV</div>
+    </div>
+  </div>
+</div>
+<script src="/data.js"></script>
+<script src="/tools/identity/pixel.js"></script>
+<script src="/tools/identity/moodboard-scene.js"></script>
+<script>
+  drawMoodboard(document.getElementById('scene'), document.getElementById('glow'));
+  const script = PV_DATA.scripts['origin-village'];
+  const chips = document.getElementById('chips');
+  chips.innerHTML = script.colors.map((k) => `<i style="background:${PV_DATA.palette[k]}" title="${k}"></i>`).join('');
+  PV.ready();
+</script>
+</body>
+</html>
