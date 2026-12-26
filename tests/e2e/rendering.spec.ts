@@ -18,10 +18,14 @@ test.describe('rendering — hero shots at 1920×1080', () => {
       expect(s.textures).toBeGreaterThan(20);
       const canvas = await page.evaluate(() => {
         const c = document.querySelector('canvas') as HTMLCanvasElement;
-        return { w: c.width, h: c.height };
+        const r = c.getBoundingClientRect();
+        return { w: c.width, h: c.height, cssW: Math.round(r.width), cssH: Math.round(r.height), rendering: getComputedStyle(c).imageRendering };
       });
-      expect(canvas.w).toBe(1920);
-      expect(canvas.h).toBe(1080);
+      expect(canvas.w).toBe(640);
+      expect(canvas.h).toBe(360);
+      expect(canvas.cssW).toBe(1920);
+      expect(canvas.cssH).toBe(1080);
+      expect(canvas.rendering).toBe('pixelated');
       fs.mkdirSync(path.resolve('renders/m1'), { recursive: true });
       await page.screenshot({ path: path.resolve(`renders/m1/hero-${shot}.png`) });
       await expectNoErrors(errors);

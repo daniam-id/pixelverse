@@ -168,5 +168,10 @@
     "file": "sail.png",
     "w": 64,
     "h": 192
+  },
+  "sky": {
+    "file": "sky/sky-dusk.png",
+    "w": 1024,
+    "h": 256
   }
 }

@@ -43,8 +43,8 @@ export function Lighting({ quality, lights, focus = [0, 0, 0] }: LightingProps) 
 
   return (
     <group>
-      <hemisphereLight args={['#FFD9B8', '#5E4E96', 1.05]} />
-      <ambientLight color="#7A6AB8" intensity={0.58} />
+      <hemisphereLight args={['#FFD9B8', '#6A5AA8', 1.05]} />
+      <ambientLight color="#7A6AB8" intensity={0.72} />
       <directionalLight
         ref={sunRef}
         color="#FFC98A"

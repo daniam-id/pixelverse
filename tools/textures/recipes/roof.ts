@@ -6,12 +6,26 @@ import {
   plot,
   wrap,
   type Recipe,
+  type TextureCanvas,
 } from '../palette';
 
-export const roofTerracotta: Recipe = (c) => {
+interface ScallopOptions {
+  /** [deep, gap, dark, mid, light, glint] */
+  ramp: readonly [number, number, number, number, number, number];
+  darkChance: number;
+  lightChance: number;
+  chipChance: number;
+  roughBody: number;
+  roughGap: number;
+  seedOffset: number;
+}
+
+function drawScallopRoof(c: TextureCanvas, o: ScallopOptions): void {
   const S = c.size;
-  const seed = c.seed;
+  const seed = c.seed + o.seedOffset;
   const cell = 8;
+  const [deep, gap, dark, mid, light, glint] = o.ramp;
+
   for (let y = 0; y < S; y++) {
     const r = Math.floor(y / cell);
     const ly = y % cell;
@@ -22,125 +36,139 @@ export const roofTerracotta: Recipe = (c) => {
       const lx = tx % cell;
       const tileSeed = seed + r * 97 + col * 131;
       const roll = hash2(col, r, tileSeed);
-      const base = roll < 0.3 ? P.waxRed : P.terracotta;
-      const lit = base === P.terracotta ? P.emberOrange : P.terracotta;
-      const dark = base === P.terracotta ? P.waxRed : P.shadowStone;
+      const toneRoll = hash2(col, r, tileSeed + 1);
 
-      let color = base;
-      let h = 0.55 + 0.25 * (1 - Math.abs(lx - 3.5) / 3.5);
-      let rough = 0.68;
-
-      if (ly === 0) {
-        color = P.shadowStone;
-        h = 0.28;
-        rough = 0.82;
-      } else if (ly === 1) {
-        color = P.waxRed;
-        h = 0.44;
-        rough = 0.78;
-      } else if (ly === 7) {
-        color = lx >= 2 && lx <= 5 ? P.shadowStone : P.waxRed;
-        h = 0.34;
-        rough = 0.82;
-      } else if (lx === 0) {
-        color = P.shadowStone;
-        h = 0.2;
-        rough = 0.9;
-      } else if (lx === 7) {
-        color = dark;
-        h -= 0.12;
-      } else if (lx === 1) {
-        color = lit;
-        h += 0.08;
-      } else if (lx === 2 && ly <= 5) {
-        color = ly <= 4 ? lit : base;
-        h += 0.04;
-      } else if (lx === 6) {
-        color = dark;
-        h -= 0.06;
-      } else if (ly === 2 && lx <= 4) {
-        color = lit;
-        h += 0.05;
+      let base: number;
+      let bevelLight: number;
+      let bevelDark: number;
+      let topLight: number;
+      let topGlint: number;
+      if (roll < o.darkChance) {
+        base = dark;
+        bevelLight = mid;
+        bevelDark = gap;
+        topLight = mid;
+        topGlint = light;
+      } else if (roll > 1 - o.lightChance) {
+        base = light;
+        bevelLight = glint;
+        bevelDark = mid;
+        topLight = glint;
+        topGlint = glint;
+      } else {
+        base = mid;
+        bevelLight = light;
+        bevelDark = dark;
+        topLight = light;
+        topGlint = glint;
       }
 
-      // occasional chipped tile edge
-      if (ly >= 3 && ly <= 5 && lx >= 3 && lx <= 4 && hash2(col, r, tileSeed + 9) < 0.18) {
-        if (lx === 3 && ly === 4) {
-          color = P.shadowStone;
-          h = 0.4;
+      let color = base;
+      let h = 0.64 + toneRoll * 0.05;
+      let rough = o.roughBody + (toneRoll - 0.5) * 0.06;
+
+      if (ly === 0) {
+        color = lx === 0 || lx === 7 ? deep : gap;
+        h = 0.28;
+        rough = o.roughGap;
+      } else if (ly === 1) {
+        if (lx === 0 || lx === 7) {
+          color = deep;
+          h = 0.3;
+          rough = o.roughGap;
+        } else {
+          const glintRoll = hash2(col, r, tileSeed + 2);
+          color = glintRoll > 0.72 ? topGlint : topLight;
+          h = 0.84;
+          rough = o.roughBody - 0.08;
         }
+      } else if (ly <= 4) {
+        if (lx === 0 || lx === 7) {
+          color = deep;
+          h = 0.2;
+          rough = o.roughGap;
+        } else if (lx === 1) {
+          color = bevelLight;
+          h = 0.76;
+          rough = o.roughBody - 0.04;
+        } else if (lx === 6) {
+          color = bevelDark;
+          h = 0.52;
+          rough = o.roughBody + 0.04;
+        }
+      } else if (ly === 5) {
+        if (lx === 0 || lx === 7) {
+          color = deep;
+          h = 0.2;
+          rough = o.roughGap;
+        } else if (lx === 1 || lx === 6) {
+          color = bevelDark;
+          h = 0.48;
+          rough = o.roughBody + 0.04;
+        }
+      } else if (ly === 6) {
+        if (lx === 0 || lx === 1 || lx === 6 || lx === 7) {
+          color = deep;
+          h = 0.2;
+          rough = o.roughGap;
+        } else if (lx === 2 || lx === 5) {
+          color = bevelDark;
+          h = 0.44;
+          rough = o.roughBody + 0.04;
+        }
+      } else {
+        if (lx >= 3 && lx <= 4) {
+          color = bevelDark;
+          h = 0.36;
+          rough = o.roughBody + 0.06;
+        } else {
+          color = deep;
+          h = 0.18;
+          rough = o.roughGap;
+        }
+      }
+
+      // chipped tile edge
+      if (
+        hash2(col, r, tileSeed + 9) < o.chipChance &&
+        ly >= 4 &&
+        ly <= 5 &&
+        lx >= 3 &&
+        lx <= 4
+      ) {
+        color = ly === 4 ? gap : deep;
+        h = 0.34;
+        rough = o.roughGap;
       }
 
       plot(c, x, y, color, h, rough);
     }
   }
+}
+
+export const roofTerracotta: Recipe = (c) => {
+  drawScallopRoof(c, {
+    ramp: [P.ink, P.shadowStone, P.waxRed, P.terracotta, P.emberOrange, P.sunGold],
+    darkChance: 0.28,
+    lightChance: 0.12,
+    chipChance: 0.16,
+    roughBody: 0.66,
+    roughGap: 0.88,
+    seedOffset: 0,
+  });
   c.normalStrength = 2.6;
 };
 
 export const roofTeal: Recipe = (c) => {
-  const S = c.size;
-  const seed = c.seed;
-  const cell = 8;
-  for (let y = 0; y < S; y++) {
-    const r = Math.floor(y / cell);
-    const ly = y % cell;
-    const offset = (r % 2) * (cell / 2);
-    for (let x = 0; x < S; x++) {
-      const tx = wrap(x + offset, S);
-      const col = Math.floor(tx / cell);
-      const lx = tx % cell;
-      const tileSeed = seed + r * 89 + col * 151;
-      const roll = hash2(col, r, tileSeed);
-      const base = roll < 0.35 ? P.deepTeal : P.deepTealRoof;
-      const lit = base === P.deepTealRoof ? P.aqua : P.deepTealRoof;
-      const dark = base === P.deepTealRoof ? P.deepTeal : P.midnightIndigo;
-
-      let color = base;
-      let h = 0.64 + hash2(col, r, tileSeed + 1) * 0.06;
-      let rough = 0.58;
-
-      if (ly === 0) {
-        color = P.midnightIndigo;
-        h = 0.28;
-        rough = 0.72;
-      } else if (ly === 1) {
-        color = lit;
-        h = 0.8;
-        rough = 0.5;
-      } else if (ly === 7) {
-        color = P.midnightIndigo;
-        h = 0.32;
-        rough = 0.72;
-      } else if (lx === 0) {
-        color = P.midnightIndigo;
-        h = 0.16;
-        rough = 0.9;
-      } else if (lx === 7) {
-        color = dark;
-        h -= 0.12;
-      } else if (lx === 1) {
-        color = base === P.deepTealRoof ? P.deepTealRoof : P.deepTeal;
-        h += 0.04;
-      } else if (lx === 6) {
-        color = dark;
-        h -= 0.05;
-      } else if (ly === 4 && hash2(col, r, tileSeed + 4) < 0.55) {
-        color = dark;
-        h -= 0.04;
-      } else if (ly === 2 && lx >= 2 && lx <= 4 && hash2(col, r, tileSeed + 5) > 0.72) {
-        color = P.aqua;
-        h += 0.03;
-      }
-
-      // chipped slate corner
-      if (hash2(col, r, tileSeed + 8) < 0.16 && ly === 2 && lx === 5) {
-        color = P.midnightIndigo;
-        h = 0.5;
-      }
-
-      plot(c, x, y, color, h, rough);
-    }
-  }
+  drawScallopRoof(c, {
+    ramp: [P.deepTeal, P.deepTeal, P.deepTealRoof, P.aqua, P.aqua, P.foam],
+    darkChance: 0.22,
+    lightChance: 0.1,
+    chipChance: 0.14,
+    roughBody: 0.58,
+    roughGap: 0.82,
+    seedOffset: 17,
+  });
   c.normalStrength = 2.4;
 };
 
@@ -148,38 +176,33 @@ export const roofThatch: Recipe = (c) => {
   const S = c.size;
   const seed = c.seed;
   const courseH = 8;
-  fill(c, P.shadowStone, 0.25, 0.96);
+  fill(c, P.sepia, 0.4, 0.94);
   const rnd = mulberry32(seed + 41);
 
   for (let r = 0; r < S / courseH; r++) {
     const y0 = r * courseH;
-    // shadow cast by the course above
-    for (let x = 0; x < S; x++) {
-      plot(c, x, y0, P.shadowStone, 0.3, 0.97);
-      plot(c, x, y0 + 1, hash2(x, r, seed + 3) < 0.3 ? P.sepia : P.shadowStone, 0.34, 0.97);
-    }
 
-    // strands hanging down the course
-    let x = Math.floor(rnd() * 3);
+    // dense straw strokes hanging down the course
+    let x = 0;
     while (x < S) {
-      const width = rnd() < 0.35 ? 2 : 1;
-      const top = y0 + 1 + Math.floor(rnd() * 3);
-      const len = 4 + Math.floor(rnd() * 5);
-      const tipRoll = rnd();
-      const tipColor = tipRoll < 0.25 ? P.sunGold : tipRoll < 0.7 ? P.autumnAmber : P.sepia;
+      const width = rnd() < 0.42 ? 2 : 1;
+      const top = y0 + 1 + Math.floor(rnd() * 2);
+      const len = 5 + Math.floor(rnd() * 3);
+      const kind = rnd();
+      const tip = kind < 0.34 ? P.sunGold : kind < 0.82 ? P.autumnAmber : P.sepia;
       for (let i = 0; i < len; i++) {
         const yy = top + i;
         let color: number;
         let h: number;
         if (i === 0) {
-          color = tipColor;
-          h = 0.86;
+          color = tip;
+          h = 0.84;
         } else if (i <= 2) {
-          color = tipColor === P.sepia ? P.sepia : P.autumnAmber;
-          h = 0.76;
-        } else if (i <= 4) {
+          color = tip === P.sunGold ? P.autumnAmber : tip === P.autumnAmber ? P.autumnAmber : P.sepia;
+          h = 0.74;
+        } else if (i <= 5) {
           color = P.sepia;
-          h = 0.62;
+          h = 0.6;
         } else {
           color = P.shadowStone;
           h = 0.46;
@@ -192,16 +215,36 @@ export const roofThatch: Recipe = (c) => {
           plot(c, x + 1, yy, sideColor, h - 0.06, rough + 0.02);
         }
       }
-      x += width + 1 + Math.floor(rnd() * 2);
+      // occasional dark gap between strokes
+      if (rnd() < 0.35) {
+        const gapTop = y0 + 2 + Math.floor(rnd() * 2);
+        const gapLen = 3 + Math.floor(rnd() * 3);
+        for (let i = 0; i < gapLen; i++) {
+          plot(c, x + width, gapTop + i, P.shadowStone, 0.24, 0.97);
+        }
+      }
+      x += width + (rnd() < 0.4 ? 1 : 0);
     }
 
-    // overhanging strands from the course above
-    const over = 2 + Math.floor(rnd() * 2);
+    // shadow cast by the course above, laid over the tops of the strokes
+    for (let xx = 0; xx < S; xx++) {
+      plot(c, xx, y0, hash2(xx, r, seed + 3) < 0.4 ? P.ink : P.shadowStone, 0.16, 0.97);
+      if (hash2(xx, r, seed + 4) < 0.35) {
+        plot(c, xx, y0 + 1, P.shadowStone, 0.3, 0.96);
+      }
+    }
+  }
+
+  // overhanging straws crossing into the course below
+  for (let r = 0; r < S / courseH; r++) {
+    const y0 = r * courseH;
+    const over = 4 + Math.floor(rnd() * 3);
     for (let k = 0; k < over; k++) {
       const ox = Math.floor(rnd() * S);
       const olen = 2 + Math.floor(rnd() * 2);
+      const start = y0 + 5 + Math.floor(rnd() * 2);
       for (let i = 0; i < olen; i++) {
-        plot(c, ox, y0 + i, i === 0 ? P.autumnAmber : P.sepia, 0.6 - i * 0.06, 0.95);
+        plot(c, ox, start + i, i === 0 ? P.autumnAmber : P.sepia, 0.68 - i * 0.08, 0.94);
       }
     }
   }

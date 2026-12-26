@@ -2,7 +2,7 @@ import {
   P,
   bayer4,
   clamp01,
-  ditherPick,
+  dither2,
   hash2,
   mulberry32,
   plot,
@@ -18,82 +18,114 @@ export const parchment: Recipe = (c) => {
 
   for (let y = 0; y < S; y++) {
     for (let x = 0; x < S; x++) {
-      const n = tileNoise(x, y, S, 3, seed + 1) * 0.7 + tileNoise(x, y, S, 6, seed + 2) * 0.3;
-      let color = P.parchment;
-      if (n < 0.3) color = P.warmLimestone;
-      else if (n < 0.34) color = bayer4(x, y) < (n - 0.3) / 0.04 ? P.parchment : P.warmLimestone;
-      else if (n > 0.7) color = P.cloudCream;
-      else if (n > 0.66) color = bayer4(x, y) < (n - 0.66) / 0.04 ? P.cloudCream : P.parchment;
-      plot(c, x, y, color, 0.5 + (n - 0.5) * 0.05, 0.86 + (n - 0.5) * 0.04);
+      const n = tileNoise(x, y, S, 2, seed + 1) * 0.75 + tileNoise(x, y, S, 4, seed + 2) * 0.25;
+      let color: number;
+      if (n < 0.4) color = dither2(x, y, P.warmLimestone, P.parchment, (n - 0.34) / 0.12);
+      else if (n > 0.6) color = dither2(x, y, P.parchment, P.cloudCream, (n - 0.6) / 0.12);
+      else color = P.parchment;
+      const tooth = hash2(x >> 1, y >> 1, seed + 9) > 0.5 ? 0.04 : -0.04;
+      const h = 0.5 + (n - 0.5) * 0.04 + tooth;
+      plot(c, x, y, color, h, 0.86 + (n - 0.5) * 0.05);
     }
   }
 
   // fibers: short strokes in lighter and darker tones
-  for (let k = 0; k < 18; k++) {
+  for (let k = 0; k < 36; k++) {
     const x = Math.floor(rnd() * S);
     const y = Math.floor(rnd() * S);
-    const len = 2 + Math.floor(rnd() * 3);
-    const horizontal = rnd() > 0.4;
-    const light = rnd() > 0.4;
+    const len = 2;
+    const horizontal = rnd() > 0.45;
+    const light = rnd() > 0.45;
     const color = light ? P.cloudCream : P.warmLimestone;
     for (let i = 0; i < len; i++) {
-      plot(c, horizontal ? x + i : x, horizontal ? y : y + i, color, light ? 0.54 : 0.46, 0.88);
+      plot(
+        c,
+        horizontal ? x + i : x,
+        horizontal ? y : y + i,
+        color,
+        light ? 0.54 : 0.46,
+        light ? 0.82 : 0.9,
+      );
     }
   }
+
   // sepia flecks
   for (let k = 0; k < 3; k++) {
     const x = Math.floor(rnd() * S);
     const y = Math.floor(rnd() * S);
-    plot(c, x, y, P.sepia, 0.44, 0.9);
+    plot(c, x, y, P.sepia, 0.44, 0.92);
   }
 
-  // deckled tone: irregular aged patches near the edges
-  for (let k = 0; k < 4; k++) {
-    const edge = Math.floor(rnd() * 4);
-    const along = Math.floor(rnd() * S);
-    const cx = edge === 0 ? along : edge === 1 ? along : edge === 2 ? 1 : S - 2;
-    const cy = edge === 0 ? 1 : edge === 1 ? S - 2 : along;
-    const r = 2 + rnd() * 1.5;
-    for (let dy = -3; dy <= 3; dy++) {
-      for (let dx = -3; dx <= 3; dx++) {
-        const d = Math.hypot(dx, dy) + (hash2(cx + dx, cy + dy, seed + 61) - 0.5) * 1.2;
-        if (d < r) plot(c, cx + dx, cy + dy, P.warmLimestone, 0.46, 0.9);
+  // two aged stains with irregular dithered rims
+  for (let k = 0; k < 2; k++) {
+    const sx = Math.floor(rnd() * S);
+    const sy = Math.floor(rnd() * S);
+    const rx = 3.5 + rnd() * 1.5;
+    const ry = 2.5 + rnd() * 1.5;
+    for (let dy = -4; dy <= 4; dy++) {
+      for (let dx = -5; dx <= 5; dx++) {
+        const d =
+          (dx * dx) / (rx * rx) +
+          (dy * dy) / (ry * ry) +
+          (hash2(sx + dx, sy + dy, seed + 61) - 0.5) * 0.35;
+        if (d > 1.2) continue;
+        const t = (1.2 - d) / 0.45;
+        if (t > bayer4(sx + dx, sy + dy)) {
+          plot(c, sx + dx, sy + dy, P.warmLimestone, 0.47, 0.9);
+        }
       }
     }
   }
-  c.normalStrength = 4.0;
+
+  // faint fold crease across the sheet, broken in places
+  for (let x = 0; x < S; x++) {
+    if (hash2(x, 1, seed + 71) < 0.18) continue;
+    plot(c, x, 16, P.warmLimestone, 0.42, 0.92);
+    if (hash2(x, 2, seed + 72) > 0.3) plot(c, x, 17, P.cloudCream, 0.56, 0.84);
+  }
+  c.normalStrength = 2.4;
 };
 
 export const windowGlow: Recipe = (c) => {
   const S = c.size;
   const seed = c.seed;
   const glowRamp = [P.autumnAmber, P.emberOrange, P.sunGold, P.cloudCream];
-  const phase = hash2(1, 2, seed + 5) * 0.3;
+  const shiftX = (hash2(1, 2, seed + 5) - 0.5) * 3;
+  const shiftY = (hash2(3, 4, seed + 6) - 0.5) * 3;
+  const streakOff = Math.floor(hash2(5, 6, seed + 7) * 3);
+  const rnd = mulberry32(seed + 11);
 
   for (let y = 0; y < S; y++) {
     for (let x = 0; x < S; x++) {
       const mx = x % 16;
       const my = y % 16;
-      if (mx < 2 || my < 2) {
-        const lit = mx === 0 || my === 0;
-        plot(c, x, y, lit ? P.shadowStone : P.ink, lit ? 0.88 : 0.8, 0.8);
+
+      // wooden mullions: lit left edge, dark frame, shadowed inner edge
+      if (mx === 15 || my === 15) {
+        plot(c, x, y, P.warmLimestone, 0.86, 0.76);
+        continue;
+      }
+      if (mx === 0 || my === 0) {
+        plot(c, x, y, P.ink, 0.85, 0.82);
+        continue;
+      }
+      if (mx === 1 || my === 1) {
+        plot(c, x, y, P.shadowStone, 0.78, 0.8);
         continue;
       }
 
-      const px0 = x < 16 ? 2 : 18;
-      const py0 = y < 16 ? 2 : 18;
-      const u = (x - px0) / 13;
-      const v = (y - py0) / 13;
-      const d = Math.hypot(u - 0.35 - phase, v - 0.35 - phase) / 0.95;
+      const u = mx - 2;
+      const v = my - 2;
+      const d = Math.hypot(u - 5.5 - shiftX, v - 5.5 - shiftY) / 9.2;
       const t = clamp01(1 - d);
-
+      const streak = (u - v === 1 + streakOff || u - v === 2 + streakOff) && u >= 2 && u <= 8;
       let color: number;
-      if (x - px0 === 0 || y - py0 === 0) {
+      if (mx === 2 || my === 2) {
         color = P.autumnAmber;
-      } else if ((x - px0) + (y - py0) === 10 && x - px0 >= 2 && x - px0 <= 6) {
-        color = P.cloudCream;
-      } else if ((x - px0) + (y - py0) === 11 && x - px0 >= 2 && x - px0 <= 6) {
+      } else if (mx === 14 || my === 14) {
         color = P.sunGold;
+      } else if (streak) {
+        color = u - v === 1 + streakOff ? P.cloudCream : P.sunGold;
       } else {
         const vv = t * (glowRamp.length - 1);
         const base = Math.floor(vv);
@@ -102,11 +134,18 @@ export const windowGlow: Recipe = (c) => {
         color = glowRamp[idx];
       }
 
-      const h = (x - px0) + (y - py0) === 10 || (x - px0) + (y - py0) === 11 ? 0.34 : 0.3;
-      plot(c, x, y, color, h, 0.15);
+      plot(c, x, y, color, streak ? 0.34 : 0.3, 0.14);
     }
   }
-  c.normalStrength = 1.6;
+
+  // a few ember specks drifting inside the panes
+  for (let k = 0; k < 5; k++) {
+    const px = Math.floor(rnd() * 14) + 3;
+    const py = Math.floor(rnd() * 14) + 3;
+    plot(c, px, py, P.emberOrange, 0.32, 0.16);
+    plot(c, px + 1, py, P.autumnAmber, 0.3, 0.18);
+  }
+  c.normalStrength = 1.8;
 };
 
 const RUNES: string[][] = [
@@ -119,28 +158,54 @@ const RUNES: string[][] = [
 export const runeStone: Recipe = (c) => {
   const S = c.size;
   const seed = c.seed;
+  const rnd = mulberry32(seed + 43);
+
   for (let y = 0; y < S; y++) {
     for (let x = 0; x < S; x++) {
       const n = tileNoise(x, y, S, 3, seed + 1) * 0.7 + tileNoise(x, y, S, 5, seed + 2) * 0.3;
       let color: number;
-      if (n < 0.26) color = P.shadowStone;
-      else if (n < 0.38) color = ditherPick(x, y, [P.shadowStone, P.weatheredStone], (n - 0.26) / 0.12);
-      else if (n < 0.62) color = P.weatheredStone;
-      else if (n < 0.74) color = ditherPick(x, y, [P.weatheredStone, P.warmLimestone], (n - 0.62) / 0.12);
+      if (n < 0.24) color = P.shadowStone;
+      else if (n < 0.34) color = dither2(x, y, P.shadowStone, P.weatheredStone, (n - 0.24) / 0.1);
+      else if (n < 0.58) color = P.weatheredStone;
+      else if (n < 0.68) color = dither2(x, y, P.weatheredStone, P.warmLimestone, (n - 0.58) / 0.1);
       else color = P.warmLimestone;
-      plot(c, x, y, color, 0.64 + (n - 0.5) * 0.1, 0.9);
+      const h = 0.62 + (n - 0.5) * 0.08 + (bayer4(x, y) - 0.5) * 0.02;
+      plot(c, x, y, color, h, 0.9 + (n - 0.5) * 0.04);
     }
   }
 
-  // stone chips and cracks
-  const rnd = mulberry32(seed + 43);
+  // chisel marks
+  for (let k = 0; k < 8; k++) {
+    const x = Math.floor(rnd() * S);
+    const y = Math.floor(rnd() * S);
+    const len = 2 + Math.floor(rnd() * 2);
+    const light = rnd() < 0.5;
+    for (let i = 0; i < len; i++) {
+      plot(c, x + i, y, light ? P.warmLimestone : P.shadowStone, light ? 0.68 : 0.54, light ? 0.86 : 0.93);
+    }
+  }
+
+  // cracks
+  for (let k = 0; k < 3; k++) {
+    let x = Math.floor(rnd() * S);
+    let y = Math.floor(rnd() * S);
+    const len = 4 + Math.floor(rnd() * 4);
+    for (let i = 0; i < len; i++) {
+      plot(c, x, y, i < 2 ? P.ink : P.shadowStone, 0.28, 0.95);
+      if (i > 0 && i < len - 1) plot(c, x + 1, y, P.warmLimestone, 0.66, 0.86);
+      if (rnd() < 0.5) x += rnd() < 0.5 ? 1 : -1;
+      y += 1;
+    }
+  }
+
+  // stone chips
   for (let k = 0; k < 3; k++) {
     const x = Math.floor(rnd() * S);
     const y = Math.floor(rnd() * S);
-    plot(c, x, y, P.ink, 0.5, 0.95);
-    plot(c, x + 1, y, P.ink, 0.48, 0.95);
-    plot(c, x, y + 1, P.shadowStone, 0.52, 0.94);
-    plot(c, x + 1, y + 1, P.warmLimestone, 0.7, 0.88);
+    plot(c, x, y, P.ink, 0.3, 0.95);
+    plot(c, x + 1, y, P.shadowStone, 0.42, 0.93);
+    plot(c, x, y + 1, P.shadowStone, 0.42, 0.93);
+    plot(c, x + 1, y + 1, P.warmLimestone, 0.7, 0.86);
   }
 
   // carve the four runes
@@ -170,18 +235,20 @@ export const runeStone: Recipe = (c) => {
     for (let x = 0; x < S; x++) {
       if (at(x, y)) {
         const neighbors =
-          (at(x - 1, y) ? 1 : 0) + (at(x + 1, y) ? 1 : 0) + (at(x, y - 1) ? 1 : 0) + (at(x, y + 1) ? 1 : 0);
+          (at(x - 1, y) ? 1 : 0) +
+          (at(x + 1, y) ? 1 : 0) +
+          (at(x, y - 1) ? 1 : 0) +
+          (at(x, y + 1) ? 1 : 0);
         const hot = neighbors >= 2 || hash2(x, y, seed + 61) > 0.72;
         plot(c, x, y, hot ? P.foam : P.runeCyan, 0.16, 0.3);
         continue;
       }
-      const nearMask =
-        at(x - 1, y) || at(x + 1, y) || at(x, y - 1) || at(x, y + 1);
+      const nearMask = at(x - 1, y) || at(x + 1, y) || at(x, y - 1) || at(x, y + 1);
       if (nearMask) {
         const litSide = at(x, y + 1) || at(x + 1, y);
         const shadowSide = at(x, y - 1) || at(x - 1, y);
         if (litSide && !shadowSide) plot(c, x, y, P.warmLimestone, 0.44, 0.72);
-        else plot(c, x, y, P.shadowStone, 0.42, 0.76);
+        else plot(c, x, y, P.shadowStone, 0.42, 0.78);
         continue;
       }
       const nearHalo =
@@ -194,9 +261,9 @@ export const runeStone: Recipe = (c) => {
         at(x - 1, y + 1) ||
         at(x + 1, y + 1);
       if (nearHalo) {
-        plot(c, x, y, P.deepTeal, 0.56, 0.62);
+        plot(c, x, y, P.deepTeal, 0.56, 0.66);
       }
     }
   }
-  c.normalStrength = 2.2;
+  c.normalStrength = 2.4;
 };

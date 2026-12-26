@@ -151,6 +151,40 @@ function mapOf(set: TextureSet, slot: number): { data: Uint8Array; channels: 3 |
   return { data: set.roughness, channels: 3 };
 }
 
+function blitTiled(
+  dst: Uint8Array,
+  dstWidth: number,
+  src: Uint8Array,
+  srcSize: number,
+  dx: number,
+  dy: number,
+  scale: number,
+): void {
+  for (let ty = 0; ty < 2; ty++) {
+    for (let tx = 0; tx < 2; tx++) {
+      for (let y = 0; y < srcSize; y++) {
+        for (let x = 0; x < srcSize; x++) {
+          const si = (y * srcSize + x) * 4;
+          const r = src[si];
+          const g = src[si + 1];
+          const b = src[si + 2];
+          for (let sy = 0; sy < scale; sy++) {
+            for (let sx = 0; sx < scale; sx++) {
+              const px = dx + (tx * srcSize + x) * scale + sx;
+              const py = dy + (ty * srcSize + y) * scale + sy;
+              const di = (py * dstWidth + px) * 4;
+              dst[di] = r;
+              dst[di + 1] = g;
+              dst[di + 2] = b;
+              dst[di + 3] = 255;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
 export function renderContactSheet(items: TextureItem[]): ContactSheetImage {
   const margin = 28;
   const cols = 3;
@@ -170,6 +204,16 @@ export function renderContactSheet(items: TextureItem[]): ContactSheetImage {
   const rows: TextureItem[][] = [];
   for (let i = 0; i < ordered.length; i += cols) rows.push(ordered.slice(i, i + cols));
 
+  const large = ordered.filter((it) => it.set.width === 64);
+  const small = ordered.filter((it) => it.set.width !== 64);
+  const tiledLargeCols = 6;
+  const tiledSmallCols = 12;
+  const tiledLargeCell = 64 * 2 * 2;
+  const tiledSmallCell = 32 * 2 * 2;
+  const tiledGap = 12;
+  const tiledLargeRows = Math.ceil(large.length / tiledLargeCols);
+  const tiledSmallRows = Math.ceil(small.length / tiledSmallCols);
+
   const width = margin * 2 + cols * cellW + (cols - 1) * colGap;
   const headerH = 14 + 8 + 7 + 16 + 7 + 10;
   let height = margin + headerH;
@@ -179,6 +223,9 @@ export function renderContactSheet(items: TextureItem[]): ContactSheetImage {
   }
   const stripW = ordered.reduce((sum, it) => sum + it.set.width, 0) + (ordered.length - 1) * 6;
   height += 7 + 8 + 64 + 16 + margin;
+  height += 7 + 8 + tiledLargeRows * (labelH + labelGap + tiledLargeCell + 10);
+  height += 7 + 8 + tiledSmallRows * (labelH + labelGap + tiledSmallCell + 10);
+  height += margin;
 
   const data = new Uint8Array(width * height * 4);
   fillRect(data, width, 0, 0, width, height, BG);
@@ -239,6 +286,24 @@ export function renderContactSheet(items: TextureItem[]): ContactSheetImage {
     blitScaled(data, width, it.set.albedo, it.set.width, 4, sx, y, 1);
     sx += it.set.width + 6;
   }
+  y += 64 + 16 + 16;
+
+  // 2x2 tiled albedo previews: check seams and repeat rhythm at 2x
+  drawText(data, width, margin, y, '2X2 TILED ALBEDO - 2X NEAREST NEIGHBOR', 1, ACCENT);
+  y += 7 + 8;
+  const drawTiledRow = (list: TextureItem[], perRow: number, cell: number, scale: number) => {
+    for (let i = 0; i < list.length; i += perRow) {
+      const chunk = list.slice(i, i + perRow);
+      chunk.forEach((it, c) => {
+        const cx = margin + c * (cell + tiledGap);
+        drawText(data, width, cx, y, it.id.toUpperCase(), 1, TEXT);
+        blitTiled(data, width, it.set.albedo, it.set.width, cx, y + labelH + labelGap, scale);
+      });
+      y += labelH + labelGap + cell + 10;
+    }
+  };
+  drawTiledRow(large, tiledLargeCols, tiledLargeCell, 2);
+  drawTiledRow(small, tiledSmallCols, tiledSmallCell, 2);
 
   return { width, height, data };
 }

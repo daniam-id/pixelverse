@@ -106,6 +106,20 @@ function drawIsleBase(c: PixelArt, opts: { cx: number; topY: number; halfW: numb
       c.set(rx - 1, ry - r + 1, ART.rockRim);
     }
   }
+  // glowing rune crystals embedded in the underside
+  for (let i = 0; i < 5; i++) {
+    const cxr = x0 + Math.round((0.22 + rnd() * 0.56) * (x1 - x0));
+    const u = (cxr - x0) / (x1 - x0);
+    const d = Math.round(depth * Math.pow(Math.sin(Math.PI * u), 0.62) * 0.74);
+    const cyr = topY + lip + Math.round(d * (0.35 + rnd() * 0.3));
+    const ch = 5 + Math.floor(rnd() * 5);
+    for (let k = 0; k < ch; k++) {
+      const half = Math.max(0, Math.round((1 - k / ch) * 2));
+      for (let dx = -half; dx <= half; dx++) {
+        c.set(cxr + dx, cyr - k, k === ch - 1 ? ART.foam : dx < 0 ? ART.runeCyan : ART.aqua);
+      }
+    }
+  }
   // dirt lip between grass and rock
   for (let x = x0; x <= x1; x++) {
     const u = (x - x0) / Math.max(1, x1 - x0);
@@ -207,28 +221,48 @@ function drawWaterfall(c: PixelArt, x: number, topY: number, bottomY: number, w:
 }
 
 function drawArch(c: PixelArt, cx: number, baseY: number, w: number, h: number): void {
-  const pillarW = Math.round(w * 0.2);
+  const pillarW = Math.round(w * 0.24);
   const gap = Math.round(w * 0.42);
+  const topY = baseY - h;
   for (const side of [-1, 1]) {
-    const px = cx + side * gap - pillarW / 2;
-    for (let y = baseY - h; y <= baseY; y++) {
+    const px = Math.round(cx + side * gap - pillarW / 2);
+    const lit = side < 0;
+    // plinth
+    c.rect(px - 3, baseY - 6, pillarW + 6, 7, ART.rockMid);
+    c.rect(px - 3, baseY - 6, pillarW + 6, 2, ART.rockHi);
+    c.rect(px - 3, baseY - 1, pillarW + 6, 2, ART.rockDark);
+    for (let y = topY; y <= baseY - 6; y++) {
       for (let dx = 0; dx < pillarW; dx++) {
         const u = dx / pillarW;
-        let col = side < 0 ? (u < 0.4 ? ART.rockHi : ART.rockWarm) : u < 0.5 ? ART.rockWarm : ART.rockMid;
-        if (y % 9 === 0) col = ART.rockDark;
-        if (y < baseY - h + 4) col = side < 0 ? ART.rockHi : ART.rockWarm;
-        c.set(Math.round(px + dx), y, col);
+        let col: string;
+        if (lit) col = u < 0.28 ? ART.rockHi : u < 0.62 ? ART.rockWarm : ART.rockMid;
+        else col = u < 0.3 ? ART.rockWarm : u < 0.68 ? ART.rockMid : ART.rockDark;
+        const course = Math.floor((y - topY) / 9);
+        if ((y - topY) % 9 === 0) col = ART.rockDark;
+        if ((dx + (course % 2) * 5) % 10 === 0 && (y - topY) % 9 !== 0) col = ART.rockDark;
+        if ((y - topY) % 9 === 1 && lit && u < 0.5) col = ART.rockHi;
+        // rune band near the top of each pillar
+        if (y >= topY + 12 && y <= topY + 20 && dx > 2 && dx < pillarW - 3) {
+          const ry = y - (topY + 12);
+          const rx = dx - 3;
+          const glyph = (rx + ry * 2 + (side > 0 ? 1 : 0)) % 5;
+          if ((ry === 0 || ry === 8 || rx === 0 || rx === pillarW - 7) && glyph !== 2) col = ART.runeCyan;
+          else if (glyph === 1 && ry > 1 && ry < 7) col = ART.runeCyan;
+        }
+        c.set(px + dx, y, col);
       }
     }
-    // lantern cap
-    c.rect(Math.round(px - 2), baseY - h - 5, pillarW + 4, 3, ART.rockHi);
-    c.rect(Math.round(px + pillarW / 2 - 2), baseY - h - 9, 4, 4, ART.glowGold);
-    c.set(Math.round(px + pillarW / 2 - 1), baseY - h - 8, ART.sunGold);
+    // lantern bracket + lantern
+    const lx = lit ? px - 5 : px + pillarW + 5;
+    c.rect(lit ? px - 6 : px + pillarW, topY + 26, 6, 2, ART.metalDark);
+    c.rect(lx - 2, topY + 28, 5, 6, ART.metalDark);
+    c.rect(lx - 1, topY + 29, 3, 4, ART.glowGold);
+    c.set(lx, topY + 30, ART.sunGold);
   }
-  // arch ring
+  // arch ring with rune carvings and a keystone
   const rOuter = gap + pillarW * 0.5;
   const rInner = gap - pillarW * 0.5;
-  const cy = baseY - h + 2;
+  const cy = topY + 2;
   for (let y = cy - rOuter; y <= cy; y++) {
     for (let x = cx - rOuter; x <= cx + rOuter; x++) {
       const dx = x - cx;
@@ -240,7 +274,34 @@ function drawArch(c: PixelArt, cx: number, baseY: number, w: number, h: number):
       let col = lit ? ART.rockHi : ART.rockWarm;
       if (Math.abs(Math.sin(ang * 6)) < 0.12) col = ART.rockDark;
       if (d > rOuter - 2 && lit) col = ART.rockRimHi;
+      // rune glyphs around the ring
+      const seg = Math.floor(((ang + Math.PI) / Math.PI) * 14);
+      const mid = d > (rOuter + rInner) / 2 - 2 && d < (rOuter + rInner) / 2 + 2;
+      if (mid && seg % 2 === 0 && Math.abs(dy) > 6) col = ART.runeCyan;
       c.set(x, y, col);
+    }
+  }
+  // keystone at the top of the ring
+  const ksY = cy - rOuter - 2;
+  c.rect(cx - 7, ksY, 14, 12, ART.rockHi);
+  c.rect(cx - 7, ksY, 14, 2, ART.rockRimHi);
+  c.rect(cx - 7, ksY + 10, 14, 2, ART.rockDark);
+  c.rect(cx - 2, ksY + 3, 4, 6, ART.runeCyan);
+  c.set(cx, ksY + 5, ART.foam);
+  // hanging rune banners from the ring
+  for (const bx of [cx - gap * 0.62, cx + gap * 0.62]) {
+    const bw = 11;
+    const bh = 30;
+    const by = cy - rInner + 2;
+    for (let y = 0; y < bh; y++) {
+      for (let dx = 0; dx < bw; dx++) {
+        const u = dx / (bw - 1);
+        let col = u < 0.3 ? ART.clothRed : u < 0.7 ? ART.clothRedDark : ART.waxRed;
+        if (y > bh - 6) col = y === bh - 1 ? ART.gold : ART.clothRedDark;
+        if (y > 8 && y < 18 && Math.abs(dx - 5) <= 1 && y % 4 !== 0) col = ART.gold;
+        if (y === 12 && (dx === 3 || dx === 7)) col = ART.gold;
+        c.set(Math.round(bx - bw / 2 + dx), by + y, col);
+      }
     }
   }
   // glowing portal inside the arch
@@ -260,51 +321,78 @@ function drawArch(c: PixelArt, cx: number, baseY: number, w: number, h: number):
 
 function drawTower(c: PixelArt, cx: number, baseY: number, h: number, w: number): void {
   const topY = baseY - h;
+  const lrY = topY - 16;
+  // dithered warm light beams sweeping out from the lantern room
+  for (const side of [-1, 1]) {
+    for (let k = 0; k < 72; k++) {
+      const spread = Math.round(k * 0.3);
+      for (let dy = -spread; dy <= spread; dy++) {
+        const x = cx + side * (Math.round(w * 0.42) + k);
+        const y = lrY + 6 + dy + Math.round(k * 0.1);
+        const t = k / 72;
+        if (bayer(x, y) > 0.62 - t * 0.5) continue;
+        c.set(x, y, t < 0.22 ? ART.cloudSun : t < 0.5 ? ART.glowGold : ART.cloudPeach);
+      }
+    }
+  }
+  // tower body with stone courses and a spiral band
   for (let y = topY; y <= baseY; y++) {
     const t = (y - topY) / Math.max(1, h);
-    const ww = Math.round(w * (0.62 + t * 0.5));
+    const ww = Math.round(w * (0.66 + t * 0.44));
     const x0 = cx - Math.round(ww / 2);
     for (let x = x0; x < x0 + ww; x++) {
       const u = (x - x0) / ww;
       let col: string;
-      if (u < 0.22) col = ART.rockHi;
-      else if (u < 0.5) col = ART.rockWarm;
-      else if (u < 0.78) col = ART.rockMid;
+      if (u < 0.2) col = ART.rockHi;
+      else if (u < 0.48) col = ART.rockWarm;
+      else if (u < 0.76) col = ART.rockMid;
       else col = ART.rockDark;
-      // spiral band
+      const course = Math.floor((y - topY) / 8);
+      if ((y - topY) % 8 === 0) col = ART.rockDark;
+      if ((x - x0 + (course % 2) * 4) % 8 === 0 && (y - topY) % 8 !== 0) col = ART.rockDark;
       const band = Math.floor((y + (x - x0) * 1.4) / 11) % 3;
       if (band === 0 && u > 0.15 && u < 0.85) col = u < 0.5 ? ART.rockHi : ART.rockWarm;
-      if (y % 14 === 0) col = ART.rockDark;
       c.set(x, y, col);
     }
   }
+  // gallery
+  const galW = Math.round(w * 1.08);
+  c.rect(cx - Math.round(galW / 2), topY - 4, galW, 5, ART.rockDark);
+  c.rect(cx - Math.round(galW / 2), topY - 4, galW, 2, ART.rockHi);
   // lantern room
-  const lrW = Math.round(w * 0.78);
-  c.rect(cx - Math.round(lrW / 2), topY - 12, lrW, 12, ART.rockDark);
-  c.rect(cx - Math.round(lrW / 2) + 2, topY - 10, lrW - 4, 8, ART.glowGold);
-  c.rect(cx - 2, topY - 9, 4, 6, ART.sunGold);
-  c.rect(cx - Math.round(lrW / 2) - 2, topY - 14, lrW + 4, 3, ART.rockHi);
+  const lrW = Math.round(w * 0.74);
+  const lrX = cx - Math.round(lrW / 2);
+  c.rect(lrX, lrY, lrW, 12, ART.rockDark);
+  c.rect(lrX + 2, lrY + 2, lrW - 4, 8, ART.glowGold);
+  c.rect(lrX + 2, lrY + 2, lrW - 4, 2, ART.sunGold);
+  c.rect(cx - 1, lrY + 1, 2, 10, ART.rockDark);
+  c.rect(cx - 2, lrY + 3, 4, 6, ART.foam);
   // teal conical roof
-  const roofH = Math.round(w * 0.9);
+  const roofH = Math.round(w * 0.72);
   for (let k = 0; k < roofH; k++) {
     const half = Math.round((lrW / 2 + 3) * (1 - k / roofH));
     for (let dx = -half; dx <= half; dx++) {
       const u = (dx + half) / Math.max(1, half * 2);
-      let col = u < 0.35 ? ART.aqua : u < 0.65 ? ART.deepTealRoof : ART.deepTeal;
+      let col = u < 0.32 ? ART.aqua : u < 0.62 ? ART.deepTealRoof : ART.deepTeal;
       if (k > roofH - 3) col = ART.deepTeal;
-      c.set(cx + dx, topY - 14 - k, col);
+      if (k === 0) col = ART.foam;
+      c.set(cx + dx, lrY - 1 - k, col);
     }
   }
   // finial + flag
-  c.rect(cx - 1, topY - 14 - roofH - 8, 2, 10, ART.gold);
-  c.rect(cx + 1, topY - 14 - roofH - 7, 8, 5, ART.waxRed);
-  c.set(cx + 8, topY - 14 - roofH - 5, ART.terracotta);
-  // windows
+  const finY = lrY - 1 - roofH;
+  c.rect(cx - 1, finY - 9, 2, 10, ART.gold);
+  c.rect(cx + 1, finY - 8, 9, 5, ART.waxRed);
+  c.set(cx + 9, finY - 6, ART.terracotta);
+  // windows + door
   for (let i = 0; i < 3; i++) {
-    const wy = topY + Math.round(h * (0.3 + i * 0.22));
+    const wy = topY + Math.round(h * (0.28 + i * 0.2));
     c.rect(cx - 2, wy, 4, 6, ART.glowGold);
     c.set(cx - 1, wy + 1, ART.sunGold);
   }
+  c.rect(cx - 4, baseY - 12, 8, 12, ART.barkDark);
+  c.rect(cx - 3, baseY - 11, 6, 11, ART.sepia);
+  c.set(cx, baseY - 6, ART.gold);
 }
 
 function drawHouse(c: PixelArt, cx: number, baseY: number, w: number, h: number, roof: 'teal' | 'red'): void {
@@ -394,6 +482,30 @@ function drawPillars(c: PixelArt, cx: number, baseY: number, r: number, count: n
   }
 }
 
+function drawRuneStone(c: PixelArt, x: number, baseY: number, h: number): void {
+  const w = Math.max(6, Math.round(h * 0.5));
+  for (let y = baseY - h; y <= baseY; y++) {
+    const t = (y - (baseY - h)) / Math.max(1, h);
+    const ww = Math.round(w * (0.7 + t * 0.35));
+    for (let dx = -Math.floor(ww / 2); dx <= Math.floor(ww / 2); dx++) {
+      const u = (dx + ww / 2) / ww;
+      let col = u < 0.3 ? ART.rockHi : u < 0.68 ? ART.rockWarm : ART.rockMid;
+      if (y === baseY - h) col = ART.rockRimHi;
+      if (y === baseY) col = ART.rockDark;
+      c.set(x + dx, y, col);
+    }
+  }
+  // cyan rune mark
+  const ry = baseY - Math.round(h * 0.62);
+  c.set(x, ry - 2, ART.runeCyan);
+  c.set(x, ry - 1, ART.runeCyan);
+  c.set(x - 1, ry, ART.runeCyan);
+  c.set(x + 1, ry, ART.runeCyan);
+  c.set(x, ry + 1, ART.runeCyan);
+  c.set(x, ry + 2, ART.runeCyan);
+  c.set(x, ry - 1, ART.foam);
+}
+
 function drawLantern(c: PixelArt, x: number, y: number): void {
   c.rect(x - 1, y - 2, 3, 4, ART.glowGold);
   c.set(x, y - 1, ART.sunGold);
@@ -437,13 +549,15 @@ export const ISLE_SPRITES: IsleSpec[] = [
       // dais
       c.ellipse(256, 128, 146, 10, ART.rockHi);
       c.ellipse(256, 131, 146, 7, ART.rockWarm);
-      drawArch(c, 256, 126, 124, 98);
+      drawArch(c, 256, 126, 100, 70);
       drawMiniPine(c, 96, 128, 44);
       drawMiniBroadleaf(c, 134, 128, 17);
       drawMiniPine(c, 410, 128, 40);
       drawMiniBroadleaf(c, 372, 128, 16, true);
       drawLantern(c, 178, 116);
       drawLantern(c, 334, 116);
+      drawRuneStone(c, 152, 128, 26);
+      drawRuneStone(c, 366, 128, 22);
       drawSteppingStones(c, 256, 152, 5);
       drawWaterfall(c, 352, 130, 300, 9, 11);
       hazeCanvas(c, 0.02);
@@ -516,7 +630,7 @@ export const ISLE_SPRITES: IsleSpec[] = [
     draw: () => {
       const c = new PixelArt(ISLE_CELL_W, ISLE_CELL_H);
       drawIsleBase(c, { cx: 256, topY: 128, halfW: 180, depth: 128, seed: 17 });
-      drawTower(c, 256, 128, 150, 54);
+      drawTower(c, 256, 128, 72, 40);
       drawMiniPine(c, 122, 128, 38);
       drawMiniBroadleaf(c, 160, 128, 15, true);
       drawMiniPine(c, 392, 128, 36);

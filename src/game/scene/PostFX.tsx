@@ -12,19 +12,22 @@ export interface PostFXProps {
 
 export function PostFX({ quality, reducedMotion }: PostFXProps) {
   const effect = useMemo(() => new PixelverseGradeEffect(), []);
-  const { size } = useThree();
+  const { gl } = useThree();
+  const buf = useMemo(() => new THREE.Vector2(640, 360), []);
 
   useFrame(() => {
     const u = effect.uniforms;
-    u.get('uResolution')!.value.set(size.width, size.height);
+    gl.getDrawingBufferSize(buf);
+    u.get('uResolution')!.value.set(buf.x, buf.y);
     u.get('uTime')!.value = sharedUniforms.uTime.value;
     u.get('uReduced')!.value = reducedMotion ? 1 : 0;
     const high = quality === 'high';
     const medium = quality === 'medium';
     u.get('uTilt')!.value = high ? 0.85 : medium ? 0.5 : 0.0;
-    u.get('uGrain')!.value = high ? 0.007 : 0.005;
+    u.get('uGrain')!.value = high ? 0.006 : 0.004;
     u.get('uVignette')!.value = high ? 0.24 : 0.2;
     u.get('uExposure')!.value = 1.02;
+    u.get('uDither')!.value = high ? 0.055 : 0.05;
   });
 
   return (

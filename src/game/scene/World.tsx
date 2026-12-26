@@ -76,7 +76,7 @@ export function World({ library, sprites, art, audio, quality, reducedMotion, fr
 
   return (
     <>
-      <SkyDome />
+      <SkyDome art={art} />
       <RidgeLayers art={art} />
       <CloudSea art={art} />
       <IsleField art={art} />

@@ -182,7 +182,7 @@ export const ROCKS: RockPlacement[] = [
 
 export const NPCS: NpcDef[] = [
   { id: 'elder', character: 'elder', name: 'Village Elder', x: -3.4, z: -2.2, facing: 'down', placeholder: true },
-  { id: 'child', character: 'child', name: 'Village Child', x: -4.0, z: 3.4, facing: 'right', placeholder: true },
+  { id: 'child', character: 'child', name: 'Village Child', x: -5.6, z: 2.8, facing: 'right', placeholder: true },
 ];
 
 export const PLAYER_START = { x: 1.4, z: 0.6, facing: 'down' as Facing };
@@ -192,32 +192,32 @@ export const HERO_SHOTS: HeroShot[] = [
     id: 'approach',
     title: 'Origin Village',
     subtitle: 'Village Approach · Golden Hour',
-    position: [13.0, 13.5, 34.0],
-    target: [-2.0, 7.5, -2.0],
+    position: [20.0, 17.0, 46.0],
+    target: [-4.0, 9.0, -4.0],
     fov: 36,
   },
   {
     id: 'green',
     title: 'The Village Green',
     subtitle: 'Bell, Well & Hearth',
-    position: [10.0, 12.0, 14.0],
-    target: [-2.0, 3.0, -2.0],
-    fov: 34,
+    position: [10.0, 9.5, 14.5],
+    target: [-3.0, 4.5, -2.0],
+    fov: 38,
   },
   {
     id: 'windmill',
     title: 'Windmill & Stream',
     subtitle: 'Where the Water Meets the Clouds',
-    position: [-3.0, 14.5, 25.0],
-    target: [-15.6, 9.0, 9.0],
-    fov: 40,
+    position: [-2.0, 13.0, 30.0],
+    target: [-14.0, 9.0, 8.0],
+    fov: 38,
   },
   {
     id: 'overlook',
     title: 'South Overlook',
     subtitle: 'The Cloud Sea & Gate Islet',
-    position: [5.5, 9.5, 8.5],
-    target: [-6.0, 3.5, 26.0],
+    position: [-2.0, 10.5, 8.0],
+    target: [-12.0, 1.5, 34.0],
     fov: 44,
   },
 ];
@@ -316,8 +316,8 @@ export const INTERACTABLES: InteractableDef[] = [
     id: 'npc-child',
     kind: 'npc',
     label: 'Talk to the Village Child',
-    x: -4.0,
-    z: 3.4,
+    x: -5.6,
+    z: 2.8,
     radius: 2.2,
     title: 'Village Child',
     body: '"Did you see the windmill? Its sails turn even when the wind is shy. I think the lanterns whisper to it."',

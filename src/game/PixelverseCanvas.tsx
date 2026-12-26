@@ -1,7 +1,7 @@
 'use client';
 
 import { Canvas, useThree } from '@react-three/fiber';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { loadMaterialLibrary, type MaterialLibrary } from '@/game/world/materials';
 import { loadSpriteLibrary, type SpriteLibrary } from '@/game/characters/spriteData';
@@ -9,7 +9,7 @@ import { loadArtLibrary, type ArtLibrary } from '@/game/art/artData';
 import { World } from '@/game/scene/World';
 import { GameUI, LoadingScreen } from '@/game/ui/GameUI';
 import { useGameStore } from '@/game/state/store';
-import { detectQualityTier, tierDpr, type QualityTier } from '@/game/systems/quality';
+import { detectQualityTier, type QualityTier } from '@/game/systems/quality';
 import { attachInput } from '@/game/systems/input';
 import { cameraRuntime } from '@/game/state/runtime';
 import { CAMERA_LIMITS, stepZoomLevel } from '@/game/systems/camera';
@@ -272,7 +272,13 @@ export default function PixelverseCanvas() {
     store.setMuted(!store.muted);
   }, []);
 
-  const dpr = useMemo(() => tierDpr(quality, typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1), [quality]);
+  const [pixelScale, setPixelScale] = useState(() => (typeof window !== 'undefined' && window.innerWidth >= 1200 ? 3 : 2));
+  useEffect(() => {
+    const onResize = () => setPixelScale(window.innerWidth >= 1200 ? 3 : 2);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+  const dpr = 1 / pixelScale;
 
   return (
     <main className="pv-root" data-testid="pixelverse-root" aria-label="PIXELVERSE — Origin Village interactive 3D scene">
@@ -281,7 +287,7 @@ export default function PixelverseCanvas() {
           shadows="percentage"
           dpr={dpr}
           camera={{ fov: CAMERA_LIMITS.fov, near: 0.3, far: 900, position: [13, 12, 16] }}
-          gl={{ antialias: quality !== 'low', powerPreference: 'high-performance', alpha: false, stencil: false, depth: true }}
+          gl={{ antialias: false, powerPreference: 'high-performance', alpha: false, stencil: false, depth: true }}
           onCreated={({ gl }) => {
             gl.toneMapping = THREE.NoToneMapping;
             gl.outputColorSpace = THREE.SRGBColorSpace;

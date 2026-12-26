@@ -26,6 +26,7 @@ export interface ArtManifest {
   ridges: Record<string, ArtStripManifest>;
   signs: ArtAtlasManifest;
   sail: { file: string; w: number; h: number };
+  sky?: ArtStripManifest;
 }
 
 export interface ArtLibrary {
@@ -81,6 +82,7 @@ export async function loadArtLibrary(basePath = '/art'): Promise<ArtLibrary> {
     load('sail', manifest.sail.file);
     for (const [id, strip] of Object.entries(manifest.clouds)) load(`cloud-${id}`, strip.file, true);
     for (const [id, strip] of Object.entries(manifest.ridges)) load(`ridge-${id}`, strip.file, true);
+    if (manifest.sky) load('sky', manifest.sky.file, true);
     await Promise.all(jobs);
     return { manifest, textures, fallback: false };
   } catch {

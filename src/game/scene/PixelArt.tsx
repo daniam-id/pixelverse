@@ -438,9 +438,9 @@ export function RidgeLayers({ art }: { art: ArtLibrary }) {
   const near = art.textures.get('ridge-near');
   const layers = useMemo(
     () => [
-      { tex: far, radius: 380, height: 120, y: 14, repeat: 3, order: -60 },
-      { tex: mid, radius: 200, height: 90, y: 12, repeat: 4, order: -58 },
-      { tex: near, radius: 92, height: 60, y: 12, repeat: 6, order: -56 },
+      { tex: far, radius: 380, height: 134, y: 8, repeat: 3, order: -60 },
+      { tex: mid, radius: 200, height: 104, y: 2, repeat: 4, order: -58 },
+      { tex: near, radius: 92, height: 104, y: -8, repeat: 6, order: -56 },
     ],
     [far, mid, near],
   );

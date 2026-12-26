@@ -237,12 +237,15 @@ export function GameUI({
 
       {prompt && !dialogue && !helpOpen && !atlasOpen && (
         <div className="pv-prompt" data-testid="pv-prompt">
-          <kbd>E</kbd>
+          <kbd className="pv-prompt-key">E</kbd>
+          <span className="pv-prompt-touch" aria-hidden="true">
+            Tap USE
+          </span>
           <span>{prompt.label}</span>
         </div>
       )}
 
-      {!dialogue && !helpOpen && !atlasOpen && (
+      {!dialogue && !helpOpen && !atlasOpen && heroShot === null && (
         <div className="pv-hint" aria-hidden="true">
           <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> move · <kbd>Shift</kbd> sprint · click to walk
           <br />
@@ -250,7 +253,7 @@ export function GameUI({
         </div>
       )}
 
-      {!dialogue && !helpOpen && !atlasOpen && (
+      {!dialogue && !helpOpen && !atlasOpen && heroShot === null && (
         <div className="pv-shots">
           <div className="pv-shots-label">Camera · Hero Shots</div>
           <div className="pv-shots-row" role="group" aria-label="Hero camera shots">
@@ -279,10 +282,10 @@ export function GameUI({
         <div className="pv-dialogue" role="dialog" aria-modal="false" aria-label={dialogue.title} data-testid="pv-dialogue">
           <div className="pv-dialogue-head">
             <div className="pv-dialogue-title">{dialogue.title}</div>
-            {dialogue.placeholder && <span className="pv-badge">Placeholder content</span>}
           </div>
           <p className="pv-dialogue-body">{dialogue.body}</p>
           <div className="pv-dialogue-foot">
+            {dialogue.placeholder && <span className="pv-dialogue-placeholder">Placeholder content</span>}
             <button
               type="button"
               className="pv-dialogue-close"
@@ -417,7 +420,7 @@ export function GameUI({
         </div>
       )}
 
-      {!dialogue && !helpOpen && !atlasOpen && (
+      {!dialogue && !helpOpen && !atlasOpen && heroShot === null && (
         <>
           <Joystick />
           <button

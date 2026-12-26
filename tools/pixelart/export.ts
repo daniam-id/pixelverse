@@ -9,6 +9,7 @@ import { ISLE_ATLAS_COLS, ISLE_ATLAS_ROWS, ISLE_CELL_H, ISLE_CELL_W, ISLE_SPRITE
 import { RIDGES, buildRidges } from './ridges';
 import { SIGN_ATLAS_COLS, SIGN_ATLAS_ROWS, SIGN_CELL_H, SIGN_CELL_W, SIGN_SPRITES, buildSignAtlas } from './signs';
 import { SAIL_H, SAIL_W, buildSail } from './sail';
+import { SKY_H, SKY_W, buildSkyPlate } from './sky';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const OUT = path.join(ROOT, 'public/art');
@@ -23,6 +24,7 @@ export interface ArtManifest {
   ridges: Record<string, { file: string; w: number; h: number }>;
   signs: { file: string; cellW: number; cellH: number; cols: number; rows: number; sprites: Record<string, { col: number; row: number }> };
   sail: { file: string; w: number; h: number };
+  sky: { file: string; w: number; h: number };
 }
 
 export function buildManifest(): ArtManifest {
@@ -46,6 +48,7 @@ export function buildManifest(): ArtManifest {
     ridges,
     signs: { file: 'signs.png', cellW: SIGN_CELL_W, cellH: SIGN_CELL_H, cols: SIGN_ATLAS_COLS, rows: SIGN_ATLAS_ROWS, sprites: signs },
     sail: { file: 'sail.png', w: SAIL_W, h: SAIL_H },
+    sky: { file: 'sky/sky-dusk.png', w: SKY_W, h: SKY_H },
   };
 }
 
@@ -62,45 +65,62 @@ function scaled(src: PixelArt, scale: number, bg: string | null): PixelArt {
   return out;
 }
 
-export function writeContactSheet(): void {
-  const sheet = new PixelArt(1600, 1400);
-  // sky bands
-  for (let y = 0; y < sheet.h; y++) {
-    const t = y / sheet.h;
-    const col = t < 0.35 ? ART.duskViolet : t < 0.55 ? ART.horizonPeach : t < 0.8 ? ART.cloudPeach : ART.cloudCream;
-    for (let x = 0; x < sheet.w; x++) sheet.set(x, y, col);
-  }
-  // trees (2x)
-  sheet.blit(scaled(buildTreeAtlas(), 2, null), 20, 20);
-  // isles (1x, 1024x960 -> too big; scale 0.5 via nearest sampling)
-  const isles = buildIsleAtlas();
-  for (let y = 0; y < isles.h; y += 2) {
-    for (let x = 0; x < isles.w; x += 2) {
-      const c = isles.get(x, y);
-      if (c) sheet.set(1060 + Math.floor(x / 2), 20 + Math.floor(y / 2), c);
+function downscaled(src: PixelArt, factor: number): PixelArt {
+  const out = new PixelArt(Math.floor(src.w / factor), Math.floor(src.h / factor));
+  for (let y = 0; y < out.h; y++) {
+    for (let x = 0; x < out.w; x++) {
+      const c = src.get(x * factor, y * factor);
+      if (c) out.set(x, y, c);
     }
   }
-  // clouds stacked at the bottom
+  return out;
+}
+
+function tiledPreview(src: PixelArt, tiles: number, factor: number): PixelArt {
+  const out = new PixelArt(Math.floor((src.w * tiles) / factor), Math.floor((src.h * tiles) / factor));
+  for (let y = 0; y < out.h; y++) {
+    for (let x = 0; x < out.w; x++) {
+      const c = src.get((x * factor) % src.w, (y * factor) % src.h);
+      if (c) out.set(x, y, c);
+    }
+  }
+  return out;
+}
+
+export function writeContactSheet(): void {
+  const sheet = new PixelArt(2120, 1888);
+  for (let y = 0; y < sheet.h; y++) for (let x = 0; x < sheet.w; x++) sheet.set(x, y, ART.midnightIndigo);
+  // left column: sky, cloud banks, ridges, signs + sail
+  sheet.blit(buildSkyPlate(), 20, 20);
   const clouds = buildCloudStrips();
-  let cy = 800;
+  let cy = 292;
   for (const id of ['cloud-horizon', 'cloud-far', 'cloud-mid', 'cloud-near']) {
     const strip = clouds[id];
     sheet.blit(strip, 20, cy);
-    cy += strip.h + 6;
+    cy += strip.h + 8;
   }
-  // ridges
   const ridges = buildRidges();
-  sheet.blit(ridges['ridge-far'], 1060, 560);
-  sheet.blit(ridges['ridge-mid'], 1060, 730);
-  // signs + sail
-  sheet.blit(buildSignAtlas(), 1060, 940);
-  sheet.blit(buildSail(), 1480, 940);
+  let ry = 1132;
+  for (const id of ['ridge-far', 'ridge-mid', 'ridge-near']) {
+    const ridge = ridges[id];
+    sheet.blit(ridge, 20, ry);
+    ry += ridge.h + 8;
+  }
+  sheet.blit(buildSignAtlas(), 20, 1676);
+  sheet.blit(buildSail(), 420, 1676);
+  // right column: cloud sea tile + 2x2 seam preview, trees, isles
+  const sea = buildCloudSeaTile();
+  sheet.blit(sea, 1060, 20);
+  sheet.blit(tiledPreview(sea, 2, 2), 1588, 20);
+  sheet.blit(scaled(buildTreeAtlas(), 2, null), 1060, 548);
+  sheet.blit(downscaled(buildIsleAtlas(), 2), 1060, 1332);
   sheet.save(path.join(RENDERS, 'art-contact-sheet.png'));
 }
 
 export function exportAll(): void {
   fs.mkdirSync(path.join(OUT, 'clouds'), { recursive: true });
   fs.mkdirSync(path.join(OUT, 'ridges'), { recursive: true });
+  fs.mkdirSync(path.join(OUT, 'sky'), { recursive: true });
   buildTreeAtlas().save(path.join(OUT, 'trees.png'));
   for (const [id, strip] of Object.entries(buildCloudStrips())) strip.save(path.join(OUT, 'clouds', `${id}.png`));
   buildCloudSeaTile().save(path.join(OUT, 'clouds', 'cloud-sea.png'));
@@ -108,6 +128,7 @@ export function exportAll(): void {
   for (const [id, ridge] of Object.entries(buildRidges())) ridge.save(path.join(OUT, 'ridges', `${id}.png`));
   buildSignAtlas().save(path.join(OUT, 'signs.png'));
   buildSail().save(path.join(OUT, 'sail.png'));
+  buildSkyPlate().save(path.join(OUT, 'sky', 'sky-dusk.png'));
   fs.writeFileSync(path.join(OUT, 'manifest.json'), JSON.stringify(buildManifest(), null, 2) + '\n');
   writeContactSheet();
 }

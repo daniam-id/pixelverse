@@ -73,8 +73,8 @@ export function Sprite({ library, character, runtime, scale = 1, shadow = true, 
           vec4 t = texture2D(uMap, uv);
           if (t.a < 0.5) discard;
           vec3 col = t.rgb * (uAmbient * 0.85 + uSun * 0.72);
-          float rim = smoothstep(0.62, 1.0, vUv.x) * (1.0 - vUv.y * 0.5);
-          col += uSun * rim * 0.12;
+          float rim = smoothstep(0.68, 1.0, vUv.x) * (1.0 - vUv.y * 0.35) + smoothstep(0.86, 1.0, vUv.y) * 0.5;
+          col += uSun * rim * 0.26;
           col *= mix(0.88, 1.06, vUv.y);
           float fogF = 1.0 - exp(-pow(distance(vWorld, cameraPosition) * uFogDensity, 2.0));
           col = mix(col, uFogColor, fogF);

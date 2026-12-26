@@ -134,7 +134,7 @@ test.describe('gameplay — desktop', () => {
     await page.waitForFunction(
       () => {
         const s = window.__pixelverse!.stats();
-        return s.heroShot === 'green' && Math.abs(s.camera.x - 10) < 0.5 && Math.abs(s.camera.z - 14) < 0.5;
+        return s.heroShot === 'green' && Math.abs(s.camera.x - 10) < 0.5 && Math.abs(s.camera.z - 14.5) < 0.5;
       },
       null,
       { timeout: 20_000 },
@@ -142,10 +142,13 @@ test.describe('gameplay — desktop', () => {
     const hero = await stats(page);
     expect(hero.heroShot).toBe('green');
     expect(hero.camera.x).toBeCloseTo(10, 0);
-    expect(hero.camera.z).toBeCloseTo(14, 0);
+    expect(hero.camera.z).toBeCloseTo(14.5, 0);
+    await expect(page.locator('.pv-shots')).toBeHidden();
+    await expect(page.locator('.pv-hint')).toBeHidden();
 
-    await page.getByRole('button', { name: 'Follow', exact: true }).click();
+    await page.evaluate(() => window.__pixelverse!.setShot(null));
     await page.waitForFunction(() => window.__pixelverse!.stats().heroShot === null, null, { timeout: 20_000 });
+    await expect(page.locator('.pv-shots')).toBeVisible();
     await expectNoErrors(errors);
   });
 

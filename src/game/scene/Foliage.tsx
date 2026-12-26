@@ -400,7 +400,7 @@ export function Foliage({ quality, colliders, smokeSources }: { quality: 'high' 
   }, [butterflyCount]);
 
   const birds = useMemo(() => {
-    const geo = new THREE.PlaneGeometry(1.5, 0.75);
+    const geo = new THREE.PlaneGeometry(2.1, 1.05);
     const tex = makeBirdTexture();
     const phases = new Float32Array(birdCount);
     const anchors = new Float32Array(birdCount * 3);
@@ -408,9 +408,9 @@ export function Foliage({ quality, colliders, smokeSources }: { quality: 'high' 
     const rnd = rng(606);
     for (let i = 0; i < birdCount; i++) {
       const flock = i % 3;
-      const cx = flock === 0 ? 8 : flock === 1 ? -40 : 40;
-      const cy = flock === 0 ? 26 : 14;
-      const cz = flock === 0 ? -52 : flock === 1 ? 6 : -40;
+      const cx = flock === 0 ? 2 : flock === 1 ? -34 : 26;
+      const cy = flock === 0 ? 24 : flock === 1 ? 18 : 20;
+      const cz = flock === 0 ? -34 : flock === 1 ? 26 : -6;
       anchors[i * 3] = cx + (rnd() - 0.5) * 10;
       anchors[i * 3 + 1] = cy + (rnd() - 0.5) * 5;
       anchors[i * 3 + 2] = cz + (rnd() - 0.5) * 10;

@@ -164,3 +164,84 @@ export function ellipse(
     }
   }
 }
+
+/** Shortest signed distance from b to a on a torus of size n. */
+export function wrapDelta(a: number, b: number, n: number): number {
+  let d = a - b;
+  if (d > n / 2) d -= n;
+  else if (d < -n / 2) d += n;
+  return d;
+}
+
+/** Ordered-dither pick between two palette indices for t in [0, 1]. */
+export function dither2(x: number, y: number, a: number, b: number, t: number): number {
+  return clamp01(t) > bayer4(x, y) ? b : a;
+}
+
+export function hline(
+  c: TextureCanvas,
+  x0: number,
+  y0: number,
+  len: number,
+  color: number,
+  height?: number,
+  rough?: number,
+): void {
+  for (let i = 0; i < len; i++) plot(c, x0 + i, y0, color, height, rough);
+}
+
+export function vline(
+  c: TextureCanvas,
+  x0: number,
+  y0: number,
+  len: number,
+  color: number,
+  height?: number,
+  rough?: number,
+): void {
+  for (let i = 0; i < len; i++) plot(c, x0, y0 + i, color, height, rough);
+}
+
+export function rect(
+  c: TextureCanvas,
+  x0: number,
+  y0: number,
+  w: number,
+  h: number,
+  color: number,
+  height?: number,
+  rough?: number,
+): void {
+  for (let dy = 0; dy < h; dy++) {
+    for (let dx = 0; dx < w; dx++) plot(c, x0 + dx, y0 + dy, color, height, rough);
+  }
+}
+
+export interface StampCell {
+  color: number;
+  height?: number;
+  rough?: number;
+}
+
+export type StampMap = Record<string, number | StampCell>;
+
+/** Draw a pixel-art stamp from string rows; '.' and ' ' are transparent. Wraps around the tile. */
+export function stamp(
+  c: TextureCanvas,
+  x: number,
+  y: number,
+  rows: readonly string[],
+  map: StampMap,
+): void {
+  for (let sy = 0; sy < rows.length; sy++) {
+    const row = rows[sy];
+    for (let sx = 0; sx < row.length; sx++) {
+      const ch = row[sx];
+      if (ch === '.' || ch === ' ') continue;
+      const entry = map[ch];
+      if (entry === undefined) continue;
+      if (typeof entry === 'number') plot(c, x + sx, y + sy, entry);
+      else plot(c, x + sx, y + sy, entry.color, entry.height, entry.rough);
+    }
+  }
+}

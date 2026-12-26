@@ -10,29 +10,66 @@ import {
 } from '../palette';
 
 const LEAF_STAMPS: string[][] = [
-  ['.HHMM.', 'HMMMMD', '.MMDD.'],
-  ['.HM.', 'HMMD', 'HMMD', '.MMD', '.MD.', '..D.'],
-  ['.HHM.', 'HMMMD', '.MMMD', '..MMD', '...D.'],
-  ['.MHH.', 'HMMMD', 'MMMD.', 'MMD..', '.D...'],
-  ['...H.', '..HMD', '.HMMD', 'HMMMD', '.MMD.'],
-  ['.H...', 'HMH..', 'MMMD.', 'MMMD.', '.MD..'],
-  ['.HHMMM.', 'HMMMMMD', '.MMMMDD', '..DDD..'],
+  [
+    '....HHHHMM..',
+    '..HHHHHVMMD.',
+    '.HHHHHVMMMMD',
+    'HHHHHVMMMMMD',
+    'HHHHVMMMMMMD',
+    '.MMMMVMMMMD.',
+    '..MMMMVMMD..',
+    '....DDDDD...',
+  ],
+  [
+    '......HHHM.',
+    '.....HHHVM.',
+    '....HHHVMMD',
+    '...HHHVMMMD',
+    '..HHHVMMMMD',
+    '.HHHVMMMMD.',
+    '.HHVMMMMD..',
+    'MVVMMMDD...',
+    'DDDDD......',
+  ],
+  [
+    'HHHHM......',
+    'HHVMMD.....',
+    'HVVMMMD....',
+    '.HVMMMMD...',
+    '..HVMMMMD..',
+    '...HVMMMMD.',
+    '....HVMMMD.',
+    '.....VMMD..',
+    '.....DDDD..',
+  ],
+  [
+    '..HHHHMMM..',
+    '.HHHHVMMMD.',
+    'HHHHVMMMMMD',
+    'HHHVMMMMMMD',
+    'MVVMMMMMDD.',
+    '.MMMMDDDD..',
+    '..DDDDD....',
+  ],
 ];
+
+type LeafVariant = 'shade' | 'mid' | 'lit';
 
 function stampLeaf(
   c: TextureCanvas,
   x: number,
   y: number,
   stamp: string[],
-  lit: boolean,
+  variant: LeafVariant,
   seed: number,
 ): void {
   const sh = stamp.length;
   const sw = stamp[0].length;
+  // drop shadow one pixel down-right
   for (let sy = 0; sy < sh; sy++) {
     for (let sx = 0; sx < sw; sx++) {
       if (stamp[sy][sx] === '.') continue;
-      plot(c, x + sx + 1, y + sy + 1, P.deepPine, 0.36, 0.94);
+      plot(c, x + sx + 1, y + sy + 1, P.deepPine, 0.3, 0.95);
     }
   }
   for (let sy = 0; sy < sh; sy++) {
@@ -42,20 +79,27 @@ function stampLeaf(
       let color: number;
       let h: number;
       if (ch === 'H') {
-        color = lit ? P.sunlitLeaf : P.moss;
-        h = lit ? 0.88 : 0.72;
-        if (lit && hash2(x + sx, y + sy, seed + 99) > 0.95) {
-          color = P.cloudCream;
-          h = 0.92;
+        if (variant === 'lit') {
+          color = hash2(x + sx, y + sy, seed + 99) > 0.9 ? P.cloudCream : P.sunlitLeaf;
+          h = color === P.cloudCream ? 0.92 : 0.88;
+        } else if (variant === 'mid') {
+          color = P.moss;
+          h = 0.76;
+        } else {
+          color = P.moss;
+          h = 0.66;
         }
       } else if (ch === 'M') {
-        color = P.moss;
-        h = 0.76;
+        color = variant === 'shade' ? P.deepPine : P.moss;
+        h = variant === 'shade' ? 0.54 : 0.72;
+      } else if (ch === 'V') {
+        color = variant === 'lit' ? P.moss : P.deepPine;
+        h = 0.78;
       } else {
         color = P.deepPine;
-        h = 0.6;
+        h = 0.56;
       }
-      plot(c, x + sx, y + sy, color, h, 0.88);
+      plot(c, x + sx, y + sy, color, h, color === P.deepPine ? 0.94 : 0.88);
     }
   }
 }
@@ -64,6 +108,16 @@ export const foliage: Recipe = (c) => {
   const S = c.size;
   const seed = c.seed;
   fill(c, P.deepPine, 0.15, 0.94);
+  // 2x2 moss clusters in the gaps so the canopy base is not a flat void
+  for (let y = 0; y < S; y += 2) {
+    for (let x = 0; x < S; x += 2) {
+      if (hash2(x >> 1, y >> 1, seed + 5) > 0.68) {
+        for (let dy = 0; dy < 2; dy++) {
+          for (let dx = 0; dx < 2; dx++) plot(c, x + dx, y + dy, P.moss, 0.24, 0.94);
+        }
+      }
+    }
+  }
   const rnd = mulberry32(seed + 29);
 
   const pickStamp = () => LEAF_STAMPS[Math.floor(rnd() * LEAF_STAMPS.length)];
@@ -72,35 +126,47 @@ export const foliage: Recipe = (c) => {
   const cellSize = S / cells;
   for (let gy = 0; gy < cells; gy++) {
     for (let gx = 0; gx < cells; gx++) {
-      const cx = Math.round(gx * cellSize + cellSize / 2 + (rnd() - 0.5) * 5);
-      const cy = Math.round(gy * cellSize + cellSize / 2 + (rnd() - 0.5) * 5);
+      const cx = Math.round(gx * cellSize + cellSize / 2 + (rnd() - 0.5) * 4);
+      const cy = Math.round(gy * cellSize + cellSize / 2 + (rnd() - 0.5) * 4);
 
       // back leaves: lower-right, in shade
-      for (let i = 0; i < 4; i++) {
-        const ox = Math.round(1 + rnd() * 5);
-        const oy = Math.round(1 + rnd() * 5);
-        stampLeaf(c, wrap(cx + ox, S), wrap(cy + oy, S), pickStamp(), false, seed + i);
+      for (let i = 0; i < 2; i++) {
+        const ox = Math.round(3 + rnd() * 3);
+        const oy = Math.round(3 + rnd() * 3);
+        stampLeaf(c, wrap(cx + ox, S), wrap(cy + oy, S), pickStamp(), 'shade', seed + i);
       }
       // mid leaves
-      for (let i = 0; i < 4; i++) {
-        const ox = Math.round(-2 + rnd() * 5);
-        const oy = Math.round(-2 + rnd() * 5);
-        stampLeaf(c, wrap(cx + ox, S), wrap(cy + oy, S), pickStamp(), true, seed + 10 + i);
+      for (let i = 0; i < 3; i++) {
+        const ox = Math.round(-1 + rnd() * 4);
+        const oy = Math.round(-1 + rnd() * 4);
+        stampLeaf(c, wrap(cx + ox, S), wrap(cy + oy, S), pickStamp(), 'mid', seed + 10 + i);
       }
       // front leaves: upper-left, lit
-      for (let i = 0; i < 4; i++) {
-        const ox = Math.round(-6 + rnd() * 4);
-        const oy = Math.round(-6 + rnd() * 4);
-        stampLeaf(c, wrap(cx + ox, S), wrap(cy + oy, S), pickStamp(), true, seed + 20 + i);
+      for (let i = 0; i < 2; i++) {
+        const ox = Math.round(-6 + rnd() * 3);
+        const oy = Math.round(-6 + rnd() * 3);
+        stampLeaf(c, wrap(cx + ox, S), wrap(cy + oy, S), pickStamp(), 'lit', seed + 20 + i);
       }
     }
   }
 
   // loose leaves in the gaps
-  for (let k = 0; k < 10; k++) {
+  for (let k = 0; k < 5; k++) {
     const x = Math.floor(rnd() * S);
     const y = Math.floor(rnd() * S);
-    stampLeaf(c, x, y, pickStamp(), rnd() > 0.4, seed + 40 + k);
+    stampLeaf(c, x, y, pickStamp(), rnd() > 0.45 ? 'lit' : 'mid', seed + 40 + k);
+  }
+
+  // small berry clusters
+  for (let k = 0; k < 4; k++) {
+    const x = Math.floor(rnd() * S);
+    const y = Math.floor(rnd() * S);
+    plot(c, x + 1, y + 2, P.deepPine, 0.4, 0.94);
+    plot(c, x + 2, y + 2, P.deepPine, 0.4, 0.94);
+    plot(c, x, y, P.sunGold, 0.92, 0.72);
+    plot(c, x + 1, y, P.emberOrange, 0.88, 0.76);
+    plot(c, x, y + 1, P.emberOrange, 0.88, 0.76);
+    plot(c, x + 1, y + 1, P.sepia, 0.7, 0.86);
   }
   c.normalStrength = 2.6;
 };
@@ -115,7 +181,7 @@ export const bark: Recipe = (c) => {
   const grooveW: number[] = [];
   let total = 0;
   for (let i = 0; i < ridgeCount; i++) {
-    const rw = 5 + Math.floor(rnd() * 5);
+    const rw = 5 + Math.floor(rnd() * 4);
     const gw = 1 + Math.floor(rnd() * 2);
     ridgeW.push(rw);
     grooveW.push(gw);
@@ -171,18 +237,18 @@ export const bark: Recipe = (c) => {
 
       if (local >= rw) {
         const m = hash2(x, y, seed + 3);
-        plot(c, x, y, m < 0.6 ? P.ink : P.shadowStone, 0.12, 0.96);
+        plot(c, x, y, m < 0.6 ? P.ink : P.shadowStone, 0.12, 0.97);
         continue;
       }
 
       let color = P.sepia;
       let h = 0.45 + 0.4 * Math.sin((Math.PI * (local + 0.5)) / rw);
       if (local === 0) {
-        color = P.weatheredStone;
-        h = 0.78;
+        color = hash2(ridge, y >> 3, rSeed + 1) > 0.25 ? P.weatheredStone : P.warmLimestone;
+        h = 0.8;
       } else if (local === 1) {
         color = hash2(ridge, y >> 2, rSeed + 1) > 0.3 ? P.weatheredStone : P.sepia;
-        h = 0.82;
+        h = 0.84;
       } else if (local === rw - 1) {
         color = P.shadowStone;
         h = 0.42;
@@ -191,10 +257,10 @@ export const bark: Recipe = (c) => {
         h = 0.5;
       } else {
         const streak = hash2(local >> 1, y >> 2, rSeed + 3);
-        if (streak < 0.22) {
+        if (streak < 0.24) {
           color = P.shadowStone;
           h -= 0.08;
-        } else if (streak > 0.82) {
+        } else if (streak > 0.8) {
           color = P.weatheredStone;
           h += 0.06;
         }
@@ -213,8 +279,8 @@ export const bark: Recipe = (c) => {
       const wave = waveAt(ny);
       for (let local = 1; local < rw - 1; local++) {
         const x = wrap(Math.round(x0 + local - wave), S);
-        plot(c, x, ny, P.ink, 0.26, 0.96);
-        plot(c, x, ny + 1, P.weatheredStone, 0.72, 0.9);
+        plot(c, x, ny, P.ink, 0.24, 0.97);
+        plot(c, x, ny + 1, P.weatheredStone, 0.74, 0.9);
       }
     }
   }
@@ -235,6 +301,16 @@ export const bark: Recipe = (c) => {
         }
       }
     }
+  }
+
+  // moss flecks tucked into grooves
+  for (let k = 0; k < 6; k++) {
+    const ridge = Math.floor(rnd() * ridgeCount);
+    const gy = Math.floor(rnd() * S);
+    const gx = wrap(Math.round(starts[ridge] + ridgeW[ridge] - waveAt(gy)), S);
+    plot(c, gx, gy, P.moss, 0.5, 0.96);
+    plot(c, gx, gy + 1, P.deepPine, 0.42, 0.96);
+    if (rnd() < 0.5) plot(c, gx + 1, gy, P.sunlitLeaf, 0.56, 0.94);
   }
   c.normalStrength = 2.8;
 };
