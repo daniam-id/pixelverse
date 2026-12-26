@@ -67,4 +67,26 @@ Two independent reviewers with no part in building the scene scored the M1-R ren
 
 ## Part 3 — M1-R reconstruction, post-fix re-review (fresh blind reviewer, Subagent 20)
 
-_(pending — Subagent 20 was spawned 2026-12-26 14:37 UTC on the post-fix renders `shot-1..7.png` and remained queued for a worker when the M2 branch was committed; this part is filled in when it returns. The M1-R gate remains **not met** at `87beaf0` per Part 2: 50/100, premium test NO.)_
+**Returned 2026-12-26T18:28Z.** Reviewed the seven post-fix shots (`shot-1..7.png` at `87beaf0`) at full frame, 2× crops and 4× native zooms; no project files modified.
+
+| Criterion | Score | One-line reason |
+|---|---:|---|
+| 1. Composition & visual hierarchy | 6 | Shot-4 is strong and shots 3/6/7 have clear anchors, but shot-1 has no focal point, shot-2's giant left tree dominates, and landmarks are cropped/occluded across hero shots. |
+| 2. Lighting & atmosphere | 6 | Warm golden-hour palette and purple/teal accents create a cozy mood, but there are no cast shadows, glows, or atmospheric perspective; the cloud sea is uniformly bright and cyan beams are flat strips. |
+| 3. Material & texture craft | 4 | Flat fills plus random single-pixel speckle on bushes, round trees, roofs, bell, grass, path, stream, and stone; cloud sea is striated bands reading as sand; windmill sails are blank strips; cobblestone is a repeating tile. |
+| 4. Architecture & environment design | 6 | Timber-framed houses, teal/orange roofs, bell pavilion, windmill, tower, stream, banners, floating islands, and portal island form a coherent village, but key landmarks are under-designed and the cloud sea is repetitive. |
+| 5. Character integration | 5 | Hero is charming in close-up (shot-7) and centered in shot-6, but tiny/low-contrast in hero shots 1–3, absent in shot-4, and lacks outline/shadow/glow so it merges with the tan path; NPCs are flat blocks. |
+| 6. Color harmony & palette discipline | 7 | Cohesive warm cream/peach/orange/tan with green, teal, purple, and red; 87–101 colors in hero scenes on a crisp 3px grid; tan cloud sea and brown hill are close in value and noisy dark bushes muddy midtones. |
+| 7. Depth & sense of place | 6 | Layered sky/mountains/floating islands/cloud sea/hill/village/foreground and village props create a real diorama, but the cloud sea reads as flat dunes, there is no aerial perspective or cast shadow, and shots 6–7 collapse into a flat cobblestone plaza. |
+| 8. UI/HUD craft | 5 | HUD is clean, readable, and palette-consistent with good touch controls, but it is smooth/anti-aliased off the 3px grid, shot-6 says "Placeholder", shot-7 shows a dev camera bar and keyboard tutorial, and there is no RPG HUD substance. |
+| 9. Originality & signature identity | 6 | "A village above the clouds" with floating islands, windmill, bell pavilion, portal island, teal roofs, and lantern-carrying hooded traveler is recognizable, but it leans on familiar cozy-fantasy tropes and the sand-like cloud sea undercuts the core concept. |
+| 10. Premium handcrafted indie RPG screenshot test | 5 — **NO** | Charming and cohesive at full frame, but flat lighting, noisy/flat materials, under-detailed landmarks, weak hero staging, cropped landmarks, "Placeholder" text, and a dev camera bar keep it below premium handcrafted indie standards. |
+| **Total** | **56/100** | |
+
+**Verdict: NOT MET** — no criterion reaches 8 (highest: colour harmony 7); premium question NO. The fix round moved the total from 50 → 56 (characters 4 → 5, HUD 3 → 5, composition 4 → 6, lighting 6 → 6, material 4 → 4, architecture 6 → 6, colour 7 → 7, depth 6 → 6, originality 6 → 6, premium 4 → 5) but material craft, lighting and the premium test did not move.
+
+**Strongest / weakest / biggest lever (reviewer's words):** strongest = colour harmony & palette discipline (7) and shot-4's portal-island composition; weakest = material & texture craft (4) — flat fills + random speckle, sand-like striated cloud sea, blank windmill sails, flat bell, noisy stone walls, repetitive cobblestone; single biggest lever = "replace flat fills and random single-pixel speckle with deliberate pixel-cluster materials and directional lighting, starting with the cloud sea (make it read as volumetric clouds, not sand), windmill sails, bell, roofs, stone walls, and cobblestone", then remove "Placeholder"/dev camera UI and restage hero shots 1–3.
+
+**Concrete defects named:** no cast shadows / glows / atmospheric perspective; cloud sea reads as sand dunes; speckle noise on bushes, round canopies, pavilion roof, bell, grass, path, stream, stone walls (~9% isolated-pixel rate in shots 1–2); cropped landmarks (top floating islands, bottom-right house, foreground roofs, bell-pavilion roof in shot-7); tiny/low-contrast hero in hero shots 1–3, no character in shot-4, no outline/shadow/glow in 6–7; smooth vector HUD off the pixel grid; "Placeholder" in the mobile dialogue; dev camera bar + keyboard tutorial in the unstaged shot; duplicate "Tap USE" + "USE" on mobile.
+
+**Relation to M1-V2:** this is the review of the M1-R procedural pipeline at `87beaf0` and confirms the gate is not met (50 → 56/100, premium NO). It is the reason Adam opened M1-V2: the three M1-V2 experiments (A hand-painted 2D layered, B handcrafted 3D with real shadows/glows, C hybrid 2.5D with painted cloud/sky plates) directly target the reviewer's biggest levers — material craft, volumetric cloud sea, cast shadows and glows, hero staging — and are reported in `reports/m1-v2-pipeline.md`.

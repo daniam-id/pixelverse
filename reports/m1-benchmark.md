@@ -2,13 +2,17 @@
 
 **Milestone:** M1 — Visual identity + Origin Village benchmark scene
 **Date:** 2026-12-25 (M1.1 art pass 2026-12-26; M1.2 art pass 2026-12-26; M1.3 pass 2026-12-26)
-**Status:** M1-R Visual Reconstruction complete (see §0 below); fresh blind review of the reconstruction recorded in `renders/m1r/reviewer-rubric.md` Part 2 (50/100, gate not met). PR #1 is open and unmerged. Milestone 2 (Skill Sanctuary) is in progress on the stacked branch `m2-skill-sanctuary` (see `reports/m2-benchmark.md`).
+**Status:** M1-R Visual Reconstruction complete (see §0 below); fresh blind reviews of the reconstruction recorded in `renders/m1r/reviewer-rubric.md` Part 2 (first pass, 50/100, gate not met) and Part 3 (post-fix re-review at `87beaf0`, **56/100, gate not met**, premium test NO). PR #1 is open and unmerged. Milestone 2 (Skill Sanctuary) is delivered on the stacked branch `m2-skill-sanctuary` (see `reports/m2-benchmark.md`), frozen per Adam's 2026-12-26 M1-V2 directive; the M1-V2 pipeline experiments are reported in `reports/m1-v2-pipeline.md`.
 
 ---
 
 ## 0. M1-R — Visual Reconstruction (2026-12-26)
 
 After Adam rejected M1 (round-5 blind review: 5/6/4/7/6/7/7/8/7/5, premium test NO), the Captain opened **M1-R**: root-cause analysis, materially different visual experiments A–D compared by a fresh reviewer, select and record a pipeline, reconstruct Origin Village to ≥8/10 on every criterion, re-score with fresh blind reviewers. Scope was held to Origin Village; the engineering foundation, systems, accessibility, performance discipline, palette, typography, wordmark, HUD (8/10) and 2D sprite craft were preserved.
+
+### Post-fix blind review (Subagent 20, returned 2026-12-26T18:28Z)
+
+The post-fix fresh blind review of `87beaf0` scored **56/100** — composition 6, lighting 6, material 4, architecture 6, characters 5, colour 7, depth 6, HUD 5, originality 6, premium test 5 (**NO**). The fix round moved the total 50 → 56 (characters +1, HUD +2, composition +2) but material craft stayed at 4, lighting at 6 and the premium test at 5. The reviewer's single biggest lever: replace flat fills and random single-pixel speckle with deliberate pixel-cluster materials and directional lighting — starting with the cloud sea (make it read as volumetric clouds, not sand), windmill sails, bell, roofs, stone walls and cobblestone — then remove the "Placeholder" text and dev camera bar and restage hero shots 1–3. Full scorecard: `renders/m1r/reviewer-rubric.md` Part 3. **The M1-R gate remains NOT met at `87beaf0`.** This review is of the procedural pipeline; the M1-V2 experiments (`reports/m1-v2-pipeline.md`) target exactly these levers.
 
 ### Root causes (`docs/m1r-root-causes.md`)
 
