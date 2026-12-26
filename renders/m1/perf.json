@@ -1,5 +1,5 @@
 {
-  "measuredAt": "2026-12-26T01:38:38.364Z",
+  "measuredAt": "2026-12-26T04:04:49.086Z",
   "note": "Frame times measured in headless Chromium on the SwiftShader software rasterizer (no GPU). They are a low-end proxy, not representative of hardware-accelerated browsers.",
   "tiers": {
     "high": {
@@ -7,57 +7,57 @@
       "quality": "high",
       "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
       "frameMs": {
-        "avg": 335.98214285714283,
-        "p95": 960.1000003814697,
-        "max": 1900.5,
+        "avg": 331.92142854418074,
+        "p95": 800.7000007629395,
+        "max": 1075.7000007629395,
         "samples": 28
       },
-      "fps": 2.97634865798565,
+      "fps": 3.0127611958831215,
       "calls": 129,
       "mainCalls": 71,
-      "triangles": 95957,
+      "triangles": 96805,
       "points": 195,
       "textures": 123,
       "geometries": 74,
-      "loadMs": 2888
+      "loadMs": 3061
     },
     "medium": {
       "viewport": "1920x1080",
       "quality": "medium",
       "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
       "frameMs": {
-        "avg": 299.61538461538464,
-        "p95": 793.5,
-        "max": 1050.5,
-        "samples": 26
+        "avg": 265.1689655040872,
+        "p95": 872.3999996185303,
+        "max": 1039.5,
+        "samples": 29
       },
-      "fps": 3.3376123234916557,
+      "fps": 3.7711803796458465,
       "calls": 129,
       "mainCalls": 71,
-      "triangles": 89873,
+      "triangles": 90721,
       "points": 110,
       "textures": 123,
       "geometries": 74,
-      "loadMs": 2097
+      "loadMs": 2465
     },
     "low": {
       "viewport": "1920x1080",
       "quality": "low",
       "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
       "frameMs": {
-        "avg": 209.4375,
-        "p95": 886.6000003814697,
-        "max": 903.2999992370605,
-        "samples": 32
+        "avg": 200.86666667822635,
+        "p95": 541.8999996185303,
+        "max": 1065.7999992370605,
+        "samples": 33
       },
-      "fps": 4.7746941211578635,
+      "fps": 4.978426816839285,
       "calls": 93,
       "mainCalls": 70,
-      "triangles": 46099,
+      "triangles": 46523,
       "points": 56,
       "textures": 120,
       "geometries": 73,
-      "loadMs": 2379
+      "loadMs": 2112
     }
   },
   "mobile": {
@@ -65,18 +65,18 @@
     "quality": "low",
     "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
     "frameMs": {
-      "avg": 157.87435898414026,
-      "p95": 434.5,
-      "max": 675.5,
-      "samples": 39
+      "avg": 84.44166665607028,
+      "p95": 162.79999923706055,
+      "max": 912.1000003814697,
+      "samples": 72
     },
-    "fps": 6.334150817362673,
-    "calls": 79,
+    "fps": 11.842494820394604,
+    "calls": 81,
     "mainCalls": 70,
-    "triangles": 45563,
+    "triangles": 46267,
     "points": 56,
-    "textures": 118,
-    "geometries": 62,
-    "loadMs": 1378
+    "textures": 119,
+    "geometries": 64,
+    "loadMs": 1557
   }
 }

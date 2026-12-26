@@ -309,63 +309,64 @@ interface Billow {
 }
 
 /**
- * Tileable 512x512 pixel-art cloud sea: periodic billow rows plus lobed,
- * wrapped puffs, shaded from golden/cream crests through peach and amber into
- * cool violet troughs with ordered dithering. No dark navy/indigo holes.
+ * Tileable 512x512 pixel-art cloud sea: a calm, low-contrast sea of large
+ * billows — broad cream/gold crests, soft peach mid-tones and cool violet
+ * troughs with wide flat value steps and narrow ordered-dither handovers.
+ * No camo patches, no dark navy holes, no tiling seams.
  */
 export function buildCloudSeaTile(): PixelArt {
   const W = 512;
   const H = 512;
   const c = new PixelArt(W, H);
-  const ramp = [ART.cloudViolet, ART.cloudVioletLight, ART.autumnWarm, ART.cloudPeachDeep, ART.cloudPeach, ART.cloudCream, ART.cloudSun];
+  const ramp = [ART.cloudViolet, ART.cloudVioletLight, ART.cloudPeachDeep, ART.cloudPeach, ART.cloudCream, ART.cloudSun];
   const field = new Float64Array(W * H);
-  const rows = 4;
+  const rows = 3;
   for (let y = 0; y < H; y++) {
     for (let x = 0; x < W; x++) {
       const u = x / W;
       const v = y / H;
-      const warp = 0.9 * Math.sin(u * Math.PI * 2 * 2 + 0.5) + 0.4 * Math.sin(u * Math.PI * 2 * 3 + 1.9);
+      const warp = 0.8 * Math.sin(u * Math.PI * 2 + 0.5) + 0.35 * Math.sin(u * Math.PI * 2 * 2 + 1.9);
       const rowWave = 0.5 + 0.5 * Math.cos((v * rows - 0.5) * Math.PI * 2 + warp);
       let n = 0;
       let amp = 0.5;
-      let freq = 4;
+      let freq = 2;
       let norm = 0;
-      for (let o = 0; o < 3; o++) {
+      for (let o = 0; o < 2; o++) {
         const val = pnoise(u * freq, v * freq, freq, 700 + o * 17);
         n += (1 - Math.abs(2 * val - 1)) * amp;
         norm += amp;
         amp *= 0.5;
         freq *= 2;
       }
-      field[y * W + x] = 0.215 + 0.36 * Math.pow(rowWave, 1.25) + 0.16 * (n / norm);
+      field[y * W + x] = 0.3 + 0.32 * rowWave + 0.06 * (n / norm);
     }
   }
   const rand = mulberry32(9091);
   const billows: Billow[] = [];
   for (let r = 0; r < rows; r++) {
     const rowY = (r + 0.5) * (H / rows);
-    for (let i = 0; i < 14; i++) {
-      const x = (i + 0.5) * (W / 14) + (rand() - 0.5) * 26;
-      const y = rowY + (rand() - 0.5) * 34;
+    for (let i = 0; i < 8; i++) {
+      const x = (i + 0.5) * (W / 8) + (rand() - 0.5) * 30;
+      const y = rowY + (rand() - 0.5) * 40;
       const lobes: Billow['lobes'] = [];
       const lobeCount = 3 + Math.floor(rand() * 2);
-      const baseR = 30 + rand() * 24;
+      const baseR = 46 + rand() * 26;
       for (let k = 0; k < lobeCount; k++) {
-        const dx = (rand() - 0.5) * baseR * 1.9;
-        const dy = (rand() - 0.5) * baseR * 0.8;
-        const rr = baseR * (0.55 + rand() * 0.45);
-        const hh = 0.78 + rand() * 0.22;
+        const dx = (rand() - 0.5) * baseR * 1.7;
+        const dy = (rand() - 0.5) * baseR * 0.7;
+        const rr = baseR * (0.6 + rand() * 0.4);
+        const hh = 0.72 + rand() * 0.2;
         lobes.push({ dx, dy, r: rr, h: hh });
       }
       billows.push({ x, y, lobes });
     }
   }
-  for (let i = 0; i < 34; i++) {
-    const baseR = 14 + rand() * 18;
+  for (let i = 0; i < 10; i++) {
+    const baseR = 22 + rand() * 16;
     billows.push({
       x: rand() * W,
       y: rand() * H,
-      lobes: [{ dx: 0, dy: 0, r: baseR, h: 0.5 + rand() * 0.24 }],
+      lobes: [{ dx: 0, dy: 0, r: baseR, h: 0.52 + rand() * 0.16 }],
     });
   }
   for (const b of billows) {
@@ -398,13 +399,12 @@ export function buildCloudSeaTile(): PixelArt {
       const sx = (field[y * W + xp] - field[y * W + xm]) * 0.5;
       const sy = (field[yp * W + x] - field[ym * W + x]) * 0.5;
       const lit = sx * 0.55 + sy * 0.75;
-      let b = 0.44 + (hC - 0.5) * 1.1 + lit * 2.5;
-      if (hC < 0.26) b -= (0.26 - hC) * 0.9;
+      let b = 0.5 + (hC - 0.5) * 1.45 + lit * 1.25 - (hC < 0.4 ? (0.4 - hC) * 2.5 : 0);
       b = Math.max(0, Math.min(1, b));
       const t = b * n;
       const base = Math.floor(t);
       const frac = t - base;
-      const idx = Math.min(n, base + (frac > bayer(x, y) ? 1 : 0));
+      const idx = Math.min(n, base + (frac > 0.5 + (bayer(x, y) - 0.5) * 0.7 ? 1 : 0));
       c.set(x, y, ramp[idx]);
     }
   }

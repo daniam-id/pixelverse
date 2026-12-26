@@ -31,6 +31,13 @@ function hash1(i: number, seed: number): number {
   return (h >>> 0) / 4294967296;
 }
 
+function hash2(x: number, y: number, seed: number): number {
+  let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(seed | 0, 1274126177);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  h ^= h >>> 16;
+  return (h >>> 0) / 4294967296;
+}
+
 function pnoise1(x: number, period: number, seed: number): number {
   const x0 = Math.floor(x);
   const f = x - x0;
@@ -108,11 +115,11 @@ function ridgeStrip(w: number, h: number, opts: RidgeOpts): PixelArt {
         if (d === 0) col = lit > -0.25 ? opts.rim : opts.rock[0];
         else if (d === 1 && lit > 0.15) col = opts.rim;
       }
-      const fadeStart = (opts.fadeStart ?? 0.6) * h;
+      const fadeStart = (opts.fadeStart ?? 0.86) * h;
       const fade = (y - fadeStart) / Math.max(1, h - fadeStart);
-      if (fade > 0 && fade > bayer(x, y)) continue;
+      if (fade > 0 && fade > hash2(x, y, opts.seed + 4242)) continue;
       if (opts.hazeAmount > 0) {
-        const hz = Math.pow((y - top) / Math.max(1, h - top), 1.5) * opts.hazeAmount + Math.max(0, fade) * 0.55;
+        const hz = Math.pow((y - top) / Math.max(1, h - top), 1.5) * opts.hazeAmount + Math.max(0, fade) * 0.6;
         if (hz > bayer(x + 2, y + 1)) col = opts.haze;
       }
       c.set(x, y, col);
@@ -140,7 +147,7 @@ export const RIDGES: RidgeSpec[] = [
         haze: ART.cloudPeach,
         hazeAmount: 0.55,
         depthScale: 1.9,
-        fadeStart: 0.5,
+        fadeStart: 0.84,
       }),
   },
   {
@@ -161,7 +168,7 @@ export const RIDGES: RidgeSpec[] = [
         haze: ART.horizonPeach,
         hazeAmount: 0.4,
         depthScale: 2.5,
-        fadeStart: 0.52,
+        fadeStart: 0.84,
       }),
   },
   {
@@ -182,7 +189,7 @@ export const RIDGES: RidgeSpec[] = [
         haze: ART.horizonPeach,
         hazeAmount: 0.38,
         depthScale: 3.0,
-        fadeStart: 0.5,
+        fadeStart: 0.86,
       }),
   },
 ];

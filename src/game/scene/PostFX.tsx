@@ -23,11 +23,11 @@ export function PostFX({ quality, reducedMotion }: PostFXProps) {
     u.get('uReduced')!.value = reducedMotion ? 1 : 0;
     const high = quality === 'high';
     const medium = quality === 'medium';
-    u.get('uTilt')!.value = high ? 0.85 : medium ? 0.5 : 0.0;
-    u.get('uGrain')!.value = high ? 0.006 : 0.004;
+    u.get('uTilt')!.value = high ? 0.25 : medium ? 0.15 : 0.0;
+    u.get('uGrain')!.value = high ? 0.002 : 0.0015;
     u.get('uVignette')!.value = high ? 0.24 : 0.2;
     u.get('uExposure')!.value = 1.02;
-    u.get('uDither')!.value = high ? 0.055 : 0.05;
+    u.get('uDither')!.value = high ? 0.02 : 0.018;
   });
 
   return (

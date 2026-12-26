@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import * as THREE from 'three';
 import type { ArtLibrary } from '@/game/art/artData';
-import { COLORS, GLSL_COMMON, sharedUniforms } from './shared';
+import { GLSL_COMMON, sharedUniforms } from './shared';
 
 export const CLOUD_SEA_Y = -17;
 
@@ -18,7 +18,7 @@ export function CloudSea({ art }: { art: ArtLibrary }) {
         uniforms: {
           uMap: { value: t },
           uTime: sharedUniforms.uTime,
-          uHaze: { value: COLORS.horizonPeach },
+          uHaze: { value: new THREE.Color('#F6D9B0') },
         },
         vertexShader: /* glsl */ `
           varying vec3 vWorld;
@@ -35,9 +35,9 @@ export function CloudSea({ art }: { art: ArtLibrary }) {
           varying vec3 vWorld;
           void main() {
             vec2 uv = vWorld.xz / 64.0 + vec2(uTime * 0.0014, uTime * 0.0008);
-            vec3 col = texture2D(uMap, uv).rgb * 0.93;
+            vec3 col = texture2D(uMap, uv).rgb * 0.96;
             float dist = length(vWorld.xz);
-            col = mix(col, uHaze, smoothstep(110.0, 520.0, dist) * 0.8);
+            col = mix(col, uHaze, smoothstep(70.0, 400.0, dist) * 0.9);
             gl_FragColor = vec4(col, 1.0);
           }
         `,

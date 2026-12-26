@@ -440,7 +440,7 @@ export function RidgeLayers({ art }: { art: ArtLibrary }) {
     () => [
       { tex: far, radius: 380, height: 134, y: 8, repeat: 3, order: -60 },
       { tex: mid, radius: 200, height: 104, y: 2, repeat: 4, order: -58 },
-      { tex: near, radius: 92, height: 104, y: -8, repeat: 6, order: -56 },
+      { tex: near, radius: 92, height: 104, y: -12, repeat: 6, order: -56 },
     ],
     [far, mid, near],
   );

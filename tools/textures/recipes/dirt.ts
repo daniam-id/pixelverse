@@ -199,9 +199,8 @@ export const cobblestone: Recipe = (c) => {
       }
 
       if (!best || bestD > 1) {
-        const m = hash2(x, y, seed + 71);
-        const color = m < 0.45 ? P.ink : m < 0.88 ? P.shadowStone : P.sepia;
-        plot(c, x, y, color, 0.12 + hash2(x, y, seed + 72) * 0.05, 0.96);
+        const color = hash2(x >> 1, y >> 1, seed + 71) < 0.72 ? P.ink : P.shadowStone;
+        plot(c, x, y, color, 0.12 + hash2(x >> 1, y >> 1, seed + 72) * 0.05, 0.96);
         continue;
       }
 
@@ -230,7 +229,7 @@ export const cobblestone: Recipe = (c) => {
       }
 
       // bright glint on the top-left rim of light stones
-      if (best.tone >= 4 && bestD > 0.78 && edge < -0.6 && hash2(x, y, best.seed + 3) > 0.45) {
+      if (best.tone >= 4 && bestD > 0.78 && edge < -0.6 && hash2(x >> 1, y >> 1, best.seed + 3) > 0.5) {
         tone = 5;
         h += 0.04;
       }

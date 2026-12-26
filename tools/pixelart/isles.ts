@@ -321,59 +321,82 @@ function drawArch(c: PixelArt, cx: number, baseY: number, w: number, h: number):
 
 function drawTower(c: PixelArt, cx: number, baseY: number, h: number, w: number): void {
   const topY = baseY - h;
-  const lrY = topY - 16;
-  // dithered warm light beams sweeping out from the lantern room
+  const lrH = 14;
+  const lrY = topY - lrH;
+  const roofH = Math.round(w * 0.62);
+  // narrow warm light beams sweeping out from the lantern room
   for (const side of [-1, 1]) {
-    for (let k = 0; k < 72; k++) {
-      const spread = Math.round(k * 0.3);
+    const beamLen = 56;
+    for (let k = 0; k < beamLen; k++) {
+      const spread = Math.round(k * 0.16) + 1;
+      const drop = Math.round(k * 0.22);
       for (let dy = -spread; dy <= spread; dy++) {
         const x = cx + side * (Math.round(w * 0.42) + k);
-        const y = lrY + 6 + dy + Math.round(k * 0.1);
-        const t = k / 72;
-        if (bayer(x, y) > 0.62 - t * 0.5) continue;
-        c.set(x, y, t < 0.22 ? ART.cloudSun : t < 0.5 ? ART.glowGold : ART.cloudPeach);
+        const y = lrY + 7 + dy + drop;
+        const t = k / beamLen;
+        if (bayer(x, y) > 0.78 - t * 0.62) continue;
+        c.set(x, y, t < 0.18 ? ART.cloudSun : t < 0.45 ? ART.glowGold : ART.cloudPeach);
       }
     }
   }
-  // tower body with stone courses and a spiral band
+  // soft glow halo around the lantern room
+  for (let dy = -10; dy <= 10; dy++) {
+    for (let dx = -16; dx <= 16; dx++) {
+      const d = Math.sqrt(dx * dx + dy * dy * 1.4);
+      if (d > 15 || d < 6) continue;
+      const x = cx + dx;
+      const y = lrY + 7 + dy;
+      if (c.get(x, y)) continue;
+      if (bayer(x, y) > 0.42 - (d - 6) * 0.03) continue;
+      c.set(x, y, d < 10 ? ART.glowGold : ART.cloudPeach);
+    }
+  }
+  // tapered stone tower with a spiral stripe
   for (let y = topY; y <= baseY; y++) {
     const t = (y - topY) / Math.max(1, h);
-    const ww = Math.round(w * (0.66 + t * 0.44));
+    const ww = Math.round(w * (0.56 + t * 0.5));
     const x0 = cx - Math.round(ww / 2);
     for (let x = x0; x < x0 + ww; x++) {
       const u = (x - x0) / ww;
       let col: string;
-      if (u < 0.2) col = ART.rockHi;
-      else if (u < 0.48) col = ART.rockWarm;
-      else if (u < 0.76) col = ART.rockMid;
+      if (u < 0.18) col = ART.rockHi;
+      else if (u < 0.46) col = ART.rockWarm;
+      else if (u < 0.74) col = ART.rockMid;
       else col = ART.rockDark;
-      const course = Math.floor((y - topY) / 8);
-      if ((y - topY) % 8 === 0) col = ART.rockDark;
-      if ((x - x0 + (course % 2) * 4) % 8 === 0 && (y - topY) % 8 !== 0) col = ART.rockDark;
-      const band = Math.floor((y + (x - x0) * 1.4) / 11) % 3;
-      if (band === 0 && u > 0.15 && u < 0.85) col = u < 0.5 ? ART.rockHi : ART.rockWarm;
+      const course = Math.floor((y - topY) / 9);
+      if ((y - topY) % 9 === 0) col = ART.rockDark;
+      if ((x - x0 + (course % 2) * 5) % 10 === 0 && (y - topY) % 9 !== 0) col = ART.rockDark;
+      const band = Math.floor((y + (x - x0) * 1.6) / 13) % 4;
+      if (band === 0 && u > 0.12 && u < 0.88) col = u < 0.45 ? ART.rockHi : u < 0.75 ? ART.rockWarm : ART.rockMid;
       c.set(x, y, col);
     }
   }
-  // gallery
-  const galW = Math.round(w * 1.08);
-  c.rect(cx - Math.round(galW / 2), topY - 4, galW, 5, ART.rockDark);
-  c.rect(cx - Math.round(galW / 2), topY - 4, galW, 2, ART.rockHi);
-  // lantern room
-  const lrW = Math.round(w * 0.74);
+  // base plinth
+  c.rect(cx - Math.round(w * 0.62), baseY - 5, Math.round(w * 1.24), 6, ART.rockDark);
+  c.rect(cx - Math.round(w * 0.62), baseY - 5, Math.round(w * 1.24), 2, ART.rockHi);
+  // gallery with railing posts
+  const galW = Math.round(w * 1.16);
+  c.rect(cx - Math.round(galW / 2), topY - 5, galW, 6, ART.rockDark);
+  c.rect(cx - Math.round(galW / 2), topY - 5, galW, 2, ART.rockHi);
+  for (let px = cx - Math.round(galW / 2) + 2; px <= cx + Math.round(galW / 2) - 2; px += 5) {
+    c.rect(px, topY - 10, 2, 5, ART.rockMid);
+  }
+  c.rect(cx - Math.round(galW / 2), topY - 11, galW, 2, ART.rockHi);
+  // lantern room: dark frame, glowing glass panes with mullions
+  const lrW = Math.round(w * 0.78);
   const lrX = cx - Math.round(lrW / 2);
-  c.rect(lrX, lrY, lrW, 12, ART.rockDark);
-  c.rect(lrX + 2, lrY + 2, lrW - 4, 8, ART.glowGold);
-  c.rect(lrX + 2, lrY + 2, lrW - 4, 2, ART.sunGold);
-  c.rect(cx - 1, lrY + 1, 2, 10, ART.rockDark);
-  c.rect(cx - 2, lrY + 3, 4, 6, ART.foam);
-  // teal conical roof
-  const roofH = Math.round(w * 0.72);
+  c.rect(lrX, lrY, lrW, lrH, ART.rockDark);
+  c.rect(lrX + 2, lrY + 2, lrW - 4, lrH - 4, ART.glowGold);
+  c.rect(lrX + 2, lrY + 2, lrW - 4, 3, ART.sunGold);
+  c.rect(lrX + 2, lrY + lrH - 4, lrW - 4, 2, ART.cloudPeach);
+  for (let mx = lrX + 5; mx < lrX + lrW - 3; mx += 6) c.rect(mx, lrY + 2, 2, lrH - 4, ART.rockDark);
+  c.rect(cx - 2, lrY + 4, 4, lrH - 8, ART.foam);
+  // teal domed roof
   for (let k = 0; k < roofH; k++) {
-    const half = Math.round((lrW / 2 + 3) * (1 - k / roofH));
+    const half = Math.round((lrW / 2 + 3) * Math.cos((k / roofH) * Math.PI * 0.5));
     for (let dx = -half; dx <= half; dx++) {
       const u = (dx + half) / Math.max(1, half * 2);
-      let col = u < 0.32 ? ART.aqua : u < 0.62 ? ART.deepTealRoof : ART.deepTeal;
+      let col = u < 0.3 ? ART.aqua : u < 0.62 ? ART.deepTealRoof : ART.deepTeal;
       if (k > roofH - 3) col = ART.deepTeal;
       if (k === 0) col = ART.foam;
       c.set(cx + dx, lrY - 1 - k, col);
@@ -381,17 +404,17 @@ function drawTower(c: PixelArt, cx: number, baseY: number, h: number, w: number)
   }
   // finial + flag
   const finY = lrY - 1 - roofH;
-  c.rect(cx - 1, finY - 9, 2, 10, ART.gold);
-  c.rect(cx + 1, finY - 8, 9, 5, ART.waxRed);
-  c.set(cx + 9, finY - 6, ART.terracotta);
+  c.rect(cx - 1, finY - 8, 2, 9, ART.gold);
+  c.rect(cx + 1, finY - 7, 8, 5, ART.waxRed);
+  c.set(cx + 8, finY - 5, ART.terracotta);
   // windows + door
   for (let i = 0; i < 3; i++) {
-    const wy = topY + Math.round(h * (0.28 + i * 0.2));
+    const wy = topY + Math.round(h * (0.26 + i * 0.2));
     c.rect(cx - 2, wy, 4, 6, ART.glowGold);
     c.set(cx - 1, wy + 1, ART.sunGold);
   }
-  c.rect(cx - 4, baseY - 12, 8, 12, ART.barkDark);
-  c.rect(cx - 3, baseY - 11, 6, 11, ART.sepia);
+  c.rect(cx - 4, baseY - 13, 8, 13, ART.barkDark);
+  c.rect(cx - 3, baseY - 12, 6, 12, ART.sepia);
   c.set(cx, baseY - 6, ART.gold);
 }
 
@@ -630,7 +653,7 @@ export const ISLE_SPRITES: IsleSpec[] = [
     draw: () => {
       const c = new PixelArt(ISLE_CELL_W, ISLE_CELL_H);
       drawIsleBase(c, { cx: 256, topY: 128, halfW: 180, depth: 128, seed: 17 });
-      drawTower(c, 256, 128, 72, 40);
+      drawTower(c, 256, 128, 78, 30);
       drawMiniPine(c, 122, 128, 38);
       drawMiniBroadleaf(c, 160, 128, 15, true);
       drawMiniPine(c, 392, 128, 36);

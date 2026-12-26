@@ -104,12 +104,29 @@ export function createBellFrame(opts: KitOptions): KitPiece {
   b.box('timber', 2.5, 0.2, 0.24, 0, 3.3, 0);
   b.custom('wood_planks', new THREE.BoxGeometry(2.9, 0.12, 1.5).toNonIndexed(), 0, 4.0, 0);
   addGableRoof(b, 'roof_terracotta', 2.9, 1.5, 0.85, 0.28, 0, 4.05, 0, { thickness: 0.14 });
-  // bell
-  b.cyl('gold', 0.2, 0.44, 0.72, 0, 2.72, 0, { seg: 12 });
-  b.cyl('gold', 0.12, 0.2, 0.22, 0, 3.18, 0, { seg: 10 });
-  b.sphere('gold', 0.14, 0, 3.32, 0, { ws: 7, hs: 5 });
-  b.sphere('metal_iron', 0.13, 0, 2.3, 0, { ws: 6, hs: 5 });
-  b.box('metal_iron', 0.05, 0.5, 0.05, 0, 2.5, 0);
+  // bell: lathe-turned gold body with flared lip, bright rim, dark inner cavity, crown loop and clapper
+  const bellPts = [
+    new THREE.Vector2(0.5, 0.0),
+    new THREE.Vector2(0.47, 0.05),
+    new THREE.Vector2(0.42, 0.12),
+    new THREE.Vector2(0.37, 0.28),
+    new THREE.Vector2(0.33, 0.46),
+    new THREE.Vector2(0.27, 0.6),
+    new THREE.Vector2(0.17, 0.7),
+    new THREE.Vector2(0.09, 0.76),
+    new THREE.Vector2(0.05, 0.8),
+  ];
+  const bellGeo = new THREE.LatheGeometry(bellPts, 16);
+  const bellUv = bellGeo.getAttribute('uv');
+  for (let i = 0; i < bellUv.count; i++) bellUv.setXY(i, bellUv.getX(i) * 2, bellUv.getY(i) * 2);
+  b.custom('gold', bellGeo, 0, 2.28, 0);
+  b.cyl('gold', 0.51, 0.52, 0.07, 0, 2.31, 0, { seg: 16, color: '#FFE9B0' });
+  b.cone('metal_iron', 0.42, 0.5, 0, 2.56, 0, { seg: 12, color: '#3A3440' });
+  b.custom('gold', new THREE.TorusGeometry(0.09, 0.032, 6, 12), 0, 3.12, 0);
+  b.cyl('metal_iron', 0.03, 0.03, 0.68, 0, 3.5, 0, { seg: 6 });
+  b.cyl('metal_iron', 0.028, 0.028, 0.3, 0, 2.16, 0, { seg: 6 });
+  b.sphere('metal_iron', 0.11, 0, 2.0, 0, { ws: 8, hs: 6 });
+  b.box('wood_planks', 2.3, 2.1, 0.14, 0, 2.3, -0.78, { color: '#6E5A48' });
   // rope
   b.cyl('parchment', 0.028, 0.028, 1.6, 0.42, 2.1, 0.3, { seg: 5, rz: 0.12, color: '#a8875a' });
   b.sphere('parchment', 0.075, 0.52, 1.32, 0.3, { ws: 6, hs: 4, color: '#a8875a' });

@@ -158,6 +158,46 @@ export interface TextureItem {
   set: TextureSet;
 }
 
+/**
+ * Speckle cleanup: removes isolated 1-2 px colour noise (pixels with fewer than
+ * two same-colour neighbours in their 3x3 neighbourhood) by replacing them with
+ * the neighbourhood's majority colour. Keeps lines, clusters and edges intact
+ * and wraps around the tile so textures stay seamless.
+ */
+function deNoise(c: TextureCanvas): void {
+  const n = c.size;
+  const src = c.albedo.slice();
+  const out = c.albedo;
+  for (let y = 0; y < n; y++) {
+    for (let x = 0; x < n; x++) {
+      const i = y * n + x;
+      const own = src[i];
+      const counts = new Map<number, number>();
+      let ownCount = 0;
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          if (dx === 0 && dy === 0) continue;
+          const xx = (x + dx + n) % n;
+          const yy = (y + dy + n) % n;
+          const v = src[yy * n + xx];
+          if (v === own) ownCount++;
+          counts.set(v, (counts.get(v) ?? 0) + 1);
+        }
+      }
+      if (ownCount >= 2) continue;
+      let bestColor = own;
+      let bestCount = 0;
+      for (const [col, cnt] of counts) {
+        if (cnt > bestCount) {
+          bestCount = cnt;
+          bestColor = col;
+        }
+      }
+      if (bestCount >= 3) out[i] = bestColor;
+    }
+  }
+}
+
 function sealEdges(c: TextureCanvas): void {
   const n = c.size;
   for (let y = 0; y < n; y++) {
@@ -245,6 +285,7 @@ export function generateTexture(recipe: MaterialId, seed: number): TextureSet {
   const size = spec.size;
   const c = createCanvas(size, seed);
   RECIPES[recipe](c);
+  deNoise(c);
   sealEdges(c);
   return {
     albedo: encodeAlbedo(c),
