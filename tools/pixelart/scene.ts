@@ -133,7 +133,7 @@ function shadePixel(dst: PixelArt, x: number, y: number, color: string, alpha: n
 }
 
 /** Soft cast shadow ellipse (blended over the ground). */
-function shadowEllipse(dst: PixelArt, cx: number, cy: number, rx: number, ry: number, color = ART.duskViolet, alpha = 0.55): void {
+export function shadowEllipse(dst: PixelArt, cx: number, cy: number, rx: number, ry: number, color = ART.duskViolet, alpha = 0.55): void {
   for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) {
     for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
       const d = Math.hypot((x - cx) / rx, (y - cy) / ry);
@@ -142,7 +142,7 @@ function shadowEllipse(dst: PixelArt, cx: number, cy: number, rx: number, ry: nu
   }
 }
 
-function shadowPoly(dst: PixelArt, pts: [number, number][], color = ART.duskViolet, alpha = 0.55): void {
+export function shadowPoly(dst: PixelArt, pts: [number, number][], color = ART.duskViolet, alpha = 0.55): void {
   let minY = Infinity;
   let maxY = -Infinity;
   for (const [, y] of pts) {
@@ -166,7 +166,7 @@ function shadowPoly(dst: PixelArt, pts: [number, number][], color = ART.duskViol
 
 // ── scene pieces ─────────────────────────────────────────────────────────────
 
-interface Assets {
+export interface Assets {
   sky: PixelArt;
   ridges: Record<string, PixelArt>;
   clouds: Record<string, PixelArt>;
@@ -175,7 +175,7 @@ interface Assets {
   sprites: Record<string, PixelArt>;
 }
 
-function loadAssets(): Assets {
+export function loadAssets(): Assets {
   const manifest = JSON.parse(fs.readFileSync(path.join(ART_DIR, 'manifest.json'), 'utf8'));
   const ridges: Record<string, PixelArt> = {};
   for (const [k, v] of Object.entries(manifest.ridges as Record<string, { file: string }>)) ridges[k] = loadPng(path.join(ART_DIR, v.file));
@@ -193,7 +193,7 @@ function loadAssets(): Assets {
   };
 }
 
-function treeCell(a: Assets, col: number, row: number): PixelArt {
+export function treeCell(a: Assets, col: number, row: number): PixelArt {
   const cell = new PixelArt(128, 192);
   for (let y = 0; y < 192; y++) for (let x = 0; x < 128; x++) {
     const c = a.trees.get(col * 128 + x, row * 192 + y);
@@ -202,7 +202,7 @@ function treeCell(a: Assets, col: number, row: number): PixelArt {
   return cell;
 }
 
-function isleCell(a: Assets, col: number, row: number): PixelArt {
+export function isleCell(a: Assets, col: number, row: number): PixelArt {
   const cell = new PixelArt(512, 320);
   for (let y = 0; y < 320; y++) for (let x = 0; x < 512; x++) {
     const c = a.isles.get(col * 512 + x, row * 320 + y);
@@ -212,7 +212,7 @@ function isleCell(a: Assets, col: number, row: number): PixelArt {
 }
 
 /** Character frame from the 8x4 atlas (48x64 frames). */
-function spriteFrame(a: Assets, id: string, frame: number): PixelArt {
+export function spriteFrame(a: Assets, id: string, frame: number): PixelArt {
   const cell = new PixelArt(48, 64);
   const col = frame % 8;
   const row = Math.floor(frame / 8);
@@ -226,7 +226,7 @@ function spriteFrame(a: Assets, id: string, frame: number): PixelArt {
 
 // ── sky and backdrop ─────────────────────────────────────────────────────────
 
-function drawSky(c: PixelArt, a: Assets, horizonY: number): void {
+export function drawSky(c: PixelArt, a: Assets, horizonY: number): void {
   const sky = a.sky;
   for (let y = 0; y < horizonY; y++) {
     const v = Math.min(sky.h - 1, Math.round((y / horizonY) * (sky.h - 1)));
@@ -238,7 +238,7 @@ function drawSky(c: PixelArt, a: Assets, horizonY: number): void {
   }
 }
 
-function drawRidges(c: PixelArt, a: Assets, horizonY: number): void {
+export function drawRidges(c: PixelArt, a: Assets, horizonY: number): void {
   const far = a.ridges.far;
   const mid = a.ridges.mid;
   const near = a.ridges.near;
@@ -248,7 +248,7 @@ function drawRidges(c: PixelArt, a: Assets, horizonY: number): void {
   blit(c, near, -200, horizonY - near.h + 58, { haze: ART.cloudPeach, hazeAmt: 0.3 });
 }
 
-function drawCloudSea(c: PixelArt, a: Assets, topY: number): void {
+export function drawCloudSea(c: PixelArt, a: Assets, topY: number): void {
   // calm base: large soft billows in flat bands, no dither, fading to pale haze at the horizon
   const bands = [ART.cloudVioletLight, ART.cloudPeachDeep, ART.cloudPeach, ART.cloudCream, ART.cloudSun];
   const rnd = mulberry32(77);
@@ -323,7 +323,7 @@ function drawCloudSea(c: PixelArt, a: Assets, topY: number): void {
 
 // ── ground ───────────────────────────────────────────────────────────────────
 
-function drawGround(c: PixelArt, topY: number): void {
+export function drawGround(c: PixelArt, topY: number): void {
   const rnd = mulberry32(123);
   const joint = mixHex(ART.stoneShade, ART.warmLimestone, 0.32);
   for (let y = topY; y < c.h; y++) for (let x = 0; x < c.w; x++) c.set(x, y, joint);
@@ -392,7 +392,7 @@ function drawGround(c: PixelArt, topY: number): void {
   }
 }
 
-function drawGrassEdge(c: PixelArt, x0: number, x1: number, topY: number, seed: number): void {
+export function drawGrassEdge(c: PixelArt, x0: number, x1: number, topY: number, seed: number): void {
   const rnd = mulberry32(seed);
   for (let x = x0; x < x1; x++) {
     const lip = topY + Math.round(Math.sin(x * 0.09 + seed) * 2);
