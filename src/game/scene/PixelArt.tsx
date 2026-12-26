@@ -202,6 +202,7 @@ interface CloudLayer {
   order: number;
   opacity: number;
   wisps?: number;
+  sector?: [number, number];
 }
 
 const CLOUD_LAYERS: CloudLayer[] = [
@@ -209,6 +210,8 @@ const CLOUD_LAYERS: CloudLayer[] = [
   { id: 'far', count: 12, rMin: 150, rMax: 230, yMin: -15, yMax: -12, wMin: 130, wMax: 190, hMin: 16, hMax: 26, driftMin: 5, driftMax: 11, order: -36, opacity: 0.96, wisps: 5 },
   { id: 'mid', count: 12, rMin: 80, rMax: 140, yMin: -14, yMax: -10, wMin: 80, wMax: 120, hMin: 12, hMax: 20, driftMin: 6, driftMax: 13, order: -32, opacity: 0.96 },
   { id: 'near', count: 10, rMin: 56, rMax: 100, yMin: -13, yMax: -8, wMin: 46, wMax: 74, hMin: 10, hMax: 16, driftMin: 7, driftMax: 15, order: -28, opacity: 0.96 },
+  { id: 'near', count: 18, rMin: 18, rMax: 58, yMin: -15, yMax: -11, wMin: 18, wMax: 36, hMin: 6, hMax: 11, driftMin: 3, driftMax: 6, order: -24, opacity: 0.98, sector: [Math.PI * 0.18, Math.PI * 0.82] },
+  { id: 'near', count: 12, rMin: 30, rMax: 74, yMin: -15, yMax: -11, wMin: 20, wMax: 40, hMin: 6, hMax: 12, driftMin: 3, driftMax: 6, order: -24, opacity: 0.98, sector: [Math.PI * 0.78, Math.PI * 1.22] },
 ];
 
 function CloudLayerMesh({ art, layer, quality }: { art: ArtLibrary; layer: CloudLayer; quality: QualityTier }) {
@@ -285,7 +288,9 @@ function CloudLayerMesh({ art, layer, quality }: { art: ArtLibrary; layer: Cloud
     const rnd = mulberry(1000 + layer.id.length * 77 + layer.count * 13);
     for (let i = 0; i < total; i++) {
       const wisp = i >= count;
-      const angle = (i / count) * Math.PI * 2 + (rnd() - 0.5) * 0.5;
+      const angle = layer.sector
+        ? layer.sector[0] + ((i + 0.5) / count) * (layer.sector[1] - layer.sector[0]) + (rnd() - 0.5) * 0.12
+        : (i / count) * Math.PI * 2 + (rnd() - 0.5) * 0.5;
       const radius = wisp ? 170 + rnd() * 90 : layer.rMin + rnd() * (layer.rMax - layer.rMin);
       const y = wisp ? 12 + rnd() * 20 : layer.yMin + rnd() * (layer.yMax - layer.yMin);
       const w = wisp ? 90 + rnd() * 60 : layer.wMin + rnd() * (layer.wMax - layer.wMin);

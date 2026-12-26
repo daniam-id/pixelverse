@@ -80,12 +80,12 @@ export function sampleSpline<T extends { x: number; z: number; y?: number }>(pts
 
 /** Stream control points: x, z, water surface Y. Flows from the east spring to the south-west cliff. */
 export const STREAM_CONTROL: { x: number; z: number; y: number }[] = [
-  { x: 27, z: -22, y: 7.8 },
-  { x: 22, z: -17, y: 5.8 },
-  { x: 17, z: -12, y: 3.8 },
-  { x: 12, z: -7, y: 2.1 },
-  { x: 9, z: -3.5, y: 1.2 },
-  { x: 7.2, z: 0.2, y: 0.7 },
+  { x: 27, z: -22, y: 4.2 },
+  { x: 22, z: -17, y: 1.9 },
+  { x: 17, z: -12, y: 0.35 },
+  { x: 12, z: -7, y: 0.2 },
+  { x: 9, z: -3.5, y: 0.28 },
+  { x: 7.2, z: 0.2, y: 0.34 },
   { x: 5.6, z: 3.0, y: 0.35 },
   { x: 4.6, z: 4.4, y: 0.16 },
   { x: 0.2, z: 8.4, y: 0.0 },
@@ -303,9 +303,9 @@ export function baseHeight(x: number, z: number): number {
   h += 0.16 * Math.sin(x * 0.41 + z * 0.33);
   h += 0.22 * Math.exp(-((x + 1) ** 2 + (z - 0.5) ** 2) / 70);
   h += 1.05 * Math.exp(-((x + 15) ** 2 + (z - 8.6) ** 2) / 24);
-  h += smoothstep(15, 30, x) * (5 + 5 * smoothstep(4, -16, z));
-  h += smoothstep(-14, -36, z) * 12;
-  h += smoothstep(-18, -34, x) * smoothstep(-6, -28, z) * 4;
+  h += smoothstep(15, 30, x) * (2.2 + 2.0 * smoothstep(4, -16, z));
+  h += smoothstep(-14, -36, z) * 3.2;
+  h += smoothstep(-18, -34, x) * smoothstep(-6, -28, z) * 1.4;
   h -= 0.3 * smoothstep(8, 16, z);
   // island edges
   h -= 26 * smoothstep(cliffEdge(x), cliffEdge(x) + 4.5, z);

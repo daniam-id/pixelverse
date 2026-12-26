@@ -10,6 +10,7 @@ import { RIDGES, buildRidges } from './ridges';
 import { SIGN_ATLAS_COLS, SIGN_ATLAS_ROWS, SIGN_CELL_H, SIGN_CELL_W, SIGN_SPRITES, buildSignAtlas } from './signs';
 import { SAIL_H, SAIL_W, buildSail } from './sail';
 import { SKY_H, SKY_W, buildSkyPlate } from './sky';
+import { BUILDING_ATLAS_COLS, BUILDING_ATLAS_ROWS, BUILDING_CELL_H, BUILDING_CELL_W, BUILDING_SPRITES, buildBuildingAtlas } from './buildings';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const OUT = path.join(ROOT, 'public/art');
@@ -25,6 +26,7 @@ export interface ArtManifest {
   signs: { file: string; cellW: number; cellH: number; cols: number; rows: number; sprites: Record<string, { col: number; row: number }> };
   sail: { file: string; w: number; h: number };
   sky: { file: string; w: number; h: number };
+  buildings: { file: string; cellW: number; cellH: number; cols: number; rows: number; sprites: Record<string, { col: number; row: number; ax: number; ay: number }> };
 }
 
 export function buildManifest(): ArtManifest {
@@ -39,6 +41,9 @@ export function buildManifest(): ArtManifest {
   clouds.sea = { file: 'clouds/cloud-sea.png', w: 512, h: 512 };
   const ridges: Record<string, { file: string; w: number; h: number }> = {};
   for (const r of RIDGES) ridges[r.id.replace('ridge-', '')] = { file: `ridges/${r.id}.png`, w: r.w, h: r.h };
+  const buildingSprites: Record<string, { col: number; row: number; ax: number; ay: number }> = {};
+  const built = buildBuildingAtlas();
+  for (const s of BUILDING_SPRITES) buildingSprites[s.id] = { col: s.col, row: s.row, ax: built.anchors[s.id].ax, ay: built.anchors[s.id].ay };
   return {
     generatedBy: 'tools/pixelart',
     note: 'Handcrafted pixel-art scene sprites drawn in code from the PIXELVERSE palette (see docs/asset-provenance.md).',
@@ -49,6 +54,7 @@ export function buildManifest(): ArtManifest {
     signs: { file: 'signs.png', cellW: SIGN_CELL_W, cellH: SIGN_CELL_H, cols: SIGN_ATLAS_COLS, rows: SIGN_ATLAS_ROWS, sprites: signs },
     sail: { file: 'sail.png', w: SAIL_W, h: SAIL_H },
     sky: { file: 'sky/sky-dusk.png', w: SKY_W, h: SKY_H },
+    buildings: { file: 'buildings.png', cellW: BUILDING_CELL_W, cellH: BUILDING_CELL_H, cols: BUILDING_ATLAS_COLS, rows: BUILDING_ATLAS_ROWS, sprites: buildingSprites },
   };
 }
 
@@ -129,6 +135,7 @@ export function exportAll(): void {
   buildSignAtlas().save(path.join(OUT, 'signs.png'));
   buildSail().save(path.join(OUT, 'sail.png'));
   buildSkyPlate().save(path.join(OUT, 'sky', 'sky-dusk.png'));
+  buildBuildingAtlas().atlas.save(path.join(OUT, 'buildings.png'));
   fs.writeFileSync(path.join(OUT, 'manifest.json'), JSON.stringify(buildManifest(), null, 2) + '\n');
   writeContactSheet();
 }

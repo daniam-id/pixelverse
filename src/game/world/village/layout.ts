@@ -99,6 +99,71 @@ export const FENCES: PlacedPiece[] = [
   { id: 'fence-10', kind: 'fence', x: 18.8, z: 14.2, rotY: 2.2 },
 ];
 
+export interface SpritePlacement {
+  id: string;
+  sprite: string;
+  x: number;
+  z: number;
+  flip?: boolean;
+  shadowW?: number;
+  shadowD?: number;
+  shadowX?: number;
+  shadowZ?: number;
+}
+
+/**
+ * M1-R hand-authored pixel-art village sprites (billboards in 3D space).
+ * Positions mirror BUILDINGS / PROPS / BANNERS / FENCES; the 3D kit pieces for
+ * these kinds are skipped in build.ts while their colliders and light sockets
+ * are kept.
+ */
+export const SPRITE_PIECES: SpritePlacement[] = [
+  // buildings
+  { id: 'inn', sprite: 'inn', x: 5.6, z: -9.2, shadowW: 7.2, shadowD: 3.4, shadowX: 2.4, shadowZ: 0.8 },
+  { id: 'elders-house', sprite: 'elders-house', x: -8.4, z: -8.4, shadowW: 5.2, shadowD: 2.6, shadowX: 1.8, shadowZ: 0.6 },
+  { id: 'tower', sprite: 'tower', x: -11.4, z: -5.6, shadowW: 3.2, shadowD: 1.8, shadowX: 1.2, shadowZ: 0.4 },
+  { id: 'cottage', sprite: 'cottage', x: -14.6, z: 1.4, shadowW: 4.6, shadowD: 2.4, shadowX: 1.6, shadowZ: 0.5 },
+  { id: 'workshop', sprite: 'workshop', x: 13.2, z: -0.2, shadowW: 5.6, shadowD: 2.8, shadowX: 1.9, shadowZ: 0.6 },
+  { id: 'storehouse', sprite: 'storehouse', x: 17.5, z: 7.5, shadowW: 6.2, shadowD: 3.0, shadowX: 2.1, shadowZ: 0.7 },
+  { id: 'windmill', sprite: 'windmill', x: -15.6, z: 9.0, shadowW: 5.0, shadowD: 2.6, shadowX: 1.8, shadowZ: 0.6 },
+  // green focal point
+  { id: 'bell-frame', sprite: 'bell-pavilion', x: -2.2, z: -0.9, shadowW: 4.0, shadowD: 2.0, shadowX: 1.3, shadowZ: 0.4 },
+  // props
+  { id: 'lamp-green', sprite: 'lamp-post', x: -0.2, z: -1.6, shadowW: 0.8, shadowD: 0.4, shadowX: 0.3, shadowZ: 0.1 },
+  { id: 'lamp-bridge', sprite: 'lamp-post', x: 9.0, z: 5.0, shadowW: 0.8, shadowD: 0.4, shadowX: 0.3, shadowZ: 0.1 },
+  { id: 'lamp-overlook', sprite: 'lamp-post', x: 1.6, z: 12.0, shadowW: 0.8, shadowD: 0.4, shadowX: 0.3, shadowZ: 0.1 },
+  { id: 'lamp-inn', sprite: 'lamp-post', x: 5.1, z: -4.2, shadowW: 0.8, shadowD: 0.4, shadowX: 0.3, shadowZ: 0.1 },
+  { id: 'lamp-windmill', sprite: 'lamp-post', x: -10.4, z: 11.4, shadowW: 0.8, shadowD: 0.4, shadowX: 0.3, shadowZ: 0.1 },
+  { id: 'well', sprite: 'well', x: -6.4, z: 3.6, shadowW: 1.8, shadowD: 0.9, shadowX: 0.5, shadowZ: 0.2 },
+  { id: 'signpost', sprite: 'signpost', x: -0.6, z: 3.6, shadowW: 1.0, shadowD: 0.5, shadowX: 0.3, shadowZ: 0.1 },
+  { id: 'runestone-green', sprite: 'runestone', x: -7.2, z: -1.4, shadowW: 1.0, shadowD: 0.5, shadowX: 0.3, shadowZ: 0.1 },
+  { id: 'flowerbed-2', sprite: 'flowerbed', x: -10.8, z: 3.8, shadowW: 1.8, shadowD: 0.9, shadowX: 0.4, shadowZ: 0.2 },
+  { id: 'flowerbed-3', sprite: 'flowerbed', x: 5.0, z: -2.8, shadowW: 1.8, shadowD: 0.9, shadowX: 0.4, shadowZ: 0.2 },
+  { id: 'flowerbed-4', sprite: 'flowerbed', x: -12.0, z: 6.8, shadowW: 1.8, shadowD: 0.9, shadowX: 0.4, shadowZ: 0.2 },
+  { id: 'flowerbed-5', sprite: 'flowerbed', x: 18.6, z: 0.4, shadowW: 1.8, shadowD: 0.9, shadowX: 0.4, shadowZ: 0.2 },
+  { id: 'bench-green', sprite: 'bench', x: 0.6, z: -5.4, shadowW: 1.4, shadowD: 0.7, shadowX: 0.3, shadowZ: 0.1 },
+  { id: 'bench-green2', sprite: 'bench', x: -3.2, z: 1.8, shadowW: 1.4, shadowD: 0.7, shadowX: 0.3, shadowZ: 0.1 },
+  { id: 'cart-storehouse', sprite: 'cart', x: 12.0, z: 9.2, shadowW: 2.0, shadowD: 1.0, shadowX: 0.5, shadowZ: 0.2 },
+  { id: 'barrels-inn', sprite: 'barrels', x: -4.6, z: -10.4, shadowW: 1.6, shadowD: 0.8, shadowX: 0.4, shadowZ: 0.2 },
+  { id: 'barrels-storehouse', sprite: 'barrels', x: 21.6, z: 10.6, shadowW: 1.6, shadowD: 0.8, shadowX: 0.4, shadowZ: 0.2 },
+  // banners
+  { id: 'banner-green', sprite: 'banner-red', x: 3.6, z: 1.4, shadowW: 0.6, shadowD: 0.3, shadowX: 0.2, shadowZ: 0.1 },
+  { id: 'banner-inn', sprite: 'banner-teal', x: 8.8, z: -1.8, shadowW: 0.6, shadowD: 0.3, shadowX: 0.2, shadowZ: 0.1 },
+  { id: 'banner-bridge', sprite: 'banner-red', x: 7.0, z: 9.4, shadowW: 0.6, shadowD: 0.3, shadowX: 0.2, shadowZ: 0.1 },
+  { id: 'banner-overlook', sprite: 'banner-teal', x: -3.2, z: 16.2, shadowW: 0.6, shadowD: 0.3, shadowX: 0.2, shadowZ: 0.1 },
+  // fences
+  { id: 'fence-1', sprite: 'fence', x: -18.2, z: -0.6, shadowW: 1.8, shadowD: 0.5, shadowX: 0.3, shadowZ: 0.1 },
+  { id: 'fence-2', sprite: 'fence', x: -18.2, z: 1.4, shadowW: 1.8, shadowD: 0.5, shadowX: 0.3, shadowZ: 0.1 },
+  { id: 'fence-3', sprite: 'fence', x: -18.2, z: 3.4, shadowW: 1.8, shadowD: 0.5, shadowX: 0.3, shadowZ: 0.1 },
+  { id: 'fence-4', sprite: 'fence', x: -18.2, z: 5.4, shadowW: 1.8, shadowD: 0.5, shadowX: 0.3, shadowZ: 0.1 },
+  { id: 'fence-5', sprite: 'fence', x: 4.0, z: 10.6, shadowW: 1.8, shadowD: 0.5, shadowX: 0.3, shadowZ: 0.1 },
+  { id: 'fence-6', sprite: 'fence', x: 6.4, z: 12.2, shadowW: 1.8, shadowD: 0.5, shadowX: 0.3, shadowZ: 0.1 },
+  { id: 'fence-7', sprite: 'fence', x: -10.6, z: 13.6, shadowW: 1.8, shadowD: 0.5, shadowX: 0.3, shadowZ: 0.1 },
+  { id: 'fence-8', sprite: 'fence', x: -21.5, z: 14.8, shadowW: 1.8, shadowD: 0.5, shadowX: 0.3, shadowZ: 0.1 },
+  { id: 'fence-9', sprite: 'fence', x: 20.6, z: 12.6, shadowW: 1.8, shadowD: 0.5, shadowX: 0.3, shadowZ: 0.1 },
+  { id: 'fence-10', sprite: 'fence', x: 18.8, z: 14.2, shadowW: 1.8, shadowD: 0.5, shadowX: 0.3, shadowZ: 0.1 },
+];
+
 export interface TreePlacement extends PlacedPiece {
   variant: 'broadleaf' | 'pine' | 'willow' | 'autumn';
   scale: number;
@@ -192,33 +257,33 @@ export const HERO_SHOTS: HeroShot[] = [
     id: 'approach',
     title: 'Origin Village',
     subtitle: 'Village Approach · Golden Hour',
-    position: [24.0, 19.0, 52.0],
-    target: [-5.0, 10.0, -5.0],
-    fov: 36,
+    position: [20.0, 21.0, 44.0],
+    target: [-4.0, 5.5, -5.0],
+    fov: 34,
   },
   {
     id: 'green',
     title: 'The Village Green',
     subtitle: 'Bell, Well & Hearth',
-    position: [10.0, 9.5, 14.5],
-    target: [-3.0, 4.5, -2.0],
-    fov: 38,
+    position: [10.5, 10.5, 16.0],
+    target: [-2.2, 4.2, -2.8],
+    fov: 36,
   },
   {
     id: 'windmill',
     title: 'Windmill & Stream',
     subtitle: 'Where the Water Meets the Clouds',
-    position: [6.0, 9.0, 30.0],
-    target: [-10.0, 5.0, 14.0],
-    fov: 46,
+    position: [-1.0, 11.0, 27.0],
+    target: [-15.0, 5.5, 9.0],
+    fov: 40,
   },
   {
     id: 'overlook',
     title: 'South Overlook',
     subtitle: 'The Cloud Sea & Gate Islet',
-    position: [-2.0, 11.5, 6.0],
-    target: [-12.0, 3.0, 34.0],
-    fov: 46,
+    position: [2.0, 12.0, 10.0],
+    target: [-14.0, 1.0, 42.0],
+    fov: 44,
   },
 ];
 

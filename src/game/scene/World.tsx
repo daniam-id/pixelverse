@@ -16,6 +16,7 @@ import { CloudSea } from './CloudSea';
 import { Terrain } from './Terrain';
 import { Water } from './Water';
 import { CloudBanks, IsleField, RidgeLayers, SignPlanes, TreeField } from './PixelArt';
+import { BuildingField } from './BuildingSprites';
 import { Foliage } from './Foliage';
 import { Lighting } from './Lighting';
 import { PostFX } from './PostFX';
@@ -84,6 +85,7 @@ export function World({ library, sprites, art, audio, quality, reducedMotion, fr
       <Terrain library={library} />
       <Water quality={quality} />
       <TreeField art={art} quality={quality} />
+      <BuildingField art={art} quality={quality} />
       <SignPlanes art={art} />
       <Village built={built} reducedMotion={reducedMotion} />
       <Foliage quality={quality} colliders={built.colliders} smokeSources={built.smokeSources} />

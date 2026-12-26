@@ -14,6 +14,7 @@ import { fabricCream, fabricRed, fabricTeal } from './recipes/fabric';
 import { gold, metalIron } from './recipes/metal';
 import { parchment, runeStone, windowGlow } from './recipes/parchment';
 import { writeContactSheet } from './contactSheet';
+import { cliffRockClean, cobblestoneClean, dirtPathClean, grassClean } from './recipes/m1r';
 
 export const MATERIAL_IDS = [
   'limestone',
@@ -82,16 +83,16 @@ const RECIPES: Record<MaterialId, Recipe> = {
   limestone,
   weathered_stone: weatheredStone,
   mossy_stone: mossyStone,
-  cliff_rock: cliffRock,
+  cliff_rock: cliffRockClean,
   plaster,
   timber,
   wood_planks: woodPlanks,
   roof_terracotta: roofTerracotta,
   roof_teal: roofTeal,
   roof_thatch: roofThatch,
-  grass,
-  dirt_path: dirtPath,
-  cobblestone,
+  grass: grassClean,
+  dirt_path: dirtPathClean,
+  cobblestone: cobblestoneClean,
   foliage,
   bark,
   fabric_red: fabricRed,

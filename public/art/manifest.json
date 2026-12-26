@@ -173,5 +173,134 @@
     "file": "sky/sky-dusk.png",
     "w": 1024,
     "h": 256
+  },
+  "buildings": {
+    "file": "buildings.png",
+    "cellW": 256,
+    "cellH": 224,
+    "cols": 4,
+    "rows": 6,
+    "sprites": {
+      "inn": {
+        "col": 0,
+        "row": 0,
+        "ax": 126,
+        "ay": 166
+      },
+      "tower": {
+        "col": 1,
+        "row": 0,
+        "ax": 50,
+        "ay": 168
+      },
+      "elders-house": {
+        "col": 2,
+        "row": 0,
+        "ax": 94,
+        "ay": 146
+      },
+      "bell-pavilion": {
+        "col": 3,
+        "row": 0,
+        "ax": 68,
+        "ay": 140
+      },
+      "well": {
+        "col": 0,
+        "row": 1,
+        "ax": 32,
+        "ay": 68
+      },
+      "lamp-post": {
+        "col": 1,
+        "row": 1,
+        "ax": 16,
+        "ay": 86
+      },
+      "banner-red": {
+        "col": 2,
+        "row": 1,
+        "ax": 16,
+        "ay": 86
+      },
+      "banner-teal": {
+        "col": 3,
+        "row": 1,
+        "ax": 16,
+        "ay": 86
+      },
+      "signpost": {
+        "col": 0,
+        "row": 2,
+        "ax": 24,
+        "ay": 62
+      },
+      "bench": {
+        "col": 1,
+        "row": 2,
+        "ax": 24,
+        "ay": 30
+      },
+      "barrels": {
+        "col": 2,
+        "row": 2,
+        "ax": 28,
+        "ay": 46
+      },
+      "flowerbed": {
+        "col": 3,
+        "row": 2,
+        "ax": 32,
+        "ay": 26
+      },
+      "fence": {
+        "col": 0,
+        "row": 3,
+        "ax": 32,
+        "ay": 30
+      },
+      "runestone": {
+        "col": 1,
+        "row": 3,
+        "ax": 20,
+        "ay": 60
+      },
+      "chest": {
+        "col": 2,
+        "row": 3,
+        "ax": 20,
+        "ay": 32
+      },
+      "cart": {
+        "col": 3,
+        "row": 3,
+        "ax": 36,
+        "ay": 48
+      },
+      "windmill": {
+        "col": 0,
+        "row": 4,
+        "ax": 115,
+        "ay": 300
+      },
+      "cottage": {
+        "col": 1,
+        "row": 4,
+        "ax": 84,
+        "ay": 140
+      },
+      "workshop": {
+        "col": 2,
+        "row": 4,
+        "ax": 100,
+        "ay": 150
+      },
+      "storehouse": {
+        "col": 3,
+        "row": 4,
+        "ax": 110,
+        "ay": 152
+      }
+    }
   }
 }

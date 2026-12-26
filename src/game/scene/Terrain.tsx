@@ -20,6 +20,7 @@ export function Terrain({ library }: { library: MaterialLibrary }) {
       vertexColors: true,
       roughness: 0.94,
       metalness: 0,
+      color: '#E4DED2',
     });
     const grass = library.texture('grass');
     const dirt = library.texture('dirt_path');

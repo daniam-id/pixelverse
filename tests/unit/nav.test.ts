@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { buildNavGrid, findPath, isWalkablePoint, NAV_BOUNDS } from '@/game/systems/nav';
 import { createPlayerState, followPath } from '@/game/systems/movement';
 import { buildVillage } from '@/game/world/village/build';
-import { PLAYER_START, HERO_SHOTS, BUILDINGS, INTERACTABLES, NPCS, structureHeight, BRIDGE, OVERLOOK } from '@/game/world/village/layout';
+import { PLAYER_START, HERO_SHOTS, BUILDINGS, INTERACTABLES, NPCS, structureHeight, BRIDGE, OVERLOOK, SPRITE_PIECES } from '@/game/world/village/layout';
 import type { MaterialLibrary } from '@/game/world/materials';
 
 function stubLibrary(): MaterialLibrary {
@@ -134,8 +134,11 @@ describe('village layout', () => {
     expect(village.colliders.length).toBeGreaterThan(30);
     expect(village.lights.length).toBeGreaterThan(8);
     expect(village.smokeSources.length).toBeGreaterThanOrEqual(4);
-    expect(village.staticGroup.children.length).toBeGreaterThan(5);
-    expect(village.windmillSails.children.length).toBeGreaterThan(0);
-    expect(village.bannerCloths.length).toBe(4);
+    expect(village.staticGroup.children.length).toBeGreaterThan(2);
+    // M1-R: the windmill, bell pavilion and banners are hand-authored pixel-art sprites
+    expect(SPRITE_PIECES.some((p) => p.sprite === 'windmill')).toBe(true);
+    expect(SPRITE_PIECES.some((p) => p.sprite === 'bell-pavilion')).toBe(true);
+    expect(SPRITE_PIECES.filter((p) => p.sprite.startsWith('banner-')).length).toBe(4);
+    expect(village.bannerCloths.length).toBe(0);
   });
 });

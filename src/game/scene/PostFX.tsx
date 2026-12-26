@@ -27,7 +27,7 @@ export function PostFX({ quality, reducedMotion }: PostFXProps) {
     u.get('uGrain')!.value = high ? 0.002 : 0.0015;
     u.get('uVignette')!.value = high ? 0.24 : 0.2;
     u.get('uExposure')!.value = 1.02;
-    u.get('uDither')!.value = high ? 0.02 : 0.018;
+    u.get('uDither')!.value = 0;
   });
 
   return (
