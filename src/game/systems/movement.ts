@@ -1,6 +1,7 @@
 import type { Collider } from '@/game/world/kit/types';
 import { resolveCollision } from './collision';
 import { isWalkablePoint, PLAYER_RADIUS } from './nav';
+import { walkHeight } from '@/game/world/village/layout';
 
 export interface PlayerState {
   x: number;
@@ -35,16 +36,20 @@ export function createPlayerState(x: number, z: number, facing = Math.PI): Playe
   return { x, z, vx: 0, vz: 0, facing, speed: 0 };
 }
 
+const MAX_STEP_UP = 0.9;
+
 function tryMove(x: number, z: number, nx: number, nz: number, ctx: MoveContext): { x: number; z: number } {
   const walkable = ctx.walkable ?? ((px: number, pz: number) => isWalkablePoint(px, pz, ctx.colliders));
+  const h0 = walkHeight(x, z);
+  const ok = (px: number, pz: number) => walkable(px, pz) && Math.abs(walkHeight(px, pz) - h0) <= MAX_STEP_UP;
   const resolved = resolveCollision(nx, nz, PLAYER_RADIUS, ctx.colliders);
-  if (walkable(resolved.x, resolved.z)) return resolved;
+  if (ok(resolved.x, resolved.z)) return resolved;
   // slide along X
   const rx = resolveCollision(nx, z, PLAYER_RADIUS, ctx.colliders);
-  if (walkable(rx.x, rx.z)) return rx;
+  if (ok(rx.x, rx.z)) return rx;
   // slide along Z
   const rz = resolveCollision(x, nz, PLAYER_RADIUS, ctx.colliders);
-  if (walkable(rz.x, rz.z)) return rz;
+  if (ok(rz.x, rz.z)) return rz;
   return { x, z };
 }
 

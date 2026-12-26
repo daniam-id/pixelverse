@@ -307,10 +307,15 @@ export function baseHeight(x: number, z: number): number {
   h += smoothstep(-14, -36, z) * 3.2;
   h += smoothstep(-18, -34, x) * smoothstep(-6, -28, z) * 1.4;
   h -= 0.3 * smoothstep(8, 16, z);
+  // Skill Sanctuary plateau (east cliff, ~14.5 m)
+  const sdx = x - SANCTUARY_CENTER.x;
+  const sdz = z - SANCTUARY_CENTER.z;
+  const plat = SANCTUARY_Y * smoothstep(-1.6, 1.6, SANCTUARY_RADIUS - Math.hypot(sdx, sdz));
+  if (plat > h) h = plat;
   // island edges
   h -= 26 * smoothstep(cliffEdge(x), cliffEdge(x) + 4.5, z);
   h -= 26 * smoothstep(-26, -31, x);
-  h -= 26 * smoothstep(36, 41, x);
+  h -= 26 * smoothstep(60, 65, x);
   h -= 26 * smoothstep(-44, -49, z);
   return h;
 }
@@ -337,7 +342,11 @@ export function terrainNormal(x: number, z: number, eps = 0.35): THREE.Vector3 {
   return n.normalize();
 }
 
-export const TERRAIN_BOUNDS = { minX: -36, maxX: 40, minZ: -44, maxZ: 26 };
+export const TERRAIN_BOUNDS = { minX: -36, maxX: 68, minZ: -44, maxZ: 26 };
+
+export const SANCTUARY_CENTER = { x: 44, z: 0 };
+export const SANCTUARY_RADIUS = 15;
+export const SANCTUARY_Y = 14.5;
 
 export interface TerrainGeometryData {
   geometry: THREE.BufferGeometry;

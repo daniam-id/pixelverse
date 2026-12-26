@@ -737,7 +737,7 @@ describe('audio music — ambient event generator', () => {
 
 
 describe('audio sfx — recipes and envelopes', () => {
-  it('defines exactly the ten contract sound effects', () => {
+  it('defines exactly the contract sound effects', () => {
     expect(SFX_IDS).toEqual([
       'step-grass',
       'step-stone',
@@ -749,6 +749,7 @@ describe('audio sfx — recipes and envelopes', () => {
       'bell',
       'plaque',
       'prompt',
+      'rune',
     ]);
     expect(Object.keys(SFX_RECIPES).sort()).toEqual([...SFX_IDS].sort());
     for (const id of SFX_IDS) {

@@ -161,6 +161,8 @@ export function GameUI({
   const helpOpen = useGameStore((s) => s.helpOpen);
   const atlasOpen = useGameStore((s) => s.atlasOpen);
   const heroShot = useGameStore((s) => s.heroShot);
+  const district = useGameStore((s) => s.district);
+  const sanctuaryView = district === 'sanctuary' || heroShot === 'sanctuary';
   const hudVisible = useGameStore((s) => s.hudVisible);
   const closeDialogue = useGameStore((s) => s.closeDialogue);
   const clearToast = useGameStore((s) => s.clearToast);
@@ -183,8 +185,8 @@ export function GameUI({
             <img src="/assets/ui/mark.svg" alt="" width={26} height={26} />
           </div>
           <div>
-            <div className="pv-loc-title">Origin Village</div>
-            <div className="pv-loc-sub">A Village Above the Clouds</div>
+            <div className="pv-loc-title">{sanctuaryView ? 'Skill Sanctuary' : 'Origin Village'}</div>
+            <div className="pv-loc-sub">{sanctuaryView ? 'Where the Runes Wake' : 'A Village Above the Clouds'}</div>
           </div>
         </div>
         <div className="pv-actions">
@@ -271,7 +273,7 @@ export function GameUI({
                   onSelectShot(s.id);
                 }}
               >
-                {s.id === 'approach' ? 'Approach' : s.id === 'green' ? 'Green' : s.id === 'windmill' ? 'Windmill' : 'Overlook'}
+                {s.id === 'approach' ? 'Approach' : s.id === 'green' ? 'Green' : s.id === 'windmill' ? 'Windmill' : s.id === 'overlook' ? 'Overlook' : 'Sanctuary'}
               </button>
             ))}
           </div>
@@ -308,7 +310,7 @@ export function GameUI({
             </button>
             <div className="pv-panel-kicker">PIXELVERSE · Milestone 1</div>
             <h2>Help &amp; Settings</h2>
-            <p>Explore Origin Village, the benchmark scene for PIXELVERSE&apos;s visual identity. Every character, plaque and keepsake here is a clearly labeled placeholder.</p>
+            <p>Explore Origin Village and follow the stone stair up the east cliff to the Skill Sanctuary, where six runes wake a constellation. Every character, plaque and keepsake here is a clearly labeled placeholder.</p>
             <div className="pv-help-grid">
               <div>
                 <span>Move</span>

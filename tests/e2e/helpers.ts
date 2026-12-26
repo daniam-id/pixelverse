@@ -23,6 +23,9 @@ export interface PixelverseState {
   prompt: { id: string; label: string } | null;
   chestOpened: boolean;
   bellRung: boolean;
+  runesLit: string[];
+  sanctuaryWoken: boolean;
+  district: 'village' | 'sanctuary';
   quality: string;
   reducedMotion: boolean;
   muted: boolean;

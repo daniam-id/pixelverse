@@ -26,6 +26,7 @@ import {
   type PlacedPiece,
 } from './layout';
 import { HERO_SHOTS, PLAYER_START, SPRITE_PIECES } from './layout';
+import { SANCTUARY, SANCTUARY_ALTAR, SANCTUARY_HUT, SANCTUARY_INTERACTABLES, SANCTUARY_KEEPER, SANCTUARY_RUNES, SANCTUARY_SPRING } from '../sanctuary/layout';
 
 const SPRITE_KINDS = new Set(['inn', 'elders-house', 'cottage', 'workshop', 'storehouse', 'windmill', 'bell-frame', 'lamp-post', 'well', 'signpost', 'fence', 'banner', 'flowerbed', 'runestone', 'cart', 'barrels-crates', 'bench']);
 
@@ -349,15 +350,26 @@ export function buildVillage(library: MaterialLibrary, art?: ArtLibrary, opts: {
     staticGroup.add(mesh);
   }
 
-  // Lights priority: green/bell/inn/elder first, then others
+  // Skill Sanctuary lights: altar crystal, rune stones, rune lanterns, hut window, spring
+  lights.push({ x: SANCTUARY_ALTAR.x, y: SANCTUARY.y + 2.4, z: SANCTUARY_ALTAR.z, color: '#7FE3E0', intensity: 16, distance: 16 });
+  for (const r of SANCTUARY_RUNES) lights.push({ x: r.x, y: SANCTUARY.y + 2.6, z: r.z, color: '#7FE3E0', intensity: 6, distance: 7 });
+  for (const deg of [45, 135, 225, 315]) {
+    const a = (deg * Math.PI) / 180;
+    lights.push({ x: SANCTUARY.x + Math.cos(a) * 8.7, y: SANCTUARY.y + 2.6, z: SANCTUARY.z + Math.sin(a) * 8.7, color: '#7FE3E0', intensity: 8, distance: 9 });
+  }
+  lights.push({ x: SANCTUARY_HUT.x, y: SANCTUARY.y + 2.2, z: SANCTUARY_HUT.z + 2.2, color: '#FFC070', intensity: 8, distance: 9 });
+  lights.push({ x: SANCTUARY_SPRING.x, y: SANCTUARY.y + 0.9, z: SANCTUARY_SPRING.z, color: '#4FB3BF', intensity: 5, distance: 6 });
+
+  // Lights priority: nearest to either district centre first, so both districts keep their pools
   const priority = (l: PointLightDef) => {
-    const d = Math.hypot(l.x + 1, l.z - 0.5);
-    return d;
+    const dv = Math.hypot(l.x + 1, l.z - 0.5);
+    const ds = Math.hypot(l.x - SANCTUARY.x, l.z - SANCTUARY.z);
+    return Math.min(dv, ds);
   };
   lights.sort((a, b) => priority(a) - priority(b));
 
-  const interactables = INTERACTABLES.map((it) => ({ ...it, y: walkHeight(it.x, it.z) + 1.0 }));
-  const npcs = NPCS.map((n) => ({ ...n, y: groundY(n.x, n.z) }));
+  const interactables = [...INTERACTABLES, ...SANCTUARY_INTERACTABLES].map((it) => ({ ...it, y: walkHeight(it.x, it.z) + 1.0 }));
+  const npcs = [...NPCS, SANCTUARY_KEEPER].map((n) => ({ ...n, y: groundY(n.x, n.z) }));
 
   return {
     staticGroup,

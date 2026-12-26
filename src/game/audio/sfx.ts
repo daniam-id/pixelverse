@@ -84,6 +84,7 @@ export const SFX_IDS: SfxId[] = [
   'bell',
   'plaque',
   'prompt',
+  'rune',
 ];
 
 const env = (
@@ -457,6 +458,49 @@ export const SFX_RECIPES: Record<SfxId, SfxRecipe> = {
       duration: 0.2,
       env: env(0.006, 0.18, 0, 0.2, 0.1),
       gain: 0.25,
+    },
+  ]),
+  rune: defineRecipe('rune', [
+    {
+      kind: 'partials',
+      base: 523.25,
+      duration: 1.9,
+      env: env(0.006, 0.35, 0, 0.5, 0.5),
+      gain: 0.5,
+      partials: [
+        { ratio: 1, gain: 0.5, decay: 1.1 },
+        { ratio: 1.5, gain: 0.32, decay: 0.9 },
+        { ratio: 2, gain: 0.24, decay: 0.7 },
+        { ratio: 2.52, gain: 0.16, decay: 0.5 },
+        { ratio: 3.01, gain: 0.1, decay: 0.35 },
+      ],
+    },
+    {
+      kind: 'tone',
+      wave: 'sine',
+      freq: 783.99,
+      start: 0.09,
+      duration: 0.9,
+      env: env(0.01, 0.3, 0, 0.4, 0.22),
+      gain: 0.3,
+    },
+    {
+      kind: 'tone',
+      wave: 'sine',
+      freq: 1046.5,
+      start: 0.18,
+      duration: 0.8,
+      env: env(0.01, 0.28, 0, 0.4, 0.18),
+      gain: 0.26,
+    },
+    {
+      kind: 'noise',
+      filter: { type: 'highpass', freq: 5200, q: 0.8 },
+      start: 0.02,
+      duration: 0.3,
+      env: env(0.02, 0.22, 0, 0.2, 0.12),
+      gain: 0.22,
+      seed: 111,
     },
   ]),
 };

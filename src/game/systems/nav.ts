@@ -1,6 +1,6 @@
 import type { Collider } from '@/game/world/kit/types';
 import { cliffEdge, nearestStream, terrainHeight, terrainNormal } from '@/game/world/terrain';
-import { structureHeight } from '@/game/world/village/layout';
+import { structureHeight, walkHeight } from '@/game/world/village/layout';
 import { isBlocked } from './collision';
 
 export interface NavGrid {
@@ -10,12 +10,19 @@ export interface NavGrid {
   cols: number;
   rows: number;
   walkable: Uint8Array;
+  /** Non-conservative walkability (cell centre only), used to finish on an exact target. */
+  standable: Uint8Array;
+  /** Walk height at each cell centre, so paths never step up a cliff or onto the side of the ramp. */
+  height: Float32Array;
 }
 
-export const NAV_BOUNDS = { minX: -24, maxX: 26, minZ: -19, maxZ: 16.4 };
+/** Largest height change allowed between neighbouring cells (ramp slope is ~0.47 per 0.5 m cell). */
+const MAX_STEP = 0.8;
+
+export const NAV_BOUNDS = { minX: -24, maxX: 60, minZ: -19, maxZ: 16.4 };
 export const PLAYER_RADIUS = 0.38;
 
-export function isWalkablePoint(x: number, z: number, colliders: Collider[], radius = PLAYER_RADIUS): boolean {
+function terrainWalkable(x: number, z: number): boolean {
   if (x < NAV_BOUNDS.minX || x > NAV_BOUNDS.maxX || z < NAV_BOUNDS.minZ || z > NAV_BOUNDS.maxZ) return false;
   const onStructure = structureHeight(x, z) !== null;
   if (!onStructure) {
@@ -27,6 +34,11 @@ export function isWalkablePoint(x: number, z: number, colliders: Collider[], rad
     const s = nearestStream(x, z);
     if (s.dist < 1.55) return false;
   }
+  return true;
+}
+
+export function isWalkablePoint(x: number, z: number, colliders: Collider[], radius = PLAYER_RADIUS): boolean {
+  if (!terrainWalkable(x, z)) return false;
   if (isBlocked(x, z, radius, colliders)) return false;
   return true;
 }
@@ -35,14 +47,28 @@ export function buildNavGrid(colliders: Collider[], cell = 0.5): NavGrid {
   const cols = Math.round((NAV_BOUNDS.maxX - NAV_BOUNDS.minX) / cell) + 1;
   const rows = Math.round((NAV_BOUNDS.maxZ - NAV_BOUNDS.minZ) / cell) + 1;
   const walkable = new Uint8Array(cols * rows);
+  const standable = new Uint8Array(cols * rows);
+  const height = new Float32Array(cols * rows);
+  // Keep a body-width margin from terrain edges (cliffs, stream banks, ramp sides) so
+  // smoothed paths never clip a corner the player cannot actually stand on.
+  const m = PLAYER_RADIUS * 0.75;
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
       const x = NAV_BOUNDS.minX + c * cell;
       const z = NAV_BOUNDS.minZ + r * cell;
-      walkable[r * cols + c] = isWalkablePoint(x, z, colliders) ? 1 : 0;
+      const centre = isWalkablePoint(x, z, colliders);
+      standable[r * cols + c] = centre ? 1 : 0;
+      const ok =
+        centre &&
+        terrainWalkable(x + m, z) &&
+        terrainWalkable(x - m, z) &&
+        terrainWalkable(x, z + m) &&
+        terrainWalkable(x, z - m);
+      walkable[r * cols + c] = ok ? 1 : 0;
+      height[r * cols + c] = walkHeight(x, z);
     }
   }
-  return { minX: NAV_BOUNDS.minX, minZ: NAV_BOUNDS.minZ, cell, cols, rows, walkable };
+  return { minX: NAV_BOUNDS.minX, minZ: NAV_BOUNDS.minZ, cell, cols, rows, walkable, standable, height };
 }
 
 function cellOf(grid: NavGrid, x: number, z: number): [number, number] {
@@ -168,6 +194,7 @@ export function findPath(from: { x: number; z: number }, to: { x: number; z: num
       }
       const ni = idx(nc, nr);
       if (closed[ni]) continue;
+      if (Math.abs(grid.height[ni] - grid.height[ci]) > MAX_STEP) continue;
       const tentative = gScore[ci] + cost;
       if (tentative < gScore[ni]) {
         gScore[ni] = tentative;
@@ -186,10 +213,12 @@ export function findPath(from: { x: number; z: number }, to: { x: number; z: num
     cur = came[cur];
   }
   raw.reverse();
-  // If the exact target is walkable and close to the goal cell, end there.
-  if (grid.walkable[idx(gc, gr)]) {
+  // Finish on the exact target when it is standable and in straight-line reach of the goal cell.
+  const [tc, tr] = cellOf(grid, to.x, to.z);
+  if (tc >= 0 && tr >= 0 && tc < grid.cols && tr < grid.rows && grid.standable[tr * grid.cols + tc]) {
     const last = raw[raw.length - 1];
-    if (Math.hypot(last.x - to.x, last.z - to.z) < grid.cell * 1.5) raw[raw.length - 1] = { x: to.x, z: to.z };
+    if (lineOfSight(grid, last, to, grid.standable)) raw.push({ x: to.x, z: to.z });
+    else if (Math.hypot(last.x - to.x, last.z - to.z) < grid.cell * 1.5) raw[raw.length - 1] = { x: to.x, z: to.z };
   }
   // Line-of-sight smoothing
   const smoothed: { x: number; z: number }[] = [raw[0]];
@@ -209,16 +238,20 @@ export function findPath(from: { x: number; z: number }, to: { x: number; z: num
   return smoothed;
 }
 
-export function lineOfSight(grid: NavGrid, a: { x: number; z: number }, b: { x: number; z: number }): boolean {
+export function lineOfSight(grid: NavGrid, a: { x: number; z: number }, b: { x: number; z: number }, mask: Uint8Array = grid.walkable): boolean {
   const dist = Math.hypot(b.x - a.x, b.z - a.z);
   const steps = Math.max(1, Math.ceil(dist / (grid.cell * 0.5)));
+  let prevH = walkHeight(a.x, a.z);
   for (let i = 1; i < steps; i++) {
     const t = i / steps;
     const x = a.x + (b.x - a.x) * t;
     const z = a.z + (b.z - a.z) * t;
     const [c, r] = cellOf(grid, x, z);
     if (c < 0 || r < 0 || c >= grid.cols || r >= grid.rows) return false;
-    if (!grid.walkable[r * grid.cols + c]) return false;
+    if (!mask[r * grid.cols + c]) return false;
+    const h = walkHeight(x, z);
+    if (Math.abs(h - prevH) > 0.5) return false;
+    prevH = h;
   }
   return true;
 }

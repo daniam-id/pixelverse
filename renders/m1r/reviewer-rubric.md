@@ -67,4 +67,4 @@ Two independent reviewers with no part in building the scene scored the M1-R ren
 
 ## Part 3 — M1-R reconstruction, post-fix re-review (fresh blind reviewer, Subagent 20)
 
-_(pending — filled in when the reviewer returns)_
+_(pending — Subagent 20 was spawned 2026-12-26 14:37 UTC on the post-fix renders `shot-1..7.png` and remained queued for a worker when the M2 branch was committed; this part is filled in when it returns. The M1-R gate remains **not met** at `87beaf0` per Part 2: 50/100, premium test NO.)_

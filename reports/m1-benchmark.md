@@ -2,7 +2,7 @@
 
 **Milestone:** M1 — Visual identity + Origin Village benchmark scene
 **Date:** 2026-12-25 (M1.1 art pass 2026-12-26; M1.2 art pass 2026-12-26; M1.3 pass 2026-12-26)
-**Status:** M1-R Visual Reconstruction complete (see §0 below); fresh blind review of the reconstruction recorded in `renders/m1r/reviewer-rubric.md` Part 2. PR #1 is open and unmerged; Milestone 2 has **not** been started.
+**Status:** M1-R Visual Reconstruction complete (see §0 below); fresh blind review of the reconstruction recorded in `renders/m1r/reviewer-rubric.md` Part 2 (50/100, gate not met). PR #1 is open and unmerged. Milestone 2 (Skill Sanctuary) is in progress on the stacked branch `m2-skill-sanctuary` (see `reports/m2-benchmark.md`).
 
 ---
 
@@ -80,7 +80,11 @@ Fresh blind experiment reviewer (Subagent 18) verdict: exp-4 (A 2D composition) 
 
 ### M1-R fresh blind review
 
-_(scorecard filled in from `renders/m1r/reviewer-rubric.md` Part 2)_
+**Subagent 19 (first M1-R pass): 50/100 — gate NOT met.** Composition 4, lighting 6, material 4, architecture 6, characters 4, colour 7, depth 6, HUD 3, originality 6, premium test 4 — NO. Full scorecard and the defect→fix table: `renders/m1r/reviewer-rubric.md` Part 2.
+
+**Fix round (commit `87beaf0`):** tree canopy per-pixel noise → 4×4 cluster noise; windmill sails rewritten as a solid rotated rectangle; stronger bell shading; grass-atlas flowers removed and instanced flowers cut to 64/36/16 warm cream/gold; cloud-sea billow slope; recomposed green/windmill/overlook cameras. Re-verified at `87beaf0`: unit 163/163, E2E 28/28, tsc clean, lint 0 errors (19 warnings), perf mainCalls 57/57/55, total GPU calls 94/94/76, triangles 34,733/29,067/20,993, textures 94/94/90, load 2.5/2.2/1.8 s; mobile 390×844 low 80 ms avg / 187 p95; initial JS 178.7 KB gzip, assets 1.11 MB, `out/` 3.5 MB.
+
+**Post-fix fresh blind review (Subagent 20):** spawned 2026-12-26 14:37 UTC on the post-fix renders (`~/.capy/work/pvscratch/review-m1r/shot-1..7.png`); it remained **queued for a worker** and had not started when the M2 branch was committed. `renders/m1r/reviewer-rubric.md` Part 3 is reserved for its scorecard. Per Adam's directive, no further M1-R polish loop was started without his say-so; the M1-R gate therefore remains **not met** at `87beaf0`.
 
 ---
 

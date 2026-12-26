@@ -10,7 +10,7 @@ import { World } from '@/game/scene/World';
 import { GameUI, LoadingScreen } from '@/game/ui/GameUI';
 import { useGameStore } from '@/game/state/store';
 import { detectQualityTier, type QualityTier } from '@/game/systems/quality';
-import { attachInput } from '@/game/systems/input';
+import { attachInput, inputState } from '@/game/systems/input';
 import { cameraRuntime } from '@/game/state/runtime';
 import { CAMERA_LIMITS, stepZoomLevel } from '@/game/systems/camera';
 import { HERO_SHOTS } from '@/game/world/village/layout';
@@ -202,11 +202,18 @@ export default function PixelverseCanvas() {
     const store = useGameStore.getState();
     if (store.dialogue) {
       store.closeDialogue();
+      inputState.interactQueued = false;
       audioRef.current?.playSfx('ui-click');
       return;
     }
-    if (store.helpOpen) store.setHelpOpen(false);
-    if (store.atlasOpen) store.setAtlasOpen(false);
+    if (store.helpOpen) {
+      store.setHelpOpen(false);
+      inputState.interactQueued = false;
+    }
+    if (store.atlasOpen) {
+      store.setAtlasOpen(false);
+      inputState.interactQueued = false;
+    }
   }, []);
 
   const onToggleHelp = useCallback(() => {

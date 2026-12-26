@@ -101,7 +101,7 @@ describe('village layout', () => {
   });
 
   it('defines four hero shots with valid camera poses', () => {
-    expect(HERO_SHOTS.map((s) => s.id)).toEqual(['approach', 'green', 'windmill', 'overlook']);
+    expect(HERO_SHOTS.map((s) => s.id)).toEqual(['approach', 'green', 'windmill', 'overlook', 'sanctuary']);
     for (const shot of HERO_SHOTS) {
       expect(shot.fov).toBeGreaterThanOrEqual(30);
       expect(shot.fov).toBeLessThanOrEqual(48);

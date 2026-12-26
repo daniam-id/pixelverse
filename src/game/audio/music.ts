@@ -255,7 +255,7 @@ export interface ScoreEvent {
 }
 
 export interface Score {
-  theme: 'origin-village';
+  theme: 'origin-village' | 'sanctuary';
   bpm: number;
   beatsPerBar: number;
   bars: number;
@@ -499,6 +499,147 @@ export function buildOriginVillageScore(seed = 1): Score {
     beatsPerBar: BEATS_PER_BAR,
     bars: ORIGIN_VILLAGE_BARS,
     loopDuration: ORIGIN_VILLAGE_LOOP_SECONDS,
+    events,
+  };
+}
+
+export const SANCTUARY_BPM = 66;
+export const SANCTUARY_BARS = 8;
+export const SANCTUARY_LOOP_SECONDS = (SANCTUARY_BARS * BEATS_PER_BAR * 60) / SANCTUARY_BPM;
+export const SANCTUARY_PROGRESSION: string[] = ['Bm7', 'Gmaj7', 'Dmaj9', 'A6', 'Bm7', 'Gmaj7', 'Em9', 'A7sus4'];
+export const SANCTUARY_MELODY: MelodyNote[] = [
+  ...melody(1, [
+    [0, 2, 'F#5', 0.5],
+    [2, 1, 'E5', 0.46],
+    [3, 1, 'D5', 0.5],
+  ]),
+  ...melody(2, [
+    [0, 1.5, 'B4', 0.48],
+    [1.5, 0.5, 'D5', 0.46],
+    [2, 2, 'F#5', 0.52],
+  ]),
+  ...melody(3, [
+    [0, 1, 'A4', 0.46],
+    [1, 1, 'D5', 0.5],
+    [2, 1.5, 'F#5', 0.54],
+    [3.5, 0.5, 'E5', 0.46],
+  ]),
+  ...melody(4, [
+    [0, 2, 'E5', 0.5],
+    [2, 1, 'C#5', 0.46],
+    [3, 1, 'E5', 0.5],
+  ]),
+  ...melody(5, [
+    [0, 1.5, 'F#5', 0.52],
+    [1.5, 0.5, 'E5', 0.46],
+    [2, 2, 'D5', 0.5],
+  ]),
+  ...melody(6, [
+    [0, 1, 'B4', 0.46],
+    [1, 1, 'D5', 0.5],
+    [2, 1, 'G5', 0.54],
+    [3, 1, 'F#5', 0.5],
+  ]),
+  ...melody(7, [
+    [0, 2, 'E5', 0.5],
+    [2, 1, 'G5', 0.52],
+    [3, 1, 'F#5', 0.48],
+  ]),
+  ...melody(8, [
+    [0, 1.5, 'E5', 0.48],
+    [1.5, 0.5, 'D5', 0.44],
+    [2, 2, 'B4', 0.46],
+  ]),
+];
+
+/** Skill Sanctuary — blue hour: slower, airier, harp-high and flute over a soft pad. */
+export function buildSanctuaryScore(seed = 1): Score {
+  const rng = createRng(seed);
+  const beatDur = 60 / SANCTUARY_BPM;
+  const barDur = beatDur * BEATS_PER_BAR;
+  const events: ScoreEvent[] = [];
+  const push = (event: ScoreEvent) => {
+    event.time = clamp(event.time, 0, SANCTUARY_LOOP_SECONDS - 0.001);
+    events.push(event);
+  };
+  for (let bar = 0; bar < SANCTUARY_BARS; bar++) {
+    const current = CHORDS[SANCTUARY_PROGRESSION[bar]];
+    const barStart = bar * barDur;
+    push({
+      instrument: 'pad',
+      time: barStart + humanize(rng, 0.004),
+      duration: barDur * 0.96,
+      midis: [...current.padVoicing],
+      velocity: clamp(0.46 + humanize(rng, 0.02), 0.3, 0.7),
+      pan: 0,
+    });
+    push({
+      instrument: 'bass',
+      time: barStart + humanize(rng, 0.005),
+      duration: beatDur * 3.6,
+      midi: current.bassRoot,
+      velocity: clamp(0.42 + humanize(rng, 0.03), 0.25, 0.7),
+      pan: 0,
+    });
+    const pattern = bar % 2 === 0 ? [0, 2, 4, 6] : [1, 3, 5, 7];
+    for (let i = 0; i < 4; i++) {
+      const midi = current.arpTones[pattern[i]];
+      push({
+        instrument: 'harp',
+        time: barStart + i * beatDur + humanize(rng, 0.006),
+        duration: beatDur * 1.8,
+        midi,
+        velocity: clamp(0.4 + (i === 0 ? 0.1 : 0) + humanize(rng, 0.04), 0.2, 0.8),
+        pan: clamp((midi - 64) / 32, -0.4, 0.4),
+      });
+    }
+    for (const b of [1, 3]) {
+      push({
+        instrument: 'harpHigh',
+        time: barStart + b * beatDur + humanize(rng, 0.006),
+        duration: beatDur * 1.2,
+        midi: current.arpTones[6 + (b === 3 ? 1 : 0)],
+        velocity: clamp(0.24 + humanize(rng, 0.03), 0.12, 0.45),
+        pan: 0.36,
+      });
+    }
+    for (const note of SANCTUARY_MELODY) {
+      if (note.bar - 1 !== bar) continue;
+      push({
+        instrument: 'flute',
+        time: barStart + note.beat * beatDur + humanize(rng, 0.008),
+        duration: note.duration * beatDur * 0.95,
+        midi: note.midi,
+        velocity: clamp(note.velocity + humanize(rng, 0.03), 0.3, 0.9),
+        pan: 0.1,
+      });
+    }
+    if (bar % 2 === 1) {
+      push({
+        instrument: 'sparkle',
+        time: barStart + 2.5 * beatDur + humanize(rng, 0.006),
+        duration: beatDur * 0.9,
+        midi: current.arpTones[7] + 12,
+        velocity: 0.26,
+        pan: -0.45,
+      });
+      push({
+        instrument: 'sparkle',
+        time: barStart + 3.5 * beatDur + humanize(rng, 0.006),
+        duration: beatDur * 0.9,
+        midi: current.arpTones[6] + 12,
+        velocity: 0.22,
+        pan: 0.45,
+      });
+    }
+  }
+  events.sort((a, b) => a.time - b.time);
+  return {
+    theme: 'sanctuary',
+    bpm: SANCTUARY_BPM,
+    beatsPerBar: BEATS_PER_BAR,
+    bars: SANCTUARY_BARS,
+    loopDuration: SANCTUARY_LOOP_SECONDS,
     events,
   };
 }
