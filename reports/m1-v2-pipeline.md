@@ -2,7 +2,7 @@
 
 **Directive:** Adam, 2026-12-26T17:05:50Z — freeze M2 and every later milestone, keep PR #1 and #2 open and unmerged, preserve all work, do not begin M3, stop incremental polish on the procedural pipeline, and evaluate three genuinely different production pipelines on the same small playable location (the Origin Village green) with the same character, camera framing and lighting.
 **Branch:** `m1-v2-pipeline-experiments` (off `m2-skill-sanctuary` at `a76b75e`; no PR opened, nothing merged).
-**Status:** three playable experiments built, verified, recorded and published at public preview URLs. Independent blind review is **queued, not yet run** (Subagent 21, plus the still-queued M1-R post-fix reviewer Subagent 20) — see §7. No full-world reconstruction, no PR merge, no M3.
+**Status:** three playable experiments built, verified, recorded and published at public preview URLs. Independent blind review (Subagent 21) has returned: **A 8.4, C 7.1, B 6.3**; it recommends **C's hybrid 2.5D architecture with A's hand-painted 2D art pulled in ("C + A")**, or **A** if the game commits to a fixed-camera 2D adventure — see §7. The M1-R post-fix review (Subagent 20) also returned: 56/100, gate not met. No full-world reconstruction, no PR merge, no M3.
 
 ---
 
@@ -102,13 +102,17 @@ Low-end settings measured on the same device: B `?quality=low&res=0.35` → 259 
 4. **3D foliage and ground are the weakest 3D elements.** The trees are stylised low-poly canopies with a leaf texture (they read as "3D trees", not as the hand-painted 2D tree sprites of M1-R/A); the terrain shader's cobblestone/dirt blend is noisy up close.
 5. **C's plates are tuned for the game's constrained orbit camera** (±25° yaw, 25–50° pitch) and shift with yaw/pitch parallax; a free 360° camera would need a cylindrical sky projection or the plates rendered as 3D planes.
 6. **2D characters in 3D** use the existing billboard shader (rim light + fog); they sit in the scene but do not receive the 3D point lights, and the traveler's lantern glow is strong at close range.
-7. **No human art-direction pass** was possible in this run; the independent blind review is queued (see §7).
+7. **No human art-direction pass** was possible in this run; the independent blind review (Subagent 21) has returned and is recorded in §7 — its named defects (3D sky band, traveler halo, noisy ground/foliage, bare inn gable, bell/signpost readability, C's cloud seam and foreground plate, A's placeholder striped box on the floating island and mobile letterboxing) are the pre-production fix list.
 
 ---
 
 ## 6. Recommended pipeline
 
-**Recommendation: adopt Experiment C — the hybrid 2.5D pipeline — as the production pipeline for PIXELVERSE, with two immediate corrections borrowed from the other experiments.**
+**Recommendation (author + independent reviewer converge): adopt Experiment C's hybrid 2.5D architecture as the production pipeline, but as a "C + A" hybrid — C's 3D playable set and painted sky/cloud plates with A's hand-painted 2D art pulled in (foliage as billboards, foreground framing, richer cloud-sea treatment, crisp character art and contact shadows). If the product commits to a fixed side-on 2D camera with no orbit/zoom, choose A instead.**
+
+The independent blind reviewer (Subagent 21) scored **A 8.4 / C 7.1 / B 6.3** and recommended exactly this: "adopt C's hybrid 2.5D architecture as the production pipeline — but as a 'C + A' hybrid, not C as shipped. Pull A's hand-painted 2D art into C's 3D set, and do not start full-world production until the shared 3D defects below are fixed and real-GPU performance is verified. If the product commits to a fixed side-on 2D camera (no orbit/zoom), choose A instead." The reviewer's pre-production fix list (priority order): (1) remove/tone down the traveler's lantern halo and let the 2D character shader pick up nearby warm point lights + contact shadows; (2) replace the 3D canopy blobs with A's hand-painted tree/pine/bush sprites as billboards (or 3D trunk + painted canopy) and calm the grass speckle; (3) calm the cobblestone/dirt blend and fix the pale stream bank; (4) repaint the cloud band with a soft irregular top edge, replace the striped box building on the left island, crisp up or remove the blurry top-right orbs, render the plates as 3D planes/cylindrical sky; (5) repaint the foreground plate to match the 3D foliage hue with a soft edge (or drop it for 3D foreground props + painted overhanging branches); (6) texture the inn's right gable and roof backside, calm the elder's house shingle roof, make the bell read as a bell, redesign the signpost, simplify the pavilion base railing, fix the tower proportions/brick scale; (7) fix mobile HUD overflow and give A's fallback tier a portrait layout; (8) verify C on a real GPU (mid-range laptop + mobile) before committing — if the 3D tier cannot hold 60 fps, ship A's 2D layered renderer as the low tier and keep C for capable devices.
+
+The author's original recommendation (C with five corrections) is consistent with the reviewer's verdict; the reviewer's stronger point is that **A's hand-painted art is the quality benchmark today** (8.4 average, every criterion ≥ 8.0) and should be the art source for C's 3D layer rather than being left behind.
 
 Why C:
 - **It keeps the game's signature identity.** The dusk sky, floating isles and cloud sea are the most original part of PIXELVERSE's look, and they read best as hand-painted plates (C's sky/cloud plate is cleaner and more atmospheric than B's 3D ridges/cloud sea, which look jagged at 960×540).
@@ -129,17 +133,35 @@ When A or B would be the better pick:
 
 ---
 
-## 7. Independent assessment status
+## 7. Independent assessment (Subagent 21, blind reviewer)
 
-- **Subagent 21 — M1-V2 blind visual review (A vs B vs C):** created 2026-12-26T17:43Z with the screenshots, recordings, perf data and public URLs; **queued for a worker, 0 turns** at the time of writing (the shared subagent pool is saturated). Its rubric will be written to `renders/PIXE-2/m1-v2/reviewer-rubric.md` when it runs.
-- **Subagent 20 — M1-R post-fix blind review:** still queued since 14:37Z (0 turns); not blocking per Adam's directive.
-- **Author's self-assessment (not independent — treat as a hypothesis for the reviewer and for Adam's own play test):**
-  - *A:* cohesion 9, composition 9, character integration 9, atmospheric depth 7, material/architectural craft 7 (flat sprites, no side views), world scalability 4, performance 10.
-  - *B:* material/architectural craft 8, composition 7, character integration 6, atmospheric depth 6 (3D ridges/clouds noisy), identity 7, world scalability 9, performance 5 on this device / expected 9 on GPU.
-  - *C:* material/architectural craft 8, composition 8, character integration 6, atmospheric depth 8 (painted sky + cloud sea + foreground plate), identity 9, world scalability 9, performance 5 on this device / expected 9 on GPU.
-  - Visible defects I can name: B/C trees read as stylised blobs; B's purple ridge band at the top of the frame is jagged; C's cloud plate top edge is a straight horizon line; the traveler's lantern halo washes out the sprite at close range; the 3D ground is noisy up close; A's cliff face on the left is a dark slab and the world is only 960 px wide.
+**Returned 2026-12-26T21:47Z.** The reviewer inspected all benchmark PNGs, composites, close-ups, mobile shots, the three recordings (frame contact sheets), `v2-perf.json`, the M1-R baseline, and opened all three live URLs in headless Chromium (benchmark + normal play, orbit, zoom, walking; zero console errors). Full rubric: `renders/m1-v2/reviewer-rubric.md` (also in the Captain artifacts at `renders/PIXE-2/m1-v2/reviewer-rubric.md`).
 
----
+| Criterion (0–10) | A — 2D layered | B — 3D | C — hybrid 2.5D |
+|---|---:|---:|---:|
+| Material craftsmanship | **8.0** | 6.5 | 6.5 |
+| Architectural detail | **8.5** | 7.5 | 7.5 |
+| Composition | **9.0** | 6.5 | 7.5 |
+| Character integration | **8.5** | 5.5 | 5.5 |
+| Atmospheric depth | **8.0** | 5.5 | 7.5 |
+| Original artistic identity | **8.5** | 6.5 | 8.0 |
+| Gameplay appearance / cohesion | **8.0** | 6.5 | 6.5 |
+| Overall premium feel | **8.5** | 6.5 | 7.0 |
+| Would a player stop and admire the world | **8.5** | 6.0 | 7.5 |
+| **Average** | **8.4** | **6.3** | **7.1** |
+
+**Reviewer's verdict:** A wins on visual quality today (most cohesive, crisp, warm, complete image; best characters, composition, identity; 122 fps on SwiftShader, 0.2 s load, 260 KB gzip JS) but its ceiling is structural (flat 2D, fixed camera, 960 px strip with visible edges, single-pose characters, broken mobile letterboxing). C is the best 3D option (painted sky + windmill island restore the "village above the clouds" identity; real 3D play space and extensibility) but is held back by the shared 3D noise and the flat, hard-edged foreground plate / cloud seam. B is third (good 3D buildings, weakest sky, least cohesive). **Recommended path: C's hybrid architecture + A's 2D foliage/foreground/cloud/character art, after the pre-production fix list and real-GPU verification; if the game is fixed-camera 2D, take A.**
+
+**Top defects named per experiment:**
+- **A:** (1) placeholder striped box building on the center-left floating island (from the existing M1-R `isles.png` art); (2) flat, bright, dune-like cloud sea band with 1–2 px waterfall threads that read as hanging ropes; (3) mobile letterboxing (16:9 game squeezed into a ~390×219 strip) + clipped HUD — plus the repetitive cobblestone foreground on desktop.
+- **B:** (1) noisy, jagged 3D sky band (cut-off stalactite islands, sawtooth purple ridges, glitchy cyan waterfall streaks, flat mustard sky); (2) washed-out traveler halo — the main character is the least readable sprite; (3) noisy cobblestone/dirt ground + speckled blobby foliage (the big right foreground tree hides the stream); also bare inn gable + flat blue roof triangle, wicker-like elder's house roof, bell reads as a golden blob, signpost reads as a wooden cross, squat tower.
+- **C:** (1) same shared 3D set noise as B; (2) foreground plate is flat, repetitive, different hue, hard top edge, covers the stream; (3) cloud sea plate has a straight horizontal top seam on the left and a flat peach band; plus the same placeholder striped box on the left island and blurry top-right orbs.
+
+**Reviewer's fairness caveats:** (a) maturity confound — A reuses the iterated M1-R 2D art library (0 new sprites) while B/C's 3D set is a first pass with procedural textures; (b) capture environment — B/C benchmark PNGs are 960×540 internal upscaled and their recordings are `res=0.4`, so they look softer than A's crisp 640×360 upscale; real-GPU image quality and frame rate are unverified; (c) all three share the HUD, characters and layout.
+
+**Fixes applied after the review (this branch, `1dca7e7`+):** mobile HUD compacted under 520 px (Compare hidden, smaller plaque/buttons) and A's portrait letterbox bands blended into a sky/ground gradient; mobile screenshots re-captured. The remaining fix list is **not** started — it is pre-production work awaiting Adam's pipeline decision.
+
+**Author's self-assessment (not independent, written before the reviewer returned):** A cohesion/composition/character 9, craft 7, scalability 4, perf 10; B craft 8, composition 7, character 6, atmosphere 6, scalability 9; C craft 8, composition 8, character 6, atmosphere 8, identity 9, scalability 9. The independent reviewer scored A higher than I did on craft (8.0 vs 7) and B/C lower on character integration (5.5 vs 6) and B lower on atmosphere (5.5 vs 6) — the reviewer's read is the one to trust.
 
 ## 8. What was not done (per directive)
 
