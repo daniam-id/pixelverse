@@ -41,11 +41,18 @@ export function CloudSea({ art }: { art: ArtLibrary }) {
           float r = 1.0 - abs(n * 2.0 - 1.0);
           return r * 0.62 + n * 0.38;
         }
+        float pvSeaH(vec2 p) {
+          return pvSea(p) * 0.7 + pvSea(p * 2.3 + vec2(3.7, 1.9)) * 0.3;
+        }
         void main() {
           vec2 p = vWorld.xz * 0.075;
-          float n = pvSea(p) * 0.7 + pvSea(p * 2.3 + vec2(3.7, 1.9)) * 0.3;
-          // five flat value bands, no dither, low contrast so the cloud sea supports the village
-          float lvl = floor(clamp(n * 1.5 - 0.36, 0.0, 0.999) * 6.0) / 5.0;
+          vec2 sunAz = normalize(vec2(-0.83, 0.55));
+          float n = pvSeaH(p);
+          // billow slope toward the sun: sun-facing flanks lift one band, lee flanks drop one
+          float nSun = pvSeaH(p + sunAz * 0.16);
+          float slope = clamp((nSun - n) * 9.0, -1.0, 1.0);
+          float h = clamp(n * 1.5 - 0.36 + slope * 0.3, 0.0, 0.999);
+          float lvl = floor(h * 6.0) / 5.0;
           vec3 col = mix(uShade, uMid, smoothstep(0.0, 0.3, lvl));
           col = mix(col, uLight, smoothstep(0.22, 0.55, lvl));
           col = mix(col, uCream, smoothstep(0.5, 0.8, lvl));

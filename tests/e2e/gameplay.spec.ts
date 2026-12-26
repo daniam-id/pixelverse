@@ -134,15 +134,15 @@ test.describe('gameplay — desktop', () => {
     await page.waitForFunction(
       () => {
         const s = window.__pixelverse!.stats();
-        return s.heroShot === 'green' && Math.abs(s.camera.x - 10) < 0.5 && Math.abs(s.camera.z - 14.5) < 0.5;
+        return s.heroShot === 'green' && Math.abs(s.camera.x - 11.5) < 0.5 && Math.abs(s.camera.z - 17) < 0.5;
       },
       null,
       { timeout: 20_000 },
     );
     const hero = await stats(page);
     expect(hero.heroShot).toBe('green');
-    expect(hero.camera.x).toBeCloseTo(10, 0);
-    expect(hero.camera.z).toBeCloseTo(14.5, 0);
+    expect(hero.camera.x).toBeCloseTo(11.5, 0);
+    expect(hero.camera.z).toBeCloseTo(17, 0);
     await expect(page.locator('.pv-shots')).toBeHidden();
     await expect(page.locator('.pv-hint')).toBeHidden();
 

@@ -72,10 +72,17 @@ export function Sprite({ library, character, runtime, scale = 1, shadow = true, 
           vec2 uv = vUv * uFrameScale + uFrameOffset;
           vec4 t = texture2D(uMap, uv);
           if (t.a < 0.5) discard;
-          vec3 col = t.rgb * (uAmbient * 0.85 + uSun * 0.72);
-          float rim = smoothstep(0.68, 1.0, vUv.x) * (1.0 - vUv.y * 0.35) + smoothstep(0.86, 1.0, vUv.y) * 0.5;
-          col += uSun * rim * 0.26;
-          col *= mix(0.88, 1.06, vUv.y);
+          vec3 col = t.rgb * vec3(1.02, 0.97, 0.92);
+          // silhouette rim light: warm on the sun side (left), cool violet on the shadow side (right)
+          float aL = texture2D(uMap, uv - vec2(0.035, 0.0)).a;
+          float aR = texture2D(uMap, uv + vec2(0.035, 0.0)).a;
+          float aU = texture2D(uMap, uv + vec2(0.0, 0.035)).a;
+          float edgeL = (1.0 - aL) * step(0.5, t.a);
+          float edgeR = (1.0 - aR) * step(0.5, t.a);
+          float edgeU = (1.0 - aU) * step(0.5, t.a);
+          col += uSun * (edgeL * 0.85 + edgeU * 0.3) * 0.15;
+          col = mix(col, col * vec3(0.74, 0.76, 0.96), edgeR * 0.26);
+          col *= mix(0.9, 1.05, vUv.y);
           float fogF = 1.0 - exp(-pow(distance(vWorld, cameraPosition) * uFogDensity, 2.0));
           col = mix(col, uFogColor, fogF);
           gl_FragColor = vec4(col, uOpacity);

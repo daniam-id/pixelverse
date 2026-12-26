@@ -1,5 +1,5 @@
 import { PixelArt, mulberry32 } from './canvas';
-import { ART, bayer } from './palette';
+import { ART, cluster } from './palette';
 
 export interface FoliageRamp {
   shadow: string;
@@ -142,19 +142,19 @@ export function drawCanopy(canvas: PixelArt, puffs: Puff[], ramp: FoliageRamp, s
     const gy = (y + 0.5 - cy) / Math.max(1, spanY);
     const global = gx * LIGHT_X + gy * LIGHT_Y;
     let l = 0.36 * local + 0.64 * global;
-    l += (hash2(x, y) - 0.5) * 0.16;
+    l += (cluster(x >> 1, y >> 1) - 0.5) * 0.14;
     // bottom of the canopy falls into shade
     l -= Math.max(0, gy) * 0.22;
     // map l in [-1, 1] to band index 0..6
     const t = Math.max(0, Math.min(1, (l + 0.85) / 1.7)) * (bands.length - 1);
     const base = Math.floor(t);
     const frac = t - base;
-    const th = bayer(x, y);
+    const th = 0.5 + (cluster(x, y) - 0.5) * 0.35;
     let idx = base + (frac > th ? 1 : 0);
     idx = Math.max(0, Math.min(bands.length - 1, idx));
     let col = bands[idx];
     // cool violet in the deepest shadow on the right/bottom side
-    if (idx <= 1 && global < -0.05 && bayer(x + 2, y + 1) < 0.45) col = ramp.violet;
+    if (idx <= 1 && global < -0.05 && cluster(x >> 1, y >> 1) < 0.45) col = ramp.violet;
     canvas.set(x, y, col);
   }
 
@@ -214,7 +214,7 @@ export function drawTrunk(canvas: PixelArt, x: number, baseY: number, topY: numb
       else if (u < 0.68) col = ART.barkWarm;
       else if (u < 0.88) col = ART.barkMid;
       else col = ART.barkDark;
-      if (bayer(xx, y) < 0.22 && u > 0.2 && u < 0.8) col = u < 0.5 ? ART.barkLight : ART.barkMid;
+      if (u > 0.2 && u < 0.8 && hash2(xx, Math.floor(y / 4)) < 0.22) col = u < 0.5 ? ART.barkLight : ART.barkMid;
       canvas.set(xx, y, col);
     }
   }
@@ -384,21 +384,22 @@ export function drawPine(seed: number, variant: 'tall' | 'full' = 'tall'): Pixel
       for (let y = Math.round(topEdge); y <= Math.round(botEdge); y++) {
         const v = (y - topEdge) / Math.max(1, botEdge - topEdge);
         const lit = dx < 0 ? 0.9 - u * 0.35 : 0.5 - u * 0.55;
-        const l = lit * 0.7 + (1 - v) * 0.42 - 0.3 + (hash2(x, y) - 0.5) * 0.2;
+        const l = lit * 0.7 + (1 - v) * 0.42 - 0.3 + (cluster(x >> 1, y >> 1) - 0.5) * 0.16;
         const tt = Math.max(0, Math.min(1, (l + 0.55) / 1.1)) * 5;
         const base = Math.floor(tt);
         const frac = tt - base;
-        const idx = Math.max(0, Math.min(5, base + (frac > bayer(x, y) ? 1 : 0)));
+        const th = 0.5 + (cluster(x, y) - 0.5) * 0.35;
+        const idx = Math.max(0, Math.min(5, base + (frac > th ? 1 : 0)));
         let col = bands[idx];
         // dark underside of the bough and cool violet on the shadow side
         if (v > 0.78) col = dx > 0 ? ramp.violet : ramp.deep;
-        else if (idx <= 1 && dx > 0 && bayer(x + 1, y) < 0.45) col = ramp.violet;
+        else if (idx <= 1 && dx > 0 && cluster(x >> 1, y >> 1) < 0.45) col = ramp.violet;
         c.set(x, y, col);
       }
       // warm rim on the lit left edge of each bough
       if (dx < 0 && u > 0.3 && u < 0.98) {
         const y = Math.round(yTop + u * (yBot - yTop) * 0.5);
-        if (bayer(x, y) < 0.75) c.set(x, y, ramp.rim);
+        c.set(x, y, ramp.rim);
       }
     }
   }

@@ -13,38 +13,29 @@ export const grassClean: Recipe = (c) => {
   const rnd = mulberry32(seed + 3);
   for (let y = 0; y < S; y++) {
     for (let x = 0; x < S; x++) {
-      const n = tileNoise(x, y, S, 2, seed + 1) * 0.62 + tileNoise(x, y, S, 4, seed + 2) * 0.38;
+      const n = tileNoise(x, y, S, 2, seed + 1) * 0.5 + tileNoise(x, y, S, 4, seed + 2) * 0.3 + tileNoise(x, y, S, 8, seed + 4) * 0.2;
       let col = P.moss;
-      if (n < 0.32) col = P.deepPine;
-      else if (n > 0.6) col = P.sunlitLeaf;
+      if (n < 0.34) col = P.deepPine;
+      else if (n > 0.62) col = P.sunlitLeaf;
       plot(c, x, y, col, 0.42 + (n - 0.5) * 0.08, 0.93);
     }
   }
-  // tufts on a jittered 8x8 grid: small 3-5 px clusters, lit top-left, dark base
+  // tufts on a jittered 8x8 grid: small 2-4 px clusters, lit top-left, dark base
   const cells = 8;
   const cs = S / cells;
   for (let gy = 0; gy < cells; gy++) {
     for (let gx = 0; gx < cells; gx++) {
-      if (hash2(gx, gy, seed + 21) < 0.42) continue;
+      if (hash2(gx, gy, seed + 21) < 0.5) continue;
       const cx = Math.round(gx * cs + cs / 2 + (hash2(gx, gy, seed + 22) - 0.5) * 4);
       const cy = Math.round(gy * cs + cs / 2 + (hash2(gx, gy, seed + 23) - 0.5) * 4);
       const w = 3 + Math.floor(rnd() * 3);
       for (let dx = 0; dx < w; dx++) {
         const lit = dx <= Math.floor(w / 2);
         plot(c, cx + dx, cy, lit ? P.sunlitLeaf : P.moss, 0.62, 0.88);
-        plot(c, cx + dx, cy + 1, P.moss, 0.56, 0.9);
-        plot(c, cx + dx, cy + 2, P.moss, 0.48, 0.93);
+        plot(c, cx + dx, cy + 1, P.deepPine, 0.52, 0.92);
       }
       if (rnd() > 0.5) plot(c, cx + 1, cy - 1, P.sunlitLeaf, 0.68, 0.86);
     }
-  }
-  // tiny flowers: 2x2 heads (same colour so the de-noise pass keeps them), sparse
-  for (let k = 0; k < 6; k++) {
-    const fx = Math.floor(rnd() * S);
-    const fy = Math.floor(rnd() * S);
-    const gold = k % 3 === 0;
-    const col = gold ? P.sunGold : P.cloudCream;
-    for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) plot(c, fx + dx, fy + dy, col, 0.72, 0.82);
   }
   c.normalStrength = 2.2;
 };
@@ -56,24 +47,23 @@ export const dirtPathClean: Recipe = (c) => {
   const rnd = mulberry32(seed + 5);
   for (let y = 0; y < S; y++) {
     for (let x = 0; x < S; x++) {
-      const n = tileNoise(x, y, S, 2, seed + 1) * 0.6 + tileNoise(x, y, S, 5, seed + 2) * 0.4;
+      const n = tileNoise(x, y, S, 2, seed + 1) * 0.45 + tileNoise(x, y, S, 5, seed + 2) * 0.3 + tileNoise(x, y, S, 9, seed + 4) * 0.25;
       let col = P.sepia;
-      if (n < 0.32) col = P.shadowStone;
-      else if (n > 0.6) col = P.warmLimestone;
+      if (n < 0.3) col = P.shadowStone;
+      else if (n > 0.66) col = P.warmLimestone;
       plot(c, x, y, col, 0.44 + (n - 0.5) * 0.08, 0.93);
     }
   }
   // wheel ruts: two broken horizontal bands
   for (const ry of [16, 46]) {
     for (let x = 0; x < S; x++) {
-      if (hash2(x >> 2, ry, seed + 31) < 0.25) continue;
+      if (hash2(x >> 2, ry, seed + 31) < 0.35) continue;
       plot(c, x, ry, P.shadowStone, 0.34, 0.9);
-      plot(c, x, ry + 1, P.shadowStone, 0.36, 0.9);
-      plot(c, x, ry + 2, P.sepia, 0.42, 0.92);
+      plot(c, x, ry + 1, P.sepia, 0.4, 0.92);
     }
   }
   // pebbles: small rounded clusters with a lit top and a dark base
-  for (let k = 0; k < 7; k++) {
+  for (let k = 0; k < 12; k++) {
     const px = Math.floor(rnd() * S);
     const py = Math.floor(rnd() * S);
     const w = 2 + Math.floor(rnd() * 2);
@@ -100,8 +90,8 @@ export const cobblestoneClean: Recipe = (c) => {
       const w = 9 + Math.floor(rnd() * 4);
       const h = rowH - 1;
       const r = rnd();
-      const base = r > 0.6 ? P.weatheredStone : r > 0.25 ? P.warmLimestone : P.weatheredStone;
-      const hi = r > 0.5 ? P.cloudCream : P.warmLimestone;
+      const base = r > 0.55 ? P.weatheredStone : r > 0.2 ? P.warmLimestone : P.weatheredStone;
+      const hi = r > 0.55 ? P.cloudCream : P.warmLimestone;
       const lo = r > 0.5 ? P.weatheredStone : P.shadowStone;
       for (let yy = 0; yy < h; yy++) {
         for (let xx = 0; xx < w; xx++) {
@@ -123,7 +113,7 @@ export const cliffRockClean: Recipe = (c) => {
   const S = c.size;
   const seed = c.seed;
   const rnd = mulberry32(seed + 9);
-  const bands = [P.weatheredStone, P.warmLimestone, P.sepia, P.weatheredStone, P.shadowStone, P.sepia];
+  const bands = [P.weatheredStone, P.warmLimestone, P.weatheredStone, P.shadowStone, P.weatheredStone, P.sepia];
   let y = 0;
   let bi = 0;
   while (y < S) {

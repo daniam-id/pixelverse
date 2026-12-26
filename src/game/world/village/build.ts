@@ -125,7 +125,9 @@ function buildPiece(kind: string, opts: KitOptions): KitPiece {
   }
 }
 
-export function buildVillage(library: MaterialLibrary, art?: ArtLibrary): BuiltVillage {
+export function buildVillage(library: MaterialLibrary, art?: ArtLibrary, opts: { sprites?: boolean; models?: boolean } = {}): BuiltVillage {
+  const useSprites = opts.sprites !== false;
+  const useModels = opts.models === true;
   const tile = (id: MaterialId) => library.tileMeters(id);
   const foliageWind = makeWindMaterial(library.variant('foliage', 'canopy', { paletteMap: CANOPY_MAP }), 0.14, 'foliage');
   const foliagePine = makeWindMaterial(library.variant('foliage', 'pine', { color: '#c4d4cc' }), 0.1, 'foliage');
@@ -212,7 +214,7 @@ export function buildVillage(library: MaterialLibrary, art?: ArtLibrary): BuiltV
 
   // Buildings
   for (const b of BUILDINGS) {
-    const piece = place(b, { y: groundY(b.x, b.z) - 0.06, skipStatic: SPRITE_KINDS.has(b.kind) });
+    const piece = place(b, { y: groundY(b.x, b.z) - 0.06, skipStatic: (useSprites && SPRITE_KINDS.has(b.kind)) || (useModels && (b.kind === 'inn' || b.kind === 'elders-house')) });
     const cos = Math.cos(b.rotY);
     const sin = Math.sin(b.rotY);
     const tp = (lx: number, ly: number, lz: number) =>
@@ -232,7 +234,7 @@ export function buildVillage(library: MaterialLibrary, art?: ArtLibrary): BuiltV
     const spill = tp(0, 2.2, 4.0);
     lights.push({ x: spill.x, y: spill.y, z: spill.z, color: '#FFB870', intensity: 7, distance: 8 });
     if (b.kind === 'windmill') {
-      if (SPRITE_KINDS.has(b.kind)) {
+      if (useSprites && SPRITE_KINDS.has(b.kind)) {
         windmillSails = new THREE.Group();
         windmillHub = tp(0, 0, 0);
         windmillRotY = b.rotY;
@@ -280,7 +282,7 @@ export function buildVillage(library: MaterialLibrary, art?: ArtLibrary): BuiltV
 
   // Props
   for (const p of PROPS) {
-    const piece = place(p, { skipStatic: SPRITE_KINDS.has(p.kind) });
+    const piece = place(p, { skipStatic: (useSprites && SPRITE_KINDS.has(p.kind)) || (useModels && p.kind === 'bell-frame') });
     for (const [name, socket] of Object.entries(piece.sockets)) {
       if (name === 'light') lights.push({ x: socket.x, y: socket.y, z: socket.z, color: '#FFC070', intensity: 12, distance: 11 });
       if (name === 'rune') lights.push({ x: socket.x, y: socket.y, z: socket.z, color: '#7FE3E0', intensity: 5, distance: 6 });
@@ -298,10 +300,28 @@ export function buildVillage(library: MaterialLibrary, art?: ArtLibrary): BuiltV
     }
   }
 
-  // Banners are pixel-art sprites (BuildingField); no 3D cloth meshes.
+  // Banners: pixel-art sprites in M1-R; the 3D cloth meshes are kept for the kit fallback.
+  if (!useSprites) {
+    for (const p of BANNERS) {
+      const piece = place(p, { skipStatic: true }) as kit.BannerPiece;
+      addStatic(piece.group);
+      const cloth = piece.cloth;
+      const mat = p.variant === 'teal' ? clothTealWind : p.variant === 'cream' ? clothCreamWind : clothWind;
+      cloth.material = mat;
+      const cos = Math.cos(p.rotY);
+      const sin = Math.sin(p.rotY);
+      const y = groundY(p.x, p.z);
+      const wx = p.x + cloth.position.x * cos + cloth.position.z * sin;
+      const wz = p.z - cloth.position.x * sin + cloth.position.z * cos;
+      cloth.position.set(wx, y + cloth.position.y, wz);
+      cloth.rotation.y = p.rotY;
+      cloth.updateMatrixWorld(true);
+      bannerCloths.push({ mesh: cloth, phase: seedFromId(p.id) * 0.01 });
+    }
+  }
 
   // Fences
-  for (const f of FENCES) place(f, { skipStatic: true });
+  for (const f of FENCES) place(f, { skipStatic: useSprites });
 
   // Trees are pixel-art billboards (TreeField); keep their trunk colliders here.
   for (const t of TREES) {

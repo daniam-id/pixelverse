@@ -1,5 +1,5 @@
 import { PixelArt, mulberry32 } from './canvas';
-import { ART, bayer } from './palette';
+import { ART } from './palette';
 
 export const SAIL_W = 64;
 export const SAIL_H = 192;
@@ -25,8 +25,6 @@ export function buildSail(): PixelArt {
       else if (fold > -0.1) col = ART.clothCream;
       else if (fold > -0.55) col = ART.clothShade;
       else col = ART.rockWarm;
-      // subtle dither between fold bands
-      if (Math.abs(fold) < 0.12 && bayer(x, y) < 0.5) col = ART.clothCream;
       // red trim along the outer edge and the foot
       if (x >= x1 - 4) col = x === x1 - 4 ? ART.clothRed : x === x1 ? ART.clothRedDark : ART.clothRed;
       if (y >= y1 - 5) col = y === y1 - 5 ? ART.clothRed : ART.clothRedDark;

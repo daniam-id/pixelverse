@@ -213,7 +213,7 @@ describe('pixel-art scene sprites', () => {
     for (let y = 0; y < sea.h; y++) {
       for (let x = 0; x < sea.w; x++) if (sea.get(x, y) !== sea.get((x + 1) % sea.w, y)) changes++;
     }
-    expect(changes / seaTotal, 'cloud sea lacks dithered transitions').toBeGreaterThan(0.2);
+    expect(changes / seaTotal, 'cloud sea lacks band transitions').toBeGreaterThan(0.05);
     expectWrapsX(sea, 'cloud-sea');
     expectWrapsY(sea, 'cloud-sea');
 

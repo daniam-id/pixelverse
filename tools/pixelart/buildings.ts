@@ -425,15 +425,16 @@ export function drawBellPavilion(): BuildingSprite {
     for (let x = cx - half; x <= cx + half; x++) {
       const t = (x - (cx - half)) / Math.max(1, 2 * half);
       let idx: number;
-      if (t < 0.1) idx = 0;
-      else if (t < 0.26) idx = 1;
-      else if (t < 0.56) idx = 2;
-      else if (t < 0.8) idx = 3;
+      if (t < 0.08) idx = 0;
+      else if (t < 0.2) idx = 1;
+      else if (t < 0.42) idx = 2;
+      else if (t < 0.64) idx = 3;
       else idx = 4;
       // vertical highlight streak on the lit shoulder
       if (x >= cx - half + 4 && x <= cx - half + 6 && y > 70 && y < 100) idx = Math.max(0, idx - 1);
-      // soft darkening toward the bottom of the waist
-      if (y > 96 && t > 0.5) idx = Math.min(4, idx + 1);
+      // shadow under the crown and toward the bottom of the waist
+      if (y < 71 && t > 0.3) idx = Math.min(4, idx + 1);
+      if (y > 96 && t > 0.45) idx = Math.min(4, idx + 1);
       c.set(x, y, R.gold[idx]);
     }
   }
@@ -1332,26 +1333,30 @@ function drawSail(c: PixelArt, hubX: number, hubY: number, angleDeg: number, len
   const dy = Math.sin(a);
   const px = -dy;
   const py = dx;
+  // stock (timber arm), 2 px thick
   for (let t = 6; t <= length; t++) {
     const ax = Math.round(hubX + dx * t);
     const ay = Math.round(hubY + dy * t);
-    // stock (timber arm), 2 px thick
     c.set(ax, ay, ART.timberDark);
     c.set(Math.round(ax + px), Math.round(ay + py), ART.timberMid);
-    if (t >= 18 && t <= length - 6) {
-      const bar = (t - 18) % 16 === 0;
-      for (let w = 2; w <= clothW; w++) {
-        const cx = Math.round(hubX + dx * t + px * w);
-        const cy = Math.round(hubY + dy * t + py * w);
-        let col: string;
-        if (w === clothW) col = ART.clothRedMid;
-        else if (w === clothW - 1) col = ART.clothRedShade;
-        else if (bar) col = ART.timberMid;
-        else if (w <= 4) col = ART.clothCream;
-        else if (w > clothW - 5) col = ART.plasterShade;
-        else col = ART.parchment;
-        c.set(cx, cy, col);
-      }
+  }
+  // cloth: solid rotated rectangle scanned in screen space (no lattice holes), clean bands along the cloth
+  const reach = length + clothW + 4;
+  for (let y = Math.floor(hubY - reach); y <= Math.ceil(hubY + reach); y++) {
+    for (let x = Math.floor(hubX - reach); x <= Math.ceil(hubX + reach); x++) {
+      const rx = x + 0.5 - hubX;
+      const ry = y + 0.5 - hubY;
+      const u = rx * dx + ry * dy;
+      const v = rx * px + ry * py;
+      if (u < 18 || u > length - 6 || v < 2 || v > clothW) continue;
+      let col: string;
+      if (v > clothW - 1.5) col = ART.clothRedMid;
+      else if (v > clothW - 3) col = ART.clothRedShade;
+      else if ((u - 18) % 16 < 1.4) col = ART.timberMid;
+      else if (v < 5) col = ART.clothCream;
+      else if (v > clothW - 6) col = ART.plasterShade;
+      else col = ART.parchment;
+      c.set(x, y, col);
     }
   }
 }
@@ -1666,7 +1671,7 @@ export function drawStorehouse(): BuildingSprite {
   // hay loft gable
   fillPolyFn(c, [[88, 64], [110, 40], [132, 64]], (x, y) => {
     const t = (x - 88) / 44;
-    let idx = Math.min(4, Math.floor(t * 5));
+    const idx = Math.min(4, Math.floor(t * 5));
     return R.plaster[idx];
   });
   beam(c, 86, 62, 134, 66, true);

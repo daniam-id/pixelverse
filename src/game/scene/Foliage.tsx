@@ -139,7 +139,7 @@ function makeFieldMaterial(map: THREE.Texture, windScale: number) {
 
 export function Foliage({ quality, colliders, smokeSources }: { quality: 'high' | 'medium' | 'low'; colliders: Collider[]; smokeSources: THREE.Vector3[] }) {
   const grassCount = quality === 'high' ? 1900 : quality === 'medium' ? 1000 : 420;
-  const flowerCount = quality === 'high' ? 240 : quality === 'medium' ? 140 : 60;
+  const flowerCount = quality === 'high' ? 64 : quality === 'medium' ? 36 : 16;
   const fireflyCount = quality === 'high' ? 44 : quality === 'medium' ? 24 : 10;
   const pollenCount = quality === 'high' ? 90 : quality === 'medium' ? 50 : 18;
   const leafCount = quality === 'high' ? 26 : quality === 'medium' ? 14 : 6;
@@ -184,17 +184,15 @@ export function Foliage({ quality, colliders, smokeSources }: { quality: 'high' 
     const dummy = new THREE.Object3D();
     const rnd = rng(77);
     const palette = [
-      [1, 1, 1],
+      [1.0, 0.95, 0.82],
       [1.0, 0.82, 0.5],
-      [1.0, 0.62, 0.42],
-      [0.72, 0.86, 1.0],
-      [0.86, 0.72, 1.0],
+      [1.0, 0.72, 0.45],
     ];
     for (let i = 0; i < flowerCount; i++) {
       const p = pts[i] ?? { x: 0, z: 0, y: 0 };
       dummy.position.set(p.x, p.y, p.z);
       dummy.rotation.set(0, rnd() * Math.PI, 0);
-      const s = 0.6 + rnd() * 0.5;
+      const s = 0.85 + rnd() * 0.5;
       dummy.scale.set(s, s, s);
       dummy.updateMatrix();
       mesh.setMatrixAt(i, dummy.matrix);

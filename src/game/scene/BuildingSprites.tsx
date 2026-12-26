@@ -11,12 +11,13 @@ import type { QualityTier } from '@/game/systems/quality';
 /** World metres per sprite pixel — matches the tree billboards (6.2 m / 192 px). */
 export const SPRITE_PX = 0.032;
 
-export function BuildingField({ art, quality }: { art: ArtLibrary; quality: QualityTier }) {
+export function BuildingField({ art, quality, exclude }: { art: ArtLibrary; quality: QualityTier; exclude?: string[] }) {
   const tex = art.textures.get('buildings');
   const { mesh, shadows } = useMemo(() => {
     const m = art.manifest.buildings;
     if (!m) return { mesh: null, shadows: null };
-    const count = SPRITE_PIECES.length;
+    const pieces = exclude && exclude.length ? SPRITE_PIECES.filter((p) => !exclude.includes(p.id)) : SPRITE_PIECES;
+    const count = pieces.length;
     const geo = new THREE.PlaneGeometry(1, 1);
     geo.translate(0, 0.5, 0);
     const uvRects = new Float32Array(count * 4);
@@ -94,7 +95,7 @@ export function BuildingField({ art, quality }: { art: ArtLibrary; quality: Qual
       color: '#1A1428',
     });
     const shadows = quality === 'low' ? null : new THREE.InstancedMesh(shadowGeo, shadowMat, count);
-    SPRITE_PIECES.forEach((p, i) => {
+    pieces.forEach((p, i) => {
       const cell = m.sprites[p.sprite];
       if (!cell) return;
       const u0 = cell.col / m.cols;
@@ -131,7 +132,7 @@ export function BuildingField({ art, quality }: { art: ArtLibrary; quality: Qual
       shadows.renderOrder = 2;
     }
     return { mesh, shadows };
-  }, [art, tex, quality]);
+  }, [art, tex, quality, exclude]);
 
   if (!tex || !mesh) return null;
   return (

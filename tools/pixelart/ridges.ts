@@ -1,5 +1,5 @@
 import { PixelArt } from './canvas';
-import { ART, bayer } from './palette';
+import { ART, cluster } from './palette';
 
 export interface RidgeSpec {
   id: string;
@@ -95,12 +95,12 @@ function ridgeStrip(w: number, h: number, opts: RidgeOpts): PixelArt {
     for (let y = top; y < h; y++) {
       const d = y - top;
       let col: string;
-      const snowEdge = snowDepth + (bayer(x, y) - 0.5) * 5;
+      const snowEdge = snowDepth + (cluster(x, y, w) - 0.5) * 5;
       if (snowDepth > 0.5 && d < snowEdge) {
-        const sT = (d / Math.max(1, snowDepth)) * 2 + (1 - lit) * 0.8 + (bayer(x, y) - 0.5) * 0.6;
+        const sT = (d / Math.max(1, snowDepth)) * 2 + (1 - lit) * 0.8 + (cluster(x, y, w) - 0.5) * 0.6;
         const sBase = Math.floor(sT);
         const sFrac = sT - sBase;
-        const sIdx = Math.max(0, Math.min(2, sBase + (sFrac > bayer(x + 1, y) ? 1 : 0)));
+        const sIdx = Math.max(0, Math.min(2, sBase + (sFrac > 0.5 + (cluster(x, y, w) - 0.5) * 0.35 ? 1 : 0)));
         col = snowRamp[sIdx];
         if (d === 0) col = lit > -0.25 ? opts.rim : snowRamp[1];
       } else {
@@ -110,7 +110,7 @@ function ridgeStrip(w: number, h: number, opts: RidgeOpts): PixelArt {
         rT = Math.max(0, Math.min(3, rT));
         const rBase = Math.floor(rT);
         const rFrac = rT - rBase;
-        const rIdx = Math.min(3, rBase + (rFrac > bayer(x, y) ? 1 : 0));
+        const rIdx = Math.min(3, rBase + (rFrac > 0.5 + (cluster(x, y, w) - 0.5) * 0.35 ? 1 : 0));
         col = opts.rock[rIdx];
         if (d === 0) col = lit > -0.25 ? opts.rim : opts.rock[0];
         else if (d === 1 && lit > 0.15) col = opts.rim;
@@ -120,7 +120,7 @@ function ridgeStrip(w: number, h: number, opts: RidgeOpts): PixelArt {
       if (fade > 0 && fade > hash2(x, y, opts.seed + 4242)) continue;
       if (opts.hazeAmount > 0) {
         const hz = Math.pow((y - top) / Math.max(1, h - top), 1.5) * opts.hazeAmount + Math.max(0, fade) * 0.6;
-        if (hz > bayer(x + 2, y + 1)) col = opts.haze;
+        if (hz > 0.5 + (cluster(x, y, w) - 0.5) * 0.3) col = opts.haze;
       }
       c.set(x, y, col);
     }

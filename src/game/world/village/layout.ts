@@ -36,7 +36,7 @@ export interface InteractableDef {
 
 export interface NpcDef {
   id: string;
-  character: 'elder' | 'child' | 'traveler';
+  character: 'elder' | 'child' | 'traveler' | 'keeper' | 'herald' | 'stranger';
   name: string;
   x: number;
   z: number;
@@ -248,6 +248,9 @@ export const ROCKS: RockPlacement[] = [
 export const NPCS: NpcDef[] = [
   { id: 'elder', character: 'elder', name: 'Village Elder', x: -3.4, z: -2.2, facing: 'down', placeholder: true },
   { id: 'child', character: 'child', name: 'Village Child', x: -5.6, z: 2.8, facing: 'right', placeholder: true },
+  { id: 'keeper', character: 'keeper', name: 'Innkeeper', x: 3.4, z: -6.0, facing: 'down', placeholder: true },
+  { id: 'herald', character: 'herald', name: 'Bridge Herald', x: 7.4, z: 6.6, facing: 'left', placeholder: true },
+  { id: 'stranger', character: 'stranger', name: 'Wandering Stranger', x: -12.4, z: 10.6, facing: 'right', placeholder: true },
 ];
 
 export const PLAYER_START = { x: 1.4, z: 0.6, facing: 'down' as Facing };
@@ -265,25 +268,25 @@ export const HERO_SHOTS: HeroShot[] = [
     id: 'green',
     title: 'The Village Green',
     subtitle: 'Bell, Well & Hearth',
-    position: [10.5, 10.5, 16.0],
-    target: [-2.2, 4.2, -2.8],
-    fov: 36,
+    position: [11.5, 11.0, 17.0],
+    target: [-1.5, 4.2, -2.8],
+    fov: 38,
   },
   {
     id: 'windmill',
     title: 'Windmill & Stream',
     subtitle: 'Where the Water Meets the Clouds',
-    position: [-1.0, 11.0, 27.0],
-    target: [-15.0, 5.5, 9.0],
-    fov: 40,
+    position: [0.0, 12.5, 25.0],
+    target: [-14.0, 5.5, 8.5],
+    fov: 38,
   },
   {
     id: 'overlook',
     title: 'South Overlook',
     subtitle: 'The Cloud Sea & Gate Islet',
-    position: [2.0, 12.0, 10.0],
-    target: [-14.0, 1.0, 42.0],
-    fov: 44,
+    position: [0.0, 9.0, 14.0],
+    target: [-13.0, 3.0, 38.0],
+    fov: 40,
   },
 ];
 

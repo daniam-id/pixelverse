@@ -378,13 +378,13 @@ export function buildTerrainGeometry(step = 1): TerrainGeometryData {
       const path = nearestPath(x, z);
       const gd = Math.hypot(x - GREEN_CENTER.x, z - GREEN_CENTER.z);
 
-      let wRock = smoothstep(0.16, 0.34, slope);
+      let wRock = smoothstep(0.24, 0.42, slope);
       if (z > cliffEdge(x) - 0.6 || x < -25 || x > 35 || z < -43 || h < -1.5) wRock = 1;
-      if (s.dist < 1.5) wRock = Math.max(wRock, 0.55 * (1 - smoothstep(0.6, 1.5, s.dist)));
+      if (s.dist < 0.9) wRock = Math.max(wRock, 0.5 * (1 - smoothstep(0.35, 0.9, s.dist)));
       let wCobble = 1 - smoothstep(GREEN_CENTER.r - 0.4, GREEN_CENTER.r + 0.5, gd);
       if ((path.id === 'to-storehouse' || path.id === 'bridge-to-green') && path.dist < path.width / 2 + 0.2) wCobble = Math.max(wCobble, 1 - smoothstep(path.width / 2, path.width / 2 + 0.5, path.dist));
       let wDirt = 1 - smoothstep(path.width / 2 - 0.1, path.width / 2 + 0.55, path.dist);
-      if (s.dist < 2.2) wDirt = Math.max(wDirt, 0.5 * (1 - smoothstep(1.4, 2.2, s.dist)));
+      if (s.dist < 1.5) wDirt = Math.max(wDirt, 0.35 * (1 - smoothstep(0.8, 1.5, s.dist)));
       wDirt *= 1 - wCobble;
       wRock *= 1 - wCobble * 0.8;
       let wGrass = Math.max(0, 1 - wRock - wCobble - wDirt);
@@ -400,11 +400,10 @@ export function buildTerrainGeometry(step = 1): TerrainGeometryData {
 
       // subtle brightness variation for hand-painted feel
       const nz = fbm(x * 0.22 + 3.1, z * 0.22 - 1.7, 3);
-      const bright = 0.86 + nz * 0.18;
-      const warm = 0.96 + 0.08 * smoothstep(-20, 20, x);
-      colors[i * 3] = bright * warm;
+      const bright = 0.94 + nz * 0.08;
+      colors[i * 3] = bright;
       colors[i * 3 + 1] = bright;
-      colors[i * 3 + 2] = bright * (1.04 - 0.08 * smoothstep(-20, 20, x));
+      colors[i * 3 + 2] = bright;
     }
   }
 

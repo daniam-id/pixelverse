@@ -2,7 +2,85 @@
 
 **Milestone:** M1 — Visual identity + Origin Village benchmark scene
 **Date:** 2026-12-25 (M1.1 art pass 2026-12-26; M1.2 art pass 2026-12-26; M1.3 pass 2026-12-26)
-**Status:** M1.3 de-noise + focal-architecture pass complete; fresh-reviewer gate re-scored in round 5 (see §5). Milestone 2 has **not** been started.
+**Status:** M1-R Visual Reconstruction complete (see §0 below); fresh blind review of the reconstruction recorded in `renders/m1r/reviewer-rubric.md` Part 2. PR #1 is open and unmerged; Milestone 2 has **not** been started.
+
+---
+
+## 0. M1-R — Visual Reconstruction (2026-12-26)
+
+After Adam rejected M1 (round-5 blind review: 5/6/4/7/6/7/7/8/7/5, premium test NO), the Captain opened **M1-R**: root-cause analysis, materially different visual experiments A–D compared by a fresh reviewer, select and record a pipeline, reconstruct Origin Village to ≥8/10 on every criterion, re-score with fresh blind reviewers. Scope was held to Origin Village; the engineering foundation, systems, accessibility, performance discipline, palette, typography, wordmark, HUD (8/10) and 2D sprite craft were preserved.
+
+### Root causes (`docs/m1r-root-causes.md`)
+
+| ID | Root cause | Evidence |
+|---|---|---|
+| RC-1 | Dither at three levels (screen-space Bayer in the grade pass, ordered dither in the texture recipes, dithered handovers in the plates) | Round-5 reviewer: "heavy Bayer dither that reads as screen-door noise" on plaster, hillside, cobblestone and cloud sea |
+| RC-2 | Simple procedural forms (boxes, prisms, cones) for the buildings | Round-5: kit reads as a stylised 3D prototype, not handcrafted pixel art |
+| RC-3 | Flat cloud-sea plane with a noisy tile | Round-5: cloud sea is the brightest, highest-contrast thing in frame |
+| RC-4 | Composition treated as a camera problem only | Round-5: cropped landmarks, competing foreground masses |
+| RC-5 | Flat sprites with no rim light or staging | Round-5: rim light not evident, characters sparse |
+| RC-6 | Code-only restriction blocked hand-painted 2D scene plates | Round-5: the handcrafted 2D plates were the best-rated craft |
+
+### Experiments A–D (`docs/m1r-experiments.md`, renders in `renders/m1r/experiments/`)
+
+| Experiment | What it is | Render | Reviewer (blind, 9 criteria, /90) | Premium test |
+|---|---|---|---|---|
+| A | Hand-authored pixel-art village sprites in 3D space (+ 2D composition prototype) | `a-village-green.png` (2D), `a-village-green-engine.png` (in-engine) | **66/90** (2D composition) / 43/90 (earlier in-engine capture) | **7 — YES** (2D) / 4 — NO |
+| B | 3D kit buildings kept + clean posterized surfaces, calm cloud sea, no dither (`?kit=1`) | `b-village-green.png` | 46/90 | 4 — NO |
+| C | Blender 5.0 custom models (bell pavilion, inn) + handcrafted textures (`?models=1`) | `c-village-green.png` | 47/90 | 4 — NO |
+| D | AI-assisted (generate → redraw to palette/pixel grid) | — | **blocked**: image generation out of credits, no local generative model; no AI asset ships | — |
+
+Fresh blind experiment reviewer (Subagent 18) verdict: exp-4 (A 2D composition) is the only experiment that passes the premium test — clean authored clusters, disciplined palette, readable characters, floating-world set pieces; exp-1/2/3 were marked down for heavy dither/speckle noise in trees, clouds, sky and ground and for the flat brown/olive hillside. Bottom line: build on exp-4's craft and palette discipline, borrow exp-3's wide establishing viewpoint and focal light pool, break the stage row into a layered angled diorama with stronger directional golden-hour light, and clean up the residual sky/cloud dithering. Full scorecard: `renders/m1r/reviewer-rubric.md` Part 1.
+
+### Pipeline selected (`docs/decisions.md` D-015)
+
+**Experiment A + the shared B surface work:** hand-authored pixel-art village sprites placed in 3D space, clean posterized terrain, calm layered cloud sea, no dither, lowered hills, recomposed cameras.
+
+- **Sprites:** `tools/pixelart/buildings.ts` draws 19 village pieces pixel by pixel (bell pavilion, inn, stone tower, elder's house, windmill, cottage, workshop, storehouse, well, lamp post, banners, signpost, bench, barrels, flower bed, fence, rune stone, chest, cart) with flat posterized bands, hand-placed clusters, no ordered dither, light from the upper left and cool violet shadow sides; packed into `public/art/buildings.png` (4×6 atlas, 256×224 cells) and rendered as instanced Y-billboards in 3D space (`src/game/scene/BuildingSprites.tsx`) with anchors, contact shadows, fog and warm tint. The 3D kit pieces for those kinds are skipped while their colliders and light sockets stay.
+- **No dither anywhere:** every ordered-dither handover in the hand-drawn plates (trees, clouds, sky, isles, ridges, sail) replaced by a low-frequency 2×2 cluster threshold (`cluster()` in `tools/pixelart/palette.ts`, periodic for wrapping strips); screen-space `uDither = 0`; the 2D composition prototype regenerated from the same plates.
+- **Clean posterized terrain:** `tools/textures/recipes/m1r.ts` (grass, dirt path, cobblestone, cliff rock — 3–4 flat bands, no dither, calmer grass/dirt) swapped into `generate.ts`; `src/game/scene/Terrain.tsx` rewritten as a custom ground shader that samples the four atlases on the 32 px/m world grid, blends by the terrain mask, and applies a posterized directional light wash (warm west/sun side, cool violet east shadow) plus additive warm light pools from the village lanterns/windows; stream-bank dirt/rock narrowed so the north-east hill stays grass; hills lowered (east `2.2 + 2.0·smoothstep(4,−16,z)`, north `3.2`, NW `1.4`), stream control heights lowered, vertex-colour noise reduced.
+- **Calm layered cloud sea:** `src/game/scene/CloudSea.tsx` rewritten as a calm banded shader (5–6 flat bands, ridged multi-scale noise, no dither, haze fade); `PixelArt.tsx` cloud layers gained two sector-placed foreground `near` banks (south and west) so the village sits above a cloud sea with foreground occlusion.
+- **Characters and staging:** `Sprite.tsx` rim-light rewrite (warm left/top rim, cool right rim); three ambient NPCs added (keeper, herald, stranger) beside the traveler, elder and child; banners no longer render 3D cloths.
+- **Recomposed hero shots:** approach `(20,21,44)→(−4,5.5,−5)` fov 34; green `(11.5,11,17)→(−1.5,4.2,−2.8)` fov 38; windmill `(0,12.5,25)→(−14,5.5,8.5)` fov 38; overlook `(0,9,14)→(−13,3,38)` fov 40.
+- **Fix round after the first M1-R blind review (Subagent 19, 50/100):** tree canopy per-pixel luminance noise replaced with 4×4 cluster noise (no 1px speckle); windmill sails rewritten as a solid screen-space-scanned rotated rectangle (no lattice holes/checkerboard) with clean cream/parchment/shade bands, red trim and timber bars; bell gold bands widened with a crown shadow; grass-atlas flowers removed and instanced flowers cut to 64/36/16 in warm cream/gold tints; cloud-sea shader adds a sun-facing billow slope term before the 6-band quantisation; green camera pulled back so the inn is fully in frame; windmill camera raised so the autumn tree no longer blocks the character; overlook camera moved closer so the gate islet and arch are large and centred.
+
+### Before / after (identical cameras)
+
+`renders/m1r/before-after/` holds the same four hero cameras rendered on the M1.3 head `dc0508f` (`m13-*.png`) and on the M1-R reconstruction (`m1r-*.png`): the 3D kit boxes, dithered plaster/stone/roofs, screen-door cobblestone and noisy cloud sea are replaced by hand-drawn sprites, clean posterized ground with a directional light wash and light pools, a calm banded cloud sea and clean trees/sky.
+
+### M1-R evidence renders
+
+| Shot | File |
+|---|---|
+| Hero shots 1920×1080 (no HUD) | `renders/m1/hero-approach.png`, `hero-green.png`, `hero-windmill.png`, `hero-overlook.png` |
+| Hero shot with desktop HUD | `renders/m1/hero-green-hud.png` |
+| Unstaged gameplay (follow camera, desktop HUD) | `renders/m1r/gameplay-follow.png` |
+| Mobile 390×844 gameplay | `renders/m1/mobile-gameplay.png`, `renders/m1r/mobile-390x844.png` |
+| Quality tiers | `renders/m1/quality-high.png`, `quality-medium.png`, `quality-low.png` |
+| Experiments A–D | `renders/m1r/experiments/` |
+| Before/after identical cameras | `renders/m1r/before-after/` |
+| Contact sheets | `renders/m1/art-contact-sheet.png`, `renders/m1/textures-contact-sheet.png`, `renders/m1/sprites-contact-sheet.png` |
+
+### M1-R measurements
+
+| Metric | M1.3 (dc0508f) | M1-R | Budget |
+|---|---|---|---|
+| Main-pass draw calls (high / medium / low) | 71 / 71 / 70 | **57 / 57 / 55** | ≤ 150 / 100 / 70 |
+| Total GPU calls (high / medium / low) | 129 / 129 / 93 | **94 / 94 / 76** | — |
+| Triangles (high / medium / low) | 96,805 / 90,721 / 46,523 | **34,733 / 29,067 / 20,993** | ≤ 400k / 250k / 150k |
+| Textures (high / medium / low) | 123 / 123 / 120 | **94 / 94 / 90** | — |
+| Load ready (high / medium / low) | 3.1 / 2.5 / 2.1 s | **2.5 / 2.2 / 1.8 s** | < 6 s |
+| Mobile 390×844 low tier frame time | 84 ms avg / 163 p95 (11.8 FPS) | **80 ms avg / 187 p95 (12.6 FPS)** | ≥ 30 FPS on hardware (SwiftShader proxy only) |
+| Initial JS gzip | 178.7 KB | **178.7 KB** | ≤ 600 KB |
+| Assets + fonts + plates | 1.85 MB | **1.11 MB** | ≤ 30 MB |
+| `out/` total | 4.0 MB | **3.5 MB** | — |
+| Unit tests | 163/163 | **163/163** | all pass |
+| E2E tests | 28/28 | **28/28** | all pass |
+| tsc / lint | clean / 0 errors | **clean / 0 errors** (19 pre-existing warnings) | clean |
+
+### M1-R fresh blind review
+
+_(scorecard filled in from `renders/m1r/reviewer-rubric.md` Part 2)_
 
 ---
 

@@ -49,3 +49,21 @@ export const BAYER = [
 export function bayer(x: number, y: number): number {
   return (BAYER[y & 3][x & 3] + 0.5) / 16;
 }
+
+/** Low-frequency 2x2 cluster threshold (0..1): irregular hand-painted band edges without ordered dither. */
+export function cluster(x: number, y: number, px = 0, py = 0): number {
+  let ix = Math.floor(x / 2);
+  let iy = Math.floor(y / 2);
+  if (px > 0) {
+    const n = Math.max(1, Math.round(px / 2));
+    ix = ((Math.floor((x + 1) / 2) % n) + n) % n;
+  }
+  if (py > 0) {
+    const n = Math.max(1, Math.round(py / 2));
+    iy = ((Math.floor((y + 1) / 2) % n) + n) % n;
+  }
+  let h = Math.imul(ix, 374761393) + Math.imul(iy, 668265263);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  h ^= h >>> 16;
+  return ((h >>> 0) % 1024) / 1024;
+}

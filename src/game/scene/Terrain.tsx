@@ -3,6 +3,8 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { MaterialLibrary } from '@/game/world/materials';
 import { withWhiteColor } from '@/game/world/materials';
+import { SUN_DIRECTION } from './shared';
+import type { PointLightDef } from './Lighting';
 import {
   GREEN_CENTER,
   PATHS,
@@ -12,72 +14,154 @@ import {
   terrainHeight,
 } from '@/game/world/terrain';
 
-export function Terrain({ library }: { library: MaterialLibrary }) {
+const MAX_GROUND_LIGHTS = 10;
+
+const GROUND_FRAG_COMMON = /* glsl */ `
+uniform vec3 uSunDir;
+uniform vec3 uFogColor;
+uniform float uFogDensity;
+uniform vec3 uLightPos[${MAX_GROUND_LIGHTS}];
+uniform vec3 uLightCol[${MAX_GROUND_LIGHTS}];
+uniform float uLightRad[${MAX_GROUND_LIGHTS}];
+uniform int uLightCount;
+varying vec3 vWPos;
+varying vec3 vWNormal;
+varying vec3 vCol;
+
+vec3 pvGroundLight(vec3 base) {
+  vec3 n = normalize(vWNormal);
+  float ndl = dot(n, uSunDir);
+  vec2 sunAz = normalize(uSunDir.xz);
+  float side = dot(vWPos.xz, sunAz);
+  float lit = clamp(0.56 + (ndl - 0.374) * 1.45 + side * 0.045, 0.0, 1.0);
+  vec3 shade = lit < 0.5
+    ? mix(vec3(0.52, 0.50, 0.78), vec3(0.86, 0.82, 0.84), lit * 2.0)
+    : mix(vec3(0.86, 0.82, 0.84), vec3(1.12, 1.05, 0.92), (lit - 0.5) * 2.0);
+  vec3 col = base * vCol * shade;
+  for (int i = 0; i < ${MAX_GROUND_LIGHTS}; i++) {
+    if (i >= uLightCount) break;
+    float d = distance(vWPos, uLightPos[i]);
+    float a = max(0.0, 1.0 - d / uLightRad[i]);
+    col += uLightCol[i] * (a * a) * 0.22;
+  }
+  float fogF = 1.0 - exp(-pow(distance(vWPos, cameraPosition) * uFogDensity, 2.0));
+  return mix(col, uFogColor, fogF);
+}
+`;
+
+function groundUniforms(lights: PointLightDef[]) {
+  const pos: THREE.Vector3[] = [];
+  const col: THREE.Color[] = [];
+  const rad: number[] = [];
+  for (let i = 0; i < MAX_GROUND_LIGHTS; i++) {
+    const l = lights[i];
+    pos.push(new THREE.Vector3(l?.x ?? 0, l?.y ?? -100, l?.z ?? 0));
+    col.push(new THREE.Color(l?.color ?? '#FFB45A').multiplyScalar((l?.intensity ?? 9) / 15));
+    rad.push(l?.distance ?? 9);
+  }
+  return {
+    uSunDir: { value: SUN_DIRECTION.clone() },
+    uFogColor: { value: new THREE.Color('#F4B582') },
+    uFogDensity: { value: 0.0072 },
+    uLightPos: { value: pos },
+    uLightCol: { value: col },
+    uLightRad: { value: rad },
+    uLightCount: { value: Math.min(lights.length, MAX_GROUND_LIGHTS) },
+  };
+}
+
+export function Terrain({ library, lights }: { library: MaterialLibrary; lights: PointLightDef[] }) {
   const terrainGeo = useMemo(() => buildTerrainGeometry(1).geometry, []);
 
   const terrainMat = useMemo(() => {
-    const mat = new THREE.MeshStandardMaterial({
+    const mat = new THREE.ShaderMaterial({
       vertexColors: true,
-      roughness: 0.94,
-      metalness: 0,
-      color: '#E4DED2',
+      uniforms: {
+        ...groundUniforms(lights),
+        uGrass: { value: library.texture('grass') },
+        uDirt: { value: library.texture('dirt_path') },
+        uCobble: { value: library.texture('cobblestone') },
+        uRock: { value: library.texture('cliff_rock') },
+      },
+      vertexShader: /* glsl */ `
+        attribute vec4 aMask;
+        varying vec4 vMask;
+        varying vec3 vWPos;
+        varying vec3 vWNormal;
+        varying vec3 vCol;
+        void main() {
+          vMask = aMask;
+          vCol = color;
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vWPos = wp.xyz;
+          vWNormal = normalize(mat3(modelMatrix) * normal);
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        uniform sampler2D uGrass;
+        uniform sampler2D uDirt;
+        uniform sampler2D uCobble;
+        uniform sampler2D uRock;
+        varying vec4 vMask;
+        ${GROUND_FRAG_COMMON}
+        void main() {
+          vec2 pvPix = (floor(vWPos.xz * 32.0) + 0.5) / 64.0;
+          vec3 tGrass = texture2D(uGrass, pvPix).rgb;
+          vec3 tDirt = texture2D(uDirt, pvPix).rgb;
+          vec3 tCobble = texture2D(uCobble, pvPix).rgb;
+          vec3 tRockTop = texture2D(uRock, pvPix).rgb;
+          vec2 pvSide = (floor(vec2(vWPos.x + vWPos.z, vWPos.y) * 32.0) + 0.5) / 64.0;
+          vec3 tRockSide = texture2D(uRock, pvSide).rgb;
+          float sideMix = smoothstep(0.45, 0.8, 1.0 - abs(vWNormal.y));
+          vec3 tRock = mix(tRockTop, tRockSide, sideMix);
+          vec3 base = tGrass * vMask.x + tDirt * vMask.y + tCobble * vMask.z + tRock * vMask.w;
+          gl_FragColor = vec4(pvGroundLight(base), 1.0);
+        }
+      `,
     });
-    const grass = library.texture('grass');
-    const dirt = library.texture('dirt_path');
-    const cobble = library.texture('cobblestone');
-    const rock = library.texture('cliff_rock');
-    mat.onBeforeCompile = (shader) => {
-      shader.uniforms.uGrass = { value: grass };
-      shader.uniforms.uDirt = { value: dirt };
-      shader.uniforms.uCobble = { value: cobble };
-      shader.uniforms.uRock = { value: rock };
-      shader.vertexShader = shader.vertexShader
-        .replace(
-          '#include <common>',
-          `#include <common>
-attribute vec4 aMask;
-varying vec4 vMask;
-varying vec3 vWPos;
-varying vec3 vWNormal;`,
-        )
-        .replace(
-          '#include <begin_vertex>',
-          `#include <begin_vertex>
-vMask = aMask;
-vWPos = (modelMatrix * vec4(position, 1.0)).xyz;
-vWNormal = normalize(mat3(modelMatrix) * normal);`,
-        );
-      shader.fragmentShader = shader.fragmentShader
-        .replace(
-          '#include <common>',
-          `#include <common>
-uniform sampler2D uGrass;
-uniform sampler2D uDirt;
-uniform sampler2D uCobble;
-uniform sampler2D uRock;
-varying vec4 vMask;
-varying vec3 vWPos;
-varying vec3 vWNormal;
-`,
-        )
-        .replace(
-          '#include <map_fragment>',
-          `vec2 pvPix = (floor(vWPos.xz * 32.0) + 0.5) / 64.0;
-vec3 tGrass = texture2D(uGrass, pvPix).rgb;
-vec3 tDirt = texture2D(uDirt, pvPix).rgb;
-vec3 tCobble = texture2D(uCobble, pvPix).rgb;
-vec3 tRockTop = texture2D(uRock, pvPix).rgb;
-vec2 pvSide = (floor(vec2(vWPos.x + vWPos.z, vWPos.y) * 32.0) + 0.5) / 64.0;
-vec3 tRockSide = texture2D(uRock, pvSide).rgb;
-float sideMix = smoothstep(0.45, 0.8, 1.0 - abs(vWNormal.y));
-vec3 tRock = mix(tRockTop, tRockSide, sideMix);
-vec3 tBlend = tGrass * vMask.x + tDirt * vMask.y + tCobble * vMask.z + tRock * vMask.w;
-diffuseColor.rgb *= tBlend;`,
-        );
-    };
-    mat.customProgramCacheKey = () => 'pv-terrain-v3';
+    mat.customProgramCacheKey = () => 'pv-terrain-v4';
     return mat;
-  }, [library]);
+  }, [library, lights]);
+
+  const pathMats = useMemo(() => {
+    const make = (tex: THREE.Texture, key: string) => {
+      const mat = new THREE.ShaderMaterial({
+        vertexColors: true,
+        uniforms: {
+          ...groundUniforms(lights),
+          uMap: { value: tex },
+        },
+        vertexShader: /* glsl */ `
+          varying vec3 vWPos;
+          varying vec3 vWNormal;
+          varying vec3 vCol;
+          void main() {
+            vCol = color;
+            vec4 wp = modelMatrix * vec4(position, 1.0);
+            vWPos = wp.xyz;
+            vWNormal = normalize(mat3(modelMatrix) * normal);
+            gl_Position = projectionMatrix * viewMatrix * wp;
+          }
+        `,
+        fragmentShader: /* glsl */ `
+          uniform sampler2D uMap;
+          ${GROUND_FRAG_COMMON}
+          void main() {
+            vec2 pvPix = (floor(vWPos.xz * 32.0) + 0.5) / 64.0;
+            vec3 base = texture2D(uMap, pvPix).rgb;
+            gl_FragColor = vec4(pvGroundLight(base), 1.0);
+          }
+        `,
+      });
+      mat.customProgramCacheKey = () => `pv-ground-${key}`;
+      return mat;
+    };
+    return {
+      dirt_path: make(library.texture('dirt_path'), 'dirt'),
+      cobblestone: make(library.texture('cobblestone'), 'cobble'),
+    } as Record<string, THREE.ShaderMaterial>;
+  }, [library, lights]);
 
   const ribbons = useMemo(() => {
     const byMat = new Map<string, THREE.BufferGeometry[]>();
@@ -136,11 +220,11 @@ diffuseColor.rgb *= tBlend;`,
 
   return (
     <group>
-      <mesh geometry={terrainGeo} material={terrainMat} receiveShadow castShadow />
+      <mesh geometry={terrainGeo} material={terrainMat} />
       {ribbons.map((r) => (
-        <mesh key={r.material} geometry={r.geo} material={library.get(r.material as never)} receiveShadow />
+        <mesh key={r.material} geometry={r.geo} material={pathMats[r.material]} />
       ))}
-      <mesh geometry={plazaGeo} material={library.get('cobblestone')} receiveShadow />
+      <mesh geometry={plazaGeo} material={pathMats.cobblestone} />
     </group>
   );
 }

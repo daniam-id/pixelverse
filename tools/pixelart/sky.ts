@@ -1,5 +1,5 @@
 import { PixelArt, mulberry32 } from './canvas';
-import { ART, bayer } from './palette';
+import { ART, cluster } from './palette';
 
 export const SKY_W = 1024;
 export const SKY_H = 256;
@@ -39,8 +39,8 @@ function drawGradient(c: PixelArt): void {
     const next = FLAT_BANDS[i + 1];
     if (!next) break;
     for (let k = 0; k < DITHER_ROWS; k++, y++) {
-      const t = (k + 0.5) / DITHER_ROWS;
-      for (let x = 0; x < c.w; x++) c.set(x, y, t > bayer(x, y) ? next.color : band.color);
+      const col = k < DITHER_ROWS / 2 ? band.color : next.color;
+      for (let x = 0; x < c.w; x++) c.set(x, y, col);
     }
   }
 }
@@ -57,10 +57,11 @@ function drawSunGlow(c: PixelArt): void {
       const dy = y + 0.5 - cy;
       const d = Math.sqrt((dx / rx) ** 2 + (dy / ry) ** 2);
       if (d >= 1) continue;
-      if (Math.pow(1 - d, 1.4) * 1.1 > bayer(x, y)) c.set(x, y, ART.glowWarm);
-      if (d < 0.72 && Math.pow(1 - d / 0.72, 1.3) * 1.1 > bayer(x + 1, y + 1)) c.set(x, y, ART.sunGold);
-      if (d < 0.46 && Math.pow(1 - d / 0.46, 1.2) * 1.1 > bayer(x + 2, y + 2)) c.set(x, y, ART.cloudSun);
-      if (d < 0.26 && Math.pow(1 - d / 0.26, 1.1) * 1.1 > bayer(x + 3, y + 3)) c.set(x, y, ART.cloudCream);
+      const edge = (cluster(x, y, c.w) - 0.5) * 0.03;
+      if (d < 0.43 + edge) c.set(x, y, ART.glowWarm);
+      if (d < 0.33 + edge) c.set(x, y, ART.sunGold);
+      if (d < 0.22) c.set(x, y, ART.cloudSun);
+      if (d < 0.13) c.set(x, y, ART.cloudCream);
     }
   }
 }
@@ -138,7 +139,8 @@ function drawStreak(c: PixelArt, cx: number, baseY: number, width: number, heigh
         const t = q * 3 + Math.max(0, bestU) * 0.8;
         const base = Math.floor(t);
         const frac = t - base;
-        const idx = Math.max(0, Math.min(ramp.length - 1, base + (frac > bayer(wx, y) ? 1 : 0)));
+        const th = 0.5 + (cluster(wx, y, c.w) - 0.5) * 0.35;
+        const idx = Math.max(0, Math.min(ramp.length - 1, base + (frac > th ? 1 : 0)));
         col = ramp[idx];
       }
       c.set(wx, y, col);

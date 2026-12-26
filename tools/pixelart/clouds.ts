@@ -1,5 +1,5 @@
 import { PixelArt, mulberry32 } from './canvas';
-import { ART, bayer } from './palette';
+import { ART, cluster } from './palette';
 
 export interface CloudTones {
   hi: string;
@@ -136,7 +136,8 @@ function drawBank(c: PixelArt, bank: Bank): void {
       t = Math.max(0, Math.min(n, t));
       const base = Math.floor(t);
       const frac = t - base;
-      const idx = Math.min(n, base + (frac > bayer(x, y) ? 1 : 0));
+      const th = 0.5 + (cluster(x, y, w) - 0.5) * 0.4;
+      const idx = Math.min(n, base + (frac > th ? 1 : 0));
       c.set(x, y, bank.tones[idx]);
     }
   }
@@ -189,7 +190,7 @@ function bankStrip(w: number, h: number, specs: BankSpec[], fadeRows: number): P
     for (let y = y0; y < h; y++) {
       const t = (y - y0 + 0.5) / fadeRows;
       for (let x = 0; x < w; x++) {
-        if ((1 - t) * 1.04 <= bayer(x, y)) c.clear(x, y);
+        if ((1 - t) * 1.04 <= 0.5 + (cluster(x, y, w) - 0.5) * 0.3) c.clear(x, y);
       }
     }
   }
@@ -404,7 +405,7 @@ export function buildCloudSeaTile(): PixelArt {
       const t = b * n;
       const base = Math.floor(t);
       const frac = t - base;
-      const idx = Math.min(n, base + (frac > 0.5 + (bayer(x, y) - 0.5) * 0.7 ? 1 : 0));
+      const idx = Math.min(n, base + (frac > 0.5 + (cluster(x, y, W, H) - 0.5) * 0.4 ? 1 : 0));
       c.set(x, y, ramp[idx]);
     }
   }

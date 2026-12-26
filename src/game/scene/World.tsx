@@ -17,6 +17,7 @@ import { Terrain } from './Terrain';
 import { Water } from './Water';
 import { CloudBanks, IsleField, RidgeLayers, SignPlanes, TreeField } from './PixelArt';
 import { BuildingField } from './BuildingSprites';
+import { ModelField } from './ModelField';
 import { Foliage } from './Foliage';
 import { Lighting } from './Lighting';
 import { PostFX } from './PostFX';
@@ -52,7 +53,9 @@ function ReadySignal({ onReady }: { onReady: () => void }) {
 }
 
 export function World({ library, sprites, art, audio, quality, reducedMotion, frozenTime, heroShot, onReady }: WorldProps) {
-  const built = useMemo(() => buildVillage(library, art), [library, art]);
+  const useSprites = useMemo(() => (typeof window === 'undefined' ? true : new URLSearchParams(window.location.search).get('kit') !== '1'), []);
+  const useModels = useMemo(() => (typeof window === 'undefined' ? false : new URLSearchParams(window.location.search).get('models') === '1'), []);
+  const built = useMemo(() => buildVillage(library, art, { sprites: useSprites, models: useModels }), [library, art, useSprites, useModels]);
   const navGrid = useMemo(() => buildNavGrid(built.colliders), [built]);
 
   useEffect(() => {
@@ -82,10 +85,11 @@ export function World({ library, sprites, art, audio, quality, reducedMotion, fr
       <CloudSea art={art} />
       <IsleField art={art} />
       <CloudBanks art={art} quality={quality} />
-      <Terrain library={library} />
+      <Terrain library={library} lights={built.lights} />
       <Water quality={quality} />
       <TreeField art={art} quality={quality} />
-      <BuildingField art={art} quality={quality} />
+      {useSprites ? <BuildingField art={art} quality={quality} exclude={useModels ? ['inn', 'bell-frame'] : undefined} /> : null}
+      {useModels ? <ModelField library={library} /> : null}
       <SignPlanes art={art} />
       <Village built={built} reducedMotion={reducedMotion} />
       <Foliage quality={quality} colliders={built.colliders} smokeSources={built.smokeSources} />

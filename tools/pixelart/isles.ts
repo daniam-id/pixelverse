@@ -1,5 +1,5 @@
 import { PixelArt, mulberry32 } from './canvas';
-import { ART, bayer, hazeHex } from './palette';
+import { ART, cluster, hazeHex } from './palette';
 
 export const ISLE_CELL_W = 512;
 export const ISLE_CELL_H = 320;
@@ -25,7 +25,7 @@ function drawGrassTop(c: PixelArt, x0: number, x1: number, topY: number, seed: n
       else if (y < yTop + 3) col = lit ? ART.leafSun : ART.leafLight;
       else if (y < yTop + 5) col = lit ? ART.leafLight : ART.leafMoss;
       else col = lit ? ART.leafMoss : ART.leafMid;
-      if (bayer(x, y) < 0.2 && y > yTop + 1) col = lit ? ART.leafLight : ART.leafMoss;
+      if (y > yTop + 1 && hash(x, seed + 7) < 0.2) col = lit ? ART.leafLight : ART.leafMoss;
       c.set(x, y, col);
     }
     // grass tufts on the top edge
@@ -60,8 +60,8 @@ function drawIsleBase(c: PixelArt, opts: { cx: number; topY: number; halfW: numb
       else if (strata === 2) col = u < 0.55 ? ART.rockDark : ART.rockDeep;
       else col = u < 0.25 ? ART.rockMid : ART.rockDark;
       // lit left face, shadow right face
-      if (u < 0.22 && v < 0.4 && bayer(x, y) < 0.5) col = strata % 2 === 0 ? ART.rockWarm : ART.rockLight;
-      if (u > 0.72 && bayer(x, y) < 0.6) col = strata % 2 === 0 ? ART.rockDeep : ART.rockDark;
+      if (u < 0.22 && v < 0.4 && cluster(x >> 1, y >> 1) < 0.5) col = strata % 2 === 0 ? ART.rockWarm : ART.rockLight;
+      if (u > 0.72 && cluster(x >> 1, y >> 1) < 0.6) col = strata % 2 === 0 ? ART.rockDeep : ART.rockDark;
       // rim light along the top lip
       if (y === yStart || y === yStart + 1) col = u < 0.55 ? ART.rockRimHi : ART.rockRim;
       c.set(x, y, col);
@@ -165,7 +165,8 @@ function drawMiniBroadleaf(c: PixelArt, x: number, baseY: number, r: number, aut
       const l = (-dx * 0.7 - dy * 0.7) / r;
       const t = Math.max(0, Math.min(1, (l + 0.9) / 1.8)) * (ramp.length - 1);
       const base = Math.floor(t);
-      const idx = Math.max(0, Math.min(ramp.length - 1, base + (t - base > bayer(x + dx, cy + dy) ? 1 : 0)));
+      const th = 0.5 + (cluster(x + dx, cy + dy) - 0.5) * 0.35;
+      const idx = Math.max(0, Math.min(ramp.length - 1, base + (t - base > th ? 1 : 0)));
       let col = ramp[idx];
       if (idx === ramp.length - 1 && l > 0.55) col = autumn ? ART.autumnRim : ART.leafRim;
       c.set(x + dx, cy + dy, col);
@@ -334,7 +335,7 @@ function drawTower(c: PixelArt, cx: number, baseY: number, h: number, w: number)
         const x = cx + side * (Math.round(w * 0.42) + k);
         const y = lrY + 7 + dy + drop;
         const t = k / beamLen;
-        if (bayer(x, y) > 0.78 - t * 0.62) continue;
+        if (t > 0.5 && Math.abs(dy) > spread * (1 - (t - 0.5) * 1.9)) continue;
         c.set(x, y, t < 0.18 ? ART.cloudSun : t < 0.45 ? ART.glowGold : ART.cloudPeach);
       }
     }
@@ -347,7 +348,7 @@ function drawTower(c: PixelArt, cx: number, baseY: number, h: number, w: number)
       const x = cx + dx;
       const y = lrY + 7 + dy;
       if (c.get(x, y)) continue;
-      if (bayer(x, y) > 0.42 - (d - 6) * 0.03) continue;
+      if (d > 11) continue;
       c.set(x, y, d < 10 ? ART.glowGold : ART.cloudPeach);
     }
   }
