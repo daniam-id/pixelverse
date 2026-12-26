@@ -1,8 +1,8 @@
 # PIXELVERSE — Milestone 1 Benchmark Report
 
 **Milestone:** M1 — Visual identity + Origin Village benchmark scene
-**Date:** 2026-12-25 (M1.1 art pass 2026-12-26; M1.2 art pass 2026-12-26)
-**Status:** M1.2 art pass complete; fresh-reviewer gate re-scored in round 4 (see §5). Milestone 2 has **not** been started.
+**Date:** 2026-12-25 (M1.1 art pass 2026-12-26; M1.2 art pass 2026-12-26; M1.3 pass 2026-12-26)
+**Status:** M1.3 de-noise + focal-architecture pass complete; fresh-reviewer gate re-scored in round 5 (see §5). Milestone 2 has **not** been started.
 
 ---
 
@@ -20,10 +20,10 @@ All personal content (names, bio, projects, skills, experience, contact) is **cl
 
 | Shot | File | What it shows |
 |---|---|---|
-| Village Approach | `renders/m1/hero-approach.png` | Establishing view on the unified pixel grid: indigo starry sky plate, hazy layered ridges, golden cloud sea, distant isles with the Journey Tower lighthouse and waterfalls, windmill with pixel-art sails, Elder's House, the Inn, bell frame, stream and bridge, pixel-art trees, traveler on the green |
+| Village Approach | `renders/m1/hero-approach.png` | Establishing view on the unified pixel grid: indigo starry sky plate, hazy layered ridges, calm golden cloud sea with a pale horizon haze, distant isles with the Journey Tower lighthouse and waterfalls, windmill with pixel-art sails, Elder's House, the Inn, bell frame, stream and bridge, pixel-art trees, traveler on the green; the red-roofed house, windmill and lighthouse are all fully in frame |
 | The Village Green | `renders/m1/hero-green.png` | The hearth of the village: bell frame, well, cobblestone plaza, lanterns, banners, Elder's House tower, the Inn with its teal tiled roof, the traveler (lantern glow + contact shadow), the elder and the child under the bell, with sky, cloud sea and distant isles visible behind |
-| Windmill & Stream | `renders/m1/hero-windmill.png` | The windmill with cream cloth sails (lattice, folds, red trim) fully in frame, cottage, layered cloud banks with golden rims and violet undersides, golden cloud sea, hazy ridges, distant isles with the Journey Tower lighthouse, and the starry sky plate |
-| South Overlook | `renders/m1/hero-overlook.png` | The overlook foreground (autumn tree, willow, banner, lantern), the golden cloud sea, and the Gate Islet rising out of the clouds with its rune-marked arch, swirl portal, rune stones, trees, waterfall and violet root underside |
+| Windmill & Stream | `renders/m1/hero-windmill.png` | The windmill with cream cloth sails (lattice, folds, red trim) fully in frame, the stream and bridge in the foreground, cottage, calm golden cloud sea, hazy ridges, distant isles with the Journey Tower lighthouse separated from the top sail, and the starry sky plate |
+| South Overlook | `renders/m1/hero-overlook.png` | The overlook foreground (autumn tree, willow, banner, lantern), the calm golden cloud sea with a pale horizon haze, hazy ridges, and the Gate Islet rising out of the clouds with its full rune-marked arch, swirl portal, rune stones, trees, waterfall and violet root underside |
 | Village Green + desktop HUD | `renders/m1/hero-green-hud.png` | 1920×1080 capture with the normal gameplay HUD: title plaque and three icon buttons only (the hero-shot switcher and key-hint strip are dev-only and hidden in hero shots) |
 
 Additional evidence renders:
@@ -86,19 +86,19 @@ Additional evidence renders:
 
 | Tier | Main-pass draw calls | Total GPU calls | Triangles | Textures | Frame avg | Frame p95 | Load |
 |---|---|---|---|---|---|---|---|
-| High | 71 (budget 150) | 129 | 95,957 (budget 400k) | 123 | 336 ms | 960 ms | 2.9 s |
-| Medium | 71 (budget 100) | 129 | 89,873 (budget 250k) | 123 | 300 ms | 794 ms | 2.1 s |
-| Low | 70 (budget 70) | 93 | 46,099 (budget 150k) | 120 | 209 ms | 887 ms | 2.4 s |
-| Mobile 390×844 Low | 70 | 79 | 45,563 | 118 | 158 ms | 435 ms | 1.4 s |
+| High | 71 (budget 150) | 129 | 96,805 (budget 400k) | 123 | 332 ms | 801 ms | 3.1 s |
+| Medium | 71 (budget 100) | 129 | 90,721 (budget 250k) | 123 | 265 ms | 872 ms | 2.5 s |
+| Low | 70 (budget 70) | 93 | 46,523 (budget 150k) | 120 | 201 ms | 542 ms | 2.1 s |
+| Mobile 390×844 Low | 70 | 81 | 46,267 | 119 | 84 ms | 163 ms | 1.6 s |
 
-**Honest caveat:** the paired device has no GPU (QEMU Cirrus VGA, SwiftShader). These frame times are a low-end proxy and are **not** representative of hardware-accelerated browsers; the 60 FPS desktop target is verified by budget compliance (draw calls, triangles, textures, post passes), not by GPU timing. SwiftShader timings vary widely run to run on this shared machine (the M1.2 run measured 336 ms High avg / 960 ms p95, versus 1201 / 3265 ms in the M1.1 run of the same harness; the 640×360 internal target also reduces the graded pixel count 9×). The mobile ≥ 30 FPS gate is not met on SwiftShader and needs a hardware device pass.
+**Honest caveat:** the paired device has no GPU (QEMU Cirrus VGA, SwiftShader). These frame times are a low-end proxy and are **not** representative of hardware-accelerated browsers; the 60 FPS desktop target is verified by budget compliance (draw calls, triangles, textures, post passes), not by GPU timing. SwiftShader timings vary widely run to run on this shared machine (the M1.3 run measured 332 ms High avg / 801 ms p95, the M1.2 run 336 / 960 ms, versus 1201 / 3265 ms in the M1.1 run of the same harness; the 640×360 internal target also reduces the graded pixel count 9×). The mobile ≥ 30 FPS gate is not met on SwiftShader and needs a hardware device pass.
 
 ### Loading and bundle
 
 - Initial JS: **178.7 KB gzip** (7 chunks) — budget 600 KB
-- Assets + fonts + pixel-art plates: **1.96 MB** (textures 336 KB, art 1.4 MB, fonts 200 KB, sprites 196 KB) — budget 30 MB
-- `out/` total: 4.1 MB
-- Benchmark route ready (`window.__pixelverse.ready`): 1.4–2.9 s on SwiftShader in the latest run (high 2.9 s, medium 2.1 s, low 2.4 s, mobile 1.4 s; earlier runs 1.7–10.1 s; software rasterizer, machine-load dependent)
+- Assets + fonts + pixel-art plates: **1.85 MB** (textures 332 KB, art 1.3 MB, fonts 200 KB, sprites 196 KB) — budget 30 MB
+- `out/` total: 4.0 MB
+- Benchmark route ready (`window.__pixelverse.ready`): 1.6–3.1 s on SwiftShader in the latest run (high 3.1 s, medium 2.5 s, low 2.1 s, mobile 1.6 s; earlier runs 1.7–10.1 s; software rasterizer, machine-load dependent)
 
 ### Visual consistency
 
@@ -116,35 +116,35 @@ Additional evidence renders:
 
 ## 5. Visual review rubric
 
-Four independent fresh reviewers (no part in building the scene) scored the 1920×1080 screenshots blind against ten anchored criteria. Round 1 reviewed the first complete render; round 2 the revision pass; round 3 the M1.1 art pass; round 4 the M1.2 art pass (strict pixel-art render pass + hand-painted pixel-art plates). Full notes and justifications: `renders/m1/reviewer-rubric.md`.
+Five independent fresh reviewers (no part in building the scene) scored the 1920×1080 screenshots blind against ten anchored criteria. Round 1 reviewed the first complete render; round 2 the revision pass; round 3 the M1.1 art pass; round 4 the M1.2 art pass (strict pixel-art render pass + hand-painted plates); round 5 the M1.3 de-noise + focal-architecture pass. Full notes and justifications: `renders/m1/reviewer-rubric.md`.
 
-| Criterion | Round 1 | Round 2 | Round 3 (M1.1) | Round 4 (M1.2) |
-|---|---|---|---|---|
-| 1. Composition & visual hierarchy | 5 | 6 | 5 | 5 |
-| 2. Lighting & atmosphere | 5 | 6 | 5 | 6 |
-| 3. Material & texture craft | 4 | 5 | 4 | 4 |
-| 4. Architecture & environment design | 6 | 6 | 6 | 6 |
-| 5. Character integration | 5 | 4 | 5 | 6 |
-| 6. Color harmony & palette discipline | 6 | 6 | 5 | 7 |
-| 7. Depth & sense of place | 4 | 5 | 5 | 6 |
-| 8. UI/HUD craft | 5 | 5 | 4 | **8** |
-| 9. Originality & signature identity | 5 | 5 | 5 | 7 |
-| 10. "Premium handcrafted indie RPG screenshot" test | 4 — **NO** | 5 — **NO** | 4 — **NO** | 4 — **NO** |
+| Criterion | R1 | R2 | R3 (M1.1) | R4 (M1.2) | R5 (M1.3) |
+|---|---|---|---|---|---|
+| 1. Composition & visual hierarchy | 5 | 6 | 5 | 5 | 5 |
+| 2. Lighting & atmosphere | 5 | 6 | 5 | 6 | 6 |
+| 3. Material & texture craft | 4 | 5 | 4 | 4 | 4 |
+| 4. Architecture & environment design | 6 | 6 | 6 | 6 | 7 |
+| 5. Character integration | 5 | 4 | 5 | 6 | 6 |
+| 6. Color harmony & palette discipline | 6 | 6 | 5 | 7 | 7 |
+| 7. Depth & sense of place | 4 | 5 | 5 | 6 | 7 |
+| 8. UI/HUD craft | 5 | 5 | 4 | **8** | **8** |
+| 9. Originality & signature identity | 5 | 5 | 5 | 7 | 7 |
+| 10. "Premium handcrafted indie RPG screenshot" test | 4 — NO | 5 — NO | 4 — NO | 4 — NO | 5 — **NO** |
 
-**Gate status: NOT MET.** The gate requires every criterion ≥ 8 and question 10 = YES. Round 4 (fresh blind reviewer, Subagent 13) scored 4–8/10: only UI/HUD craft reaches the bar (8); the other nine criteria score 4–7 and the premium-screenshot question is **NO**.
+**Gate status: NOT MET.** The gate requires every criterion ≥ 8 and question 10 = YES. Round 5 (fresh blind reviewer, Subagent 15) scored 4–8/10: only UI/HUD craft reaches the bar (8); the other nine criteria score 4–7 and the premium-screenshot question is **NO** (5/10).
 
-**What the M1.2 art pass changed and what the reviewer said.** The pass put the whole frame on one pixel grid (640×360 internal target, integer 3× nearest upscale to 1920×1080, 2× on mobile), quantised every pixel to a 95-colour render palette with 4×4 ordered Bayer dither, and replaced the remaining procedural surfaces with hand-painted pixel-art plates: a new 1024×256 sky plate (indigo→violet→rose→peach→gold bands, sun glow, stars, cloud streaks), rebuilt golden-orange cloud banks and cloud-sea tile with violet troughs, hazed layered ridges with dithered bottom fades, redrawn gate arch / Journey Tower lighthouse / rune stones / island undersides, and all 24 building and terrain texture recipes rewritten as handcrafted pixel-art atlases. The HUD was cleaned up: the hero-shot switcher and key-hint strip are dev-only, mobile shows a "Tap USE" touch chip and a navy/gold USE button, the orange "PLACEHOLDER" badge became a small muted "Placeholder content" label, and the mobile footprint shrank. Hero shots were recomposed, cool violet shadow fill and sprite rim light strengthened, birds enlarged, the child NPC moved out from behind the bell, and rune stones added to the gate isle. The round-4 reviewer rated the HUD 8/10 ("clean and confident… clearly handcrafted"), raised palette discipline and originality to 7, characters and depth to 6, and called the handcrafted 2D layer (sprites, trees, signs, sky plate, cloud banks, HUD) "genuinely premium-feeling". The remaining gap is concentrated in the 3D surface read and the cloud sea: per-pixel dithering on cobblestone, timber, stone, plaster, grass and cliff turns the dominant surfaces into static (the reviewer noted quality-low.png reads cleaner than quality-high.png, i.e. the high tier's added dithering hurts craft); the high-contrast cloud-sea tile reads as camo rather than clouds and flattens depth; the ridge plate's dithered base shows as a "barcode" band in hero-overlook; hero-overlook crops the gate arch crown; hero-approach keeps a cropped red roof and a dead cliff corner; the lighthouse reads like a second windmill; and the bell pavilion does not read as a bell.
+**What the M1.3 pass changed and what the reviewer said.** The pass lowered the global dither (0.055 → 0.02), reduced tilt-shift blur (0.85 → 0.25/0.15/0) and grain (0.002), added a speckle-cleanup pass to every texture atlas (isolated 1–2 px noise replaced by the neighbourhood majority; cobblestone mortar/glints in 2×2 clusters), rebuilt the cloud-sea tile as a calm low-contrast billow sea with a pale horizon haze and removed the ridge base band, redrew the Journey Tower lighthouse (taller tapered tower, lantern room with mullions, narrow warm beams) and rebuilt the bell pavilion with a lathe-turned gold bell (flared lip, bright rim, dark inner cavity, clapper, dark backdrop), and recomposed hero-approach, hero-windmill and hero-overlook. The round-5 reviewer kept HUD at 8 ("clean, legible and minimal… the one area that already looks shippable"), raised architecture and depth to 7 and the premium test from 4 to 5, and praised the handcrafted 2D layer ("genuinely good… clean pixel art", "genuinely appealing" golden-hour palette). The remaining gap is the 3D surface read: the reviewer still sees "heavy Bayer dither that reads as screen-door noise" on plaster, hillsides, cobblestones and especially the cloud sea (the dither is now baked into the texture recipes and the cloud-sea tile rather than the screen-space pass), weak atlas entries (grass speckle, dirt-path blobs, wavy brick), competing/cropped hero compositions (red foreground roof, cloud sea filling three-quarters of hero-overlook, cropped inn roof/bridge), and landmarks/characters that are too small in the wide shots.
 
-**Honest gap and next method.** The M1.2 pass proved the unified pixel-art pipeline and the hand-painted plates work (HUD reached the bar; palette, originality, characters and depth all rose), but it also showed that applying a global palette-quantise + dither on top of high-frequency 3D textures makes the 3D surfaces noisier, not cleaner. The next pass should therefore be a **de-noise + focal-architecture pass** on the existing pipeline rather than another asset rewrite:
-- **Cloud sea and horizon**: rebuild the cloud-sea tile in the smoother, lower-contrast language of the cloud-bank plate (large soft value steps, clear sun-side highlight and violet shadow, atmospheric fade to a pale haze band at the horizon) and remove the ridge plate's hard dithered base.
-- **De-noise 3D surfaces**: cut per-pixel dither on the 3D surfaces (lower `uDither` or disable it on high, use larger pixel clusters and fewer value steps in the cobblestone/grass/cliff/plaster/stone/timber atlases), simplify the inn's timber lattice, and rebuild the bell pavilion so the bell has a clear silhouette and warm rim against a darker interior.
-- **Recompose and fix landmarks**: pull back/tilt up hero-overlook so the full gate arch and islet sit inside the frame; remove the cropped red roof and dead cliff corner from hero-approach; separate the lighthouse islet from the windmill's top sail and bring the stream into hero-windmill; redesign the lighthouse (taller tapered tower, lantern room, warm rotating beams) so it does not read as a windmill.
+**Honest gap, single biggest remaining lever, and pipeline assessment.**
+- **Single biggest remaining lever (reviewer's own words):** kill the dither noise on 3D surfaces and the cloud sea — replace per-pixel Bayer dither with clean, deliberate pixel-cluster shading (3–4 posterized light bands per material) and rebuild the in-scene cloud sea from the calmer cloud-bank plates. The noise currently sits on top of every hero frame and caps material craft at 4.
+- **Can the current pipeline reach the bar?** Partly. The pipeline (procedural Three.js kit + code-drawn pixel-art atlases + hand-painted plates + unified 640×360 pixel grid) has already produced shippable HUD (8), palette (7), originality (7), depth (7) and architecture (7). A focused **no-dither posterized-shading pass** — removing ordered dither from the texture recipes and cloud-sea tile, shading each material in 3–4 flat value bands with hand-placed cluster transitions, rebuilding the cloud sea from the cloud-bank language, and restaging the hero shots around one focal point with more NPCs and larger landmarks — is the most plausible route to 7–8 on materials, lighting and composition within this pipeline. It is not guaranteed to clear every criterion at 8: the procedural 3D kit's simple forms (flat isle shelves, plain gate slab, box-and-roof buildings) and the small character scale in wide shots are structural limits.
+- **Different production method if the bar must be cleared reliably:** hand-paint the four hero frames as 2D pixel-art scene plates (or move the village itself to a 2D HD-2D tile/sprite pipeline) and keep the 3D scene for gameplay — the reviewer's feedback has consistently rated the handcrafted 2D layer 7–8 and the 3D surface read 4–6 across five rounds.
 
 No further art loop was started without a decision; Milestone 2 has not been started.
 
 ## 6. Decisions and trade-offs
 
-Recorded in `docs/decisions.md` (D-001 … D-013). Highlights:
+Recorded in `docs/decisions.md` (D-001 … D-014). Highlights:
 
 - **Procedural pipeline + handcrafted pixel-art sprites** (D-005, D-010): code-drawn textures/sprites and procedural geometry were evaluated against AI generation, licensed packs, Blender and hand-painting; procedural won on originality, palette exactness, reproducibility and iteration speed. After round 2 showed the procedural organic forms (trees, hills, cloud sea, distant isles) could not reach the bar, the M1.1 pass moved those forms to a handcrafted pixel-art generator (`tools/pixelart/`) rendered as billboards/cross-planes, and added a pixel-grid dither to the terrain grass shader. The specific fixes are recorded in D-010.
 - **Live Web Audio synthesis kept** (D-008): zero audio files, ~15 KB gzip, objective signal analysis clean; a human listening pass is the remaining condition, with an offline-render fallback already built.
@@ -152,12 +152,13 @@ Recorded in `docs/decisions.md` (D-001 … D-013). Highlights:
 - **Draw-call accounting** (D-011): main-pass meshes (71 High / 71 Medium / 70 Low) vs total GPU calls (125 High / 125 Medium / 89 Low) are both reported; sign boards are merged into one mesh and the low tier skips tree contact-shadow instances to stay inside the 70-call budget.
 - **Hero shots are authored poses** (D-012) that may sit outside the walkable area.
 - **Unified pixel-art render pass + hand-painted plates** (D-013): after round 3, the Captain chose option (b)+(c) — one pixel grid for the whole frame (640×360 → 3× nearest), 95-colour palette quantisation with ordered Bayer dither, a hand-painted sky plate, rebuilt cloud/ridge plates, rewritten texture atlases and HUD cleanup.
+- **M1.3 de-noise + focal-architecture pass** (D-014): after round 4, the Captain directed one final internal pass — lower global dither/tilt/grain, speckle-cleanup pass on every texture atlas, calm low-contrast cloud-sea tile with pale horizon haze, ridge base band removed, lighthouse and bell rebuilt, hero shots recomposed — then re-score (round 5: 5/6/4/7/6/7/7/8/7/5, premium NO).
 
 ## 7. Known limitations
 
 - No GPU on the paired device: frame times are SwiftShader proxy measurements; 60 FPS desktop and 30 FPS mobile need hardware verification.
 - The pixel-art sprites are code-drawn pixel by pixel (palette-indexed, deterministic) rather than painted by hand; the character sprites are unchanged from M1 (only grounding, scale and lantern glow were improved in M1.1).
-- The visual quality gate result is recorded in §5 (round 4: 4–8/10, only UI/HUD at 8, premium test NO).
+- The visual quality gate result is recorded in §5 (round 5: 4–8/10, only UI/HUD at 8, premium test NO).
 - Audio has not been auditioned by ear; evaluation is by construction, objective signal analysis and live Chromium capture.
 - All personal content is placeholder and visibly labeled.
 - Only Origin Village exists; the Atlas is a labeled placeholder panel. Skill Sanctuary, Project Kingdom, Journey Tower, Archive Islet, Workshop Islet and the Gate Islet are distant silhouettes only.
@@ -166,7 +167,7 @@ Recorded in `docs/decisions.md` (D-001 … D-013). Highlights:
 ## 8. What Adam is being asked to approve
 
 1. The **visual identity** — palette, typography, wordmark, character proportions, architectural language, lighting and magic — as the direction for the whole world.
-2. The **Origin Village benchmark scene** — specifically whether the four hero screenshots feel like a premium handcrafted indie RPG screenshot and meet the bar to expand production. The fresh-reviewer gate is **not met** after the M1.2 art pass (round 4: 4–8/10, only UI/HUD at 8, premium test NO). Adam is asked whether to (a) accept the current benchmark as the M1 baseline with the known gap, (b) direct the next de-noise + focal-architecture pass described in §5, or (c) pause the visual bar and proceed to M2 with the current look.
+2. The **Origin Village benchmark scene** — specifically whether the four hero screenshots feel like a premium handcrafted indie RPG screenshot and meet the bar to expand production. The fresh-reviewer gate is **not met** after the M1.3 pass (round 5: 4–8/10, only UI/HUD at 8, premium test NO). Adam is asked whether to (a) accept the current benchmark as the M1 baseline with the known gap, (b) direct a no-dither posterized-shading pass on the existing pipeline (the single biggest remaining lever in §5), or (c) move the hero frames to a different production method (hand-painted 2D pixel-art scene plates or a 2D HD-2D village pipeline) while keeping the 3D scene for gameplay.
 3. The **audio direction** — live synthesized score and SFX, pending a human listening pass (rendered WAVs are reproducible via `tools/audio/render-offline.ts`).
 
 **Not started until approved:** Milestone 2 (Skill Sanctuary, Atlas, real content pass, opening cinematic, world expansion).
