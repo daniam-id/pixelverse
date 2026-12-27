@@ -2,7 +2,7 @@
 
 **Directive:** Adam, 2026-12-27 (via Captain) — after M2-V3.3 was approved and PR #4 merged into `main` (`3666c3f`): build **M3 — Project Kingdom** on the approved V3 hybrid pipeline (branch `m3-v3-project-kingdom` off `main` `3666c3f`): a walled kingdom on the north plateau reached by a gorge bridge from the Skill Sanctuary rim — gatehouse with great doors, courtyard, three project pavilions (Atlas Engine, Lantern Forge, Star Orrery) whose dioramas unfold as you approach and which you can enter and inspect, the Banner Wind (entering triggers a gust that ripples every banner at once while the great doors open), a banner terrace with the central standard, and a lookout facing Journey Tower. Fold in the M2-V3.3 optional polish items (sanctuary paving/crystal/cliff/pines, village bridge/stream/guard-torch, Sound swirl, Gravity pearl, hidden spring/waterfall, idle constellation, mobile HUD height + hero cutting arch, stair HUD, texture warning). Same quality bar: fresh independent blind review, overall ≥ 8.5, no category below 8, premium feel ≥ 8.5. Run tests/renders/perf, record the scorecard, push, open PR against `main`, deploy the M3 preview at the same public URL and send Adam the URL the moment it is live, report score + head commit to Captain and Adam. Do not merge.
 
-**Status:** M3-V3 built, tested, rendered, pushed (PR open, base `main`); preview updated in place at https://lid-grows-extension-sofa.trycloudflare.com/v3/ and verified live (badge M3-V3, zero errors). Blind review: see §3.
+**Status:** M3-V3 built, tested, rendered, pushed (PR #5 open, base `main`, head `6561b73`); preview updated in place at https://lid-grows-extension-sofa.trycloudflare.com/v3/ and verified live (badge M3-V3, zero errors). **Fresh blind review (Subagent 29): 8.34 overall — overall ≥ 8.5 NOT met (−0.16), no category below 8 met (lowest 8.1), premium feel 8.1 (target ≥ 8.5) NOT met; recommendation: another focused pass needed.** The village (8.8) and sanctuary (8.6) remain strong; the drop is concentrated in the new Project Kingdom (7.9): placeholder copy, crude dioramas + clipped close-up camera, occluded default play camera, flower-not-compass mosaic, broken gorge bridge, flat hall/rose window, cut-off mobile hero, lookout view. See §3. PR #5 stays open and unmerged for Adam's decision.
 
 ---
 
@@ -61,7 +61,44 @@ See §3.
 
 ## 3. Independent blind review of M3-V3 (Subagent 29, fresh, blind)
 
-_Pending._
+A fresh independent blind reviewer (Subagent 29, on-device, $0.00, 77 turns) scored the M3-V3 build (`6561b73`) and its captures without access to this report, the decisions log or any previous review. Full rubric: `renders/m3-v3/reviewer-rubric.md` (copy in `~/.capy/artifacts/captain-capy-pixelverse/renders/PIXE-2/m3-v3/reviewer-rubric.md`).
+
+| # | Criterion | A (2D) | C (hybrid) | M1-V3.2 | M2-V3 | M2-V3.1 | M2-V3.2 | M2-V3.3 | **M3-V3** | Δ vs M2-V3.3 |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | Material craftsmanship | — | — | 8.3 | 8.2 | 8.3 | 8.2 | 8.2 | **8.2** | 0.0 |
+| 2 | Architectural detail | — | — | 8.5 | 8.4 | 8.4 | 8.3 | 8.4 | **8.2** | −0.2 |
+| 3 | Composition | — | — | 8.7 | 8.4 | 8.4 | 8.1 | 8.3 | **8.1** | −0.2 |
+| 4 | Character integration | — | — | 8.8 | 8.7 | 8.7 | 8.6 | 8.7 | **8.4** | −0.3 |
+| 5 | Atmospheric depth | — | — | 8.8 | 8.7 | 8.7 | 8.7 | 8.8 | **8.7** | −0.1 |
+| 6 | Original artistic identity | — | — | 9.0 | 8.9 | 8.9 | 8.9 | 9.0 | **8.8** | −0.2 |
+| 7 | Gameplay appearance / cohesion | — | — | 8.5 | 8.2 | 8.4 | 8.2 | 8.5 | **8.2** | −0.3 |
+| 8 | Overall premium feel | — | — | 8.6 | 8.3 | 8.4 | 8.4 | 8.5 | **8.1** | −0.4 |
+| 9 | Would a player stop and admire it? | — | — | 8.9 | 8.7 | 8.7 | 8.6 | 8.7 | **8.4** | −0.3 |
+| | **Overall** | **8.4** | **7.1** | **8.68** | **8.61** | **8.54** | **8.44** | **8.57** | **8.34** | **−0.23** |
+
+**Acceptance targets:** overall ≥ 8.5 **NOT met** (8.34, −0.16); no category below 8 **met** (lowest 8.1 Composition and Premium); overall premium feel ≥ 8.5 **NOT met** (8.1, −0.4). The reviewer's verdict: **another focused pass needed** — "the village and sanctuary remain strong (8.8 / 8.6), and interactions/HUD/mobile plumbing work, but the new kingdom's headline set pieces are not finished to the same bar."
+
+**Location scores:** Origin Village **8.8** (benchmark 8.9, play 8.6, bridge 8.2, stream 7.5, guard + torch 8.0, mobile 8.5); Skill Sanctuary **8.6** (hero 8.7, play 8.6, crystal 8.3, pines 8.6, arch 8.5, constellation 8.2, rune stones/Keeper 8.2/8.3, mobile 8.5; paving inlay 7.5, cliff 7.5, Sound/Gravity 7.8, spring/waterfall 7.0, stair 7.5); Project Kingdom **7.9** (rose-gold sky 8.5, north courtyard view 8.2, hero 8.1, gatehouse + doors 8.0, terrace 8.0, herald 8.0, walls/towers 7.8, banners 7.8, Journey Tower 7.5, lookout 7.2, mobile hero 7.2, mobile play 7.5, mobile pavilion 7.0, torches 7.0, hall + rose window 7.3, dioramas 6.8 — Atlas 6.5 / Forge 6.5 / Orrery 7.2, compass-rose mosaic 6.8, gorge bridge 6.3).
+
+**Ranked defects (M3-V3):**
+1. **Major — placeholder copy ships in the Project Kingdom:** all three pavilions say "Placeholder project… real case-study notes will replace this text"; the hall, standard and lookout end with "(Placeholder content.)". "The single most damaging defect."
+2. **Major — pavilion dioramas are crude primitive toys and the close-up camera clips inside the pavilion:** white cylinder + green cone (Atlas), yellow cube on a white box (Forge), simple rings (Orrery); giant teal roof beams, flat brown interior, character head huge and cropped at bottom right, diorama small and flat-lit.
+3. **Major — default kingdom play camera is occluded by the gatehouse wall and pavilion roofs:** live raycast at (38, −31): mosaic centre hit at t = 0.547, character chest at t = 0.586 (limestone); character visible only from the chest up, mosaic mostly hidden; clears at (38, −34).
+4. **Major — the compass-rose mosaic is a pale blue 8-petal flower decal, not a compass rose:** no cardinal points, no inlaid tile pattern, low contrast against the paving.
+5. **Major — the gorge bridge is a chaotic pile of misaligned beams/rubble:** diagonal beams jut out, gaps between segments, no continuous deck or railing, poor cliff connections.
+6. **Major — the great hall facade is flat and the "rose window" is a flat gold sun disc:** no glass, tracery, depth or glow; banners cover much of the facade; doors closed in the captures.
+7. **Major — mobile hero framing cuts off the castle and leaves the bottom third as empty cliff:** castle pushed to the right edge and cropped; badge wraps to two lines (37.2 px vs 25.2 px in play).
+8. **Major — the lookout interaction omits the brazier and telescope and blows out the sky:** tower-only view, overexposed yellow band behind the tower, beacon beam not visible in the capture, placeholder copy.
+9. **Minor:** banners repetitive (two designs; gust reads as blue petals in stills); torches are orange bowls with no visible flame/glow; kingdom stonework and cliff faces repetitive and flat; sanctuary paving inlay not visible in the main views; Sound swirl/Gravity pearl read as floating UI icons and the spring/waterfall is not showcased; sanctuary stair is a steep railing-less ramp; village stream flat and bridge blocks the play foreground; kingdom hero composition less balanced (castle small, cliff ~40%, lighthouse competes, bridge rubble at lower right).
+10. **Polish:** mobile hero badge wraps to two lines; `THREE.Clock` deprecation warning only (texture warning fixed); constellation subtle on desktop; stair HUD is the standard location card; mobile play framing heavily cropped.
+
+**What the reviewer confirmed improved / fixed:** a third location with a distinct rose-gold mood and a legible journey (village → sanctuary → stair → gorge bridge → kingdom); village bridge/stream/guard-torch refresh (benchmark 8.9, the strongest frame); sanctuary polish (crystal, pines, constellation, Sound swirl, Gravity pearl, arch fully in frame in the hero, blue-hour mood); mobile HUD height and touch behaviour (top HUD 65.9 px in play, no overflow, toast below badge, real `touchscreen.tap` on USE opens the dialogue and it stays open after 1.4 s); the texture warning is gone (only `THREE.Clock` deprecation); hero cutting arch fixed; stair HUD present; all interactions and state work (bell, Elder, six runes + woken, Keeper, bridge, gate gust, doors, three pavilions, lookout, herald, hall, standard, terrace, view cycle); zero console/page errors, no failed requests, no 4xx/5xx; bundle 587.6 KB gzip, draw calls 80–96, triangles ~100–123k; live-vs-capture diffs match (kingdom hero MAD 0.368, no-HUD 0.307, low 0.425, mobile hero 0.457; p95 1.00, < 1.1% pixels > 16).
+
+**What regressed:** premium feel and composition (the new kingdom's headline set pieces are undercrafted); material and architectural detail in the new location; character integration in the kingdom (tiny/occluded in default play, huge and cropped in pavilion close-ups, absent from the mobile hero); sanctuary polish gaps (paving inlay still not visible, spring/waterfall not showcased, cliff/stair crude, floating icons); village polish gaps (stream flat, bridge foreground blocks play); gameplay appearance/cohesion (default play camera, pavilion focus camera and lookout focus camera frame the set pieces poorly).
+
+**Reviewer's recommendation:** **another focused pass needed.** To flip it: replace all placeholder copy; rebuild the three dioramas and pavilion close-up framing; fix the default play camera occlusion; rebuild the gorge bridge; redesign the mosaic as a real compass rose; give the hall a real rose window; fix mobile hero framing/badge wrap; present the lookout with brazier/telescope and tame the sky; then polish banners, torches, stonework/cliff, sanctuary paving inlay/waterfall, stair, and village stream/bridge foreground.
+
+**Outcome:** the blind review missed the quality bar (8.34 overall, premium 8.1). Per the established protocol the pass is not looped automatically: the scorecard and remaining defects are reported plainly for Adam's decision (another focused pass M3-V3.1 / approve as-is / hold). PR #5 stays open and unmerged.
 
 ---
 
