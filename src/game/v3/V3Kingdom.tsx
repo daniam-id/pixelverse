@@ -471,7 +471,7 @@ function Beacon() {
             float facing = abs(dot(normalize(vN), normalize(vV)));
             float core = pow(facing, 1.4);
             float sweep = 0.72 + 0.28 * sin(uTime * 0.9 + along * 12.0);
-            float a = fade * core * sweep * 0.5;
+            float a = fade * core * sweep * 0.26;
             gl_FragColor = vec4(uColor * (0.8 + 0.4 * core), a);
           }
         `,
@@ -501,7 +501,7 @@ function Beacon() {
     if (halo.current) {
       halo.current.quaternion.copy(camera.quaternion);
       const m = halo.current.material as THREE.MeshBasicMaterial;
-      m.opacity = 0.36 + 0.1 * Math.sin(t * 1.6);
+      m.opacity = 0.24 + 0.07 * Math.sin(t * 1.6);
       const s = 1 + 0.06 * Math.sin(t * 1.6);
       halo.current.scale.set(s, s, 1);
     }

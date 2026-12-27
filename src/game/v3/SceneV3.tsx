@@ -246,7 +246,7 @@ function V3Rig({ sprites, audio, frozenTime, bellRef, onReady, onStats }: RigPro
         }
       } else if (it.id === 'kingdom-lookout') {
         // lookout panorama: the dais (telescope + brazier) in the foreground, Journey Tower beyond
-        v2SetFocus({ x: 30, y: 26.5, z: -53.5, yaw: -0.55, pitch: -0.166, dist: 11.5, fov: 58 });
+        v2SetFocus({ x: 42, y: 40, z: -74, yaw: -0.635, pitch: 0.169, dist: 47.7, fov: 58 });
         v2Toast(it.body ? it.body.split('. ')[0] + '.' : 'The Lookout');
         audio?.playSfx('ui-open');
       } else if (it.kind === 'bell') {

@@ -67,7 +67,42 @@ Three hand-built toon miniatures with their own identity, motion and signature i
 
 ## 3. Independent blind review of M3-V3.1 (Subagent 30, fresh, blind)
 
-_Pending — filled in when the reviewer completes._
+A fresh independent blind reviewer (Subagent 30, on-device, $0.00, 66 turns) scored the M3-V3.1 build (`921b00b`) and its captures without access to this report, the decisions log or any previous rubric. Full rubric: `renders/m3-v31/reviewer-rubric.md` (copy in `~/.capy/artifacts/captain-capy-pixelverse/renders/PIXE-2/m3-v31/reviewer-rubric.md`).
+
+| # | Criterion | M2-V3.3 | M3-V3 | **M3-V3.1** | Δ vs M3-V3 |
+|---|---|---:|---:|---:|---:|
+| 1 | Material craftsmanship | 8.2 | 8.2 | **8.4** | +0.2 |
+| 2 | Architectural detail | 8.4 | 8.2 | **8.3** | +0.1 |
+| 3 | Composition | 8.3 | 8.1 | **8.3** | +0.2 |
+| 4 | Character integration | 8.7 | 8.4 | **8.5** | +0.1 |
+| 5 | Atmospheric depth | 8.8 | 8.7 | **8.8** | +0.1 |
+| 6 | Original artistic identity | 9.0 | 8.8 | **8.9** | +0.1 |
+| 7 | Gameplay appearance / cohesion | 8.5 | 8.2 | **8.5** | +0.3 |
+| 8 | Overall premium feel | 8.5 | 8.1 | **8.4** | +0.3 |
+| 9 | Would a player stop and admire it? | 8.7 | 8.4 | **8.7** | +0.3 |
+| | **Overall** | **8.57** | **8.34** | **8.53** | **+0.19** |
+
+**Acceptance targets:** overall ≥ 8.5 **MET (8.53, marginal)**; Project Kingdom district ≥ 8.5 **MET (8.5, on the line)**; overall premium feel ≥ 8.5 **NOT MET (8.4)**; no category below 8 **MET** (lowest 8.3); no visible placeholder copy **MET** (live DOM scan clean; panels labelled "Demonstration case study"); no village/sanctuary regression **MET** (captures pixel-stable); polished desktop + mobile **MET** (mobile hero/play/panel inside 390×844, zero overflow); **no major camera occlusion/clipping NOT MET** — Star Orrery inspection at 1920×1080 had a large orange pavilion banner inside the frame, the lookout capture put the hall wall over ~40 % of the right side, and the Atlas inspect camera clipped the tower top under the eave.
+
+**Location scores:** Origin Village 8.8 (unchanged) · Skill Sanctuary 8.6 (unchanged) · **Project Kingdom 8.5** (+0.6 vs 7.9). Set pieces as scored by the reviewer: cliff + rose-gold sky + lighthouse 8.9, gorge bridge 8.8, desktop hero 8.8, mobile hero 8.8, project panel (desktop) 8.8, courtyard + compass-rose mosaic 8.6, banner terrace + standard 8.6, raised great hall + twelve-ray rose window 8.5, project panel (mobile) 8.5, three pavilions + rebuilt miniatures 8.4, torches 8.3, inspect framing — Lantern Forge 8.3, gatehouse 8.2, inspect framing — Atlas Engine 8.0, lookout + Journey Tower 7.9, inspect framing — Star Orrery 7.4.
+
+**Defects the reviewer flagged:** (1) Star Orrery inspection occluded by a large saffron object (~20 % of the frame) — the solver's occluder list missed it; (2) lookout focus covered by the hall wall and the traveler dropped; (3) Atlas inspect camera too tight (tower top under the eave); minor: gate medallion is a low-poly gold octagon, plain pavilion interior walls, compass-rose contrast at play distance, hall interaction frame near-duplicates the terrace, HUD badge still read "M3-V3", `perf.json`/`bundle.json` shipped empty, mobile Close button 57×30 px.
+
+**Reviewer recommendation:** **approve with minor fixes** — "extend the inspection occluder set to the pavilion shell (fixes the orrery and atlas frames), reframe the lookout, replace the medallion + add pavilion interior texture (lifts premium to 8.5+), and restamp the version label / fill the empty perf+bundle JSON."
+
+### 3.1 Follow-up fixes after the review (commit `c4bb4e3`)
+
+Applied straight away, no second review loop:
+
+- **Orrery inspection root cause found and fixed:** the culprit was the terrace banner `b-terrace-1` at (31.0, −38.0) — 0.3 m from the inspection camera, its saffron cloth filled the right fifth of the frame. The terrace banner row is re-spaced (33.0 / 35.0 / 36.6 / 39.4 / 41.0 / 43.0, symmetric around the standard at 38.0) and the orrery frame is now clean.
+- **Atlas inspection** pulled back to 4.9 m first (4.4 / 4.0 / 5.4 fallbacks) so the map-tower top clears the eave.
+- **Lookout** returns to the Journey Tower panorama (the reviewer called the M3-V3 version cleaner) with a toast instead of a dialogue; the beacon beam alpha was lowered (0.5 → 0.26) and the halo (0.36 → 0.24) so the sky no longer blows out.
+- **HUD badge** now reads **M3-V3.1** (badge + perf overlay title).
+- **Mobile project panel Close** is 44 × 64 px.
+- **`perf.json` / `bundle.json`** now carry the measurements (13 perf cases + 3 bundle sets).
+- Re-captured: `kingdom-atlas`, `kingdom-forge`, `kingdom-orrery`, `kingdom-lookout`, `kingdom-hero-mobile`; `npx playwright test tests/e2e/v3.spec.ts` 6/6, `npx vitest run` 208/208.
+
+Remaining from the reviewer list (not done, cosmetic): gate medallion still a low-poly gold octagon; pavilion interior walls are flat planes; compass-rose contrast washes out at play distance; the hall interaction frame is close to the terrace one; premium 8.4 → the reviewer expected the medallion + interior texture to lift it.
 
 ## 4. Performance (SwiftShader software rasterizer — proxies only; real-GPU FPS unverified)
 

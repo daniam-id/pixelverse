@@ -185,7 +185,7 @@ export function inspectView(
   boxes: OccluderBox[],
 ): OrbitSolve {
   const pitch = 0.18;
-  for (const dist of [4.3, 4.0, 4.6, 4.9, 5.4]) {
+  for (const dist of [4.9, 4.4, 4.0, 5.4]) {
     for (const dy of [0, -0.16, 0.16, -0.26, 0.26]) {
       const yaw = frontYaw + dy;
       const [ox, oy, oz] = cameraOffset(yaw, pitch, dist);
@@ -194,8 +194,8 @@ export function inspectView(
       if (boxes.some((b) => Math.hypot(b.x - cam.x, b.z - cam.z) < 2.0)) continue;
       if (segmentBlocked(chest, cam, boxes)) continue;
       if (segmentBlocked(aim, cam, boxes)) continue;
-      return { yaw, pitch, dist, adjusted: dy !== 0 || dist !== 4.3 };
+      return { yaw, pitch, dist, adjusted: dy !== 0 || dist !== 4.9 };
     }
   }
-  return { yaw: frontYaw - 0.16, pitch, dist: 4.3, adjusted: false };
+  return { yaw: frontYaw - 0.16, pitch, dist: 4.9, adjusted: false };
 }
