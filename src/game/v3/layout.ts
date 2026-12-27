@@ -62,7 +62,7 @@ export const V3_PLACEMENTS: V3Placement[] = [
   { id: 'elders-house', model: 'elders_house', x: -11.8, z: -4.2, rotY: 0.85 },
   { id: 'stone-tower', model: 'stone_tower', x: -10.6, z: -8.4, rotY: 0.3 },
   { id: 'well', model: 'well', x: -6.4, z: 3.6, rotY: 0.3 },
-  { id: 'signpost', model: 'signpost', x: -0.6, z: 3.6, rotY: 0.4 },
+  { id: 'signpost', model: 'signpost', x: -3.8, z: 5.2, rotY: 0.4 },
   { id: 'runestone', model: 'runestone', x: -7.2, z: -1.4, rotY: 0.5 },
   { id: 'lamp-green', model: 'lamp_post', x: -0.2, z: -1.6, rotY: -0.4 },
   { id: 'lamp-inn', model: 'lamp_post', x: 5.1, z: -4.2, rotY: 0.9 },
@@ -134,7 +134,7 @@ export const V3_TREES: V3Tree[] = [
   { id: 'b-8', cell: [3, 1], x: -3.5, z: -17.5, scale: 0.7 },
   { id: 'b-9', cell: [3, 1], x: 9.5, z: -17.0, scale: 0.66, flip: true },
   { id: 'b-10', cell: [3, 1], x: -15.5, z: -11.5, scale: 0.7 },
-  { id: 't-fg-right', cell: [3, 0], x: 13.8, z: 13.4, scale: 0.8 },
+  { id: 't-fg-right', cell: [3, 0], x: -8.6, z: 13.6, scale: 0.8 },
   { id: 't-fg-left', cell: [0, 0], x: -11.8, z: 14.6, scale: 0.8, flip: true },
   { id: 'b-1', cell: [3, 1], x: -6.8, z: 6.4, scale: 0.62 },
   { id: 'b-2', cell: [3, 1], x: 8.2, z: 7.6, scale: 0.58, flip: true },
@@ -155,7 +155,7 @@ export const V3_COLLIDERS: V3Collider[] = [
   { x: -12.6, z: -3.4, r: 2.2 },
   { x: -10.6, z: -8.4, r: 2.1 },
   { x: -6.4, z: 3.6, r: 1.25 },
-  { x: -0.6, z: 3.6, r: 0.35 },
+  { x: -3.8, z: 5.2, r: 0.35 },
   { x: -7.2, z: -1.4, r: 0.65 },
   { x: -0.2, z: -1.6, r: 0.32 },
   { x: 5.1, z: -4.2, r: 0.32 },
@@ -185,10 +185,10 @@ export const V3_COLLIDERS: V3Collider[] = [
 ];
 
 export const V3_NPCS: V3Npc[] = [
-  { id: 'elder', character: 'elder', name: 'Village Elder', x: -3.4, z: -2.2, facing: 0 },
+  { id: 'elder', character: 'elder', name: 'Village Elder', x: -3.6, z: 1.8, facing: 0 },
   { id: 'child', character: 'child', name: 'Village Child', x: -5.6, z: 2.8, facing: Math.PI / 2 },
   { id: 'keeper', character: 'keeper', name: 'Innkeeper', x: 3.4, z: -6.0, facing: 0 },
-  { id: 'herald', character: 'herald', name: 'Bridge Herald', x: 7.4, z: 6.6, facing: -Math.PI / 2 },
+  { id: 'herald', character: 'herald', name: 'Bridge Herald', x: 7.8, z: 4.0, facing: -Math.PI / 2 },
 ];
 
 export const V3_INTERACTABLES: V3Interactable[] = [
@@ -198,8 +198,8 @@ export const V3_INTERACTABLES: V3Interactable[] = [
     id: 'sign',
     kind: 'sign',
     label: 'Read the signpost',
-    x: -0.6,
-    z: 4.3,
+    x: -3.4,
+    z: 5.9,
     r: 1.9,
     title: 'Village Green',
     body: 'The bell pavilion, the inn and the elder’s house ring the green. The bridge south leads to the overlook and the cloud sea.',
@@ -208,8 +208,8 @@ export const V3_INTERACTABLES: V3Interactable[] = [
     id: 'elder',
     kind: 'npc',
     label: 'Talk to the Village Elder',
-    x: -3.4,
-    z: -2.2,
+    x: -3.6,
+    z: 1.8,
     r: 2.1,
     title: 'Village Elder',
     body: 'The bell remembers every hand that rings it. Ring it once for the village, and once for whoever is still walking home.',

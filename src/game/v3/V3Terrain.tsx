@@ -47,7 +47,7 @@ float pvNoise(vec2 p) {
 vec3 pvGroundVar(vec3 base) {
   float n1 = pvNoise(vWPos.xz * 0.085);
   float n2 = pvNoise(vWPos.xz * 0.29 + 7.3);
-  float v = 0.92 + n1 * 0.11 + (n2 - 0.5) * 0.06;
+  float v = 0.95 + n1 * 0.09 + (n2 - 0.5) * 0.05;
   return base * vec3(v, v * (0.99 + n1 * 0.02), v * (0.97 + n1 * 0.04));
 }
 

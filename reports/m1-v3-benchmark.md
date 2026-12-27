@@ -2,7 +2,7 @@
 
 **Directive:** Adam, 2026-12-27 — M1-V3 "Art-First HD-2D Hybrid": build the representative Origin Village benchmark on the C + A hybrid pipeline — C's interactive 3D environment and handcrafted geometry as the technical foundation, with A's artistic quality as the visual standard. Fix every defect named by the M1-V2 blind review (Subagent 21), hit the performance budgets, publish a public playable preview, run an independent blind review, deliver side-by-sides vs A and C, desktop/mobile screenshots, gameplay recordings, performance/optimization report and remaining limitations. Keep M2 frozen; do not merge PR #1/#2, start M3 or begin full-world work; request Adam's explicit approval of M1-V3 before proceeding.
 **Branch:** `m1-v3-art-first-hybrid` (off `m1-v2-pipeline-experiments` at `5a9be78`; no PR opened, nothing merged).
-**Status:** V3 build delivered and reviewed by Subagent 22 (blind): **8.4 overall (A 8.4, C 7.1)** — overall ≥ 8.5 target missed by 0.1. Adam authorized a focused **V3.1 art pass** on the reviewer's priority list (art/data edits only) followed by a fresh independent blind review (Subagent 23, same nine criteria). **V3.1 is built, verified, pushed and served in place at the same public URL. Subagent 23 returned 2026-12-27T02:17Z: V3.1 8.56 average (A 8.4, C 7.1) — overall ≥ 8.5 MET (+0.06), no category below 8 (lowest 8.3), premium feel 8.5 (at threshold); verdict: continue the C + A hybrid; do not fall back to fixed-camera 2D.** See §9 for the V3.1 changes, final performance numbers, the re-review scorecard and the remaining defects. M1-R and M2 are untouched; PR #1 and PR #2 stay open and unmerged; no PR for M1-V3; awaiting Adam's approval after seeing the re-review score.
+**Status:** V3 build reviewed by Subagent 22 (blind): **8.4 overall (A 8.4, C 7.1)** — overall ≥ 8.5 target missed by 0.1. Adam authorized the **V3.1 art pass**, which was built, verified and re-reviewed by a fresh blind reviewer (Subagent 23): **V3.1 8.56 overall (A 8.4, C 7.1) — all three acceptance targets met (overall ≥ 8.5, no category below 8, premium feel ≥ 8.5); verdict: continue the C + A hybrid.** Adam then approved M1-V3.1 and authorized a small **V3.2 polish pass** for the reviewer's defects 1–7 plus a hardware verification path. **V3.2 is built, verified, pushed and served in place at the same public URL — see §10 for the V3.2 changes, final performance numbers, the hardware verification protocol (`docs/m1-v3-hardware-verification.md`) and the re-review status (Subagent 24).** M1-R and M2 are untouched; PR #1 and PR #2 stay open and unmerged; no PR for M1-V3; awaiting Adam's approval after seeing the V3.2 re-review score.
 
 ---
 
@@ -159,7 +159,9 @@ Files are in `renders/m1-v3/` (repo) and `renders/PIXE-2/m1-v3/` (Captain artifa
 | `v3-gameplay.mp4` | 18.9 s normal gameplay recording (1280×720, medium tier, SwiftShader — choppy) |
 | `v3-perf.json`, `v3-bundle.json` | Raw perf and bundle measurements |
 | `reviewer-rubric-v3.md` | Subagent 22 independent blind review of the V3 build (8.4): scorecard, defect checklist, remaining defects, verdict (§6) |
-| `reviewer-rubric.md` | Subagent 23 independent blind review of the V3.1 build (see §9.4) |
+| `reviewer-rubric-v31.md` | Subagent 23 independent blind review of the V3.1 build (8.56, §9.4) |
+| `reviewer-rubric.md` | Subagent 24 independent blind review of the V3.2 build (see §10.4) |
+| `v3-perf-overlay.png`, `v3-mobile-perf-overlay.png`, `v3-mobile-toast.png` | `?perf=1` overlay on desktop and mobile; mobile bell toast below the badge |
 
 Gameplay verification (headless Chromium, `/v3/`, zero console errors): keyboard walk (1.4, 0.6 → 2.26, −0.26), bell prompt → `E` → bell rung + toast, Elder prompt → `E` → dialogue open → `E` closes, click-to-move (three click targets moved the player 1.2–1.6 m), benchmark toggle on/off, mobile 390×844 boots with USE button.
 
@@ -363,4 +365,58 @@ Per tier (final run, `renders/m1-v3/v3-perf.json`): high 1920×1080 ready 2419 m
 - **Trees are billboards** without real shadows (instanced blob shadows only); the stream uses the M1-R water shader and the bridge is a terrain feature; characters are 2D billboards.
 - **Reviewer's remaining defects (V3.1, §9.4):** Elder hidden behind the pavilion; mobile autumn-tree blob in the play view; herald dominating the play-view foreground; traveler occluded by the signpost at the bell spot; dark-green ground blotches; flat purple rocks; mobile toast overlapping the badge; flat big left tree canopy; repetitive cloud scallops / rope-like waterfalls; inn right roof backside; tower/elder's roof polish; badge says "M1-V3" not "M1-V3.1".
 - **Minor:** the 3D hill behind the village is smooth; the tower balcony railing is cage-like; the plaza disc has a clean circular edge against grass/dirt.
+- **Tunnel lifetime:** the public preview is a Cloudflare quick tunnel from a detached process on this device; if the device sleeps or the process dies the hostname changes (the static export in `out/` can be re-served).
+
+---
+
+## 10. V3.2 polish pass (after Subagent 23's 8.56 review)
+
+Adam's decision (2026-12-27, via Captain): **approve M1-V3.1 and authorize a small V3.2 polish pass** for the reviewer's defects 1–7 plus a hardware verification path before production. Scope: cheap layout/texture edits, no architecture change. Branch `m1-v3-art-first-hybrid`; no PR, nothing merged; M2 frozen; no M3 or full-world work. The public preview URL is unchanged — the served build was updated in place.
+
+### 10.1 What changed, by reviewer item
+
+| # | Reviewer defect | V3.2 fix | Files |
+|---|---|---|---|
+| 1 | Village Elder hidden behind the bell pavilion | Elder moved from (-3.4, -2.2) (inside the pavilion footprint) to (-3.6, 1.8) on the open plaza between the pavilion and the well, facing the camera; interactable updated to match. The Elder is now visible in the benchmark shot, the default play camera and the dialogue moment. | `src/game/v3/layout.ts` |
+| 2 | Mobile play view: autumn foreground tree clips into the camera as a large yellow blob | The autumn tree `t-fg-right` moved from (13.8, 13.4) (next to the portrait play camera at ≈(16.7, 15.9)) to (-8.6, 13.6) on the west side; collider follows the tree list. | `src/game/v3/layout.ts` |
+| 3 | Bridge Herald dominates the bottom centre of the play view | Herald moved from (7.4, 6.6) (on the camera–player diagonal) to (7.8, 4.0) beside the bridge lamp, fully in frame and off the diagonal; in the benchmark framing it is out of frame. | `src/game/v3/layout.ts` |
+| 4 | Traveler occluded by the signpost at the bell interaction spot | Signpost moved from (-0.6, 3.6) (on the camera–bell line) to (-3.8, 5.2) at the plaza's south-west edge; collider and sign interactable (-3.4, 5.9) updated. The traveler is fully visible at the bell prompt/toast/dialogue. | `src/game/v3/layout.ts` |
+| 5 | Dark green moss/shadow blotches on the play-view ground | Grass texture lightened (base mix leafMid/leafMoss, no dark tone; tones are mid/moss/sun mixes); bank texture lightened; shader ground variation floor raised from 0.92 to 0.95. | `tools/pixelart/v3plates.ts`, `src/game/v3/V3Terrain.tsx` |
+| 6 | Purple rocks are flat saturated purple blobs | `texCliffRock` repainted as mottled warm grey-violet stone: soft tonal patches, angular light/dark strokes and cracks, warmer base (rockMid + rockWarm 0.62) — no flat purple bands. | `tools/pixelart/v3plates.ts` |
+| 7 | Mobile toast overlaps the badge | On ≤720 px the toast is positioned below the two-line badge (`top: max(136px, safe-area + 128px)`); measured toast y 136 vs badge bottom 110 — no overlap. | `src/game/v3/v3.css` |
+| — | HUD badge says "M1-V3" not "M1-V3.1" | Badge code now reads **M1-V3.2**. | `src/game/v3/V3HUD.tsx` |
+| 9 | Real-GPU verification | Added a lightweight **`?perf=1` overlay** (fps, avg/p95 frame time, draw calls, triangles, textures, geometries, viewport, DPR, internal render resolution; bottom-right on desktop, bottom-left above USE on mobile) and a short hardware protocol in `docs/m1-v3-hardware-verification.md`. Hardware FPS remains unverified on this GPU-less device. | `src/game/v3/V3HUD.tsx`, `v3.css`, `docs/m1-v3-hardware-verification.md` |
+
+### 10.2 Final performance (V3.2, SwiftShader software rasterizer — proxies only; hardware FPS unverified)
+
+| Budget | Target | M1-V2 C | V3 | V3.1 | **V3.2** | Met |
+|---|---|---:|---:|---:|---:|---|
+| High-tier draw calls (1920×1080) | ≤ 120 | 403 | 78 | 79 | **79** (39 main meshes) | Yes |
+| Low-tier draw calls | ≤ 70 | 403 | 41 | 42 | **42** | Yes |
+| Triangles | ≤ 150k | 129k | 121.6k | 124.7k | **124.7k** (low 68.4k) | Yes |
+| Textures | ≤ 120 | 107 | 61 | 62 | **62** (low 43) | Yes |
+| Initial JS gzip | ≤ 600 KB | 568.5 KB | 553.7 KB | 554.0 KB | **554.5 KB** (A 259.8 KB) | Yes |
+| Load to ready (high) | ≤ 3 s | 3.46 s | 3.07 s | 2.42 s | **2.56 s** (asset load 1.44 s + 3-frame warm-up) | Yes |
+| Mobile 390×844 low frame avg | ≤ 100 ms | — | 63.2 ms | 47.0 ms | **46.0 ms** (p50 43.5, p95 80.5) | Yes |
+
+Per tier (final run, `renders/m1-v3/v3-perf.json`): high 1920×1080 ready 2560 ms, load 1435 ms, avg 370.2 ms / p50 372.4 / p95 744.5 (2.7 fps proxy), 79 calls, 39 main, 124,711 tris, 62 textures, 43 geoms; medium 1280×720 `res=0.4` ready 1779 ms, load 711 ms, avg 148.1 ms, 79 calls, 120,331 tris; low 1920×1080 ready 1821 ms, load 1103 ms, avg 214.5 ms, 42 calls, 38 main, 68,361 tris, 43 textures; low 1280×720 ready 1377 ms, load 711 ms, avg 91.2 ms; mobile 390×844 low ready 1415 ms, load 693 ms, avg 46.0 ms / p50 43.5 / p95 80.5 (21.7 fps proxy), 39 calls, 38 main, 68,289 tris, 40 textures; mobile high ready 1251 ms, load 617 ms, avg 97.3 ms, 76 calls. JS gzip: V3 554.5 KB (15 files), V2 A 259.8 KB, V2 C 568.5 KB.
+
+### 10.3 Verification (V3.2)
+
+`npx tsc --noEmit` clean; `npm run lint` 0 errors (19 pre-existing warnings); `npm run build` static export 8 routes. Gameplay script on `/v3/` (headless Chromium, zero console errors): WASD walk (1.4, 0.6 → 2.57, −0.57), bell prompt → `E` → bell rung + toast "The bell rings out across the valley.", Elder prompt → `E` → dialogue open → `E` closes, click-to-move moved 1.6–1.95 m on three targets, benchmark toggle on/off; mobile 390×844 boots with USE button, toast at y 136 below the badge (bottom 110), no overflow. `?perf=1` overlay verified on desktop (1920×1080 high: fps/avg/p95/calls/tris/tex/geo/render 960×540) and mobile (390×844: render 195×422, overlay above the USE button). Public preview updated in place at https://lid-grows-extension-sofa.trycloudflare.com/v3/ and verified (curl 200 + headless Chromium through the public hostname, `ready=true`, zero console errors). Renders re-captured from the V3.2 build: `v3-bench`, `v3-play`, `v3-prompt`, `v3-bell`, `v3-dialogue`, `v3-mobile-bench`, `v3-mobile`, `v3-low`, `v3-med`, `v3-perf-overlay`, `v3-mobile-perf-overlay`, `v3-mobile-toast`, `compare-a-c-v3.jpg`, `compare-a-v3-play.jpg`, `v3-crops.jpg`, `v3-gameplay.mp4` (17.8 s, 1280×720, medium tier), `v3-perf.json`, `v3-bundle.json`.
+
+### 10.4 Independent blind re-review (Subagent 24)
+
+REVIEW2_PLACEHOLDER
+
+### 10.5 Remaining limitations after V3.2
+
+- **SwiftShader only.** No GPU on this device; frame times are software-rasterizer proxies. Real-hardware 60 FPS is unverified — run the protocol in `docs/m1-v3-hardware-verification.md` (`?perf=1` overlay) on a mid-range laptop and a phone.
+- **High-tier SwiftShader frame time** is fragment-bound (370.2 ms avg at 1920×1080) and in the same range as M1-V2 C despite 5× fewer draw calls; low tier (42 calls) and mobile low (46.0 ms) are within budget.
+- **No Blender headless rendering** on this device → models verified in-browser only.
+- **No AI-generated assets** (`tools.image.generate` out of credits); every plate, texture and model is code- or script-authored.
+- **The 3D set is still stylised low-poly** with toon shading; it does not have A's hand-drawn line work. The elder's house roof and the inn's right gable remain the weakest large surfaces.
+- **Cloud sea** is a painted parallax band; it does not react to camera pitch beyond the DOM shift.
+- **Trees are billboards** without real shadows (instanced blob shadows only); the stream uses the M1-R water shader and the bridge is a terrain feature; characters are 2D billboards.
+- **Minor:** the 3D hill behind the village is smooth; the tower balcony railing is cage-like; the plaza disc has a clean circular edge against grass/dirt; the big left tree canopy is flat/blocky; cloud scallops repeat; waterfalls are thin; the inn right roof backside is a flat dark-blue triangle; the tower is plain and the elder's roof is a large flat orange area.
 - **Tunnel lifetime:** the public preview is a Cloudflare quick tunnel from a detached process on this device; if the device sleeps or the process dies the hostname changes (the static export in `out/` can be re-served).

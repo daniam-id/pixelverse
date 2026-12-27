@@ -228,23 +228,51 @@ function texMossyStone(): PixelArt {
 
 function texCliffRock(): PixelArt {
   const c = new PixelArt(T, T);
-  fill(c, ART.rockMid);
+  const base = mixHex(ART.rockMid, ART.rockWarm, 0.62);
+  fill(c, base);
   const rnd = mulberry32(71);
-  let y = 0;
-  while (y < T) {
-    const h = 6 + Math.floor(rnd() * 7);
-    const tone = [ART.rockMid, ART.rockDark, ART.rockLight, ART.rockWarm][Math.floor(rnd() * 4)];
-    const yEnd = Math.min(T, y + h);
-    for (let yy = y; yy < yEnd; yy++) {
+  const tones = [
+    mixHex(ART.rockMid, ART.rockWarm, 0.72),
+    mixHex(ART.rockLight, ART.rockWarm, 0.6),
+    mixHex(ART.rockDark, ART.rockWarm, 0.55),
+    mixHex(ART.rockLight, ART.rockHi, 0.35),
+    mixHex(ART.rockMid, ART.rockLight, 0.3),
+  ];
+  for (let i = 0; i < 12; i++) {
+    const cx = rnd() * T;
+    const cy = rnd() * T;
+    const r = 6 + rnd() * 12;
+    const tone = tones[i % tones.length];
+    for (let y = 0; y < T; y++) {
       for (let x = 0; x < T; x++) {
-        let cc = tone;
-        if (yy === y) cc = mixHex(tone, ART.rockHi, 0.35);
-        else if (yy === yEnd - 1) cc = ART.rockDark;
-        else if (Math.sin(x * 0.4 + yy * 0.9) > 0.9) cc = ART.rockDark;
-        c.set(x, yy, cc);
+        const dx = Math.min(Math.abs(x - cx), T - Math.abs(x - cx));
+        const dy = Math.min(Math.abs(y - cy), T - Math.abs(y - cy));
+        const d = Math.hypot(dx, dy);
+        if (d < r) {
+          const e = (r - d) / r;
+          if (e > 0.3 || rnd() < e * 2.2) c.set(x, y, tone);
+        }
       }
     }
-    y += h;
+  }
+  for (let i = 0; i < 10; i++) {
+    const x0 = Math.floor(rnd() * T);
+    const y0 = Math.floor(rnd() * T);
+    const len = 4 + Math.floor(rnd() * 8);
+    const dir = rnd() > 0.5 ? 1 : -1;
+    for (let k = 0; k < len; k++) {
+      c.set(wrap(x0 + k, T), wrap(y0 + Math.round(k * dir * 0.6), T), mixHex(ART.rockLight, ART.rockHi, 0.45));
+      c.set(wrap(x0 + k, T), wrap(y0 + Math.round(k * dir * 0.6) + 1, T), mixHex(ART.rockDark, ART.rockMid, 0.4));
+    }
+  }
+  for (let i = 0; i < 6; i++) {
+    let x = Math.floor(rnd() * T);
+    let y = Math.floor(rnd() * T);
+    for (let k = 0; k < 7; k++) {
+      c.set(wrap(x, T), wrap(y, T), mixHex(ART.rockDeep, ART.rockDark, 0.35));
+      x += rnd() > 0.5 ? 1 : -1;
+      y += 1;
+    }
   }
   return c;
 }
@@ -407,14 +435,14 @@ const G = 128;
 
 function texGrass(): PixelArt {
   const c = new PixelArt(G, G);
-  const base = mixHex(ART.leafMid, ART.leafDeep, 0.25);
+  const base = mixHex(ART.leafMid, ART.leafMoss, 0.25);
   fill(c, base);
   const rnd = mulberry32(121);
   const tones = [
-    mixHex(ART.leafMid, ART.leafMoss, 0.45),
-    mixHex(ART.leafMid, ART.leafDeep, 0.3),
-    mixHex(ART.leafMoss, ART.leafSun, 0.15),
-    mixHex(ART.leafMid, ART.leafSun, 0.12),
+    mixHex(ART.leafMid, ART.leafMoss, 0.55),
+    mixHex(ART.leafMoss, ART.leafSun, 0.22),
+    mixHex(ART.leafMid, ART.leafSun, 0.14),
+    mixHex(ART.leafMid, ART.leafDeep, 0.14),
   ];
   for (let i = 0; i < 8; i++) {
     const cx = rnd() * G;
@@ -556,7 +584,7 @@ function texBank(): PixelArt {
   const base = '#7A7A4E';
   fill(c, base);
   const rnd = mulberry32(151);
-  const tones = [ART.leafMoss, '#8A8456', mixHex(ART.leafDeep, '#7A7A4E', 0.45), mixHex(ART.leafMid, '#8A8456', 0.5)];
+  const tones = [ART.leafMoss, '#8A8456', mixHex(ART.leafMid, '#7A7A4E', 0.5), mixHex(ART.leafMoss, '#9A9460', 0.5)];
   for (let i = 0; i < 14; i++) {
     const cx = rnd() * G;
     const cy = rnd() * G;

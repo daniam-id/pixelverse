@@ -11,9 +11,43 @@ export interface V3HUDProps {
   onToggleMute: () => void;
 }
 
+function V3PerfOverlay() {
+  const [, force] = useState(0);
+  useEffect(() => {
+    const id = window.setInterval(() => force((n) => n + 1), 250);
+    return () => window.clearInterval(id);
+  }, []);
+  const rt = v2Runtime;
+  const times = rt.frameTimes.slice(-120);
+  const sorted = [...times].sort((a, b) => a - b);
+  const avg = times.length ? times.reduce((a, b) => a + b, 0) / times.length : 0;
+  const p95 = sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))] : 0;
+  const fps = avg > 0 ? 1000 / avg : 0;
+  const dpr = typeof window !== 'undefined' ? window.devicePixelRatio : 1;
+  const vw = typeof window !== 'undefined' ? window.innerWidth : 0;
+  const vh = typeof window !== 'undefined' ? window.innerHeight : 0;
+  const cv = typeof document !== 'undefined' ? (document.querySelector('.v3-stage canvas') as HTMLCanvasElement | null) : null;
+  const res = cv ? `${cv.width}×${cv.height}` : '—';
+  return (
+    <div className="v3-perf" data-testid="v3-perf" role="status">
+      <div className="v3-perf-title">M1-V3.2 perf · {rt.quality} tier · {rt.hero ? 'benchmark' : 'play'}</div>
+      <div className="v3-perf-row"><b>{fps.toFixed(1)}</b> fps · avg {avg.toFixed(1)} ms · p95 {p95.toFixed(1)} ms</div>
+      <div className="v3-perf-row">calls {rt.calls} · tris {rt.triangles.toLocaleString()} · tex {rt.textures} · geo {rt.geometries}</div>
+      <div className="v3-perf-row">{vw}×{vh} @{dpr}x · render {res}</div>
+      <div className="v3-perf-hint">Screenshot this panel and send it with your device name.</div>
+    </div>
+  );
+}
+
+function perfEnabled(): boolean {
+  if (typeof window === 'undefined') return false;
+  return new URLSearchParams(window.location.search).get('perf') === '1';
+}
+
 export function V3HUD({ onInteract, onToggleHero, onToggleMute }: V3HUDProps) {
   const [, force] = useState(0);
   const [now, setNow] = useState(() => performance.now() / 1000);
+  const [perf] = useState(perfEnabled);
   useEffect(() => v2Subscribe(() => force((n) => n + 1)), []);
   useEffect(() => {
     const id = window.setInterval(() => setNow(performance.now() / 1000), 120);
@@ -22,7 +56,7 @@ export function V3HUD({ onInteract, onToggleHero, onToggleMute }: V3HUDProps) {
   const rt = v2Runtime;
   const toastVisible = rt.toast && now - rt.toastAt < 3.4;
   const dialogue = rt.dialogue;
-  if (!rt.hud) return null;
+  if (!rt.hud) return perf ? <V3PerfOverlay /> : null;
 
   return (
     <div className="pv-ui v3-ui" data-testid="pixelverse-ui">
@@ -38,7 +72,7 @@ export function V3HUD({ onInteract, onToggleHero, onToggleMute }: V3HUDProps) {
             </div>
           </div>
           <div className="v3-badge" data-testid="v3-badge">
-            <span className="v3-badge-code">M1-V3</span>
+            <span className="v3-badge-code">M1-V3.2</span>
             <span className="v3-badge-name">Art-First HD-2D Hybrid</span>
             <span className="v3-badge-sub">Handcrafted 3D · painted plates · pixel art</span>
           </div>
@@ -111,6 +145,7 @@ export function V3HUD({ onInteract, onToggleHero, onToggleMute }: V3HUDProps) {
           USE
         </button>
       )}
+      {perf && <V3PerfOverlay />}
     </div>
   );
 }
