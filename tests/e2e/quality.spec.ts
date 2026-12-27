@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { boot, expectNoErrors, stats } from './helpers';
+import budgets from '../../scripts/pqf/budgets.json';
 
 test.use({ viewport: { width: 1280, height: 720 } });
 
@@ -20,8 +21,8 @@ function dirSize(dir: string): number {
   return total;
 }
 
-test.describe('quality gates — bundle, assets, accessibility, perf artifact', () => {
-  test('initial JS is within 600 KB gzip and assets within 30 MB', async () => {
+test.describe('legacy quality checks and live V3 structural smoke', () => {
+  test('legacy route initial JS and asset ceilings', async () => {
     const outDir = path.resolve('out');
     const html = fs.readFileSync(path.join(outDir, 'index.html'), 'utf8');
     const scripts = [...html.matchAll(/src="(\/_next\/static\/[^"]+\.js)"/g)].map((m) => m[1]);
@@ -83,21 +84,25 @@ test.describe('quality gates — bundle, assets, accessibility, perf artifact', 
     await expectNoErrors(errors);
   });
 
-  test('perf artifact covers all three tiers with measured frame times', async () => {
-    const file = path.resolve('renders/m1/perf.json');
-    expect(fs.existsSync(file), 'run `npm run perf` to generate renders/m1/perf.json').toBe(true);
-    const perf = JSON.parse(fs.readFileSync(file, 'utf8')) as {
-      tiers: Record<string, { frameMs: { avg: number; p95: number; samples: number }; mainCalls: number; triangles: number; renderer: string }>;
-    };
-    for (const tier of ['high', 'medium', 'low']) {
-      const t = perf.tiers[tier];
-      expect(t, `missing tier ${tier}`).toBeTruthy();
-      expect(t.frameMs.samples).toBeGreaterThan(2);
-      expect(t.frameMs.avg).toBeGreaterThan(0);
-      expect(t.mainCalls).toBeGreaterThan(0);
-      expect(t.triangles).toBeGreaterThan(0);
-      expect(t.renderer.length).toBeGreaterThan(0);
-    }
+  test('V3 live low-tier scene respects structural budgets (no historical artifact)', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
+    page.on('pageerror', err => errors.push(String(err)));
+    page.on('requestfailed', req => errors.push(req.url() + ': ' + req.failure()?.errorText));
+    page.on('response', response => { if (response.status() >= 400) errors.push(response.url() + ': ' + response.status()); });
+    await page.goto('/v3/?quality=low&mute=1&t=13.5', { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => window.__pixelverse?.ready === true, null, { timeout: 120_000 });
+    await expect(page.getByTestId('pixelverse-root')).toHaveAttribute('data-variant', 'v3');
+    await page.waitForFunction(() => (window.__pixelverse?.stats().calls ?? 0) > 0);
+    const s = await stats(page);
+    expect(s.quality).toBe('low');
+    expect(s.calls).toBeLessThanOrEqual(budgets.drawCalls.low);
+    expect(s.triangles).toBeGreaterThan(0);
+    expect(s.triangles).toBeLessThanOrEqual(budgets.triangles);
+    expect(s.textures).toBeGreaterThan(0);
+    expect(s.textures).toBeLessThanOrEqual(budgets.textures);
+    await expect(page.getByRole('button', { name: 'View: Play' })).toBeVisible();
+    await expectNoErrors(errors);
   });
 
   test('low tier keeps frame times bounded on the software renderer', async ({ page }) => {
@@ -111,3 +116,4 @@ test.describe('quality gates — bundle, assets, accessibility, perf artifact', 
     await expectNoErrors(errors);
   });
 });
+

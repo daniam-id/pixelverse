@@ -1,4 +1,38 @@
-# PIXELVERSE — Milestone 1 Quality Gates
+# PIXELVERSE — Quality Gates (PQF 1.0, V3)
+
+This section is normative for V3 once PQF is approved. Historical M1/M2 results below are preserved as evidence, not the current standard. The original route comparisons remain functional; the canonical quality target is /v3/.
+
+## Gate matrix
+
+| Gate | Acceptance and evidence |
+|---|---|
+| Static and functional | npm ci, typecheck (0 errors), lint (0 errors; at most 20 existing warnings, no new warnings per review), Vitest and PQF failure-path tests, fresh static export, full Playwright suite for milestones |
+| V3 runtime | All required scenarios load correct V3, tier and district/shot; no console/page errors, failed requests or HTTP failures. Existing Village and Sanctuary E2E maintained; extend with Kingdom when M3 integrates. |
+| Structural performance | scripts/pqf/budgets.json is the V3 source of truth. Total GPU calls high/medium/low ≤120/100/70 (medium calibrated provisionally), triangles ≤150k, textures ≤120, JS gzip ≤600 KiB, all public runtime assets ≤30 MiB. Warn at 90%; limits inclusive. Legacy src/game/systems/quality.ts retains V1 limits/configuration; do not conflate main-pass mesh estimates and total GPU calls. |
+| Fresh measurement | npm run perf rebuilds an immutable clean checkout, measures actual V3 HTTP JS including lazy chunks through settled ready, validates exported public asset bytes, captures metrics on 8 scenarios. SHA, run ID, manifest hash, browser, renderer, viewport, samples and screenshot hash recorded. Never read old renders/m1/perf.json as current evidence. |
+| Visual regression | Compare current and immutable approved baseline builds on same CI renderer, viewport, DPR, t=13.5, same shot/position; retain candidate, reference and highlighted diffs. Provisional thresholds: >5% pixels with max RGB channel delta >32 or mean absolute RGB delta >5 triggers REVIEW_REQUIRED. Calibrate on repeated captures; no automatic promotion/threshold changes. These thresholds are not an art quality score. |
+| Visual review | Fresh independent rubric (9 existing categories): overall ≥8.5, each ≥8.0, premium ≥8.5; proposed PQF addition each new district ≥8.0 and no unresolved major defect without owner waiver. Compare old districts with accepted baseline, investigate meaningful regression. |
+| Gameplay/camera | Prior flows and new flows pass, no critical clipping/occlusion, unreachable interactions or trapped players; real traversal tested in addition to diagnostic teleports. |
+| Mobile / accessibility / audio | Touch path, USE/dialogue/keyboard/visible focus, no overflow, contrast, reduced motion and mute; review real device and listening evidence. Any untested assertion is PENDING. |
+| Hardware | Target desktop ≥60 FPS, phone ≥30 FPS, high ready ≤3s on named real devices. Software frames diagnostic only; hardware status PENDING until measured. |
+| Review / release | Appropriate independent review + verifier per AGENTS.md and docs/pqf-operations.md; exact candidate SHA and owner acceptance. No self-approval or unapproved merge. |
+
+Any failed hard gate blocks normal acceptance; report explicit owner waivers (not machine PASS). No weighted score compensates for failures.
+
+## Run and inspect
+
+- `npm run pqf:test`: dependency-free negative and positive gate tests.
+- `npm run perf`: requires npm ci, installed Playwright Chromium, clean committed tracked tree; builds from scratch and writes .pqf/candidate/report.json and PNGs. Do not run while other work uses the same checkout/out or port 4499. `npm run perf:legacy` preserves the original V1 historical harness.
+- CI uses same Node/Chromium and runner for immutable baseline checkout and candidate; runs full build, E2E and visual comparison. Artifacts expire after 30 days; retain approved manifest and historical review evidence.
+- `node scripts/pqf/compare.mjs .pqf/candidate .pqf/baseline <candidate-sha> <run-id>`: requires both captures produced in one run with identical manifest and environment. Pass `--run-id` to measure.mjs for paired local measurements. A diff is review-required, not an automatic judgement of quality. For intentional improvements the owner may approve a scoped exception through the PR; until then the diff gate is not considered PASS. Future baseline promotions use reviewed commits only.
+- M2-V3.3 immutable baseline uses main commit 3666c3f and PR #4. M3 PR #5 is independent; when integrating, append candidate-only scenarios (`candidateOnly: true`) for Kingdom so the candidate is measured and captured without trying to load Kingdom on M2. Inspect those captures manually; only remove the flag and promote the approved commit in a reviewed follow-up.
+- See docs/pqf-operations.md for rollout, independent review, waiver, evidence retention and debt. CI and real hardware verification must actually run before claims of readiness.
+
+---
+
+# Historical quality gate results (original document)
+
+## Milestone 1 Quality Gates
 
 Every gate below is measured by an automated test or a recorded artifact in this repository. Commands assume the repository root and a fresh `npm run build` (static export to `out/`).
 
@@ -54,3 +88,4 @@ Measured on branch `m2-skill-sanctuary` (stacked on `m1-visual-benchmark`). Full
 - Audio has not been auditioned by ear; evaluation is by construction, objective signal analysis and live Chromium capture (`renders/m1/audio-report.md`).
 - Real portfolio content is not yet available; every personal string is visibly labeled Placeholder.
 - Blender 5.0.1 was installed via apt for M1-R Experiment C; its two procedural models (`public/models/bell_pavilion.glb`, `inn.glb`) ship behind the debug-only `?models=1` flag and are not used in normal boot. In normal boot the village buildings and props are hand-authored pixel-art sprites from `tools/pixelart/buildings.ts` rendered as billboards in 3D space, the ground is a custom posterized shader over clean atlases, and trees, isles, cloud banks, cloud sea, ridges, signs and windmill sails are handcrafted pixel-art plates (see `docs/decisions.md` D-015).
+

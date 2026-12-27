@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "warningFraction": 0.9,
+  "drawCalls": {"high":120,"medium":100,"low":70},
+  "triangles": 150000,
+  "textures": 120,
+  "javascriptGzipBytes": 614400,
+  "runtimeAssetBytes": 31457280,
+  "hardwareTargets": {"desktopFps":60,"mobileFps":30,"highReadyMs":3000}
+}

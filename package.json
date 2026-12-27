@@ -2,7 +2,7 @@
   "name": "pixelverse",
   "version": "0.1.0",
   "private": true,
-  "description": "PIXELVERSE \u2014 a handcrafted HD-2D interactive portfolio world.",
+  "description": "PIXELVERSE — a handcrafted HD-2D interactive portfolio world.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -15,7 +15,9 @@
     "assets:sprites": "tsx tools/sprites/export.ts",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "perf": "tsx scripts/perf.ts"
+    "perf": "node scripts/pqf/measure.mjs",
+    "perf:legacy": "tsx scripts/perf.ts",
+    "pqf:test": "node --test tests/pqf/*.test.mjs"
   },
   "dependencies": {
     "@react-three/drei": "10.7.9",

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "approvedCommit": "3666c3f3b56fa2f0ffdc1e371a58edae3f6a35f4",
+  "milestone": "M2-V3.3",
+  "approvalEvidence": "https://github.com/daniam-id/pixelverse/pull/4",
+  "route": "/v3/",
+  "visualThreshold": {"channelDelta": 32, "maxChangedFraction": 0.05, "maxMeanDelta": 5},
+  "scenarios": [
+    {"id":"village-play-high","quality":"high","width":1920,"height":1080,"hud":true,"district":"village"},
+    {"id":"village-hero-medium","quality":"medium","width":1280,"height":720,"hud":false,"shot":"benchmark","district":"village"},
+    {"id":"village-play-low","quality":"low","width":1280,"height":720,"hud":true,"district":"village"},
+    {"id":"sanctuary-play-high","quality":"high","width":1280,"height":720,"hud":true,"position":[44,5.2],"district":"sanctuary"},
+    {"id":"sanctuary-hero-high","quality":"high","width":1920,"height":1080,"hud":false,"shot":"sanctuary","district":"sanctuary"},
+    {"id":"sanctuary-hero-low","quality":"low","width":1280,"height":720,"hud":false,"shot":"sanctuary","district":"sanctuary"},
+    {"id":"village-mobile","quality":"low","width":390,"height":844,"hud":true,"touch":true,"district":"village"},
+    {"id":"sanctuary-mobile","quality":"low","width":390,"height":844,"hud":true,"touch":true,"position":[44,5.2],"district":"sanctuary"}
+  ]
+}

@@ -1,0 +1,74 @@
+name: Pixelverse Quality Foundation
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pqf-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: PQF checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      CI: 'true'
+      NEXT_TELEMETRY_DISABLED: '1'
+      PQF_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      CANDIDATE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.CANDIDATE_SHA }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Unit and gate failure-path tests
+        run: |
+          npm run typecheck
+          npm run lint -- --max-warnings 20
+          npm test
+          npm run pqf:test
+      - name: Install pinned Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Fresh V3 build and budget evidence
+        run: npm run perf -- --commit "$CANDIDATE_SHA"
+      - name: Full legacy and V3 browser regression suite
+        run: npm run e2e
+      - name: Resolve approved benchmark commit
+        id: baseline
+        run: |
+          node --input-type=module -e 'import { readJson, validateManifest } from "./scripts/pqf/core.mjs"; const m=validateManifest(readJson("tests/baselines/manifest.json")); console.log("sha="+m.approvedCommit)' >> "$GITHUB_OUTPUT"
+      - name: Checkout approved benchmark (separate directory)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.baseline.outputs.sha }}
+          path: .pqf/baseline-src
+          persist-credentials: false
+      - name: Install baseline dependencies
+        working-directory: .pqf/baseline-src
+        run: npm ci
+      - name: Capture approved baseline on same renderer
+        run: node scripts/pqf/measure.mjs --baseline --root .pqf/baseline-src --output .pqf/baseline --commit "${{ steps.baseline.outputs.sha }}"
+      - name: Compare golden captures
+        run: node scripts/pqf/compare.mjs .pqf/candidate .pqf/baseline "$CANDIDATE_SHA" "$PQF_RUN_ID"
+      - name: Publish evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pqf-${{ env.CANDIDATE_SHA }}
+          path: |
+            .pqf/candidate/
+            .pqf/baseline/
+            .pqf/visual/
+            test-results/
+            playwright-report/
+          if-no-files-found: warn
+          retention-days: 30

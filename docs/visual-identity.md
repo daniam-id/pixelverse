@@ -1,3 +1,14 @@
+# PIXELVERSE Visual Identity Guide — V3 application note (PQF 1.0)
+
+The approved production art direction for development is Art-First HD-2D Hybrid (decision D-018 and subsequent D-019–D-024), not the earlier V1 rendering experiment. The detailed visual identity below remains the art bible; the later approved V3 implementation and decisions take precedence where technical details differ.
+
+- Golden visual anchors are approved M1-V3.2 Origin Village and M2-V3.3 Skill Sanctuary. See reports/m1-v3-benchmark.md, reports/m2-v3-sanctuary.md and tests/baselines/manifest.json.
+- Preserve painted atmospheric plates, crisp character sprites, textured toon-shaded Blender set, coherent per-district color script, readable focal architecture, and constrained gameplay camera. Hero shots complement but never replace play framing.
+- Review actual desktop play, authored hero framing, mobile touch, camera and interactions. Verify material craft, architecture, composition, character integration, atmosphere, original identity, gameplay cohesion, premium feel, and player admiration with the existing nine-category rubric.
+- Art changes require fresh reviewer and explicit baseline promotion. No imported unapproved assets or arbitrary palette/grid changes; maintain asset-provenance.md. M3 Kingdom is not a golden baseline until accepted.
+
+---
+
 # PIXELVERSE Visual Identity Guide
 
 **Milestone 1 · Origin Village benchmark · v1.0 · 2026-12-25**
@@ -561,3 +572,4 @@ npx tsx tools/identity/render.ts --only=moodboard,palette-sheet
 - [ ] Text meets WCAG AA on its rendered background; gold is never text on parchment.
 - [ ] Every effect has a still state and respects `prefers-reduced-motion`.
 - [ ] Every shipped asset is recorded in `docs/asset-provenance.md`.
+

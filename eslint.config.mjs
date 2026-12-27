@@ -5,7 +5,7 @@ import nextTs from 'eslint-config-next/typescript';
 export default defineConfig([
   ...nextVitals,
   ...nextTs,
-  globalIgnores(['.next/**', 'out/**', 'node_modules/**', 'renders/**', 'public/**', '.superpowers/**']),
+  globalIgnores(['.next/**', 'out/**', 'node_modules/**', 'renders/**', 'public/**', '.superpowers/**', '.pqf/**']),
   {
     rules: {
       '@typescript-eslint/no-unused-vars': ['warn', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
@@ -22,3 +22,4 @@ export default defineConfig([
     },
   },
 ]);
+

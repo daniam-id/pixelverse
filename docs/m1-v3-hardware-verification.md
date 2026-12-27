@@ -36,3 +36,7 @@ If a target is missed, record which tier holds it (`medium` / `low` / `res=0.4`)
 
 - **Unverified on hardware.** SwiftShader proxies on the build device (1920×1080 high: 370.2 ms avg / 2.7 fps proxy, 79 draw calls, 124,711 triangles, 62 textures; low: 214.5 ms, 42 calls, 68,361 triangles; mobile 390×844 low: 46.0 ms avg / 21.7 fps proxy, 39 calls; ready 2.56 s high, 1.42 s mobile low).
 - The scene is a ~125k-triangle, 79-draw-call, 62-texture toon-shaded set with one 2048² shadow map, bloom and 8 point lights at high tier; low tier drops shadows/bloom to 42 draw calls and ~68k triangles. Hardware results will replace the proxies in the report when available.
+
+
+## PQF 1.0 extension
+Use an approved candidate's exact commit and verified preview, not a mutable historical tunnel. At each quality tier capture 60 seconds of actual gameplay and transitions (Village, Sanctuary, and newly accepted districts), plus 10-minute mobile session for thermal/stability observations. Record browser version, model/GPU/OS, viewport/DPR, quality, renderer, average FPS, frame p95, ready time (cold and warm), asset load, calls/triangles/textures/geometries before/after transitions. Report crashes, stutters, control issues and trend. Retain screenshots/metrics with commit in milestone report. Software data is diagnostic only; hardware remains PENDING unless a named device is measured.
