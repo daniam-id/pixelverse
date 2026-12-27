@@ -90,7 +90,7 @@ A fresh independent blind reviewer (Subagent 30, on-device, $0.00, 66 turns) sco
 
 **Reviewer recommendation:** **approve with minor fixes** — "extend the inspection occluder set to the pavilion shell (fixes the orrery and atlas frames), reframe the lookout, replace the medallion + add pavilion interior texture (lifts premium to 8.5+), and restamp the version label / fill the empty perf+bundle JSON."
 
-### 3.1 Follow-up fixes after the review (commit `c4bb4e3`)
+### 3.1 Follow-up fixes after the review (commit `ff8b516`)
 
 Applied straight away, no second review loop:
 
