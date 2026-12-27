@@ -199,10 +199,50 @@ What carries each increment, and what a new district would cost:
 | Preview | re-synced in place at https://lid-grows-extension-sofa.trycloudflare.com/v3/ |
 | Blind review | §8 |
 
-## 8. Known limitations (updated)
+## 8. Independent blind review of the release-readiness head (Subagent 31, fresh, blind)
+
+A fresh independent blind reviewer (Subagent 31, on-device, $0.00) scored this head (`d9dba1d`) from the refreshed captures and the live preview alone, without access to this report, the decisions log or any earlier rubric. Full rubric: `renders/m3-v31/reviewer-rubric-r2.md` (copy in `~/.capy/artifacts/captain-capy-pixelverse/renders/PIXE-2/m3-v31/reviewer-rubric-r2.md`).
+
+| Criterion | M3-V3.1 previous review | **This head** |
+|---|---:|---:|
+| Material craftsmanship | 8.4 | 8.4 |
+| Architectural detail | 8.3 | 8.4 |
+| Composition | 8.3 | 8.5 |
+| Character integration | 8.5 | 8.5 |
+| Atmospheric depth | 8.8 | 8.8 |
+| Original artistic identity | 8.9 | 8.9 |
+| Gameplay appearance / cohesion | 8.5 | 8.6 |
+| **Premium feel** | 8.4 | **8.5** |
+| Would a player stop and admire it? | 8.7 | 8.8 |
+| **Overall** | 8.53 | **8.60** |
+
+Locations: Origin Village 8.8, Skill Sanctuary 8.6, **Project Kingdom 8.6** (+0.1). Anchors: A 8.4, C 7.1, M1-V3.2 8.68, M2-V3 8.61, M2-V3.3 8.57, M3-V3 8.34.
+
+Targets — **all met except one borderline**:
+
+| Target | Verdict |
+|---|---|
+| Overall ≥ 8.5 | met — 8.60 |
+| Project Kingdom ≥ 8.5 | met — 8.6 |
+| Premium feel ≥ 8.5 | met — 8.5 (barely) |
+| No category below 8 | met — lowest 8.4 |
+| No major camera occlusion / clipping | met — 9-position probes + gate-threshold probes + all inspection views; only a transient gate-lintel graze |
+| No visible placeholder copy | **borderline** — no "placeholder" text in the DOM, but the panel link rows still read "Case study — to be linked" / "Source code — to be linked" and the demo card says "sample content until the real project notes are added" |
+| No village/sanctuary regression | met — per-pixel diff vs `m3-v3/` (village-bench MAD 1.55, village-play 3.13, sanctuary-hero 2.24, all animation-phase noise) |
+| Polished desktop + mobile | met — 390×844 DPR 2: no overflow, panel inside viewport, 72×72 USE, 64×44 Close, touch flow works |
+
+Confirmed improved by the reviewer: gatehouse medallion (plain dome → compass-rose seal matching the courtyard), pavilion interiors (flat 2D card → full 3D rooms with dressing and miniatures; MAD 85–97 vs the earlier head), compass-rose contrast at play distance and top-down, all camera occlusion checks clear, mobile hero (MAD 31; whole castle, bridge and tower in frame), per-district deferred loading with zero errors. No regressions found. Live build matches the captures (hero MAD 0.21, low 0.33, sanctuary-hero 0.08, mobile hero 0.84); live render stats reported by the reviewer match the measured counters (village 80 calls / 125,981 tris / 69 textures, kingdom high 117 calls / 136,211 tris, kingdom low 67 calls / 120,737 tris / 42 textures).
+
+Remaining defects, all Minor and non-blocking: M1 the placeholder-ish link rows + demo-note wording; M2 the great hall rose window is out of frame in its own dialogue view and reads as a gold seal in the hero; M3 pavilion interiors are flat plaster with flat lighting in two rooms (this is what holds material at 8.4 and premium at 8.5); M4 the Journey Tower beacon is a flat wedge and the lookout prompt stays over the toast; M5 a ~1 m gate-threshold lintel graze; M6 the mobile project panel covers the miniature. Polish: the desktop panel's scroll cue, the duplicated "press E" hint, the torch flames as plain ellipsoids, two pre-existing village/sanctuary framings that match `m3-v3/`.
+
+Reviewer recommendation: **approve with minor fixes**; fixing M1 and M2 would likely move premium to 8.6 and overall to 8.65. Per the established protocol the pass is not looped automatically — this head is reported for Adam's decision (merge PR #5 / another focused pass).
+
+## 9. Known limitations (updated)
 
 - Real-GPU FPS unverified (SwiftShader proxies only).
 - The project copy is demonstration content by design until real case studies are written into `src/content/projects.ts` (the panel says so on every pavilion).
 - The great hall rose window sits above the play camera frame in the courtyard; it reads in the kingdom hero and the mobile hero.
 - The lookout panorama keeps the dais low in the frame (telescope top and brazier flame visible), with Journey Tower and the cloud sea filling the view.
 - Journey Tower remains a backdrop landmark; audio not auditioned by ear.
+- Release-head minors from the fresh review (see §8): panel link rows read "to be linked" and the demo note says "sample content"; the hall rose window is out of frame in its dialogue view; two pavilion interiors are flat plaster; the beacon beam is a flat wedge; the mobile panel covers the miniature.
+- JS gzip is 595.6 KB of the 600 KB budget (4.4 KB headroom) — M4 needs a dynamic-import boundary for district code before adding a district.
