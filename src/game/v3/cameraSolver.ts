@@ -151,8 +151,11 @@ export function kingdomOccluders(): OccluderBox[] {
   // great hall (body + projecting front bay + corner towers)
   out.push({ x: KINGDOM_HALL.x, y: 21.42 + 5.7, z: KINGDOM_HALL.z, hw: 7.9, hh: 5.7, hd: 4.3 });
   out.push({ x: KINGDOM_HALL.x, y: 21.42 + 4.0, z: KINGDOM_HALL.z + 4.35, hw: 2.7, hh: 4.1, hd: 1.25 });
-  // pavilions (base, posts and hip roof)
-  for (const p of KINGDOM_PAVILIONS) out.push({ x: p.x, y: y + 2.0, z: p.z, hw: 2.5, hh: 2.05, hd: 2.5 });
+  // pavilions (base, posts and hip roof): footprint follows the pavilion rotation (4.4 × 3.6 m)
+  for (const p of KINGDOM_PAVILIONS) {
+    const wide = Math.abs(Math.sin(p.rotY)) > 0.5;
+    out.push({ x: p.x, y: y + 2.0, z: p.z, hw: wide ? 1.85 : 2.25, hh: 2.05, hd: wide ? 2.25 : 1.85 });
+  }
   return out;
 }
 

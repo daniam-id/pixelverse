@@ -1435,9 +1435,20 @@ def build_kingdom_gate():
     # tall open archway: a top beam spanning the towers carries the star medallion
     p.append(box("arch_beam", (3.5, 1.0, 0.42), (0, 0, 5.5), material=trim, bevel=0.03))
     p.append(box("arch_cap", (3.7, 1.16, 0.14), (0, 0, 5.76), material=stone, bevel=0.02))
-    p.append(box("medallion", (1.5, 0.14, 0.9), (0, -0.52, 5.5), material=stone, bevel=0.03))
-    p.append(cyl("star", 0.4, 0.1, (0, -0.62, 5.5), rot=(math.pi / 2, 0, 0), verts=8, material=gold))
-    p.append(cyl("star_core", 0.19, 0.12, (0, -0.65, 5.5), rot=(math.pi / 2, 0, 0), verts=8, material=glow))
+    # carved star medallion: stone drum, limestone rim, teal enamel field, eight gold rays, boss and glowing core
+    p.append(box("med_back", (1.3, 0.12, 0.92), (0, -0.52, 5.5), material=stone, bevel=0.03))
+    p.append(cyl("med_drum", 0.5, 0.14, (0, -0.57, 5.5), rot=(math.pi / 2, 0, 0), verts=24, material=trim))
+    p.append(torus("med_rim", 0.44, 0.06, (0, -0.65, 5.5), rot=(math.pi / 2, 0, 0), material=stone))
+    p.append(cyl("med_enamel", 0.37, 0.05, (0, -0.64, 5.5), rot=(math.pi / 2, 0, 0), verts=20, material=teal))
+    for k in range(4):
+        p.append(box("med_ray", (0.14, 0.09, 0.72), (0, -0.69, 5.5), rot=(0, k * math.pi / 2, 0), material=gold, bevel=0.02))
+    for k in range(4):
+        p.append(box("med_ray_s", (0.1, 0.09, 0.48), (0, -0.69, 5.5), rot=(0, k * math.pi / 2 + math.pi / 4, 0), material=gold, bevel=0.02))
+    p.append(cyl("med_boss", 0.15, 0.13, (0, -0.74, 5.5), rot=(math.pi / 2, 0, 0), verts=12, material=gold))
+    p.append(cyl("med_core", 0.075, 0.15, (0, -0.78, 5.5), rot=(math.pi / 2, 0, 0), verts=10, material=glow))
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            p.append(sphere("med_rivet", 0.045, (sx * 0.52, -0.6, 5.5 + sz * 0.36), material=gold))
     # raised portcullis behind the doors
     for x in (-1.2, -0.6, 0.0, 0.6, 1.2):
         p.append(box("port_bar", (0.07, 0.07, 1.1), (x, 0.34, 4.6), material=iron, bevel=0.0))
@@ -1648,7 +1659,7 @@ def build_kingdom_hall():
 
 
 def build_kingdom_pavilion():
-    """Open pop-up diorama pavilion: stone base, four posts, teal hip roof, sign board and a pedestal for the diorama."""
+    """Open pop-up diorama pavilion: stone base, four posts, teal hip roof, side plaque and a dressed interior."""
     reset()
     stone, trim, plaster, timber, teal, wood, gold = mat("limestone"), mat("weathered_stone"), mat("plaster"), mat("timber"), mat("roof_teal"), mat("wood_planks"), mat("gold")
     p = []
@@ -1660,6 +1671,22 @@ def build_kingdom_pavilion():
     p.append(box("back_wall", (3.8, 0.16, 2.3), (0, 1.5, 1.55), material=plaster, bevel=0.0))
     for z in (0.55, 2.55):
         p.append(box("back_rail", (3.8, 0.14, 0.18), (0, 1.42, z), material=timber, bevel=0.0))
+    # interior dressing: wainscot boards, posts, a shelf of folios, a hanging pennant and a peg rail
+    p.append(box("wainscot", (3.6, 0.1, 0.62), (0, 1.39, 0.92), material=wood, bevel=0.0))
+    for i in range(8):
+        p.append(box("wainscot_gap", (0.04, 0.12, 0.62), (-1.58 + i * 0.45, 1.38, 0.92), material=timber, bevel=0.0))
+    p.append(box("wains_rail", (3.7, 0.14, 0.1), (0, 1.37, 1.27), material=timber, bevel=0.0))
+    for x in (-1.32, -0.44, 0.44, 1.32):
+        p.append(box("wall_post", (0.12, 0.1, 1.28), (x, 1.4, 1.93), material=timber, bevel=0.0))
+    for x, w, h, mat_n in ((-0.86, 0.24, 0.34, "wood_planks"), (-0.58, 0.2, 0.3, "roof_teal"), (-0.32, 0.26, 0.36, "roof_terracotta")):
+        p.append(box("folio", (w, 0.14, h), (x, 1.36, 1.62), material=mat(mat_n), bevel=0.02))
+    p.append(box("shelf", (0.92, 0.2, 0.08), (-0.6, 1.32, 1.44), material=timber, bevel=0.02))
+    p.append(box("peg_rail", (0.9, 0.12, 0.08), (0.78, 1.38, 2.15), material=timber, bevel=0.0))
+    for x in (0.5, 0.78, 1.06):
+        p.append(box("peg", (0.06, 0.16, 0.06), (x, 1.3, 2.12), material=wood, bevel=0.0))
+    p.append(box("pen_fall", (0.22, 0.06, 0.5), (0.78, 1.28, 1.86), material=mat("fabric_teal"), bevel=0.0))
+    p.append(box("pen_cross", (0.36, 0.07, 0.07), (0.78, 1.26, 2.12), material=timber, bevel=0.0))
+    p.append(box("pen_star", (0.09, 0.08, 0.09), (0.78, 1.26, 1.9), material=gold, bevel=0.0))
     for sx in (-1, 1):
         p.append(box("side_low", (0.12, 2.7, 0.7), (sx * 1.9, 0, 0.67), material=plaster, bevel=0.0))
         p.append(box("side_cap", (0.2, 2.8, 0.12), (sx * 1.9, 0, 1.06), material=timber, bevel=0.0))

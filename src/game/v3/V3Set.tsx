@@ -10,10 +10,17 @@ import { KINGDOM_GATE } from '@/game/world/kingdom/layout';
 import { V3_PLACEMENTS, v3GroundY, type V3Placement } from './layout';
 
 export const V3_MODEL_FILES = Array.from(new Set([...V3_PLACEMENTS.map((p) => p.model), 'bell', 'kingdom_door']));
-const isKingdomModel = (f: string) => f.startsWith('kingdom_') || f === 'journey_tower';
-/** Core (village + sanctuary) models the first frame needs; the kingdom set is fetched right after. */
-export const V3_CORE_MODEL_FILES = V3_MODEL_FILES.filter((f) => !isKingdomModel(f));
-export const V3_KINGDOM_MODEL_FILES = V3_MODEL_FILES.filter(isKingdomModel);
+/** Which district a model file belongs to — new districts register here and join the deferred load queue. */
+export function districtOfModel(f: string): V3SetGroup {
+  if (f.startsWith('kingdom_') || f === 'journey_tower') return 'kingdom';
+  if (f.startsWith('sanctuary_')) return 'sanctuary';
+  return 'village';
+}
+export const V3_DISTRICT_FILES: Record<V3SetGroup, string[]> = { village: [], sanctuary: [], kingdom: [] };
+for (const f of V3_MODEL_FILES) V3_DISTRICT_FILES[districtOfModel(f)].push(f);
+/** Core (village + sanctuary) models the first frame needs; every other district is fetched right after. */
+export const V3_CORE_MODEL_FILES = [...V3_DISTRICT_FILES.village, ...V3_DISTRICT_FILES.sanctuary];
+export const V3_KINGDOM_MODEL_FILES = V3_DISTRICT_FILES.kingdom;
 /** Load progress, so the ready signal can wait for the kingdom set only when booting into it. */
 export const v3AssetState = { core: false, kingdom: false };
 
@@ -169,20 +176,26 @@ export function V3Set({ bellRef, doorRefs, quality = 'high' }: V3SetProps) {
     let cancelled = false;
     const loader = new GLTFLoader();
     const load = (files: string[]) => Promise.all(files.map((f) => loader.loadAsync(`/models/v3/${f}.glb?v=36`).then((g) => [f, g.scene] as const)));
-    // Phase 1: the village + sanctuary set (what the first frame shows). Phase 2: the kingdom set,
-    // fetched straight after so the village boot never waits for it.
+    // Phase 1: the village + sanctuary set (what the first frame shows). Phase 2: every other district
+    // in turn, fetched after the first frame so a new district never lengthens the initial boot.
     load(V3_CORE_MODEL_FILES)
-      .then((core) => {
+      .then(async (core) => {
         if (cancelled) return;
         v3AssetState.core = true;
         setTemplates(new Map(core));
-        load(V3_KINGDOM_MODEL_FILES)
-          .then((king) => {
+        const mergedAll = new Map(core);
+        const deferred = (Object.keys(V3_DISTRICT_FILES) as V3SetGroup[]).filter((g) => g !== 'village' && g !== 'sanctuary');
+        for (const group of deferred) {
+          try {
+            const part = await load(V3_DISTRICT_FILES[group]);
             if (cancelled) return;
-            v3AssetState.kingdom = true;
-            setTemplates(new Map([...core, ...king]));
-          })
-          .catch((err) => console.error('[v3] kingdom model load failed', err));
+            for (const [name, scene] of part) mergedAll.set(name, scene);
+            if (group === 'kingdom') v3AssetState.kingdom = true;
+            setTemplates(new Map(mergedAll));
+          } catch (err) {
+            console.error(`[v3] ${group} model load failed`, err);
+          }
+        }
       })
       .catch((err) => console.error('[v3] model load failed', err));
     return () => {

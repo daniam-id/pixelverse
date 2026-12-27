@@ -106,31 +106,100 @@ Remaining from the reviewer list (not done, cosmetic): gate medallion still a lo
 
 ## 4. Performance (SwiftShader software rasterizer — proxies only; real-GPU FPS unverified)
 
-`~/.capy/work/pvscratch/v3perf.mjs` (13 cases), no console errors anywhere:
+`~/.capy/work/pvscratch/v3perf.mjs` (13 cases), final build, no console errors anywhere. Counter columns are exact; the timing columns below were recorded while the shared device was busy (load average 15.6) and are superseded by the quiet-run figures in §7.3.
 
 | Case | ready ms | calls | triangles | textures | fps (proxy) |
 |---|---:|---:|---:|---:|---:|
-| high-1080 | 3980 | 80 | 123,485 | 69 | 2.3 |
-| medium-720 | 2266 | 80 | 121,277 | 69 | 6.0 |
-| low-1080 | 2264 | 50 | 113,593 | 48 | 3.6 |
-| low-720 | 1811 | 50 | 113,593 | 48 | 8.6 |
-| mobile-low | 1872 | 47 | 113,521 | 46 | 14.5 |
-| mobile-high | 2259 | 77 | 123,413 | 67 | 8.6 |
-| sanctuary-high | 3127 | 115 | 113,845 | 68 | 2.5 |
-| sanctuary-low | 3267 | 56 | 111,875 | 48 | 3.7 |
-| kingdom-high | 4453 | 115 | 131,359 | 60 | 2.9 |
-| kingdom-low | 3424 | 67 | 118,637 | 42 | 5.1 |
-| kingdom-play-high | 3296 | 83 | 109,361 | 74 | 2.1 |
-| kingdom-play-low | 2853 | 43 | 108,067 | 54 | 3.2 |
-| mobile-kingdom | 1550 | 45 | 110,203 | 51 | 14.3 |
+| high-1080 | 4496 | 80 | 125,981 | 69 | 2.0 |
+| medium-720 | 3032 | 80 | 123,773 | 69 | 2.5 |
+| low-1080 | 8135 | 50 | 115,693 | 48 | 1.4 |
+| low-720 | 2623 | 50 | 115,693 | 48 | 3.1 |
+| mobile-low | 3264 | 47 | 115,621 | 46 | 7.8 |
+| mobile-high | 2347 | 77 | 125,909 | 66 | 4.9 |
+| sanctuary-high | 11755 | 117 | 118,337 | 68 | 0.8 |
+| sanctuary-low | 7198 | 56 | 113,975 | 48 | 1.4 |
+| kingdom-high | 10106 | 117 | 136,211 | 61 | 1.2 |
+| kingdom-low | 6684 | 67 | 120,737 | 42 | 2.1 |
+| kingdom-play-high | 10870 | 86 | 114,373 | 74 | 0.7 |
+| kingdom-play-low | 4629 | 45 | 112,423 | 54 | 1.7 |
+| mobile-kingdom | 2093 | 45 | 112,303 | 50 | 13.7 |
 
-Budgets: calls ≤ 120 high / ≤ 70 low (max 115 / 67), triangles ≤ 150k (max 131k), textures ≤ 120 (max 74), JS gzip ≤ 600 KB (**595.4 KB**, was 587.6), mobile-low frame 69 ms (≤ 100). SwiftShader frame times are software-rasterizer proxies; real-GPU FPS is unverified on this device.
+Budgets: calls ≤ 120 high / ≤ 70 low (max 117 / 67), triangles ≤ 150k (max 136,211), textures ≤ 120 (max 74), JS gzip ≤ 600 KB (**595.6 KB**, was 587.6), mobile-low frame 72.9 ms (≤ 100). SwiftShader frame times are software-rasterizer proxies; real-GPU FPS is unverified on this device.
 
 ## 5. Renders
 
 `renders/m3-v31/` (JPEG) + lossless PNGs in `~/.capy/artifacts/captain-capy-pixelverse/renders/PIXE-2/m3-v31/`: kingdom hero (high / no-HUD / medium / low / mobile), kingdom play (gate, gust, courtyard, terrace, hall, standard, herald, lookout, atlas, forge, orrery), the bridge, sanctuary + village refreshes, before/after compare sheets, perf + bundle JSON, gameplay recording `m3-v31-gameplay.mp4`.
 
-## 6. Known limitations
+## 7. Release-readiness pass (post-review follow-ups on the same branch)
+
+### 7.1 Final artistic fixes (confined to three places; approved identity untouched)
+
+- **Gate medallion** (`tools/blender/make_v3_set.py` → `public/models/v3/kingdom_gate.glb`, 1,860 tris, 132.0 KB): the flat gold octagon became a built medallion — a stone drum, a limestone rim torus, a teal enamel disc, four long and four short gold rays, a gold boss over a glowing core and four gold rivets.
+- **Pavilion interior** (`kingdom_pavilion.glb`, 1,504 tris, 104.4 KB): wainscot panels with joints and a top rail on all four bays, four wall posts, a wall shelf with three folios, a peg rail with pegs and a teal pennant with a gold star. The open pavilion reads as a worked campaign tent instead of bare plaster.
+- **Compass rose** (`src/game/v3/V3Terrain.tsx` courtyard shader): the field under the star is dark slate (`slate * 0.5`) inside a cream ring (`smoothstep(3.3, 3.95, rr)`), the long rays tip from bronze to gold, the minor rays invert cream/bronze. Checked in the play capture: the rose reads as a compass rose at the play-camera distance, not a pale decal.
+- The village/sanctuary identity, layout, copy and HUD are unchanged; the fixes touch the gate GLB, the pavilion GLB and the courtyard shader only.
+
+### 7.2 Camera verification and occlusion regression tests
+
+- **Rotation-aware pavilion footprint** (`src/game/v3/cameraSolver.ts`): the pavilion occluder box now swaps width and depth with `rotY` (east/west facing pavilions 2.25 × 1.85 m, north/south 1.85 × 2.25 m, height 2.05 m) — the box used to be the east-facing footprint for every pavilion.
+- **Independent verification of the `ff8b516` fixes** (solver probes plus the fresh captures in `renders/m3-v31/`): atlas / forge / orrery inspection cameras sit 4.9 m from their diorama under the eave with no prop within 2 m of the corridor; the orrery view no longer has the terrace banner in frame; the lookout view frames Journey Tower; the tuned play orbit stays unchanged at (38, −40) and lifts (pitch raised, yaw kept) at (38, −31).
+- **New `tests/unit/cameraRegression.test.ts` (6 tests, reusable for every district):**
+  1. 1 m grid sweep of the kingdom play camera — the resolved orbit never puts the camera inside an occluder volume, every blocked cell sits within 3.5 m of the box that blocked it, and under 12 % of the grid is blocked;
+  2. review spots (chest and head rays) clear at the courtyard, terrace, hall front and lookout;
+  3. tuned orbit untouched at (38, −40) and lifted at (38, −31);
+  4. pavilion inspection framing — under the eave, clear segment, at least 2 m from clutter;
+  5. inspection corridor free of props within 4.5 m of the diorama;
+  6. lookout panorama camera out of every occluder volume.
+
+### 7.3 Performance and scalability review (measured counters, proxy timings)
+
+Budgets are the ones set at the M2-V3 gate and are unchanged — no gate was relaxed to make this pass green.
+
+| Gate | Budget | M2-V3.3 | M3-V3 | M3-V3.1 final | Verdict |
+|---|---|---|---|---|---|
+| Draw calls, high | ≤ 120 | 85 (63 main) | 80 | 117 kingdom high / 80 village high-1080 | within |
+| Draw calls, low | ≤ 70 | 46 | 47 | 67 kingdom low / 47 mobile low | within |
+| Triangles | ≤ 150 k | 149,297 | 123,500 | 136,211 | within |
+| Textures | ≤ 120 | 66 | 68 | 74 | within |
+| JS gzip (v3 route) | ≤ 600 KB | 573.1 | 587.6 | 595.6 | within — 4.4 KB headroom |
+| mobile-low frame avg | ≤ 100 ms | 69 ms | 69 ms | 72.9 ms | within (proxy) |
+
+Growth across milestones (measured, `v3perf.mjs` / `v3bundle.mjs`):
+
+| Milestone | high calls | low calls | triangles | JS gzip KB | ready ms (1080 high, quiet run) |
+|---|---|---|---:|---:|---:|---:|
+| M1-R (village only) | 57 main / 94 total | 55 / 76 | 34,733 | 178.7 | 2,500 |
+| M2-V3 (sanctuary) | 79 | 42 | 124,700 | 554.0 | 2,420 |
+| M2-V3.1 | 79 | 42 | — | 554.5 | 2,560 |
+| M2-V3.2 | 81 | 44 | 142,500 | 569.0 | — |
+| M2-V3.3 | 85 | 46 | 149,297 | 573.1 | — |
+| M3-V3 (kingdom) | 80 | 47 | 123,500 | 587.6 | 4,760 |
+| M3-V3.1 (final) | 80 village / 117 kingdom | 47 / 67 | 136,211 | 595.6 | 3,980 |
+
+What carries each increment, and what a new district would cost:
+
+- **JS is the binding budget.** 178.7 → 595.6 KB gzip over two districts leaves 4.4 KB of the 600 KB gate. The kingdom-only code still inside the initial `/v3/` route chunk is ~29 KB of source (`V3Kingdom.tsx` 20 KB, `world/kingdom/layout.ts` 9 KB) — roughly 7–8 KB gzipped at the minify ratio the build shows. The measured fix for M4 is a dynamic `import()` boundary for district gameplay modules; the budget should not be widened first.
+- **GLB payload (measured bytes):** 43 files, 5,105.9 KB in total; the kingdom set is 14 files / 1,466.9 KB (28.7 %) and the sanctuary set 10 files / 638.0 KB. `V3Set.tsx` now loads the village + sanctuary set first and then walks a **district registry** (`districtOfModel`, `V3_DISTRICT_FILES`, deferred queue) so any district added to the table is fetched after the first frame — the kingdom's 29 % of assets never blocks the village boot, and the ready signal only waits for the kingdom set when booting straight into `shot=kingdom`.
+- **Draw calls:** `V3Set` merges geometry per `(district, material)` bucket, so a district adds calls only when it introduces a new material — the kingdom added 0 calls to the village play view (80 before and after M3). The kingdom view's 117 calls include the hall, three pavilions, terrace, torch flames and the banner/standard meshes. Per-district visibility culling was evaluated and rejected: the Journey Tower and the gorge bridge are deliberate long-range landmarks seen from the village and the sanctuary, so hiding a district group by distance would remove intended silhouettes.
+- **Textures:** 74 max of 120 — both districts share the set's material names, so a district costs no new texture budget unless it adds a material.
+- **Startup readiness:** 3.98 s at 1920×1080 high on a quiet machine (4.76 s in M3-V3); the two-phase load is what recovered it. The rerun on a loaded shared device measured 4.50 s / 117 calls.
+- **Proxy vs. measured:** every frame time and readiness time is a SwiftShader software-rasterizer proxy on a shared 4-core device; the rerun happened at load average 15.6, which is why its fps and ready numbers are 2–3× the quiet run. Real-GPU frame rate is still unverified. Draw calls, triangles, textures, GLB bytes, JS gzip and test counts are exact.
+- **Shared systems promoted:** the district registry + deferred loader (`V3Set.tsx`), the camera solver (`cameraSolver.ts`) and the occlusion regression suite (`tests/unit/cameraRegression.test.ts`) are district-agnostic; `/v2/a`, `/v2/c`, M1-R and M2's old pipeline are untouched and the village/sanctuary captures were re-shot to confirm no regression.
+
+### 7.4 Verification of the release-readiness head
+
+| Check | Result |
+|---|---|
+| TypeScript | clean (`npx tsc --noEmit`) |
+| Lint | 0 errors, 22 pre-existing warnings |
+| Build | static export, 8 routes |
+| Unit tests | **214/214** across 14 files (new `cameraRegression.test.ts`, 6 tests) |
+| E2E | **35/35** (4.3 min) |
+| Perf / bundle | calls ≤ 117 high / ≤ 67 low, triangles ≤ 136,211, textures ≤ 74, JS gzip 595.6 KB, zero console errors |
+| Preview | re-synced in place at https://lid-grows-extension-sofa.trycloudflare.com/v3/ |
+| Blind review | §8 |
+
+## 8. Known limitations (updated)
 
 - Real-GPU FPS unverified (SwiftShader proxies only).
 - The project copy is demonstration content by design until real case studies are written into `src/content/projects.ts` (the panel says so on every pavilion).

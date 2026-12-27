@@ -433,9 +433,11 @@ export function V3Terrain({ lights }: { lights: PointLightDef[] }) {
               vec3 creamD = vec3(0.68, 0.59, 0.45) * grain;
               vec3 slate = vec3(0.22, 0.27, 0.36) * grain;
               vec3 teal = vec3(0.15, 0.40, 0.44) * grain;
-              vec3 gold = vec3(0.90, 0.72, 0.36) * (0.86 + 0.24 * pvNoise(vWPos.xz * 4.0));
-              vec3 col = cream;
-              // checked mosaic band and dark curb around the field
+              vec3 gold = vec3(0.96, 0.80, 0.42) * (0.86 + 0.24 * pvNoise(vWPos.xz * 4.0));
+              vec3 bronze = vec3(0.46, 0.31, 0.15) * grain;
+              // dark inlaid field so the gold rays read from gameplay distance
+              vec3 col = mix(slate * 0.5, cream, smoothstep(3.3, 3.95, rr));
+              // checked mosaic band around the field
               float bandA = smoothstep(3.95, 4.02, rr) * (1.0 - smoothstep(4.46, 4.53, rr));
               vec3 bandCol = mix(creamD, teal * 1.12, mod(floor(aa / 6.2831853 * 16.0 + 0.5), 2.0));
               col = mix(col, bandCol, bandA);
@@ -455,9 +457,9 @@ export function V3Terrain({ lights }: { lights: PointLightDef[] }) {
               float f16 = fract(s16 + 0.5) - 0.5;
               float in16 = step(rr * sin(abs(f16) / 16.0 * 6.2831853), 0.3 * (1.0 - clamp((rr - 1.3) / 0.8, 0.0, 1.0)));
               in16 *= step(1.3, rr) * step(rr, 2.1);
-              col = mix(col, mix(slate * 1.15, gold, step(f4, 0.0)), in4 * 0.95);
-              col = mix(col, mix(teal * 1.15, creamD, step(f8, 0.0)), in8 * 0.9 * (1.0 - in4));
-              col = mix(col, mix(slate, creamD, step(f16, 0.0)), in16 * 0.85 * (1.0 - in4) * (1.0 - in8));
+              col = mix(col, mix(bronze, gold, step(f4, 0.0)), in4 * 0.97);
+              col = mix(col, mix(teal * 1.25, gold * 0.92, step(f8, 0.0)), in8 * 0.92 * (1.0 - in4));
+              col = mix(col, mix(creamD, bronze, step(f16, 0.0)), in16 * 0.88 * (1.0 - in4) * (1.0 - in8));
               // hub
               col = mix(col, gold, 1.0 - smoothstep(1.1, 1.2, rr));
               col = mix(col, teal, 1.0 - smoothstep(0.62, 0.72, rr));
