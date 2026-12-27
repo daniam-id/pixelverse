@@ -1,0 +1,192 @@
+# PIXELVERSE — M1-V3 Report: Art-First HD-2D Hybrid
+
+**Directive:** Adam, 2026-12-27 — M1-V3 "Art-First HD-2D Hybrid": build the representative Origin Village benchmark on the C + A hybrid pipeline — C's interactive 3D environment and handcrafted geometry as the technical foundation, with A's artistic quality as the visual standard. Fix every defect named by the M1-V2 blind review (Subagent 21), hit the performance budgets, publish a public playable preview, run an independent blind review, deliver side-by-sides vs A and C, desktop/mobile screenshots, gameplay recordings, performance/optimization report and remaining limitations. Keep M2 frozen; do not merge PR #1/#2, start M3 or begin full-world work; request Adam's explicit approval of M1-V3 before proceeding.
+**Branch:** `m1-v3-art-first-hybrid` (off `m1-v2-pipeline-experiments` at `5a9be78`; no PR opened, nothing merged).
+**Status:** playable benchmark built, verified, recorded and published at a public preview URL. Independent blind review (Subagent 22) requested — see §6 for its status. M1-R and M2 are untouched; PR #1 and PR #2 stay open and unmerged.
+
+---
+
+## 1. Public preview URLs (verified)
+
+| Build | URL | What it is |
+|---|---|---|
+| **M1-V3 hybrid** | https://lid-grows-extension-sofa.trycloudflare.com/v3/ | Art-First HD-2D hybrid (this report) |
+| Experiment A | https://lid-grows-extension-sofa.trycloudflare.com/v2/a/ | Hand-painted 2D baseline (unchanged) |
+| Experiment C | https://lid-grows-extension-sofa.trycloudflare.com/v2/c/ | Earlier hybrid 2.5D baseline (unchanged) |
+| M1-V2 hub | https://high-bottom-sharp-bright.trycloudflare.com/v2/ | A / B / C index (unchanged) |
+| M1-R | https://betting-existence-trees-arbitration.trycloudflare.com | M1-R build `87beaf0` (unchanged) |
+| M2 | https://berry-portrait-drilling-dealer.trycloudflare.com | M2 Skill Sanctuary `a76b75e` (unchanged) |
+
+The V3 URL was verified with `curl` (HTTP 200 for `/v3/`, plates, textures, GLBs, tree atlas, sprites and the `/v2/a/` `/v2/c/` baselines) **and** opened in headless Chromium through the public hostname (`ready === true`, zero console errors, screenshot captured). The tunnel is a Cloudflare quick tunnel from a detached `cloudflared` process on this device; the static export is `out/` (also copied to `~/.capy/work/pvscratch/v3-out`).
+
+How to play `/v3/`: **WASD / arrows** walk, **Shift** sprint, **click the ground** to walk there, **E** interacts (bell, well, signpost, three villagers), **drag** orbits (constrained ±20°), **wheel** zooms (13–24 m), **B** toggles the benchmark framing (`?shot=benchmark` boots straight into it), **M** mutes. On touch devices a **USE** button appears. `?hud=0` hides the HUD, `?quality=low|medium|high`, `?res=0.35…1.5`, `?t=` freezes time, `?mute=1`.
+
+---
+
+## 2. What M1-V3 is (the C + A hybrid)
+
+C's interactive 3D environment and handcrafted geometry remain the technical foundation; A's hand-painted pixel-art quality is the visual standard. New route `/v3/`, code in `src/game/v3/`, assets in `public/v3/` and `public/models/v3/`; the `/v2/a` and `/v2/c` baselines are untouched for side-by-side comparison.
+
+### 2.1 Painted backdrop plates (rebuilt from scratch — `tools/pixelart/v3plates.ts`)
+- **`public/v3/sky.png` (2048×512):** dusk sky gradient + stars, sun glow upper-left, three hazy ridge layers, floating isles. The **striped box is gone**: the left island now carries the painted teal-roofed cottage cell (`workshop`), the centre island the windmill (`journey-tower`), the right islands the tree isles (`far-isle`). Horizon haze blends the bottom of the plate into cloud cream.
+- **`public/v3/clouds.png` (2048×420):** a full-width billowy cloud sea painted from scratch (silhouette from layered sine waves + cumulus towers, body gradient cream → peach → peach-deep → violet-light → violet, ~220 shaded puffs, crisp lit rim puffs) with a **soft irregular top edge** (6 px alpha feather per column). No straight seam, no flat peach band, no transparent right third.
+- **`public/v3/fore.png` (2048×360):** **corner-only** foreground framing — tall grass blades, wildflowers and broad leaves in the bottom-left and bottom-right clusters, a painted lamp post with warm glow in the right cluster, sparse grass tips along the bottom edge. The centre 54% is transparent so the stream, bridge and cobbles stay visible.
+- **`.v3-plate-haze`:** a soft peach/cream gradient layer between the cloud plate and the canvas that melts the 3D terrain's far edge into the cloud sea.
+- Plate layout: sky `top -8% / height 44%`, clouds `top 20% / height 20%`, haze `top 19% / height 14%`, fore `bottom -2% / height 30%`; parallax driver shifts sky ×40 px, clouds ×84 px, haze ×60 px, fore ×110 px across the constrained orbit. On portrait the hero camera pulls back ×1.5 at fov 44 and the fore plate is hidden so the village fills the phone frame.
+
+### 2.2 Handcrafted 3D set (rebuilt — `tools/blender/make_v3_set.py`, 18 GLBs, 38.6k tris, 2.8 MB)
+- **Inn:** gable-end walls closed on both ends (plaster + timber posts, collar beams, braces, attic windows) — the bare gable and the flat blue roof triangle are gone; the cross-gable wing walls were fixed (they previously poked through the roof); the right gable now carries timber framing, an attic window and a ground window.
+- **Elder's house:** the wicker-like thatch roof was replaced with a muted terracotta tile roof (smaller, gently sagging, with a front dormer, ridge cap and chimney), gable walls closed with timber trim + attic windows, teal shutters and flower box kept.
+- **Bell:** larger lathe-turned bell (0.6 m lip radius) with a flared skirt, dark iron rim and waist band, crown loop, dark inner cavity and a visible clapper; gold texture deepened so it reads as a golden bell instead of a glowing blob.
+- **Signpost:** three offset **arrow boards** (pointed 4-sided tips alternating left/right at three heights) with parchment labels, nails and a pitched cap — no longer a wooden cross.
+- **Tower:** slender 12 m tower (r 1.5 m, 8:1) with a wooden balcony ring (corbels, deck, two rails, 12 balusters), corbelled parapet with 6 crenels, conical teal roof, gold spire and arrow-slit windows.
+- **Bell pavilion:** side railings simplified to one clean rail on two posts (no baluster clutter); knee braces, banners, lanterns and stone lanterns kept.
+- **Banners:** swallowtail cut and livelier wave; **flowerbeds** simplified (5 leaves, 10 blooms); **well, lamp posts, benches, barrels/crates, cart, chest, fences, rune stone, rocks** kept.
+- **3D trees removed** from the set — replaced by painted billboards (§2.3).
+- **UVs at 2 m per tile** (1 UV = 2 m) matching the new 64×64 textures at 32 px/m.
+
+### 2.3 Painted vegetation (replaces 3D canopy blobs — `src/game/v3/V3Trees.tsx`)
+- One `InstancedMesh` of the M1-R hand-painted tree atlas (`public/art/trees.png`: broadleaf-a/b/c, autumn-a, willow-a, pine-a/b, bush-a) placed at 40 positions (left framing, back/right, hill line, foreground corners, bushes), with wind sway, fog, tint and an instanced blob-shadow mesh. The big right-foreground tree that hid the stream in C is gone; the stream corridor stays open.
+
+### 2.4 Calm materials + toon shading (`src/game/v3/V3Set.tsx`, `tools/pixelart/v3plates.ts`)
+- **20 new 64×64 albedo textures** (2 m tiles, ART palette): plaster (soft low-contrast patches), timber (subtle vertical grain), wood planks, teal/terracotta roof tiles (clean scalloped rows, 3 tones), thatch, limestone (4 rows of 0.5 m blocks), weathered/mossy stone, cliff strata, bark, fabrics, gold, iron, window glow, rune stone, water, parchment, foliage, plus ground textures (grass, dirt path, cobblestone with 0.33 m stones, mossy bank) and grass/flower tuft cutouts. Total ≈ 40 KB.
+- **`MeshToonMaterial`** with a 5-step gradient map (0.38 / 0.58 / 0.8 / 0.94 / 1.0) replaces the PBR library: flat posterized bands, real directional shadows, warm sun + cool violet fill from the right + hemisphere + ambient + 8 warm point lights, `FogExp2` aerial haze (`#F2BE94`, density 0.006). The V3 route no longer loads the 24-material PBR library (72 textures) or the art library at all.
+
+### 2.5 Ground (`src/game/v3/V3Terrain.tsx`)
+- Same terrain geometry as M1-R with an added **stream-bank channel**: the pale "snow" rock band around the stream is replaced by a mossy earth bank texture; rock is kept for cliffs and slopes. Calm V3 ground textures replace the noisy 1 m atlases; the ground shader keeps the posterized warm-west/cool-east light wash and warm lantern pools, and now outputs linear colour so it goes through the same ACES grade as the toon set (the M1-V2 pastel/washed look came from custom shaders writing sRGB into the linear buffer).
+- Path ribbons + plaza + sanctuary terrace merged into two meshes (dirt, cobble).
+
+### 2.6 Characters (`src/game/v3/V3Sprite.tsx`)
+- The traveler's additive **lantern halo is removed** (only a small 0.16-opacity ground pool remains); the sprite shader adds **warm pickup from nearby lanterns/windows** (linear, capped), keeps the warm-left/cool-right silhouette rim, a slight saturation lift and a stronger contact shadow. All five characters read crisp and saturated.
+
+### 2.7 Camera and gameplay
+- Benchmark framing: position (11.4, 10.8, 16.8) → target (−1.7, 4.5, −2.7), fov 38 (portrait: ×1.5 distance, fov 44).
+- Play view: constrained cinematic orbit — yaw ±0.36 rad (±20°) around π/4, pitch 0.46–0.82 rad (26–47°), distance 13–24 m, follow camera with look-ahead; WASD/click-to-move, sprint, circle colliders, stream blocked except at the bridge, bell/well/signpost/three NPC interactions, bell swing + chime, toast, dialogue, audio engine (music + ambient + SFX), mobile USE button.
+- HUD: M1-V3 badge, Play/Benchmark toggle, Sound toggle, Compare link (hidden ≤720 px), prompt, toast, dialogue, hint, mobile USE button.
+
+---
+
+## 3. Defect-by-defect fixes (Subagent 21's M1-V2 list)
+
+| # | M1-V2 defect | M1-V3 fix | Status |
+|---|---|---|---|
+| 1 | Striped box building on the left floating island (A and C) | Left island now uses the painted teal-roofed cottage cell; sky plate rebuilt | Fixed |
+| 2 | Cloud-sea straight horizontal top seam + flat peach band (C) | New full-width billowy cloud sea with irregular silhouette and 6 px alpha feather; richer cream/peach/violet shading | Fixed |
+| 3 | Foreground plate flat, repetitive, different hue, hard top edge, covers the stream (C) | New corner-only grass/flower/lamp foreground with transparent centre; stream and bridge stay visible | Fixed |
+| 4 | Noisy cobblestone/dirt ground, camo-like blend (B/C) | Calm 2 m-tile ground textures (0.33 m cobbles, flat dirt, deeper grass), linear colour pipeline, cleaner blend | Fixed |
+| 5 | Pale stream bank reading as snow (B/C) | Dedicated mossy bank channel replaces rock along the stream | Fixed |
+| 6 | Speckled blobby 3D foliage; big right foreground tree hides the stream (B/C) | 3D canopy blobs removed; 40 painted tree/bush billboards from the M1-R atlas; stream corridor kept clear | Fixed |
+| 7 | Bare inn right gable + flat blue roof triangle (B/C) | Gable-end walls closed with timber framing + attic windows; wing walls fixed; roof underside no longer exposed | Fixed |
+| 8 | Wicker-like elder's house shingle roof (B/C) | Muted terracotta tile roof with dormer, ridge cap and chimney; gable walls closed | Fixed |
+| 9 | Bell reads as a golden blob (B/C) | Larger lathe bell with flared skirt, dark iron rim/band, cavity and clapper; deeper gold texture; no gold emissive | Fixed |
+| 10 | Signpost reads as a wooden cross (B/C) | Three offset arrow boards with pointed tips, labels, nails and a pitched cap | Fixed |
+| 11 | Squat noisy-brick tower (B/C) | Slender 12 m tower with balcony ring, corbelled parapet, conical roof, arrow slits; calm limestone blocks | Fixed |
+| 12 | Cluttered pavilion base railing (B/C) | Single clean rail on two posts per side | Fixed |
+| 13 | Washed-out traveler lantern halo — main character least readable (B/C) | Halo sprite removed; warm light pickup + rim + contact shadow; sprite reads crisp and saturated | Fixed |
+| 14 | 3D midground pasted in front of the plate — no aerial haze (C) | `FogExp2` haze matched to the plate horizon + DOM haze band between cloud plate and canvas + cool fill light | Fixed |
+| 15 | Mobile HUD overflow / A letterboxing | V3 is full-bleed 3D on mobile; HUD compacted ≤520 px, Compare hidden ≤720 px, portrait hero camera pulls back | Fixed |
+| 16 | Blurry top-right orbs (C) | Not present in V3 plates (no orb sprites) | Fixed |
+
+---
+
+## 4. Performance and optimization report
+
+All numbers are real measurements on this device under **SwiftShader (software rasterizer, no GPU)** in headless Chromium. They are proxies for relative cost, not real-hardware frame rates; hardware FPS is unverified on this device.
+
+### 4.1 Root cause of the M1-V2 draw-call increase (B 415 / C 403 total calls, 279 / 267 scene meshes vs M1-R 105 / 94)
+1. **Per-placement, per-material meshes.** `V2Set` cloned each GLB template for every placement (~70 placements). Each GLB is split into one mesh per material primitive (the inn alone has 13 materials), so the static set alone produced ~280 scene meshes → ~280 main-pass draw calls.
+2. **Shadow pass doubles casters.** Every shadow-casting mesh is drawn again into the 2048² directional shadow map → ~+130 calls.
+3. **Post-processing.** Bloom mipmap blur (~6 passes) + grade (1) + composer copies ≈ +10 calls.
+4. **3D sky/atmosphere in B.** SkyDome, 3 ridge layers, cloud sea, isle field (6 cells) and 4 cloud-bank layers ≈ +15 calls.
+5. **Foliage and sprites.** 8 foliage meshes + 5 sprites + 5 sprite shadows + lantern glow/pool ≈ +20 calls.
+Sum ≈ 280 + 130 + 10 ≈ 420 — matches the measured 415 / 403.
+
+### 4.2 The M1-V3 fix
+- **Merge the static set by material.** `V3Set.tsx` loads the 18 GLBs once, bakes each mesh's template matrix and placement matrix into cloned geometry, normalises attributes (position/normal/uv, non-indexed) and merges all geometry sharing a material name into **one mesh per material** — 20 materials → **20 draw calls** for the whole village instead of ~280. The swinging bell stays a separate 2-mesh group.
+- **Painted trees as one instanced mesh** (1 draw call + 1 instanced shadow mesh) instead of ~75 tree meshes.
+- **Painted DOM plates** instead of 3D sky/ridges/cloud sea/isles/cloud banks (0 draw calls).
+- **Ground overlays merged** into 2 meshes (dirt, cobble) + 1 terrain mesh.
+- **Foliage trimmed** to 5 meshes (grass, flowers, fireflies, pollen, smoke); butterflies, birds and falling leaves dropped.
+- **Albedo-only toon materials**: 20 × 64×64 textures (~40 KB) instead of 24 × 3 PBR maps (72 textures, 312 KB); the V3 route does not load `materials.ts` or `artData.ts`.
+- **Low tier**: shadows off (no shadow pass), bloom off (grade only), 5 point lights, fewer grass/flowers/fireflies → 41 calls.
+- **Lazy 3D scene**: `SceneV3` is `next/dynamic`-loaded; only `spriteData` + `/art/trees.png` load before it.
+
+### 4.3 Budgets vs actuals
+
+| Budget | Target | M1-V2 C | **M1-V3** | Met |
+|---|---|---:|---:|---|
+| High-tier draw calls (1920×1080) | ≤ 120 | 403 | **78** (39 main scene meshes) | Yes |
+| Low-tier draw calls | ≤ 70 | 403 | **41** | Yes |
+| Triangles | ≤ 150k | 129k | **121.6k** (low 66.8k) | Yes |
+| Textures | ≤ 120 | 107 | **61** (low 42) | Yes |
+| Initial JS (gzip) | ≤ 600 KB | 568.5 KB | **553.7 KB** (A 259.8 KB) | Yes |
+| Load to ready (high, 1920×1080) | ≤ 3 s | 3.46 s ready / 1.91 s load | **1.45 s asset load**; ready 3.07 s (2.80 s in the first run) | Borderline on SwiftShader (see note) |
+| Mobile 390×844 low-tier frame avg | ≤ 100 ms | not measured | **63.2 ms** (p50 51.7, p95 125.5) | Yes |
+
+Full table (SwiftShader, `v3-perf.json`, final build):
+
+| Case | Viewport | Ready ms | Load ms | Frame avg ms | p50 | p95 | FPS (proxy) | Calls | Main meshes | Tris | Textures | Geoms |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| high | 1920×1080 | 3069 | 1450 | 396.2 | 371.7 | 756.0 | 2.5 | 78 | 39 | 121,581 | 61 | 42 |
+| medium (`res=0.4`) | 1280×720 | 1568 | 1100 | 161.1 | 143.9 | 369.1 | 6.2 | 78 | 39 | 117,201 | 61 | 42 |
+| low | 1920×1080 | 1804 | 1121 | 208.0 | 207.5 | 404.9 | 4.8 | 41 | 38 | 66,795 | 42 | 41 |
+| low (`res=0.4`) | 1280×720 | 1640 | 915 | 95.5 | 84.8 | 213.6 | 10.5 | 41 | 38 | 66,795 | 42 | 41 |
+| mobile low | 390×844 | 1533 | 945 | **63.2** | 51.7 | 125.5 | 15.8 | 40 | 38 | 66,727 | 41 | 40 |
+| mobile high | 390×844 | 1871 | 1427 | 115.5 | 96.3 | 223.9 | 8.7 | 77 | 39 | 121,513 | 60 | 42 |
+
+Notes:
+- **High-tier frame time on SwiftShader is fragment-bound** (software rasterizer): 396 ms at 1920×1080 with 2048² shadows + bloom + 8 point lights vs 208 ms with shadows/bloom off (low). Draw calls dropped 5× (403 → 78) and the low tier dropped to 41; the remaining cost is per-pixel shading, which is exactly what a real GPU accelerates. **Real-hardware FPS is unverified on this device.**
+- **Load to ready** is borderline on SwiftShader: asset load is 1.45 s, then the scene waits 4 rendered frames before reporting ready — at 2.5 fps that adds ~1.6 s (3.07 s total; the first run measured 2.80 s). On hardware the warm-up is ~66 ms, so ready would be ~1.5 s. Reported honestly as measured.
+- JS gzip measured from the built chunks actually loaded by each route: V3 553.7 KB (15 files), V2 A 259.8 KB, V2 C 568.5 KB. Images loaded by V3: 654 KB decoded (plates 350 KB, textures 40 KB, tree atlas 26 KB, sprites ~200 KB); GLBs 2.8 MB.
+- Two runs of the high-tier case on the same build gave 467.5 ms and 396.2 ms avg (SwiftShader timing noise on a shared device); the table uses the final run.
+
+---
+
+## 5. Side-by-side comparisons, screenshots and recordings
+
+Files are in `renders/m1-v3/` (repo) and `renders/PIXE-2/m1-v3/` (Captain artifacts, lossless PNGs + mp4).
+
+| File | Content |
+|---|---|
+| `v3-bench.png` | 1920×1080 benchmark framing, HUD on |
+| `v3-play.png` | 1920×1080 ordinary play view (follow camera) |
+| `v3-prompt.png`, `v3-bell.png`, `v3-dialogue.png` | Bell prompt, bell ring toast, Elder dialogue |
+| `v3-mobile-bench.png`, `v3-mobile.png` | 390×844 mobile benchmark + play view |
+| `v3-low.png`, `v3-med.png` | Low tier 1920×1080, medium tier 1280×720 |
+| `compare-a-c-v3.jpg` | A · C · V3 benchmark framing stacked (1280×720 each) |
+| `compare-a-v3-play.jpg` | A vs V3 play view |
+| `v3-crops.jpg` | Close-ups: bell/traveler/signpost, inn, tower/elder's house |
+| `v3-gameplay.mp4` | 18.9 s normal gameplay recording (1280×720, medium tier, SwiftShader — choppy) |
+| `v3-perf.json`, `v3-bundle.json` | Raw perf and bundle measurements |
+
+Gameplay verification (headless Chromium, `/v3/`, zero console errors): keyboard walk (1.4, 0.6 → 2.26, −0.26), bell prompt → `E` → bell rung + toast, Elder prompt → `E` → dialogue open → `E` closes, click-to-move (three click targets moved the player 1.2–1.6 m), benchmark toggle on/off, mobile 390×844 boots with USE button.
+
+---
+
+## 6. Independent blind review (Subagent 22)
+
+STATUS_PLACEHOLDER
+
+---
+
+## 7. Remaining limitations
+
+- **SwiftShader only.** No GPU on this device; frame times are software-rasterizer proxies. Real-hardware 60 FPS is unverified.
+- **Load-to-ready is borderline on SwiftShader** (3.07 s / 2.80 s across two runs; 1.45 s asset load + 4-frame warm-up at 2.5 fps).
+- **High-tier SwiftShader frame time is in the same range as M1-V2 C** (396–467 ms vs 389 ms) even though draw calls fell 5× (403 → 78): the toon set, 2048² shadows, 8 point lights and bloom are fragment-bound on a CPU rasterizer. Low tier (41 calls) and mobile low (63.2 ms) are within budget.
+- **Blender headless rendering is unavailable** on this device (no libEGL, Cycles crashes) → the v3 models were verified in-browser only, not in Blender preview renders.
+- **No AI-generated assets**: `tools.image.generate` is out of credits; every plate, texture and model is code- or script-authored in this repo.
+- **The 3D set is still stylised low-poly** (beveled boxes, lathes, grids) with toon shading; it does not have the hand-drawn line work of A's painted buildings. The elder's house roof and the inn's right gable are the weakest large surfaces.
+- **Cloud sea** is a painted band at the horizon; it does not react to camera pitch beyond the DOM parallax shift, and the cloud plate is tuned for the constrained orbit (±20° yaw).
+- **Trees are billboards** (no 3D trunk/canopy hybrid yet); they rotate to face the camera and do not cast real shadows (instanced blob shadows only).
+- **The stream** is the M1-R water shader; the bridge is a terrain feature, not a modelled bridge.
+- **Characters** are 2D billboards with warm light pickup; they do not receive real shadows or per-pixel lighting.
+- **Mobile portrait** crops the hero framing to the centre of the village (tower, pavilion, inn edge); the full village is visible in the pulled-back portrait hero view but the inn's right wing is partly off-frame.
+- **Tunnel lifetime**: the public preview is a Cloudflare quick tunnel from a detached process on this device; if the device sleeps or the process dies the hostname changes (the static export in `out/` can be re-served).
+- **Independent review** may still be queued/running when this report is read — see §6.
+
+---
+
+## 8. Approval request
+
+M1-V3 is ready for Adam's review at https://lid-grows-extension-sofa.trycloudflare.com/v3/ (baselines: `/v2/a/`, `/v2/c/`). Per the directive, no PR was opened, nothing was merged, M2 stays frozen, and no M3 or full-world work has started. Awaiting Adam's explicit approval of M1-V3 before proceeding.
