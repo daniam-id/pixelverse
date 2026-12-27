@@ -33,6 +33,24 @@ varying vec3 vWPos;
 varying vec3 vWNormal;
 varying vec3 vCol;
 
+float pvHash(vec2 p) {
+  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+float pvNoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(pvHash(i), pvHash(i + vec2(1.0, 0.0)), u.x), mix(pvHash(i + vec2(0.0, 1.0)), pvHash(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+
+vec3 pvGroundVar(vec3 base) {
+  float n1 = pvNoise(vWPos.xz * 0.085);
+  float n2 = pvNoise(vWPos.xz * 0.29 + 7.3);
+  float v = 0.92 + n1 * 0.11 + (n2 - 0.5) * 0.06;
+  return base * vec3(v, v * (0.99 + n1 * 0.02), v * (0.97 + n1 * 0.04));
+}
+
 vec3 pvGroundLight(vec3 base) {
   vec3 n = normalize(vWNormal);
   float ndl = dot(n, uSunDir);
@@ -150,18 +168,19 @@ export function V3Terrain({ lights }: { lights: PointLightDef[] }) {
         ${GROUND_FRAG_COMMON}
         void main() {
           vec2 pvPix = (floor(vWPos.xz * 32.0) + 0.5) / 64.0;
-          vec3 tGrass = texture2D(uGrass, pvPix).rgb;
-          vec3 tDirt = texture2D(uDirt, pvPix).rgb;
-          vec3 tCobble = texture2D(uCobble, pvPix).rgb;
+          vec2 pvPix4 = (floor(vWPos.xz * 32.0) + 0.5) / 128.0;
+          vec3 tGrass = texture2D(uGrass, pvPix4).rgb;
+          vec3 tDirt = texture2D(uDirt, pvPix4).rgb;
+          vec3 tCobble = texture2D(uCobble, pvPix4).rgb;
           vec3 tRockTop = texture2D(uRock, pvPix).rgb;
           vec2 pvSide = (floor(vec2(vWPos.x + vWPos.z, vWPos.y) * 32.0) + 0.5) / 64.0;
           vec3 tRockSide = texture2D(uRock, pvSide).rgb;
           float sideMix = smoothstep(0.45, 0.8, 1.0 - abs(vWNormal.y));
           vec3 tRock = mix(tRockTop, tRockSide, sideMix);
-          vec3 tBank = texture2D(uBank, pvPix).rgb;
+          vec3 tBank = texture2D(uBank, pvPix4).rgb;
           vec3 base = tGrass * vMask.x + tDirt * vMask.y + tCobble * vMask.z + tRock * vMask.w;
           base = mix(base, tBank, vBank);
-          gl_FragColor = vec4(pvGroundLight(base), 1.0);
+          gl_FragColor = vec4(pvGroundLight(pvGroundVar(base)), 1.0);
         }
       `,
     });
@@ -191,9 +210,9 @@ export function V3Terrain({ lights }: { lights: PointLightDef[] }) {
           uniform sampler2D uMap;
           ${GROUND_FRAG_COMMON}
           void main() {
-            vec2 pvPix = (floor(vWPos.xz * 32.0) + 0.5) / 64.0;
+            vec2 pvPix = (floor(vWPos.xz * 32.0) + 0.5) / 128.0;
             vec3 base = texture2D(uMap, pvPix).rgb;
-            gl_FragColor = vec4(pvGroundLight(base), 1.0);
+            gl_FragColor = vec4(pvGroundLight(pvGroundVar(base)), 1.0);
           }
         `,
       });

@@ -40,7 +40,7 @@ export function V3HUD({ onInteract, onToggleHero, onToggleMute }: V3HUDProps) {
           <div className="v3-badge" data-testid="v3-badge">
             <span className="v3-badge-code">M1-V3</span>
             <span className="v3-badge-name">Art-First HD-2D Hybrid</span>
-            <span className="v3-badge-sub">Handcrafted 3D set · painted plates · pixel-art characters</span>
+            <span className="v3-badge-sub">Handcrafted 3D · painted plates · pixel art</span>
           </div>
         </div>
         <div className="pv-actions">

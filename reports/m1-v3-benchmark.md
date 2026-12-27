@@ -2,7 +2,7 @@
 
 **Directive:** Adam, 2026-12-27 — M1-V3 "Art-First HD-2D Hybrid": build the representative Origin Village benchmark on the C + A hybrid pipeline — C's interactive 3D environment and handcrafted geometry as the technical foundation, with A's artistic quality as the visual standard. Fix every defect named by the M1-V2 blind review (Subagent 21), hit the performance budgets, publish a public playable preview, run an independent blind review, deliver side-by-sides vs A and C, desktop/mobile screenshots, gameplay recordings, performance/optimization report and remaining limitations. Keep M2 frozen; do not merge PR #1/#2, start M3 or begin full-world work; request Adam's explicit approval of M1-V3 before proceeding.
 **Branch:** `m1-v3-art-first-hybrid` (off `m1-v2-pipeline-experiments` at `5a9be78`; no PR opened, nothing merged).
-**Status:** playable benchmark built, verified, recorded and published at a public preview URL. Independent blind review (Subagent 22) returned 2026-12-27T01:31Z: **V3 8.4 average (A 8.4, C 7.1) — overall ≥ 8.5 target NOT met by 0.1; no category below 8 met; premium feel 8.5 met; verdict: continue the C + A hybrid.** See §6 for the scorecard, remaining defects and recommended next step. M1-R and M2 are untouched; PR #1 and PR #2 stay open and unmerged; awaiting Adam's decision after seeing the score.
+**Status:** V3 build delivered and reviewed by Subagent 22 (blind): **8.4 overall (A 8.4, C 7.1) — overall ≥ 8.5 target missed by 0.1; no category below 8; premium feel 8.5; verdict: continue the C + A hybrid.** Adam authorized a focused **V3.1 art pass** on the reviewer's priority list (art/data edits only) followed by a fresh independent blind review (Subagent 23, same nine criteria). **V3.1 is built, verified, pushed and served in place at the same public URL — see §9 for the V3.1 changes, final performance numbers and the re-review status.** M1-R and M2 are untouched; PR #1 and PR #2 stay open and unmerged; no PR for M1-V3; awaiting Adam's approval after seeing the re-review score.
 
 ---
 
@@ -158,7 +158,8 @@ Files are in `renders/m1-v3/` (repo) and `renders/PIXE-2/m1-v3/` (Captain artifa
 | `v3-crops.jpg` | Close-ups: bell/traveler/signpost, inn, tower/elder's house |
 | `v3-gameplay.mp4` | 18.9 s normal gameplay recording (1280×720, medium tier, SwiftShader — choppy) |
 | `v3-perf.json`, `v3-bundle.json` | Raw perf and bundle measurements |
-| `reviewer-rubric.md` | Subagent 22 independent blind review: scorecard, defect checklist, remaining defects, verdict (§6) |
+| `reviewer-rubric-v3.md` | Subagent 22 independent blind review of the V3 build (8.4): scorecard, defect checklist, remaining defects, verdict (§6) |
+| `reviewer-rubric.md` | Subagent 23 independent blind review of the V3.1 build (see §9.4) |
 
 Gameplay verification (headless Chromium, `/v3/`, zero console errors): keyboard walk (1.4, 0.6 → 2.26, −0.26), bell prompt → `E` → bell rung + toast, Elder prompt → `E` → dialogue open → `E` closes, click-to-move (three click targets moved the player 1.2–1.6 m), benchmark toggle on/off, mobile 390×844 boots with USE button.
 
@@ -253,3 +254,59 @@ Gameplay verification (headless Chromium, `/v3/`, zero console errors): keyboard
 ## 8. Approval request
 
 M1-V3 is ready for Adam's review at https://lid-grows-extension-sofa.trycloudflare.com/v3/ (baselines: `/v2/a/`, `/v2/c/`). The independent blind review returned **8.4 overall** (A 8.4, C 7.1): the overall ≥ 8.5 target is missed by 0.1, no category is below 8, premium feel is 8.5, and the reviewer's verdict is to continue the C + A hybrid. Per the directive, no PR was opened, nothing was merged, M2 stays frozen, and no M3 or full-world work has started. **Awaiting Adam's decision after seeing the score**: approve M1-V3 as-is, or authorize a focused V3.1 art pass on the reviewer's priority list (ground repetition, bench, play-view sky, bell, sky band/HUD, banners/well roof, left-island house, mobile bottom) to clear 8.5. The author's recommendation is the focused V3.1 art pass.
+
+---
+
+## 9. V3.1 art pass (after Subagent 22's 8.4 review)
+
+Adam's decision (2026-12-27, via Captain): **authorize the V3.1 art pass** on the reviewer's priority list to clear 8.5, then re-review with a fresh independent blind reviewer (same criteria). Scope: art/data edits only, no architecture change. Branch `m1-v3-art-first-hybrid`; no PR, nothing merged; M2 frozen; no M3 or full-world work. The public preview URL is unchanged — the served build was updated in place.
+
+### 9.1 What changed, by reviewer item
+
+| # | Reviewer defect | V3.1 fix | Files |
+|---|---|---|---|
+| 1 | Cobblestone grid repetition + speckled dirt + flat grass (dominant in play view) | Cobblestone rebuilt as a 128×128 (4 m) irregular running-bond flagstone tile: softer mortar, six warm limestone tones, rounded corners, moss in a few joints. Dirt rebuilt as 128×128 soft tonal patches with faint ruts and 7 subtle pebbles (no speckle). Grass and bank rebuilt as 128×128 soft tonal patches with calm blade strokes. Shader samples ground textures at 4 m tiles and adds a two-octave world-space value-noise brightness/tint variation (`pvGroundVar`) to break tiling. Grass tufts lighter (12 blades) with wider tint/scale variation. | `tools/pixelart/v3plates.ts`, `src/game/v3/V3Terrain.tsx`, `V3Foliage.tsx` |
+| 2 | Broken/collapsed bench left of the pavilion overlapping the signpost | Bench rebuilt as a clean wooden bench (timber frame, legs, armrests, stiles; three thick seat slats; two wide backrest planks; no grey iron). Moved from (-3.2, 1.8) to (-5.4, 0.6) rotY 1.3 — between the well and the pavilion facing the plaza, clear of the signpost; collider updated. | `tools/blender/make_v3_set.py`, `src/game/v3/layout.ts` |
+| 3 | Play view loses the sky / village-above-clouds identity | Follow camera default pitch 0.27 rad (15.5°), clamp 0.22–0.72 rad, default distance 17 m, desktop fov 40 (portrait 46). Play-mode plate layout (`.v3-stage.v3-play`) raises the sky plate and keeps the cloud sea at 15–37%; `PlateDriver` shifts the plates by the camera's horizon position. Ordinary gameplay now shows sky, floating islands and a cloud-sea strip at the top of the frame. | `src/game/v3/SceneV3.tsx`, `V3Game.tsx`, `v3.css` |
+| 4 | Bell still soft/partly hidden behind banners/posts | Bell profile rebuilt with a flared lip (r 0.70), concave waist, shoulder and crown (height 1.26); thicker dark iron rim and waist band; dark cavity; visible iron clapper hanging 0.32 m below the lip. `texGold` rebuilt as vertical soft highlight bands (no diagonal swirl); `texMetalIron` darkened (no white highlight line). The two pavilion banners are now narrower (0.36 m) wavy cloth panels hung from the outer ends of the front beam (x ±1.4) so the bell is clear from the benchmark angle. | `tools/blender/make_v3_set.py`, `tools/pixelart/v3plates.ts` |
+| 5 | Thin sky band (~15%) + HUD badge covering the left island house | Cloud plate moved from 20–40% to 15–37% and haze to 14–28% → sky + cloud sea + islands occupy ~25% of the 1920×1080 benchmark frame. Left island moved from plate x 150 to x 520 and its striped wall repainted as a plaster-and-timber cottage (timber frame, door, lit window, stone base; waterwheel specks erased). Sky plate's hard zenith bands replaced by a smooth ordered-dither gradient (no banding line). HUD badge sub-text shortened to "Handcrafted 3D · painted plates · pixel art". | `tools/pixelart/v3plates.ts`, `src/game/v3/v3.css`, `V3HUD.tsx` |
+| 6 | Flat/stiff banners and flat well roof | Banner cloth folds deepened (two-frequency wave, amplitude 0.16, 10×12 grid, deeper swallowtail notch 0.3, wavy gold hem grid following the folds, emblem placed on the cloth surface). Well roof replaced by a hipped roof with upturned eaves, hip caps, ridge and gold finials. | `tools/blender/make_v3_set.py` |
+| 7 | Left island house still horizontally striped | Wall repainted as plaster with timber posts/beams/brace, a door, a lit window with mullions and a stone base, hazed to match the plate (the roof/window/door of the cell are kept). | `tools/pixelart/v3plates.ts` |
+| 8 | Mobile: bottom-quarter clutter, cropped edges, truncated subtitle | Badge wraps to two lines and shows the full subtitle on ≤720 px. South-foreground clutter moved out of the portrait hero/play frames: chest (-9.8, 15.4), cart (15.8, 14.6), rock-4 (16.2, 11.4), rock-5 (-13.8, 12.4), rock-2 (-6.2, 9.0), banner-overlook (-12.8, 15.8), banner-bridge (13.8, 13.0), fence-5 (2.6, 15.8), fence-6 (3.6, 16.4); colliders updated. Portrait frames now show the pavilion, inn edge, tower, sky and cloud sea with only the Bridge Herald, lamp and grass in the bottom quarter. | `src/game/v3/v3.css`, `layout.ts` |
+| 9 | Real-GPU verification | Not possible on this GPU-less device — remains a documented limitation (§7). | — |
+
+Also: ready now fires after 3 warm-up frames instead of 4 (high-tier SwiftShader ready 2.42 s); V3 asset URLs carry `?v=31` so the in-place served build busts the 1 h static cache.
+
+### 9.2 Final performance (V3.1, SwiftShader software rasterizer — proxies only; hardware FPS unverified)
+
+| Budget | Target | M1-V2 C | V3 | **V3.1** | Met |
+|---|---|---:|---:|---:|---|
+| High-tier draw calls (1920×1080) | ≤ 120 | 403 | 78 | **79** (39 main meshes) | Yes |
+| Low-tier draw calls | ≤ 70 | 403 | 41 | **42** | Yes |
+| Triangles | ≤ 150k | 129k | 121.6k | **124.7k** (low 68.4k) | Yes |
+| Textures | ≤ 120 | 107 | 61 | **62** (low 43) | Yes |
+| Initial JS gzip | ≤ 600 KB | 568.5 KB | 553.7 KB | **554.0 KB** (A 259.8 KB) | Yes |
+| Load to ready (high) | ≤ 3 s | 3.46 s | 3.07 s | **2.42 s** (asset load 1.54 s + 3-frame warm-up) | Yes |
+| Mobile 390×844 low frame avg | ≤ 100 ms | — | 63.2 ms | **47.0 ms** (p50 44.0, p95 84.2) | Yes |
+
+Per tier (final run, `renders/m1-v3/v3-perf.json`): high 1920×1080 ready 2419 ms, load 1540 ms, avg 381.8 ms / p50 405 / p95 695.9 (2.6 fps proxy), 79 calls, 39 main, 124,711 tris, 62 textures, 43 geoms; medium 1280×720 `res=0.4` ready 1650 ms, load 703 ms, avg 158.7 ms, 79 calls, 120,331 tris; low 1920×1080 ready 1823 ms, load 1210 ms, avg 224.8 ms, 42 calls, 38 main, 68,361 tris, 43 textures; low 1280×720 `res=0.4` ready 1571 ms, load 706 ms, avg 91.8 ms; mobile low 390×844 ready 1391 ms, load 662 ms, avg 47.0 ms / p50 44.0 / p95 84.2 (21.3 fps proxy), 39 calls, 38 main, 68,289 tris, 40 textures; mobile high ready 1613 ms, load 663 ms, avg 99.5 ms, 76 calls. JS gzip: V3 554.0 KB (15 files), V2 A 259.8 KB, V2 C 568.5 KB.
+
+### 9.3 Verification (V3.1)
+
+`npx tsc --noEmit` clean; `npm run lint` 0 errors (19 pre-existing warnings); `npm run build` static export 8 routes. Gameplay script on `/v3/` (headless Chromium, zero console errors): WASD walk (1.4, 0.6 → 2.57, −0.57), bell prompt → `E` → bell rung + toast "The bell rings out across the valley.", Elder prompt → `E` → dialogue open → `E` closes, click-to-move moved 2.2–2.5 m on three targets, benchmark toggle on/off; mobile 390×844 boots with USE button. Public preview updated in place at https://lid-grows-extension-sofa.trycloudflare.com/v3/ and verified (curl 200 + headless Chromium through the public hostname, `ready=true`, zero console errors). Renders in `renders/m1-v3/` (repo) and `renders/PIXE-2/m1-v3/` (Captain artifacts) were re-captured from the V3.1 build: `v3-bench`, `v3-play`, `v3-prompt`, `v3-bell`, `v3-dialogue`, `v3-mobile-bench`, `v3-mobile`, `v3-low`, `v3-med`, `compare-a-c-v3.jpg`, `compare-a-v3-play.jpg`, `v3-crops.jpg`, `v3-gameplay.mp4` (17.7 s, 1280×720, medium tier), `v3-perf.json`, `v3-bundle.json`.
+
+### 9.4 Independent blind re-review (Subagent 23)
+
+REVIEW_PLACEHOLDER
+
+### 9.5 Remaining limitations after V3.1
+
+- **SwiftShader only.** No GPU on this device; frame times are software-rasterizer proxies. Real-hardware 60 FPS is unverified (reviewer item 9).
+- **High-tier SwiftShader frame time** is fragment-bound (381.8 ms avg at 1920×1080) and in the same range as M1-V2 C despite 5× fewer draw calls; low tier (42 calls) and mobile low (47.0 ms) are within budget.
+- **No Blender headless rendering** on this device → models verified in-browser only.
+- **No AI-generated assets** (`tools.image.generate` out of credits); every plate, texture and model is code- or script-authored.
+- **The 3D set is still stylised low-poly** with toon shading; it does not have A's hand-drawn line work. The elder's house roof and the inn's right gable remain the weakest large surfaces.
+- **Cloud sea** is a painted parallax band; it does not react to camera pitch beyond the DOM shift.
+- **Trees are billboards** without real shadows (instanced blob shadows only); the stream uses the M1-R water shader and the bridge is a terrain feature; characters are 2D billboards.
+- **Minor:** the 3D hill behind the village is smooth; the tower balcony railing is cage-like; the plaza disc has a clean circular edge against grass/dirt.
+- **Tunnel lifetime:** the public preview is a Cloudflare quick tunnel from a detached process on this device; if the device sleeps or the process dies the hostname changes (the static export in `out/` can be re-served).

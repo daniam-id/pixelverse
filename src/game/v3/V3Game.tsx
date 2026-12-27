@@ -59,6 +59,10 @@ export function V3Game() {
     v2Runtime.quality = boot.quality;
     v2Runtime.x = V3_PLAYER_START.x;
     v2Runtime.z = V3_PLAYER_START.z;
+    v2Runtime.targetPitch = 0.27;
+    v2Runtime.camPitch = 0.27;
+    v2Runtime.targetDist = 17;
+    v2Runtime.camDist = 17;
     let cancelled = false;
     (async () => {
       try {

@@ -273,7 +273,7 @@ function V3Rig({ sprites, audio, frozenTime, bellRef, onReady, onStats }: RigPro
       camPos.current.copy(cam.position);
     } else {
       rt.targetYaw = clamp(rt.targetYaw + v2Input.dragDX * 0.005, Math.PI / 4 - 0.36, Math.PI / 4 + 0.36);
-      rt.targetPitch = clamp(rt.targetPitch + v2Input.dragDY * 0.004, 0.46, 0.82);
+      rt.targetPitch = clamp(rt.targetPitch + v2Input.dragDY * 0.004, 0.22, 0.72);
       rt.targetDist = clamp(rt.targetDist + v2Input.wheel * 2, 13, 24);
       const k = 1 - Math.exp(-dt * 10);
       rt.camYaw += (rt.targetYaw - rt.camYaw) * k;
@@ -290,7 +290,7 @@ function V3Rig({ sprites, audio, frozenTime, bellRef, onReady, onStats }: RigPro
       camLook.current.lerp(target.current, 1 - Math.exp(-dt * 9));
       cam.position.copy(camPos.current);
       cam.lookAt(camLook.current);
-      const fov = size.width < size.height ? 46 : 32;
+      const fov = size.width < size.height ? 46 : 40;
       if (Math.abs(cam.fov - fov) > 0.01) {
         cam.fov = fov;
         cam.updateProjectionMatrix();
@@ -340,7 +340,7 @@ function V3Rig({ sprites, audio, frozenTime, bellRef, onReady, onStats }: RigPro
     onStats?.({ calls: rt.calls, mainCalls: rt.mainCalls, triangles: rt.triangles, textures: rt.textures, geometries: rt.geometries });
 
     frames.current++;
-    if (!readyFired.current && frames.current >= 4) {
+    if (!readyFired.current && frames.current >= 3) {
       readyFired.current = true;
       onReady();
     }
@@ -403,21 +403,34 @@ export interface SceneV3Props {
   };
 }
 
-function PlateDriver({ plateRefs }: { plateRefs: SceneV3Props['plateRefs'] }) {
+const HERO_PITCH = Math.atan2(
+  V3_HERO.position[1] - V3_HERO.target[1],
+  Math.hypot(V3_HERO.position[0] - V3_HERO.target[0], V3_HERO.position[2] - V3_HERO.target[2]),
+);
+const HERO_HORIZON = 0.5 - 0.5 * Math.tan(HERO_PITCH) / Math.tan((V3_HERO.fov * Math.PI) / 360);
+
+function PlateDriver({ plateRefs, stageRef }: { plateRefs: SceneV3Props['plateRefs']; stageRef: React.RefObject<HTMLDivElement | null> }) {
+  const { camera, size } = useThree();
   useFrame(() => {
     const rt = v2Runtime;
+    const cam = camera as THREE.PerspectiveCamera;
     const yawN = (rt.camYaw - Math.PI / 4) / 0.36;
-    const pitchN = (rt.camPitch - (38 * Math.PI) / 180) / 0.3;
-    if (plateRefs.sky.current) plateRefs.sky.current.style.transform = `translate3d(${(-yawN * 40).toFixed(1)}px, ${(pitchN * 14).toFixed(1)}px, 0) scale(1.08)`;
-    if (plateRefs.clouds.current) plateRefs.clouds.current.style.transform = `translate3d(${(-yawN * 84).toFixed(1)}px, ${(pitchN * 26).toFixed(1)}px, 0) scale(1.06)`;
-    if (plateRefs.haze.current) plateRefs.haze.current.style.transform = `translate3d(${(-yawN * 60).toFixed(1)}px, ${(pitchN * 18).toFixed(1)}px, 0) scale(1.06)`;
-    if (plateRefs.fore.current) plateRefs.fore.current.style.transform = `translate3d(${(yawN * 110).toFixed(1)}px, ${(-pitchN * 22).toFixed(1)}px, 0)`;
+    const pitch = rt.hero ? HERO_PITCH : rt.camPitch;
+    const horizon = 0.5 - 0.5 * Math.tan(pitch) / Math.tan((cam.fov * Math.PI) / 360);
+    const shift = Math.max(-0.04, Math.min(0.12, horizon - HERO_HORIZON)) * size.height;
+    const pitchN = rt.hero ? 0 : (rt.camPitch - 0.27) / 0.25;
+    if (stageRef.current) stageRef.current.classList.toggle('v3-play', !rt.hero);
+    if (plateRefs.sky.current) plateRefs.sky.current.style.transform = `translate3d(${(-yawN * 40).toFixed(1)}px, ${(shift * 0.6 + pitchN * 6).toFixed(1)}px, 0) scale(1.08)`;
+    if (plateRefs.clouds.current) plateRefs.clouds.current.style.transform = `translate3d(${(-yawN * 84).toFixed(1)}px, ${(shift + pitchN * 10).toFixed(1)}px, 0) scale(1.06)`;
+    if (plateRefs.haze.current) plateRefs.haze.current.style.transform = `translate3d(${(-yawN * 60).toFixed(1)}px, ${(shift * 0.9 + pitchN * 8).toFixed(1)}px, 0) scale(1.06)`;
+    if (plateRefs.fore.current) plateRefs.fore.current.style.transform = `translate3d(${(yawN * 110).toFixed(1)}px, ${(-pitchN * 18).toFixed(1)}px, 0)`;
   });
   return null;
 }
 
 export function SceneV3({ sprites, quality, audio, frozenTime, onReady, onStats, plateRefs }: SceneV3Props) {
   const bellRef = useRef<THREE.Group | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
   const dpr = useMemo(() => {
     if (typeof window === 'undefined') return 0.5;
     const q = new URLSearchParams(window.location.search).get('res');
@@ -426,12 +439,12 @@ export function SceneV3({ sprites, quality, audio, frozenTime, onReady, onStats,
     return 0.5;
   }, []);
   return (
-    <div className="v3-stage">
+    <div ref={stageRef} className="v3-stage">
       <div ref={plateRefs.sky} className="v3-plate v3-plate-sky" aria-hidden="true">
-        <img src="/v3/sky.png" alt="" draggable={false} />
+        <img src="/v3/sky.png?v=31" alt="" draggable={false} />
       </div>
       <div ref={plateRefs.clouds} className="v3-plate v3-plate-clouds" aria-hidden="true">
-        <img src="/v3/clouds.png" alt="" draggable={false} />
+        <img src="/v3/clouds.png?v=31" alt="" draggable={false} />
       </div>
       <div ref={plateRefs.haze} className="v3-plate v3-plate-haze" aria-hidden="true" />
       <Canvas
@@ -454,11 +467,11 @@ export function SceneV3({ sprites, quality, audio, frozenTime, onReady, onStats,
         <V3Foliage quality={quality} colliders={COLLIDERS} smokeSources={SMOKE} />
         <V3Set bellRef={bellRef} />
         <V3Rig sprites={sprites} audio={audio} frozenTime={frozenTime} bellRef={bellRef} onReady={onReady} onStats={onStats} />
-        <PlateDriver plateRefs={plateRefs} />
+        <PlateDriver plateRefs={plateRefs} stageRef={stageRef} />
         <V3PostFX quality={quality} />
       </Canvas>
       <div ref={plateRefs.fore} className="v3-plate v3-plate-fore" aria-hidden="true">
-        <img src="/v3/fore.png" alt="" draggable={false} />
+        <img src="/v3/fore.png?v=31" alt="" draggable={false} />
       </div>
       <div className="v3-grade" aria-hidden="true" />
     </div>

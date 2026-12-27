@@ -497,15 +497,15 @@ def build_bell_pavilion():
     # hanging beam + iron hanger + bell
     p.append(box("hanger_beam", (0.18, 0.18, 0.5), (0, 0, 3.56), material=timber, bevel=0.03))
     p.append(cyl("hanger_rod", 0.035, 0.36, (0, 0, 3.36), verts=8, material=iron))
-    prof = [(0.58, 0.0), (0.6, 0.05), (0.56, 0.12), (0.5, 0.24), (0.45, 0.42), (0.4, 0.62), (0.34, 0.82), (0.27, 0.98), (0.18, 1.1), (0.1, 1.17), (0.06, 1.2)]
+    prof = [(0.68, 0.0), (0.7, 0.05), (0.66, 0.12), (0.58, 0.24), (0.52, 0.4), (0.48, 0.58), (0.46, 0.74), (0.44, 0.88), (0.4, 0.98), (0.32, 1.08), (0.22, 1.16), (0.12, 1.22), (0.06, 1.26)]
     bell_parts = []
-    bell_parts.append(lathe("bell", prof, (0, 0, 2.02), 24, gold))
-    bell_parts.append(torus("bell_rim", 0.585, 0.045, (0, 0, 2.04), material=iron))
-    bell_parts.append(torus("bell_band", 0.44, 0.03, (0, 0, 2.46), material=iron))
-    bell_parts.append(torus("bell_crown", 0.12, 0.04, (0, 0, 3.2), material=gold))
-    bell_parts.append(cyl("bell_cavity", 0.52, 0.05, (0, 0, 2.06), verts=24, material=iron))
-    bell_parts.append(cyl("clapper_rod", 0.035, 0.42, (0, 0, 1.98), verts=8, material=iron))
-    bell_parts.append(sphere("clapper", 0.13, (0, 0, 1.78), material=iron))
+    bell_parts.append(lathe("bell", prof, (0, 0, 1.98), 24, gold))
+    bell_parts.append(torus("bell_rim", 0.69, 0.06, (0, 0, 2.0), material=iron))
+    bell_parts.append(torus("bell_band", 0.5, 0.035, (0, 0, 2.42), material=iron))
+    bell_parts.append(torus("bell_crown", 0.13, 0.045, (0, 0, 3.24), material=gold))
+    bell_parts.append(cyl("bell_cavity", 0.6, 0.06, (0, 0, 2.02), verts=24, material=iron))
+    bell_parts.append(cyl("clapper_rod", 0.04, 0.5, (0, 0, 1.9), verts=8, material=iron))
+    bell_parts.append(sphere("clapper", 0.16, (0, 0, 1.66), material=iron))
     # rope from the bell to the front-right post
     p.append(cyl("rope", 0.022, 1.5, (0.5, -0.42, 1.9), rot=(0.25, 0.35, 0), verts=6, material=mat("parchment")))
     # back plank panel + carved rail
@@ -516,12 +516,27 @@ def build_bell_pavilion():
         p.append(box("side_rail", (0.08, 1.2, 0.1), (sx * 1.15, 0, 1.62), material=timber, bevel=0.02))
         for sy in (-1, 1):
             p.append(box("rail_post", (0.08, 0.08, 0.98), (sx * 1.15, sy * 0.52, 1.13), material=timber, bevel=0.02))
-    # banners on the front posts
+    # wavy banners hung from the outer ends of the front beam so the bell stays clear
     for sx in (-1, 1):
-        p.append(box("banner", (0.46, 0.04, 1.35), (sx * 1.15, -0.78, 2.68), material=red, bevel=0.01))
-        p.append(box("banner_trim", (0.46, 0.05, 0.1), (sx * 1.15, -0.78, 1.98), material=gold, bevel=0.01))
-        p.append(box("banner_emblem", (0.18, 0.05, 0.18), (sx * 1.15, -0.79, 2.72), rot=(0, 0.78, 0), material=gold, bevel=0.01))
-        p.append(box("banner_rod", (0.56, 0.06, 0.06), (sx * 1.15, -0.78, 3.38), material=iron, bevel=0.015))
+        bx, by, bz = sx * 1.4, -0.72, 2.76
+        bw, bh = 0.36, 1.12
+        def bfn(u, v, bx=bx, by=by, bz=bz, bw=bw, bh=bh):
+            x = bx - bw / 2 + bw * u
+            cut = 0.14 * max(0.0, (v - 0.76) / 0.24) * (1.0 - abs(2 * u - 1))
+            z = bz + bh / 2 - bh * v + cut
+            y = by + 0.06 * math.sin(u * 5.0 + v * 2.6) * (0.3 + 0.7 * v)
+            return (x, y, z)
+        p.append(grid("banner", 6, 8, bfn, red, uv_scale=(bw, bh), tile=2.0))
+        def bfn2(u, v, bfn=bfn):
+            x, y, z = bfn(u, v)
+            return (x, y + 0.025, z)
+        p.append(grid("banner_back", 6, 8, bfn2, red, uv_scale=(bw, bh), tile=2.0))
+        def btrim(u, v, bfn=bfn):
+            x, y, z = bfn(u, 0.93 + 0.07 * v)
+            return (x, y - 0.012, z)
+        p.append(grid("banner_trim", 6, 1, btrim, gold, uv_scale=(bw, 0.08), tile=2.0))
+        p.append(box("banner_emblem", (0.16, 0.05, 0.16), (bx, by - 0.07, bz + 0.06), rot=(0, 0.78, 0), material=gold, bevel=0.01))
+        p.append(box("banner_rod", (bw + 0.14, 0.06, 0.06), (bx, by, bz + bh / 2 + 0.04), material=iron, bevel=0.015))
     # hanging lanterns
     for sx in (-1, 1):
         p.append(cyl("lantern_rod", 0.02, 0.34, (sx * 1.62, -0.7, 3.42), verts=6, material=iron))
@@ -784,8 +799,7 @@ def build_well():
     p.append(torus("bucket_hoop", 0.175, 0.02, (0, 0, 1.22), material=iron))
     p.append(cyl("crank", 0.03, 0.3, (0.98, 0, 1.92), rot=(0, math.pi / 2, 0), verts=8, material=iron))
     p.append(box("crank_handle", (0.06, 0.06, 0.34), (1.12, 0, 1.78), material=iron, bevel=0.02))
-    gable_roof(p, 2.1, 1.3, 2.3, 3.0, 0.3, teal, upturn=0.1, sag=0.05, nu=6, nv=4, thick=0.1)
-    p.append(sphere("finial", 0.08, (0, 0, 3.1), material=gold))
+    hip_roof(p, 2.1, 1.5, 2.3, 3.18, 0.36, 0.5, teal, upturn=0.24, sag=0.08, nu=8, nv=5, thick=0.12, uv_tile=2.0)
     obj = join(p, "well")
     export(obj, "well.glb")
 
@@ -816,23 +830,24 @@ def build_banner(variant):
     p.append(box("crossbar", (0.98, 0.07, 0.07), (0, 0, 3.24), material=timber, bevel=0.02))
     for sx in (-1, 1):
         p.append(sphere("bar_finial", 0.06, (sx * 0.5, 0, 3.24), material=gold))
-    # hanging cloth with a gentle wave
+    # hanging cloth with deeper folds and a wavy swallowtail hem
     def fn(u, v):
         x = -0.42 + 0.84 * u
-        notch = 0.22 * max(0.0, (v - 0.78) / 0.22) * (1.0 - abs(2 * u - 1))
+        notch = 0.3 * max(0.0, (v - 0.74) / 0.26) * (1.0 - abs(2 * u - 1))
         z = 3.2 - 1.6 * v + notch
-        y = 0.08 * math.sin(u * 5.0 + v * 2.4) * (0.3 + v)
+        y = 0.16 * math.sin(u * 7.0 + v * 2.2) * (0.3 + 0.7 * v) + 0.05 * math.sin(u * 13.0 - v * 3.0) * v
         return (x, y, z)
-    p.append(grid("cloth", 8, 10, fn, cloth, uv_scale=(0.84, 1.6), tile=2.0))
+    p.append(grid("cloth", 10, 12, fn, cloth, uv_scale=(0.84, 1.6), tile=2.0))
     def fn2(u, v):
-        x = -0.42 + 0.84 * u
-        notch = 0.22 * max(0.0, (v - 0.78) / 0.22) * (1.0 - abs(2 * u - 1))
-        z = 3.2 - 1.6 * v + notch
-        y = 0.08 * math.sin(u * 5.0 + v * 2.4) * (0.3 + v) + 0.02
-        return (x, y, z)
-    p.append(grid("cloth_back", 8, 10, fn2, cloth, uv_scale=(0.84, 1.6), tile=2.0))
-    p.append(box("trim", (0.86, 0.06, 0.1), (0, 0.06, 1.62), material=gold, bevel=0.015))
-    p.append(box("emblem", (0.24, 0.06, 0.24), (0, 0.08, 2.6), rot=(0, 0.78, 0), material=gold, bevel=0.02))
+        x, y, z = fn(u, v)
+        return (x, y + 0.025, z)
+    p.append(grid("cloth_back", 10, 12, fn2, cloth, uv_scale=(0.84, 1.6), tile=2.0))
+    def fn_trim(u, v):
+        x, y, z = fn(u, 0.93 + 0.07 * v)
+        return (x, y - 0.012, z)
+    p.append(grid("trim", 10, 1, fn_trim, gold, uv_scale=(0.84, 0.1), tile=2.0))
+    ey = 0.16 * math.sin(0.5 * 7.0 + 0.375 * 2.2) * (0.3 + 0.7 * 0.375) + 0.05 * math.sin(0.5 * 13.0 - 0.375 * 3.0) * 0.375 - 0.05
+    p.append(box("emblem", (0.24, 0.06, 0.24), (0, ey, 2.6), rot=(0, 0.78, 0), material=gold, bevel=0.02))
     for sx in (-1, 1):
         p.append(cyl("ring", 0.03, 0.08, (sx * 0.42, 0, 3.2), rot=(0, math.pi / 2, 0), verts=8, material=iron))
     obj = join(p, f"banner_{variant}")
@@ -859,16 +874,20 @@ def build_signpost():
 
 def build_bench():
     reset()
-    wood, iron = mat("wood_planks"), mat("metal_iron")
+    wood, timber = mat("wood_planks"), mat("timber")
     p = []
+    # seat: three thick slats on a timber frame
     for i in range(3):
-        p.append(box("slat", (1.75, 0.15, 0.07), (0, -0.18 + i * 0.17, 0.48), material=wood, bevel=0.02))
+        p.append(box("slat", (1.72, 0.17, 0.08), (0, -0.19 + i * 0.19, 0.46), material=wood, bevel=0.025))
+    p.append(box("seat_frame", (1.8, 0.56, 0.07), (0, 0, 0.39), material=timber, bevel=0.02))
+    # backrest: two wide planks held by two timber stiles
     for i in range(2):
-        p.append(box("back_slat", (1.75, 0.07, 0.16), (0, 0.27, 0.72 + i * 0.2), material=wood, bevel=0.02))
+        p.append(box("back_slat", (1.72, 0.07, 0.2), (0, 0.3, 0.72 + i * 0.24), material=wood, bevel=0.025))
     for sx in (-1, 1):
-        p.append(box("leg", (0.08, 0.5, 0.48), (sx * 0.78, 0, 0.24), material=iron, bevel=0.02))
-        p.append(box("back_post", (0.08, 0.08, 0.62), (sx * 0.78, 0.27, 0.78), material=iron, bevel=0.02))
-        p.append(box("arm", (0.08, 0.56, 0.07), (sx * 0.78, 0.02, 0.68), material=iron, bevel=0.02))
+        p.append(box("stile", (0.1, 0.1, 0.86), (sx * 0.8, 0.3, 0.72), material=timber, bevel=0.025))
+        p.append(box("leg", (0.1, 0.56, 0.4), (sx * 0.8, 0.02, 0.2), material=timber, bevel=0.025))
+        p.append(box("arm", (0.1, 0.6, 0.08), (sx * 0.8, 0.02, 0.66), material=timber, bevel=0.025))
+        p.append(box("arm_post", (0.09, 0.09, 0.24), (sx * 0.8, -0.24, 0.56), material=timber, bevel=0.02))
     obj = join(p, "bench")
     export(obj, "bench.glb")
 

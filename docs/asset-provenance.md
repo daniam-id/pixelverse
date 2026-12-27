@@ -31,6 +31,8 @@ Every shipped asset is original and reproducible from this repository. No AI-gen
 | M1-V2 gameplay runtime | `src/game/v2/*`, `app/v2/*` | Original TypeScript/React/Three.js | Original — this repo | Shared runtime (state, layout, input, HUD, boot, debug API), 2D canvas renderer (A), R3F scene with transparent-canvas plate compositing (B/C), lighter cinematic grade (`V2GradeEffect`/`V2PostFX`), hub page; reuses the existing M1-R terrain, water, foliage, lighting, sprite and audio modules |
 | M1-V2 benchmark screenshots and recordings | `renders/m1-v2/` | Playwright Chromium captures of the real build + ffmpeg mp4 | Original — this repo | `final-{a,b,c}.jpg` (1920×1080 benchmark framing, HUD on), `clean-{a,b,c}.jpg` (HUD off), `side-by-side*.jpg` composites (incl. M1-R baseline), gameplay close-ups (`v2{a,b,c}-prompt`, `v2a-dialogue`, `v2{b,c}-bell`), mobile 390×844 (`v2{a,b,c}-mobile`), `v2-{a,b,c}.mp4` (16–18 s gameplay recordings, 1280×720), `v2-perf.json` |
 
+| M1-V3.1 art-pass assets | `public/v3/{sky,clouds,fore}.png`, `public/v3/textures/{cobblestone,dirt_path,grass,bank,gold,metal_iron,grass_tuft}.png`, `public/models/v3/{bell,bell_pavilion,bench,well,banner_red,banner_teal}.glb` | Code-drawn pixel art + Blender 5.0 headless procedural modelling (regenerated) | Original — this repo | `tools/pixelart/v3plates.ts` (128×128 4 m ground tiles, smooth dithered sky gradient, plaster/timber left-island cottage, calmer gold/iron, lighter grass tuft) and `tools/blender/make_v3_set.py` (flared bell with dark rim/band/clapper, wavy pavilion banners, wooden bench, hipped well roof, deeper banner folds) |
+
 ## Rules
 
 1. Every new asset group is added to this table in the same commit that introduces it.

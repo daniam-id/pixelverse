@@ -14,7 +14,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PNG } from 'pngjs';
 import { PixelArt, mulberry32 } from './canvas';
-import { ART } from './palette';
+import { ART, bayer } from './palette';
 import { drawLampPost } from './buildings';
 import { blit, drawSky, glow, isleCell, loadAssets, mixHex, type Assets } from './scene';
 
@@ -281,12 +281,12 @@ function texGold(): PixelArt {
   fill(c, ART.goldShade);
   for (let y = 0; y < T; y++) {
     for (let x = 0; x < T; x++) {
-      const n = Math.sin((x + y) * 0.22);
+      const n = Math.sin(x * 0.2 + Math.sin(y * 0.11) * 1.4);
       let cc = ART.goldShade;
-      if (n > 0.62) cc = ART.goldLight;
-      else if (n > 0.86) cc = ART.goldHi;
-      else if (n < -0.35) cc = ART.goldDeep;
-      else if (n < -0.75) cc = '#A87A2E';
+      if (n > 0.72) cc = ART.goldLight;
+      else if (n > 0.9) cc = ART.goldHi;
+      else if (n < -0.55) cc = ART.goldDeep;
+      else if (n < -0.85) cc = '#A87A2E';
       c.set(x, y, cc);
     }
   }
@@ -295,13 +295,14 @@ function texGold(): PixelArt {
 
 function texMetalIron(): PixelArt {
   const c = new PixelArt(T, T);
-  fill(c, ART.metalIron);
+  const base = mixHex(ART.metalIron, ART.metalDark, 0.5);
+  fill(c, base);
   for (let y = 0; y < T; y++) {
     for (let x = 0; x < T; x++) {
-      let cc = ART.metalIron;
-      if (y % 16 === 0) cc = '#A8AEB8';
+      let cc = base;
+      if (y % 16 === 0) cc = mixHex(base, ART.metalIron, 0.55);
       else if (y % 16 === 15) cc = ART.metalDark;
-      else if ((x + y) % 23 === 0) cc = ART.metalDark;
+      else if ((x + y * 3) % 29 === 0) cc = mixHex(base, ART.metalDark, 0.45);
       c.set(x, y, cc);
     }
   }
@@ -400,116 +401,191 @@ function texFoliage(): PixelArt {
   return c;
 }
 
-// ── ground textures (64x64 = 2 m) ────────────────────────────────────────────
+// ── ground textures (128x128 = 4 m at 32 px/m) ───────────────────────────────
+
+const G = 128;
 
 function texGrass(): PixelArt {
-  const c = new PixelArt(T, T);
-  fill(c, mixHex(ART.leafMid, ART.leafDeep, 0.35));
+  const c = new PixelArt(G, G);
+  const base = mixHex(ART.leafMid, ART.leafDeep, 0.25);
+  fill(c, base);
   const rnd = mulberry32(121);
-  for (let i = 0; i < 7; i++) {
-    const cx = rnd() * T;
-    const cy = rnd() * T;
-    const r = 8 + rnd() * 12;
-    for (let y = 0; y < T; y++) {
-      for (let x = 0; x < T; x++) {
-        const dx = Math.min(Math.abs(x - cx), T - Math.abs(x - cx));
-        const dy = Math.min(Math.abs(y - cy), T - Math.abs(y - cy));
-        if (dx * dx + dy * dy < r * r) c.set(x, y, rnd() > 0.5 ? ART.leafMid : ART.leafMoss);
+  const tones = [
+    mixHex(ART.leafMid, ART.leafMoss, 0.45),
+    mixHex(ART.leafMid, ART.leafDeep, 0.3),
+    mixHex(ART.leafMoss, ART.leafSun, 0.15),
+    mixHex(ART.leafMid, ART.leafSun, 0.12),
+  ];
+  for (let i = 0; i < 8; i++) {
+    const cx = rnd() * G;
+    const cy = rnd() * G;
+    const r = 24 + rnd() * 34;
+    const tone = tones[i % tones.length];
+    for (let y = 0; y < G; y++) {
+      for (let x = 0; x < G; x++) {
+        const dx = Math.min(Math.abs(x - cx), G - Math.abs(x - cx));
+        const dy = Math.min(Math.abs(y - cy), G - Math.abs(y - cy));
+        const d = Math.hypot(dx, dy);
+        if (d < r) {
+          const e = (r - d) / r;
+          if (e > 0.12 || rnd() < e * 4.0) c.set(x, y, tone);
+        }
       }
     }
   }
-  for (let i = 0; i < 40; i++) {
-    const x = Math.floor(rnd() * T);
-    const y = Math.floor(rnd() * T);
+  for (let i = 0; i < 90; i++) {
+    const x = Math.floor(rnd() * G);
+    const y = Math.floor(rnd() * G);
     const h = 2 + Math.floor(rnd() * 3);
-    for (let k = 0; k < h; k++) c.set(x, wrap(y - k, T), k === h - 1 ? ART.leafSun : ART.leafLight);
-    c.set(wrap(x + 1, T), y, ART.leafDeep);
+    const tip = rnd() > 0.5 ? ART.leafLight : ART.leafMoss;
+    const stem = mixHex(ART.leafMid, ART.leafDeep, 0.25);
+    for (let k = 0; k < h; k++) c.set(x, wrap(y - k, G), k === h - 1 ? tip : stem);
+    if (rnd() > 0.6) c.set(wrap(x + 1, G), y, ART.leafDeep);
   }
   return c;
 }
 
 function texDirtPath(): PixelArt {
-  const c = new PixelArt(T, T);
-  fill(c, '#BE9660');
+  const c = new PixelArt(G, G);
+  const base = '#BE9660';
+  fill(c, base);
   const rnd = mulberry32(131);
+  const light = mixHex(base, '#D8B47E', 0.42);
+  const dark = mixHex(base, '#9A7A4C', 0.38);
   for (let i = 0; i < 8; i++) {
-    const cx = rnd() * T;
-    const cy = rnd() * T;
-    const r = 6 + rnd() * 10;
-    for (let y = 0; y < T; y++) {
-      for (let x = 0; x < T; x++) {
-        const dx = Math.min(Math.abs(x - cx), T - Math.abs(x - cx));
-        const dy = Math.min(Math.abs(y - cy), T - Math.abs(y - cy));
-        if (dx * dx + dy * dy < r * r) c.set(x, y, rnd() > 0.5 ? '#CFA972' : '#A9834F');
+    const cx = rnd() * G;
+    const cy = rnd() * G;
+    const r = 24 + rnd() * 34;
+    const tone = i % 2 ? light : dark;
+    for (let y = 0; y < G; y++) {
+      for (let x = 0; x < G; x++) {
+        const dx = Math.min(Math.abs(x - cx), G - Math.abs(x - cx));
+        const dy = Math.min(Math.abs(y - cy), G - Math.abs(y - cy));
+        const d = Math.hypot(dx, dy);
+        if (d < r) {
+          const e = (r - d) / r;
+          if (e > 0.14 || rnd() < e * 3.4) c.set(x, y, tone);
+        }
       }
     }
   }
-  for (let i = 0; i < 14; i++) {
-    const x = Math.floor(rnd() * T);
-    const y = Math.floor(rnd() * T);
-    c.set(x, y, ART.stoneLight);
-    c.set(wrap(x + 1, T), y, ART.stoneMid);
-    c.set(x, wrap(y + 1, T), ART.stoneShade);
+  for (let i = 0; i < 5; i++) {
+    const y0 = Math.floor(rnd() * G);
+    for (let x = 0; x < G; x++) {
+      const yy = wrap(y0 + Math.round(Math.sin(x * 0.07 + i) * 2), G);
+      if (rnd() > 0.35) c.set(x, yy, mixHex(base, '#A9854F', 0.35));
+    }
+  }
+  for (let i = 0; i < 7; i++) {
+    const x = Math.floor(rnd() * G);
+    const y = Math.floor(rnd() * G);
+    c.set(x, y, mixHex(ART.stoneLight, base, 0.35));
+    c.set(wrap(x + 1, G), y, mixHex(ART.stoneMid, base, 0.45));
+    c.set(x, wrap(y + 1, G), mixHex(ART.stoneShade, base, 0.55));
   }
   return c;
 }
 
 function texCobblestone(): PixelArt {
-  const c = new PixelArt(T, T);
-  fill(c, ART.stoneShade);
+  const c = new PixelArt(G, G);
   const rnd = mulberry32(141);
-  const rows = 6;
-  const cols = 6;
+  const mortar = mixHex(ART.stoneMid, ART.stoneShade, 0.32);
+  fill(c, mortar);
+  const tones = [
+    ART.stoneLight,
+    ART.stoneHi,
+    mixHex(ART.stoneLight, ART.stoneMid, 0.2),
+    mixHex(ART.stoneHi, ART.stoneLight, 0.5),
+    mixHex(ART.stoneLight, ART.plasterShade, 0.35),
+    mixHex(ART.stoneHi, ART.plasterShade, 0.35),
+  ];
+  const rows = 5;
+  const cols = 5;
+  const cell = G / rows;
   for (let r = 0; r < rows; r++) {
-    const y0 = Math.round((r * T) / rows);
-    const y1 = Math.round(((r + 1) * T) / rows);
-    const off = r % 2 ? Math.round(T / cols / 2) : 0;
+    const y0 = Math.round(r * cell);
+    const y1 = Math.round((r + 1) * cell);
+    const rowOff = (r % 2) * (cell / 2);
     for (let k = -1; k < cols; k++) {
-      const x0 = Math.round((k * T) / cols) + off + 1;
-      const x1 = Math.round(((k + 1) * T) / cols) + off - 1;
-      const tone = rnd();
-      const base = tone > 0.6 ? ART.stoneHi : tone > 0.3 ? ART.stoneLight : ART.warmLimestone;
-      for (let y = y0 + 1; y < y1 - 1; y++) {
-        for (let x = x0; x < x1; x++) {
-          const lx = x - x0;
-          const rx = x1 - 1 - x;
-          const ly = y - (y0 + 1);
-          const ry = y1 - 2 - y;
-          if ((lx === 0 || rx === 0) && (ly === 0 || ry === 0)) continue;
-          let cc = base;
-          if (ly === 0 || lx === 0) cc = ART.stoneHi;
-          else if (ry === 0 || rx === 0) cc = ART.stoneMid;
-          else if (ly === 1 && lx > 1 && lx < 6) cc = mixHex(base, ART.stoneHi, 0.5);
-          c.set(wrap(x, T), y, cc);
+      const split = rnd() < 0.22;
+      const parts = split ? 2 : 1;
+      for (let p = 0; p < parts; p++) {
+        const xa = rowOff + k * cell + (split ? (p * cell) / 2 : 0);
+        const xb = rowOff + k * cell + (split ? ((p + 1) * cell) / 2 : cell);
+        const jx0 = Math.round(xa) + 1 + Math.floor(rnd() * 2);
+        const jx1 = Math.round(xb) - 1 - Math.floor(rnd() * 2);
+        const jy0 = y0 + 1 + Math.floor(rnd() * 2);
+        const jy1 = y1 - 1 - Math.floor(rnd() * 2);
+        const base = tones[Math.floor(rnd() * tones.length)];
+        const hi = mixHex(base, ART.stoneHi, 0.5);
+        const lo = mixHex(base, ART.stoneMid, 0.45);
+        const cut = rnd() < 0.5 ? 2 : 1;
+        for (let y = jy0; y < jy1; y++) {
+          for (let x = jx0; x < jx1; x++) {
+            const lx = x - jx0;
+            const rx = jx1 - 1 - x;
+            const ly = y - jy0;
+            const ry = jy1 - 1 - y;
+            if ((lx < cut && ly < cut) || (rx < cut && ly < cut) || (lx < cut && ry < cut) || (rx < cut && ry < cut)) continue;
+            let cc = base;
+            if (ly === 0 || lx === 0) cc = hi;
+            else if (ry === 0 || rx === 0) cc = lo;
+            else if (ly === 1 && lx > 0 && lx < 6) cc = mixHex(base, ART.stoneHi, 0.28);
+            else if (ry === 1) cc = mixHex(base, ART.stoneMid, 0.22);
+            else if (rnd() < 0.035) cc = lo;
+            else if (rnd() < 0.03) cc = hi;
+            c.set(wrap(x, G), wrap(y, G), cc);
+          }
         }
       }
+    }
+  }
+  for (let i = 0; i < 40; i++) {
+    const x = Math.floor(rnd() * G);
+    const y = Math.floor(rnd() * G);
+    if (c.get(x, y) === mortar) {
+      c.set(x, y, rnd() > 0.5 ? ART.leafMoss : ART.leafDeep);
+      if (rnd() > 0.5) c.set(wrap(x + 1, G), y, ART.leafDeep);
     }
   }
   return c;
 }
 
 function texBank(): PixelArt {
-  const c = new PixelArt(T, T);
-  fill(c, '#7A7A4E');
+  const c = new PixelArt(G, G);
+  const base = '#7A7A4E';
+  fill(c, base);
   const rnd = mulberry32(151);
-  for (let i = 0; i < 8; i++) {
-    const cx = rnd() * T;
-    const cy = rnd() * T;
-    const r = 5 + rnd() * 9;
-    for (let y = 0; y < T; y++) {
-      for (let x = 0; x < T; x++) {
-        const dx = Math.min(Math.abs(x - cx), T - Math.abs(x - cx));
-        const dy = Math.min(Math.abs(y - cy), T - Math.abs(y - cy));
-        if (dx * dx + dy * dy < r * r) c.set(x, y, rnd() > 0.5 ? ART.leafMoss : '#8A8456');
+  const tones = [ART.leafMoss, '#8A8456', mixHex(ART.leafDeep, '#7A7A4E', 0.45), mixHex(ART.leafMid, '#8A8456', 0.5)];
+  for (let i = 0; i < 14; i++) {
+    const cx = rnd() * G;
+    const cy = rnd() * G;
+    const r = 10 + rnd() * 20;
+    const tone = tones[i % tones.length];
+    for (let y = 0; y < G; y++) {
+      for (let x = 0; x < G; x++) {
+        const dx = Math.min(Math.abs(x - cx), G - Math.abs(x - cx));
+        const dy = Math.min(Math.abs(y - cy), G - Math.abs(y - cy));
+        const d = Math.hypot(dx, dy);
+        if (d < r) {
+          const e = (r - d) / r;
+          if (e > 0.4 || rnd() < e * 1.4) c.set(x, y, tone);
+        }
       }
     }
   }
-  for (let i = 0; i < 10; i++) {
-    const x = Math.floor(rnd() * T);
-    const y = Math.floor(rnd() * T);
-    c.set(x, y, ART.stoneMid);
-    c.set(wrap(x + 1, T), y, ART.stoneLight);
-    c.set(x, wrap(y + 1, T), ART.stoneShade);
+  for (let i = 0; i < 12; i++) {
+    const x = Math.floor(rnd() * G);
+    const y = Math.floor(rnd() * G);
+    c.set(x, y, mixHex(ART.stoneMid, base, 0.3));
+    c.set(wrap(x + 1, G), y, mixHex(ART.stoneLight, base, 0.35));
+    c.set(x, wrap(y + 1, G), mixHex(ART.stoneShade, base, 0.4));
+  }
+  for (let i = 0; i < 50; i++) {
+    const x = Math.floor(rnd() * G);
+    const y = Math.floor(rnd() * G);
+    const h = 2 + Math.floor(rnd() * 3);
+    for (let k = 0; k < h; k++) c.set(x, wrap(y - k, G), k === h - 1 ? ART.leafLight : ART.leafMoss);
   }
   return c;
 }
@@ -519,16 +595,16 @@ function texBank(): PixelArt {
 function texGrassTuft(): PixelArt {
   const c = new PixelArt(32, 32);
   const rnd = mulberry32(161);
-  for (let b = 0; b < 9; b++) {
-    const bx = 4 + Math.floor(rnd() * 24);
-    const h = 12 + Math.floor(rnd() * 16);
+  for (let b = 0; b < 12; b++) {
+    const bx = 3 + Math.floor(rnd() * 26);
+    const h = 9 + Math.floor(rnd() * 17);
     const lean = (rnd() - 0.5) * 2;
     for (let i = 0; i < h; i++) {
       const t = i / h;
       const x = Math.round(bx + lean * t * t * 5);
-      const col = t > 0.8 ? ART.leafSun : t > 0.5 ? ART.leafLight : t > 0.25 ? ART.leafMoss : ART.leafMid;
+      const col = t > 0.82 ? ART.leafSun : t > 0.55 ? ART.leafLight : t > 0.3 ? ART.leafMoss : ART.leafMid;
       c.set(x, 31 - i, col);
-      if (t < 0.45) c.set(x + 1, 31 - i, ART.leafDeep);
+      if (t < 0.35) c.set(x + 1, 31 - i, ART.leafDeep);
     }
   }
   return c;
@@ -558,9 +634,83 @@ const SKY_W = 2048;
 const SKY_H = 512;
 const SKY_HORIZON = 372;
 
+function smoothSkyGradient(c: PixelArt, stops: [number, string][]): void {
+  const last = stops[stops.length - 1][0];
+  for (let y = 0; y < last; y++) {
+    let i = 0;
+    while (i < stops.length - 2 && y >= stops[i + 1][0]) i++;
+    const [y0, c0] = stops[i];
+    const [y1, c1] = stops[i + 1];
+    const t = Math.max(0, Math.min(1, (y - y0) / Math.max(1, y1 - y0)));
+    for (let x = 0; x < c.w; x++) c.set(x, y, t > bayer(x, y) ? c1 : c0);
+  }
+}
+
+function paintCottageWall(c: PixelArt, x0: number, y0: number, x1: number, y1: number): void {
+  const hz = (hex: string, amt = 0.22): string => mixHex(hex, ART.horizonPeach, amt);
+  const plaster = hz(ART.plasterHi);
+  const plasterSh = hz(ART.plasterShade);
+  const timber = hz(ART.barkWarm, 0.18);
+  const timberDk = hz(ART.barkDark, 0.18);
+  const stone = hz(mixHex(ART.stoneLight, ART.stoneMid, 0.35));
+  const w = x1 - x0 + 1;
+  const h = y1 - y0 + 1;
+  for (let y = y0; y <= y1; y++) {
+    for (let x = x0; x <= x1; x++) {
+      const u = (x - x0) / w;
+      const v = (y - y0) / h;
+      let col = plaster;
+      if (u > 0.62) col = mixHex(plaster, plasterSh, 0.55);
+      else if (u > 0.4) col = mixHex(plaster, plasterSh, 0.25);
+      if (v > 0.86) col = stone;
+      c.set(x, y, col);
+    }
+  }
+  const beam = (bx0: number, by0: number, bx1: number, by1: number, col = timber): void => {
+    for (let y = by0; y <= by1; y++) for (let x = bx0; x <= bx1; x++) c.set(x, y, col);
+  };
+  beam(x0, y0, x0 + 1, y1, timber);
+  beam(x1 - 1, y0, x1, y1, timberDk);
+  beam(x0, y0, x1, y0 + 1, timber);
+  const midY = y0 + Math.round(h * 0.46);
+  beam(x0, midY, x1, midY + 1, timber);
+  beam(x0, y1 - 3, x1, y1 - 3, timberDk);
+  const midX = x0 + Math.round(w * 0.52);
+  beam(midX, y0, midX + 1, y1, timber);
+  for (let k = 0; k < 10; k++) c.set(x0 + 3 + k, midY - 1 - Math.round(k * 0.9), timber);
+  const dx0 = x0 + 6;
+  const dx1 = x0 + 15;
+  const dy0 = y1 - 14;
+  for (let y = dy0; y <= y1 - 4; y++) {
+    for (let x = dx0; x <= dx1; x++) c.set(x, y, x === dx0 || x === dx1 || y === dy0 ? timberDk : hz(ART.barkWarm, 0.1));
+  }
+  c.set(dx1 - 2, dy0 + 6, hz(ART.goldLight, 0.15));
+  const wx0 = midX + 6;
+  const wx1 = wx0 + 10;
+  const wy0 = y0 + 6;
+  const wy1 = wy0 + 10;
+  for (let y = wy0; y <= wy1; y++) {
+    for (let x = wx0; x <= wx1; x++) {
+      const frame = x === wx0 || x === wx1 || y === wy0 || y === wy1;
+      const mull = x === Math.round((wx0 + wx1) / 2) || y === Math.round((wy0 + wy1) / 2);
+      c.set(x, y, frame || mull ? timberDk : y < wy0 + 4 ? hz(ART.goldHi, 0.12) : hz(ART.glowGold, 0.12));
+    }
+  }
+}
+
 function buildSkyV3(a: Assets): PixelArt {
   const c = new PixelArt(SKY_W, SKY_H);
   drawSky(c, a, SKY_HORIZON);
+  smoothSkyGradient(c, [
+    [0, '#1B1F3B'],
+    [56, '#3A2E5C'],
+    [104, '#5B4A86'],
+    [140, '#7A5A96'],
+    [170, '#9A78A8'],
+    [196, '#C79AB0'],
+    [212, '#F2B27A'],
+    [234, '#F2A65A'],
+  ]);
   glow(c, 360, 330, 420, 260, ART.glowGold, 0.3);
   glow(c, 360, 330, 170, 130, ART.sunGold, 0.34);
   const far = a.ridges.far;
@@ -573,7 +723,12 @@ function buildSkyV3(a: Assets): PixelArt {
   const workshop = isleCell(a, 0, 1);
   const farIsle = isleCell(a, 1, 2);
   blit(c, journey, 870, 152, { scale: 0.72, haze: ART.horizonPeach, hazeAmt: 0.18 });
-  blit(c, workshop, 150, 196, { scale: 0.6, haze: ART.horizonPeach, hazeAmt: 0.26 });
+  blit(c, workshop, 520, 214, { scale: 0.6, haze: ART.horizonPeach, hazeAmt: 0.26 });
+  paintCottageWall(c, 520 + 108, 214 + 41, 520 + 165, 214 + 76);
+  for (let y = 262; y <= 292; y++) {
+    const bg = c.get(740, y);
+    for (let x = 688; x <= 722; x++) if (bg) c.set(x, y, bg);
+  }
   blit(c, farIsle, 1520, 206, { scale: 0.5, haze: ART.horizonPeach, hazeAmt: 0.3 });
   blit(c, farIsle, 1880, 150, { scale: 0.38, haze: ART.horizonPeach, hazeAmt: 0.38 });
   blit(c, farIsle, 30, 140, { scale: 0.34, haze: ART.horizonPeach, hazeAmt: 0.42 });

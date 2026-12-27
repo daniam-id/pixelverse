@@ -56,7 +56,7 @@ function makeGradientMap(): THREE.DataTexture {
 }
 
 export function loadV3Texture(loader: THREE.TextureLoader, name: string): Promise<THREE.Texture> {
-  return loader.loadAsync(`/v3/textures/${name}.png`).then((tex) => {
+  return loader.loadAsync(`/v3/textures/${name}.png?v=31`).then((tex) => {
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.wrapS = THREE.RepeatWrapping;
     tex.wrapT = THREE.RepeatWrapping;
@@ -115,7 +115,7 @@ export function V3Set({ bellRef }: V3SetProps) {
   useEffect(() => {
     let cancelled = false;
     const loader = new GLTFLoader();
-    Promise.all(V3_MODEL_FILES.map((f) => loader.loadAsync(`/models/v3/${f}.glb`).then((g) => [f, g.scene] as const)))
+    Promise.all(V3_MODEL_FILES.map((f) => loader.loadAsync(`/models/v3/${f}.glb?v=31`).then((g) => [f, g.scene] as const)))
       .then((entries) => {
         if (!cancelled) setTemplates(new Map(entries));
       })
