@@ -2,7 +2,7 @@
 
 **Directive:** Adam, 2026-12-27 (via Captain) — after approving M1-V3.2 (blind review 8.68, all targets met): open a PR for the approved benchmark (`m1-v3-art-first-hybrid` → `main`), then rebuild/re-skin **M2 Skill Sanctuary** on the approved V3 pipeline — V3 plates (sky/clouds/fore), toon-shaded Blender set with 64×64 albedo textures, painted tree billboards, V3 ground, V3 characters, constrained orbit camera, V3 HUD — keeping the M2 systems (height-aware nav, six runes + living effects, constellation, Keeper, blue-hour score, rune SFX, hero shot) and folding the remaining V3.2 polish items into this milestone's art pass. Branch `m2-v3-skill-sanctuary` off `m1-v3-art-first-hybrid` so the benchmark PR stays at `e63c3b9`; stacked PR for M2 based on `m1-v3-art-first-hybrid`; keep the V3 preview live; no merging.
 
-**Status:** M2-V3 built, tested, rendered, pushed (PR #4 open, base `main`); blind review (Subagent 25) scored **8.61 overall** (A 8.4, C 7.1, M1-V3.2 8.68; premium feel 8.3 below the 8.5 target) and recommended another focused art pass. **M2-V3.1 focused fix pass shipped on the same branch** (pixel-art rune VFX, stair/cliff rework, volumetric woken beam, mobile dialogue tap fix, bridge/stream rework, plus the visible minors) and re-reviewed blind by Subagent 26 — see §3. Preview updated in place at the same public URL.
+**Status:** M2-V3 built, tested, rendered, pushed (PR #4 open, base `main`); blind review (Subagent 25) scored **8.61 overall** (A 8.4, C 7.1, M1-V3.2 8.68; premium feel 8.3 below the 8.5 target) and recommended another focused art pass. **M2-V3.1 focused fix pass shipped on the same branch** (pixel-art rune VFX, stair/cliff rework, volumetric woken beam, mobile dialogue tap fix, bridge/stream rework, plus the visible minors) and re-reviewed blind by Subagent 26: **M2-V3.1 8.54 overall (A 8.4, C 7.1, M1-V3.2 8.68, M2-V3 8.61) — overall ≥ 8.5 met (marginal), no category below 8 met (lowest 8.3), premium feel 8.4 (target ≥ 8.5) NOT met; recommendation: another small focused pass (stair/cliff, rune stones, hero staging).** See §3. Preview updated in place at the same public URL.
 
 ---
 
@@ -98,7 +98,35 @@ A fresh independent blind reviewer (Subagent 25, on-device, $0.00, 106 turns) sc
 
 ## 3. Independent blind re-review of M2-V3.1 (Subagent 26, fresh, blind)
 
-<!-- REVIEW26 -->
+A second fresh independent blind reviewer (Subagent 26, on-device, $0.00, 128 turns) scored the M2-V3.1 build (`04cedf1`) and its captures without access to this report, the decisions log or any previous review. Full rubric: `renders/m2-v3/reviewer-rubric.md` (copy in `~/.capy/artifacts/captain-capy-pixelverse/renders/PIXE-2/m2-v3/reviewer-rubric.md`).
+
+| # | Criterion | A (2D) | C (hybrid) | M1-V3.2 | M2-V3 | **M2-V3.1** | Δ vs M2-V3 |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 1 | Material craftsmanship | — | — | 8.3 | 8.2 | **8.3** | +0.1 |
+| 2 | Architectural detail | — | — | 8.5 | 8.4 | **8.4** | 0.0 |
+| 3 | Composition | — | — | 8.7 | 8.4 | **8.4** | 0.0 |
+| 4 | Character integration | — | — | 8.8 | 8.7 | **8.7** | 0.0 |
+| 5 | Atmospheric depth | — | — | 8.8 | 8.7 | **8.7** | 0.0 |
+| 6 | Original artistic identity | — | — | 9.0 | 8.9 | **8.9** | 0.0 |
+| 7 | Gameplay appearance / cohesion | — | — | 8.5 | 8.2 | **8.4** | +0.2 |
+| 8 | Overall premium feel | — | — | 8.6 | 8.3 | **8.4** | +0.1 |
+| 9 | Would a player stop and admire it? | — | — | 8.9 | 8.7 | **8.7** | 0.0 |
+| | **Overall** | **8.4** | **7.1** | **8.68** | **8.61** | **8.54** | **−0.07** |
+
+**Acceptance targets:** overall ≥ 8.5 **met** (8.54, +0.04, marginal); no category below 8 **met** (lowest 8.3); overall premium feel ≥ 8.5 **not met** (8.4, −0.1). The pass improved gameplay appearance (+0.2), premium feel (+0.1) and material (+0.1) through the HUD/mobile/flow fixes and the sanctuary materials, but the two core sanctuary weaknesses — the stair/cliff transition and the rune stones — remain, so the overall is effectively flat vs M2-V3 (−0.07).
+
+**Location scores:** Origin Village **8.7** (strongest part; inn 8.9, pavilion 8.8, tower 8.6, elder's house 8.6, bridge & stream 8.4, characters 8.8, trees 8.7, sky 8.9); Skill Sanctuary **8.1** (arch 8.5, hut 8.4, altar & dais 8.4, paving 8.6, rune effects 7.9 avg — light 8.4, weather 8.2, gravity 8.2, motion 7.8, sound 7.8, making 7.0; rune stones 7.0; spring/waterfall 6.5; stair/cliff 6.5; right-hand tree 7.5; constellation 8.5; sky 8.5; keeper 8.5). HUD/UI 8.6.
+
+**What the reviewer confirmed fixed:** mobile dialogue tap bug (real `touchscreen.tap` on USE opens the dialogue, it stays open, Close works); HUD overlaps (1280×720 toast 17.3 px below the badge and clear of the runes chip; mobile toast 25.4 px below the runes chip; prompt 38 px above USE; perf overlay clears the HUD); low-tier rune effects present; blue-hour reads as blue hour; ring-mosaic paving 8.6; woken beam + constellation strong; zero console/page errors and zero failed requests on every load; served build matches the captures (village-play MAD 0.18, village-bench 0.79, sanctuary-hero 1.54, sanctuary-hero-nohud 2.71, sanctuary-low 0.50; stats match `perf.json` exactly for sanctuary high/low).
+
+**Ranked defects (M2-V3.1):**
+1. **Major — stair/cliff transition:** the cliff face is a huge (~40 % of frame) blurry, smeared texture; the stair reads as a steep wooden plank ramp, not stone steps; the player can step off the ramp onto the cliff face at the stair foot — live probe from (34.25, 13.93) moved to (35.13, 13.05) (r = 15.78), flipped the district to "Skill Sanctuary" while still on the cliff base, and got stuck; the gameplay video shows cliff-face walking (13.5–15.0 s) and the camera clipping into the cliff (15.5 s). Root cause: the walkable ramp arc (r = 17 ± 1.3 → 15.7–18.3) overlaps the cliff ring (r = 12.2–17.8); the camera-swing guard only applies below `SANCTUARY.y − 1.0`.
+2. **Major — rune stones:** six central objects read as flat saturated purple slabs with grey panels; the 16×16 additive glyphs blow out to white cloud-like blobs at hero/play distance; the six runes are not visually distinguishable.
+3. **Major — hero staging:** Gravity pokes out of the arch's right pillar as a black blob; Making tiles overlap the Light prism; Sound rings sit on the hut roof; Weather bubble overlaps a pine.
+4. **Minor:** Making effect reads as floating tiles (golem brief/small); spring/waterfall is a flat tilted cyan slab cut at the left edge; right-hand tree has a magenta fringe and blocks the keeper at the default camera; village bench framing crops the bridge at the bottom edge; badge says "Skill Sanctuary" on the Origin Village screen; stair title says "Origin Village" while the badge says "Skill Sanctuary".
+5. **Polish:** weather cloud flat / noisy ring; sanctuary clouds repetitive; constellation lines thin un-woken; keeper is a recolour of the innkeeper; mobile canvas renders at 195×422 on DPR 2; benign THREE warnings.
+
+**Reviewer's recommendation:** **another focused pass needed (small, targeted scope)** — the build is close (overall 8.54, village at M1-V3.2 quality, HUD/mobile/flow fixes verified) but premium feel is 0.1 short and the stair/cliff bug + rune stones sit in the most visible places. What would flip it: (1) crisp cliff texture + stone stair + keep the player on the stair + fix the district trigger + prevent camera clipping; (2) carved stone rune stones with legible distinct glyphs; (3) clean hero staging of the six effects; (4) the minor fixes. Expected: premium ~8.6–8.7, overall ~8.65–8.75.
 
 ## 4. Verification
 
@@ -168,6 +196,7 @@ The pixel-art rune billboards cost one extra draw call on high (85 vs 81) and tw
 
 ## 7. Known limitations and open items
 
+- **Blind re-review (Subagent 26): 8.54 overall, premium feel 8.4 — still below the 8.5 premium target.** Remaining majors: stair/cliff transition (blurry cliff face, stair reads as a wooden ramp, the player can step off the ramp onto the cliff face at the stair foot and get stuck, district flips to Skill Sanctuary on the cliff base, camera can clip into the cliff near the top), rune stones (flat saturated purple slabs, additive glyphs blow out to white blobs, six runes not distinguishable), hero staging (Gravity behind the arch pillar, Making/Light overlap, Sound on the hut roof, Weather over a pine); minors: Making effect legibility, flat spring slab, right-hand tree magenta fringe + keeper occlusion, village bench crops the bridge, badge copy on the village, stair title/badge mismatch.
 - **Real-GPU frame rate unverified** on this GPU-less device; `?perf=1` overlay and `docs/m1-v3-hardware-verification.md` remain the hardware path. High-tier ready time is at the 3 s budget under shared-machine load.
 - **Cliff face close-up is still soft** (cylindrical rock UVs stretch at the stair); the stair view reads as a rock cliff with strata and rocks rather than a flat green wall.
 - **Right-hand tree is reduced, not gone** — a smaller tree still sits at the right frame edge (~10 % width).
@@ -184,6 +213,7 @@ The pixel-art rune billboards cost one extra draw call on high (85 vs 81) and tw
 
 ## 8. Next steps
 
-1. Adam's decision on M2-V3.1 (PR #4 stays open; the Captain handles the merge after approval).
-2. Hardware verification with `?perf=1` on a mid-range laptop and a phone (`docs/m1-v3-hardware-verification.md`).
-3. Keep M2's old pipeline branch (`m2-skill-sanctuary`, PR #2) untouched.
+1. **Recommended: a small M2-V3.2 pass** on the reviewer's three majors — (a) stair/cliff: crisp hand-painted rock strata, a stone stair, walkable band kept on the outer side of the stair (block stepping onto the cliff), district trigger only on the terrace, camera-swing guard extended to the full ramp height; (b) rune stones: carved stone material in the blue-hour palette, larger/clearer distinct glyphs without additive blow-out; (c) hero staging: move Gravity clear of the arch pillar, separate Making/Light, move Sound off the hut roof, keep Weather clear of the pine; plus the minors (Making legibility, spring basin/waterfall, tree fringe + occluder, village bench framing, badge copy, stair title). The reviewer expects this to move premium to ~8.6–8.7 and overall to ~8.65–8.75.
+2. Adam's decision on M2-V3.1 (PR #4 stays open; the Captain handles the merge after approval).
+3. Hardware verification with `?perf=1` on a mid-range laptop and a phone (`docs/m1-v3-hardware-verification.md`).
+4. Keep M2's old pipeline branch (`m2-skill-sanctuary`, PR #2) untouched.
