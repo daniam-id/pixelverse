@@ -23,6 +23,7 @@ import {
   KINGDOM_INTERACTABLES,
   KINGDOM_LOOKOUT,
   KINGDOM_PAVILIONS,
+  KINGDOM_TORCHES,
   KINGDOM_STANDARD,
   KINGDOM_TERRACE,
   inKingdom,
@@ -239,16 +240,7 @@ export const V3_PLACEMENTS: V3Placement[] = [
   }),
   ...KINGDOM_BANNERS.map((b) => ({ id: b.id, model: 'kingdom_banner_pole', x: b.x, z: b.z, rotY: b.rotY, y: kingdomPropY(b.x, b.z) })),
   { id: 'kingdom-standard', model: 'kingdom_standard', x: KINGDOM_STANDARD.x, z: KINGDOM_STANDARD.z, rotY: KINGDOM_STANDARD.rotY, y: kingdomPropY(KINGDOM_STANDARD.x, KINGDOM_STANDARD.z) },
-  ...[
-    [30.6, -26.8],
-    [45.4, -26.8],
-    [30.6, -36.4],
-    [45.4, -36.4],
-    [30.8, -37.2],
-    [45.2, -37.2],
-    [36.2, -42.4],
-    [39.8, -42.4],
-  ].map(([x, z], i) => ({ id: `kingdom-torch-${i}`, model: 'kingdom_torch', x, z, rotY: 0, y: kingdomPropY(x, z) })),
+  ...KINGDOM_TORCHES.map(([x, z], i) => ({ id: `kingdom-torch-${i}`, model: 'kingdom_torch', x, z, rotY: 0, y: kingdomPropY(x, z) })),
 ];
 
 /** Painted pixel-art tree billboards (public/art/trees.png, 4x2 cells of 128x192). */

@@ -29,6 +29,8 @@ export interface PixelverseState {
   bannerGustCount: number;
   kingdomEntered: boolean;
   focus: boolean;
+  project: string | null;
+  projectPulse: number;
   quality: string;
   reducedMotion: boolean;
   muted: boolean;

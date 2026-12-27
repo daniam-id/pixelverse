@@ -654,7 +654,7 @@ function SpringAndWaterfall({ lowDetail }: { lowDetail: boolean }) {
       t.needsUpdate = true;
       return t;
     };
-    Promise.all([loader.loadAsync('/v3/textures/waterfall.png?v=35'), loader.loadAsync('/v3/textures/water.png?v=35')])
+    Promise.all([loader.loadAsync('/v3/textures/waterfall.png?v=36'), loader.loadAsync('/v3/textures/water.png?v=36')])
       .then(([fall, water]) => {
         if (cancelled) return;
         const fallTex = prep(fall, 1, 3);

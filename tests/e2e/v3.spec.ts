@@ -16,6 +16,8 @@ interface V3State {
   bannerGustCount: number;
   kingdomEntered: boolean;
   focus: boolean;
+  project: string | null;
+  projectPulse: number;
   ready: boolean;
 }
 
@@ -114,24 +116,36 @@ test.describe('M3-V3: Project Kingdom on the Art-First HD-2D hybrid pipeline', (
       ['Inspect Lantern Forge', 45.6, -31, 'Project II — Lantern Forge', 'Lantern Forge'],
       ['Inspect Star Orrery', 29.8, -37.8, 'Project III — Star Orrery', 'Star Orrery'],
     ];
-    for (const [prompt, px, pz, title] of pavilions) {
+    for (const [prompt, px, pz, title, name] of pavilions) {
       await teleport(page, px, pz);
       await waitForPrompt(page, prompt);
       await pressInteract(page);
-      await expect(page.getByTestId('pv-dialogue')).toContainText(title);
-      expect((await state(page)).focus).toBe(true);
+      await expect(page.getByTestId('pv-project')).toBeVisible();
+      await expect(page.getByTestId('pv-project')).toHaveAttribute('aria-label', title);
+      await expect(page.getByTestId('pv-project')).toContainText(name);
+      await expect(page.getByTestId('pv-project-action')).toBeVisible();
+      await expect(page.getByTestId('pv-project')).toContainText('Demonstration case study');
+      for (const section of ['overview', 'problem', 'solution', 'technologies', 'outcomes', 'media', 'links']) {
+        await expect(page.locator(`[data-section="${section}"]`)).toBeVisible();
+      }
+      const opened = await state(page);
+      expect(opened.focus).toBe(true);
+      expect(opened.project).toBe(px === 30.4 ? 'pavilion-atlas' : px === 45.6 ? 'pavilion-forge' : 'pavilion-orrery');
       await pressInteract(page);
-      await expect(page.getByTestId('pv-dialogue')).toBeHidden();
+      expect((await state(page)).projectPulse).toBeGreaterThanOrEqual(1);
+      await page.getByTestId('pv-project-close').click();
+      await expect(page.getByTestId('pv-project')).toHaveCount(0);
       expect((await state(page)).focus).toBe(false);
     }
 
     await teleport(page, 27.8, -47.6);
     await waitForPrompt(page, 'Look toward Journey Tower');
     await pressInteract(page);
-    await expect(page.getByTestId('pv-dialogue')).toContainText('The Lookout');
+    await expect(page.getByTestId('pv-toast')).toContainText('Journey Tower rises beyond the gorge');
     expect((await state(page)).focus).toBe(true);
-    await pressInteract(page);
-    await expect(page.getByTestId('pv-dialogue')).toBeHidden();
+    expect((await state(page)).dialogue).toBeNull();
+    await teleport(page, 27.8, -47.6);
+    await page.waitForTimeout(300);
     expect((await state(page)).focus).toBe(false);
 
     await teleport(page, 41.6, -32.4);
@@ -315,10 +329,16 @@ test.describe('M3-V3: Project Kingdom on the Art-First HD-2D hybrid pipeline', (
       expect(use).not.toBeNull();
       await page.touchscreen.tap(use!.x + use!.width / 2, use!.y + use!.height / 2);
       await page.waitForTimeout(600);
-      await expect(page.getByTestId('pv-dialogue')).toBeVisible();
-      await expect(page.getByTestId('pv-dialogue')).toContainText('Project I — Atlas Engine');
-      fs.mkdirSync(path.resolve('renders/m3-v3'), { recursive: true });
-      await page.screenshot({ path: path.resolve('renders/m3-v3/mobile-kingdom.png') });
+      await expect(page.getByTestId('pv-project')).toBeVisible();
+      await expect(page.getByTestId('pv-project')).toHaveAttribute('aria-label', 'Project I — Atlas Engine');
+      await expect(page.getByTestId('pv-project')).toContainText('Atlas Engine');
+      const panel = await page.getByTestId('pv-project').boundingBox();
+      expect(panel).not.toBeNull();
+      expect(panel!.y + panel!.height).toBeLessThanOrEqual(844);
+      expect(panel!.x).toBeGreaterThanOrEqual(0);
+      expect(panel!.x + panel!.width).toBeLessThanOrEqual(390);
+      fs.mkdirSync(path.resolve('renders/m3-v31'), { recursive: true });
+      await page.screenshot({ path: path.resolve('renders/m3-v31/mobile-kingdom-project.png') });
       expect(errors).toEqual([]);
     });
   });

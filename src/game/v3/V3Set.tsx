@@ -10,6 +10,12 @@ import { KINGDOM_GATE } from '@/game/world/kingdom/layout';
 import { V3_PLACEMENTS, v3GroundY, type V3Placement } from './layout';
 
 export const V3_MODEL_FILES = Array.from(new Set([...V3_PLACEMENTS.map((p) => p.model), 'bell', 'kingdom_door']));
+const isKingdomModel = (f: string) => f.startsWith('kingdom_') || f === 'journey_tower';
+/** Core (village + sanctuary) models the first frame needs; the kingdom set is fetched right after. */
+export const V3_CORE_MODEL_FILES = V3_MODEL_FILES.filter((f) => !isKingdomModel(f));
+export const V3_KINGDOM_MODEL_FILES = V3_MODEL_FILES.filter(isKingdomModel);
+/** Load progress, so the ready signal can wait for the kingdom set only when booting into it. */
+export const v3AssetState = { core: false, kingdom: false };
 
 /** Every material name the v3 GLBs reference (one merged draw call each). */
 export const V3_SET_MATERIALS = [
@@ -84,7 +90,7 @@ export function makeGradientMap(): THREE.DataTexture {
 }
 
 export function loadV3Texture(loader: THREE.TextureLoader, name: string): Promise<THREE.Texture> {
-  return loader.loadAsync(`/v3/textures/${name}.png?v=35`).then((tex) => {
+  return loader.loadAsync(`/v3/textures/${name}.png?v=36`).then((tex) => {
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.wrapS = THREE.RepeatWrapping;
     tex.wrapT = THREE.RepeatWrapping;
@@ -162,9 +168,21 @@ export function V3Set({ bellRef, doorRefs, quality = 'high' }: V3SetProps) {
   useEffect(() => {
     let cancelled = false;
     const loader = new GLTFLoader();
-    Promise.all(V3_MODEL_FILES.map((f) => loader.loadAsync(`/models/v3/${f}.glb?v=35`).then((g) => [f, g.scene] as const)))
-      .then((entries) => {
-        if (!cancelled) setTemplates(new Map(entries));
+    const load = (files: string[]) => Promise.all(files.map((f) => loader.loadAsync(`/models/v3/${f}.glb?v=36`).then((g) => [f, g.scene] as const)));
+    // Phase 1: the village + sanctuary set (what the first frame shows). Phase 2: the kingdom set,
+    // fetched straight after so the village boot never waits for it.
+    load(V3_CORE_MODEL_FILES)
+      .then((core) => {
+        if (cancelled) return;
+        v3AssetState.core = true;
+        setTemplates(new Map(core));
+        load(V3_KINGDOM_MODEL_FILES)
+          .then((king) => {
+            if (cancelled) return;
+            v3AssetState.kingdom = true;
+            setTemplates(new Map([...core, ...king]));
+          })
+          .catch((err) => console.error('[v3] kingdom model load failed', err));
       })
       .catch((err) => console.error('[v3] model load failed', err));
     return () => {

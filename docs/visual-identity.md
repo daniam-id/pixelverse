@@ -561,3 +561,49 @@ npx tsx tools/identity/render.ts --only=moodboard,palette-sheet
 - [ ] Text meets WCAG AA on its rendered background; gold is never text on parchment.
 - [ ] Every effect has a still state and respects `prefers-reduced-motion`.
 - [ ] Every shipped asset is recorded in `docs/asset-provenance.md`.
+
+---
+
+## 11. V3 production lessons — diorama cameras, project miniatures and district composition
+
+Measured on the Art-First HD-2D hybrid pipeline across M3-V3 and M3-V3.1 (Project Kingdom). These are the rules to reuse for the next district instead of rediscovering them.
+
+### 11.1 Occlusion is solved, not nudged
+
+- Describe every solid set piece the camera can swing behind as an **occluder box** (centre + half extents) and keep the list next to the layout that builds them (`kingdomOccluders()`).
+- Run the default orbit through `resolveOrbit(target, chest, yaw, pitch, dist, boxes, limits)`: test the traveler→camera line **and** the target→camera line, reject camera positions inside a box, and only then search pitch → yaw → distance in ascending penalty order. A clear orbit is returned untouched (`adjusted: false`), so the tuned framing is never disturbed by the solver.
+- Bounds (`yawMin/Max`, `pitchMin/Max`, `distMin/Max`) are the design contract: the solver may not leave them.
+- Never fix occlusion by moving the hero-shot coordinates only — the play orbit, the inspection framing and the portrait camera all need to pass the same test.
+- Re-verify with a probe that teleports across the district and prints the solved yaw/pitch/distance, plus a raycast check that the focal landmark and the traveler's chest are both visible.
+
+### 11.2 Inspection framing for a miniature
+
+- A low three-quarter front view **under the pavilion eave** (pitch ≈ 0.18, distance 4.3–5.4, fov 38) beats any overhead view: the roof overhang is part of the frame, not an obstruction.
+- Test each candidate camera against the district's clutter: reject positions within 2.0 m of a torch, banner pole or pavilion post (those become giant foreground blobs), reject blocked lines, and fall back to a **shorter distance or the other front quarter** rather than lifting the camera above the eave.
+- Hide the traveler during a project inspection (`visible = project === null`) — the miniature is the character of that shot.
+- Keep fold-out props (plaques, boards) out of the front opening: hang them on the side wall.
+
+### 11.3 Project miniature craft
+
+- One batched vertex-coloured toon mesh per miniature (plus a few animated parts) — 15–30 readable parts, palette from the district script, one focal gold accent.
+- One **signature interaction** per miniature with an unmistakable cause → effect: hammer → anvil sparks, orbit rings → alignment, hologram → bloom. Add idle life (rising embers, spinning armillary, planets on individual speeds) so the miniature is never static.
+- Position comes from one helper (`dioramaSpot`) shared by the mesh, the glow billboard and the inspection focus so they can never drift apart.
+- Presentation copy lives in editable data (`src/content/projects.ts`): overview / problem / solution / technologies / outcomes / media / links. Sample copy is labelled **Demonstration case study** on the panel itself — never ship "placeholder" strings, and never invent personal metrics.
+
+### 11.4 Built set-piece rules learned here
+
+- **Bridges:** the deck must be one continuous ribbon grid whose winding faces outward (deck top, underside, both sides, both parapet faces, cap). A run of tilted slabs always reads as rubble, however carefully the pitch is computed.
+- **Compass rose:** a banded mosaic ring + a **split-facet star** (four long cardinal points, four shorter diagonals, eight slender minor points) + gold hub and boss, over a per-tessera grain and joint pattern. A symmetric 8-petal flower decal never reads as a compass.
+- **Rose window:** layer it — stone back plate, outer ring, glowing glass, tracery spokes, petal panes, hub boss, glowing core — and close the gable wall behind it.
+- **Torches:** flared iron basket with a rim, glowing coals, gold collar, and a flame billboard at least 1.2 m tall.
+- **Raised hall:** a stepped stone podium (base course, podium, cap) with a front flight and cheek walls does more for "elevated" than moving the building.
+
+### 11.5 Portrait (mobile) hero composition
+
+- Horizontal FOV is `2·atan(tan(vFov/2)·aspect)`; on a 390×844 phone a 42° vertical FOV is only ~20° wide, so a 30 m castle needs ≥ 85 m of distance or a wider FOV. Use **k ≈ 1.7 and fov 50** together, target the compound centre and shift the target sideways so the subject also centres horizontally.
+- Check the bottom third is filled (cliff, bridge, trees) and the top third carries the sky/beacon; no clipped towers at the frame edge.
+- Badge text hides ≤ 520 px so the badge stays one line.
+
+### 11.6 Startup readiness
+
+- Split district GLB loading into **core** (first frame) and **district** phases, expose a small `v3AssetState`, and fire the ready signal after three frames on the core set; only booting straight into a district hero shot waits for that district's set.

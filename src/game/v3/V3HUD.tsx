@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { v2Runtime, v2Subscribe, v2CloseDialogue } from '@/game/v2/state';
+import { DEMO_NOTE, getProject } from '@/content/projects';
 import '@/game/ui/ui.css';
 import './v3.css';
 
@@ -19,6 +20,91 @@ export interface V3HUDProps {
   onInteract: () => void;
   onToggleHero: () => void;
   onToggleMute: () => void;
+  onProjectAction: () => void;
+  onCloseProject: () => void;
+}
+
+/** Pavilion inspection: the project presentation system (overview, problem, solution, stack, outcomes, media, links). */
+function V3ProjectPanel({ id, onAction, onClose }: { id: string; onAction: () => void; onClose: () => void }) {
+  const project = getProject(id);
+  if (!project) return null;
+  return (
+    <aside className="v3-project" role="dialog" aria-label={`${project.order} — ${project.name}`} data-testid="pv-project">
+      <div className="v3-project-head">
+        <div>
+          <div className="v3-project-order">{project.order} · {project.kind}</div>
+          <h2 className="v3-project-name">{project.name}</h2>
+        </div>
+        <button type="button" className="v3-project-close" aria-label="Close project" data-testid="pv-project-close" onPointerDown={(e) => e.stopPropagation()} onClick={onClose}>
+          Close <kbd>Esc</kbd>
+        </button>
+      </div>
+      <p className="v3-project-tagline">{project.tagline}</p>
+      {project.demonstration && (
+        <div className="v3-project-demo" data-testid="pv-project-demo">
+          <span className="v3-chip">Demonstration case study</span>
+          <span>{DEMO_NOTE}</span>
+        </div>
+      )}
+      <div className="v3-project-body">
+        <section data-section="overview">
+          <h3>Overview</h3>
+          <p>{project.overview}</p>
+        </section>
+        <section data-section="problem">
+          <h3>Problem</h3>
+          <p>{project.problem}</p>
+        </section>
+        <section data-section="solution">
+          <h3>Solution</h3>
+          <p>{project.solution}</p>
+        </section>
+        <section data-section="technologies">
+          <h3>Technologies</h3>
+          <ul className="v3-project-chips">
+            {project.technologies.map((t) => (
+              <li key={t} className="v3-chip">{t}</li>
+            ))}
+          </ul>
+        </section>
+        <section data-section="outcomes">
+          <h3>Outcomes</h3>
+          <ul className="v3-project-outcomes">
+            {project.outcomes.map((o) => (
+              <li key={o}>{o}</li>
+            ))}
+          </ul>
+        </section>
+        <section data-section="media">
+          <h3>Media</h3>
+          <figure className="v3-project-media">
+            <span className="v3-project-media-live">Live miniature</span>
+            <figcaption>{project.mediaCaption}</figcaption>
+          </figure>
+        </section>
+        <section data-section="links">
+          <h3>Links</h3>
+          <ul className="v3-project-links">
+            {project.links.map((l) =>
+              l.href ? (
+                <li key={l.label}>
+                  <a href={l.href} target="_blank" rel="noreferrer">{l.label} ↗</a>
+                </li>
+              ) : (
+                <li key={l.label} className="v3-project-link-idle">{l.label} — to be linked</li>
+              ),
+            )}
+          </ul>
+        </section>
+      </div>
+      <div className="v3-project-foot">
+        <button type="button" className="v3-project-action" data-testid="pv-project-action" onPointerDown={(e) => e.stopPropagation()} onClick={onAction}>
+          {project.action}
+        </button>
+        <span className="v3-project-hint">Press E or USE to try it</span>
+      </div>
+    </aside>
+  );
 }
 
 function V3PerfOverlay() {
@@ -54,7 +140,7 @@ function perfEnabled(): boolean {
   return new URLSearchParams(window.location.search).get('perf') === '1';
 }
 
-export function V3HUD({ onInteract, onToggleHero, onToggleMute }: V3HUDProps) {
+export function V3HUD({ onInteract, onToggleHero, onToggleMute, onProjectAction, onCloseProject }: V3HUDProps) {
   const [, force] = useState(0);
   const [now, setNow] = useState(() => performance.now() / 1000);
   const [perf] = useState(perfEnabled);
@@ -66,6 +152,7 @@ export function V3HUD({ onInteract, onToggleHero, onToggleMute }: V3HUDProps) {
   const rt = v2Runtime;
   const toastVisible = rt.toast && now - rt.toastAt < 3.4;
   const dialogue = rt.dialogue;
+  const project = rt.project;
   const view: V3District = rt.heroShot === 'sanctuary' ? 'sanctuary' : rt.heroShot === 'kingdom' ? 'kingdom' : rt.heroShot === 'green' ? 'village' : rt.district;
   const sanctuary = view === 'sanctuary';
   const place = PLACES[view];
@@ -131,7 +218,7 @@ export function V3HUD({ onInteract, onToggleHero, onToggleMute }: V3HUDProps) {
         </div>
       )}
 
-      {rt.prompt && !dialogue && !rt.hero && (
+      {rt.prompt && !dialogue && !project && !rt.hero && (
         <div className="pv-prompt" data-testid="pv-prompt">
           <kbd className="pv-prompt-key">E</kbd>
           <span className="pv-prompt-touch" aria-hidden="true">
@@ -141,7 +228,7 @@ export function V3HUD({ onInteract, onToggleHero, onToggleMute }: V3HUDProps) {
         </div>
       )}
 
-      {!dialogue && !rt.hero && (
+      {!dialogue && !project && !rt.hero && (
         <div className="pv-hint" aria-hidden="true">
           <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> move · <kbd>Shift</kbd> sprint · click to walk
           <br />
@@ -171,7 +258,9 @@ export function V3HUD({ onInteract, onToggleHero, onToggleMute }: V3HUDProps) {
         </div>
       )}
 
-      {!dialogue && !rt.hero && (
+      {project && <V3ProjectPanel id={project} onAction={onProjectAction} onClose={onCloseProject} />}
+
+      {!dialogue && !project && !rt.hero && (
         <div className="v3-touch-hint" aria-hidden="true">
           Tap the ground to walk · Tap USE to interact
         </div>

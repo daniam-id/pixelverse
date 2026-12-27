@@ -1,5 +1,6 @@
 import { KINGDOM_CENTER, KINGDOM_RADIUS, KINGDOM_Y, terrainHeight } from '../terrain';
 import type { InteractableDef, NpcDef } from '../village/layout';
+import { getProject } from '@/content/projects';
 
 export const KINGDOM = {
   x: KINGDOM_CENTER.x,
@@ -34,12 +35,12 @@ export interface PavilionDef {
   focusYaw: number;
 }
 
-export const KINGDOM_PAVILIONS: PavilionDef[] = [
+const PAVILION_BASE: PavilionDef[] = [
   {
     id: 'pavilion-atlas',
     name: 'Atlas Engine',
-    title: 'Project I — Atlas Engine',
-    body: 'Placeholder project. A handcrafted map-room that keeps every fact one click away — the project that became this world’s Atlas. Step close and the diorama unfolds; real case-study notes will replace this text.',
+    title: '',
+    body: '',
     x: 28.4,
     z: -31.0,
     rotY: Math.PI / 2,
@@ -49,8 +50,8 @@ export const KINGDOM_PAVILIONS: PavilionDef[] = [
   {
     id: 'pavilion-forge',
     name: 'Lantern Forge',
-    title: 'Project II — Lantern Forge',
-    body: 'Placeholder project. A little forge that lights the village at dusk: shaders, particles and light pooled into one warm lantern. Real case-study notes will replace this text.',
+    title: '',
+    body: '',
     x: 47.6,
     z: -31.0,
     rotY: -Math.PI / 2,
@@ -60,14 +61,30 @@ export const KINGDOM_PAVILIONS: PavilionDef[] = [
   {
     id: 'pavilion-orrery',
     name: 'Star Orrery',
-    title: 'Project III — Star Orrery',
-    body: 'Placeholder project. A brass orrery that turns slow enough to watch: orbits, timing and a little wonder. Real case-study notes will replace this text.',
+    title: '',
+    body: '',
     x: 27.8,
     z: -37.8,
     rotY: Math.PI / 2,
     diorama: 'orrery',
     focusYaw: Math.PI / 2,
   },
+] as PavilionDef[];
+export const KINGDOM_PAVILIONS: PavilionDef[] = PAVILION_BASE.map((p) => {
+  const pr = getProject(p.id);
+  return { ...p, title: pr ? `${pr.order} — ${pr.name}` : p.name, body: pr ? pr.overview : '' };
+});
+
+/** Free-standing torch posts around the courtyard (also used as camera occluders for the inspection framing). */
+export const KINGDOM_TORCHES: [number, number][] = [
+  [30.6, -26.8],
+  [45.4, -26.8],
+  [30.4, -34.4],
+  [45.4, -36.4],
+  [30.4, -41.4],
+  [45.2, -37.2],
+  [36.2, -42.4],
+  [39.8, -42.4],
 ];
 
 export interface BannerDef {
@@ -77,14 +94,14 @@ export interface BannerDef {
   rotY: number;
   w: number;
   h: number;
-  cell: 0 | 1;
+  cell: 0 | 1 | 2 | 3;
   /** Gust delay in seconds — the wind sweeps from the gate to the great hall. */
   delay: number;
 }
 
 const BANNER_POLE_TOP = 4.9;
 
-function banner(id: string, x: number, z: number, rotY: number, w: number, h: number, cell: 0 | 1): BannerDef {
+function banner(id: string, x: number, z: number, rotY: number, w: number, h: number, cell: 0 | 1 | 2 | 3): BannerDef {
   const d = Math.hypot(x - KINGDOM_GATE.x, z - KINGDOM_GATE.z);
   return { id, x, z, rotY, w, h, cell, delay: d / 16 };
 }
@@ -93,18 +110,18 @@ function banner(id: string, x: number, z: number, rotY: number, w: number, h: nu
 export const KINGDOM_BANNERS: BannerDef[] = [
   banner('b-gate-w', KINGDOM_GATE.x - 3.4, KINGDOM_GATE.z - 1.6, 0, 0.9, 1.9, 0),
   banner('b-gate-e', KINGDOM_GATE.x + 3.4, KINGDOM_GATE.z - 1.6, 0, 0.9, 1.9, 0),
-  banner('b-terrace-1', 31.0, -38.0, 0, 1.0, 2.1, 0),
-  banner('b-terrace-2', 33.5, -38.0, 0, 1.0, 2.1, 0),
+  banner('b-terrace-1', 31.0, -38.0, 0, 1.0, 2.1, 2),
+  banner('b-terrace-2', 33.5, -38.0, 0, 1.0, 2.1, 3),
   banner('b-terrace-3', 36.0, -38.0, 0, 1.0, 2.1, 0),
   banner('b-terrace-4', 40.0, -38.0, 0, 1.0, 2.1, 0),
-  banner('b-terrace-5', 42.5, -38.0, 0, 1.0, 2.1, 0),
-  banner('b-terrace-6', 45.0, -38.0, 0, 1.0, 2.1, 0),
-  banner('b-hall-w', 35.2, -42.6, 0, 0.9, 2.0, 1),
-  banner('b-hall-e', 40.8, -42.6, 0, 0.9, 2.0, 1),
+  banner('b-terrace-5', 42.5, -38.0, 0, 1.0, 2.1, 3),
+  banner('b-terrace-6', 45.0, -38.0, 0, 1.0, 2.1, 2),
+  banner('b-hall-w', 35.2, -42.6, 0, 0.9, 2.0, 3),
+  banner('b-hall-e', 40.8, -42.6, 0, 0.9, 2.0, 3),
   banner('b-pav-atlas', 30.4, -29.0, Math.PI / 2, 0.7, 1.5, 1),
   banner('b-pav-forge', 45.6, -29.0, -Math.PI / 2, 0.7, 1.5, 1),
   banner('b-pav-orrery', 30.2, -39.9, Math.PI / 2, 0.7, 1.5, 1),
-  banner('b-lookout', 26.0, -48.6, 0.6, 0.8, 1.7, 0),
+  banner('b-lookout', 26.0, -48.6, 0.6, 0.8, 1.7, 2),
 ];
 
 /** The tall central standard in the courtyard (bigger cloth, same wind). */
@@ -119,7 +136,7 @@ export const KINGDOM_HERALD: NpcDef = {
   x: 41.6,
   z: -34.2,
   facing: 'left',
-  placeholder: true,
+  placeholder: false,
 };
 
 export const KINGDOM_INTERACTABLES: InteractableDef[] = [
@@ -132,7 +149,6 @@ export const KINGDOM_INTERACTABLES: InteractableDef[] = [
     radius: 3.1,
     title: p.title,
     body: p.body,
-    placeholder: true,
   })),
   {
     id: 'kingdom-hall',
@@ -142,8 +158,7 @@ export const KINGDOM_INTERACTABLES: InteractableDef[] = [
     z: -42.7,
     radius: 2.6,
     title: 'The Great Hall',
-    body: 'The great hall keeps the kingdom’s ledgers: every project that ever left the gate. The doors are carved with the eight-point star. (Placeholder content.)',
-    placeholder: true,
+    body: 'The great hall keeps the kingdom’s ledgers: every project that ever left the gate. Above the doors, the amber rose window is set with twelve rays — one for each month the kingdom has kept its light.',
   },
   {
     id: 'kingdom-standard',
@@ -153,8 +168,7 @@ export const KINGDOM_INTERACTABLES: InteractableDef[] = [
     z: KINGDOM_STANDARD.z,
     radius: 2.4,
     title: 'The Banner Wind',
-    body: 'When the wind crosses the gate, every banner in the courtyard answers at once — the Banner Wind. The standard carries the kingdom’s star. (Placeholder content.)',
-    placeholder: true,
+    body: 'When the wind crosses the gate, every banner in the courtyard answers at once — the Banner Wind. The standard carries the kingdom’s star: crimson for the keep, teal for the pavilions, saffron for the road, and midnight for the hall.',
   },
   {
     id: 'kingdom-lookout',
@@ -164,8 +178,7 @@ export const KINGDOM_INTERACTABLES: InteractableDef[] = [
     z: KINGDOM_LOOKOUT.z,
     radius: 2.9,
     title: 'The Lookout',
-    body: 'Journey Tower rises beyond the gorge, its beacon sweeping the clouds. The road continues… (Placeholder content.)',
-    placeholder: true,
+    body: 'Journey Tower rises beyond the gorge, its beacon sweeping the clouds twice a minute. From the brazier the road to the tower is plain to see — that is a journey for another chapter.',
   },
   {
     id: 'npc-kingdom-herald',
@@ -175,8 +188,7 @@ export const KINGDOM_INTERACTABLES: InteractableDef[] = [
     z: KINGDOM_HERALD.z,
     radius: 2.3,
     title: 'Kingdom Herald',
-    body: 'Welcome to the Project Kingdom, traveler. Each pavilion holds a project — step close and it unfolds for you. Stand at the lookout when the beacon passes.',
-    placeholder: true,
+    body: 'Welcome to the Project Kingdom, traveler. Each pavilion holds a project — step close and it unfolds for you. Step inside to read its story, and press the lantern to set it in motion. Stand at the lookout when the beacon passes.',
     npcId: 'npc-kingdom-herald',
   },
 ];

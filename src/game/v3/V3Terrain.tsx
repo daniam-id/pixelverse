@@ -425,23 +425,48 @@ export function V3Terrain({ lights }: { lights: PointLightDef[] }) {
             vec2 d = vWPos.xz - vec2(38.0, -31.65);
             float rr = length(d);
             float aa = atan(d.y, d.x);
-            float rose = 1.0 - smoothstep(4.15, 4.45, rr);
+            float rose = 1.0 - smoothstep(4.74, 4.94, rr);
             if (rose > 0.0) {
-              float k = aa / 6.2831853 * 8.0;
-              float f = abs(fract(k) - 0.5) * 2.0;
-              float starR = mix(4.05, 1.75, f);
-              float inStar = 1.0 - smoothstep(starR - 0.14, starR, rr);
-              float ring = smoothstep(0.17, 0.06, abs(rr - 4.25)) + smoothstep(0.12, 0.04, abs(rr - 1.6));
-              float inner = 1.0 - smoothstep(1.45, 1.6, rr);
-              vec3 gold = vec3(0.88, 0.72, 0.4) * (0.86 + 0.24 * pvNoise(vWPos.xz * 4.0));
-              vec3 teal = vec3(0.2, 0.44, 0.48) * (0.86 + 0.26 * pvNoise(vWPos.xz * 3.1));
-              vec3 mosaic = base * 1.08;
-              mosaic = mix(mosaic, teal, inStar * 0.9);
-              mosaic = mix(mosaic, gold, ring * 0.92);
-              mosaic = mix(mosaic, gold, inner * 0.92);
-              mosaic = mix(mosaic, teal, inner * (1.0 - smoothstep(0.55, 0.7, rr)) * 0.9);
-              mosaic = mix(mosaic, vec3(0.28, 0.25, 0.3), smoothstep(0.1, 0.02, abs(rr - 4.5)) * 0.8);
-              base = mix(base, mosaic, rose);
+              float th = pvHash(vec2(floor(aa / 6.2831853 * 40.0) * 1.7 + floor(rr / 0.34) * 13.0, floor(rr / 0.34)));
+              float grain = 0.88 + 0.22 * th;
+              vec3 cream = vec3(0.84, 0.78, 0.63) * grain;
+              vec3 creamD = vec3(0.68, 0.59, 0.45) * grain;
+              vec3 slate = vec3(0.22, 0.27, 0.36) * grain;
+              vec3 teal = vec3(0.15, 0.40, 0.44) * grain;
+              vec3 gold = vec3(0.90, 0.72, 0.36) * (0.86 + 0.24 * pvNoise(vWPos.xz * 4.0));
+              vec3 col = cream;
+              // checked mosaic band and dark curb around the field
+              float bandA = smoothstep(3.95, 4.02, rr) * (1.0 - smoothstep(4.46, 4.53, rr));
+              vec3 bandCol = mix(creamD, teal * 1.12, mod(floor(aa / 6.2831853 * 16.0 + 0.5), 2.0));
+              col = mix(col, bandCol, bandA);
+              float goldRing = smoothstep(0.07, 0.025, abs(rr - 4.04)) + smoothstep(0.07, 0.025, abs(rr - 4.48));
+              col = mix(col, gold, clamp(goldRing, 0.0, 1.0));
+              col = mix(col, slate * 0.78, smoothstep(4.48, 4.56, rr) * (1.0 - smoothstep(4.7, 4.78, rr)));
+              // eight-point rose with split gold and dark facets, plus a minor ring of slender points
+              float s4 = aa / 6.2831853 * 4.0;
+              float f4 = fract(s4 + 0.5) - 0.5;
+              float in4 = step(rr * sin(abs(f4) / 4.0 * 6.2831853), 0.82 * (1.0 - clamp((rr - 1.3) / 2.65, 0.0, 1.0)));
+              in4 *= step(1.3, rr) * step(rr, 3.95);
+              float s8 = aa / 6.2831853 * 8.0;
+              float f8 = fract(s8 + 0.5) - 0.5;
+              float in8 = step(rr * sin(abs(f8) / 8.0 * 6.2831853), 0.56 * (1.0 - clamp((rr - 1.3) / 1.7, 0.0, 1.0)));
+              in8 *= step(1.3, rr) * step(rr, 3.0);
+              float s16 = aa / 6.2831853 * 16.0;
+              float f16 = fract(s16 + 0.5) - 0.5;
+              float in16 = step(rr * sin(abs(f16) / 16.0 * 6.2831853), 0.3 * (1.0 - clamp((rr - 1.3) / 0.8, 0.0, 1.0)));
+              in16 *= step(1.3, rr) * step(rr, 2.1);
+              col = mix(col, mix(slate * 1.15, gold, step(f4, 0.0)), in4 * 0.95);
+              col = mix(col, mix(teal * 1.15, creamD, step(f8, 0.0)), in8 * 0.9 * (1.0 - in4));
+              col = mix(col, mix(slate, creamD, step(f16, 0.0)), in16 * 0.85 * (1.0 - in4) * (1.0 - in8));
+              // hub
+              col = mix(col, gold, 1.0 - smoothstep(1.1, 1.2, rr));
+              col = mix(col, teal, 1.0 - smoothstep(0.62, 0.72, rr));
+              col = mix(col, gold, 1.0 - smoothstep(0.24, 0.32, rr));
+              // tesserae joints
+              float jr = abs(fract(rr / 0.34 + 0.5) - 0.5) * 0.34;
+              float ja = abs(fract(aa / 6.2831853 * 40.0) - 0.5) * (6.2831853 * max(rr, 0.5) / 40.0);
+              col *= mix(0.74, 1.0, smoothstep(0.02, 0.075, min(jr, ja)));
+              base = mix(base, col, rose);
             }
             gl_FragColor = vec4(pvGroundLight(pvGroundVar(base)), 1.0);
           }

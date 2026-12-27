@@ -106,6 +106,15 @@ export function V3Game() {
     (window as unknown as { __v3Interact?: () => void }).__v3Interact?.();
   }, [unlockAudio]);
 
+  const onProjectAction = useCallback(() => {
+    unlockAudio();
+    (window as unknown as { __v3ProjectAction?: () => void }).__v3ProjectAction?.();
+  }, [unlockAudio]);
+
+  const onCloseProject = useCallback(() => {
+    (window as unknown as { __v3CloseProject?: () => void }).__v3CloseProject?.();
+  }, []);
+
   const onToggleHero = useCallback(() => {
     setHeroShot((h) => {
       const next: V2HeroShot | null = h === null ? 'green' : h === 'green' ? 'sanctuary' : h === 'sanctuary' ? 'kingdom' : null;
@@ -132,9 +141,10 @@ export function V3Game() {
       onToggleHero,
       onToggleMute,
       onEscape: () => {
-        if (v2Runtime.dialogue) {
+        if (v2Runtime.dialogue || v2Runtime.project) {
           v2Runtime.dialogue = null;
           v2Runtime.focus = null;
+          v2Runtime.project = null;
           v2Emit();
         }
       },
@@ -211,6 +221,8 @@ export function V3Game() {
           bannerGustCount: rt.bannerGustCount,
           kingdomEntered: rt.kingdomEntered,
           focus: rt.focus !== null,
+          project: rt.project,
+          projectPulse: rt.projectPulse,
           ready: rt.ready,
           audioUnlocked: audioUnlocked.current,
         };
@@ -266,7 +278,15 @@ export function V3Game() {
           </div>
         </div>
       )}
-      {sprites && <V3HUD onInteract={onInteract} onToggleHero={onToggleHero} onToggleMute={onToggleMute} />}
+      {sprites && (
+        <V3HUD
+          onInteract={onInteract}
+          onToggleHero={onToggleHero}
+          onToggleMute={onToggleMute}
+          onProjectAction={onProjectAction}
+          onCloseProject={onCloseProject}
+        />
+      )}
       {sprites && <span className="v3-hidden-state" data-muted={muted} data-hero={heroShot !== null} data-shot={heroShot ?? 'play'} />}
     </main>
   );

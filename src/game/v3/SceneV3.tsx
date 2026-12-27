@@ -42,6 +42,8 @@ import {
   v2CloseDialogue,
   v2Dialogue,
   v2LightRune,
+  v2OpenProject,
+  v2PulseProject,
   v2Runtime,
   v2SetDistrict,
   v2SetFocus,
@@ -50,6 +52,8 @@ import {
   v2Toast,
   v2TriggerBannerGust,
 } from '@/game/v2/state';
+import { inspectOccluders, inspectView, kingdomOccluders, resolveOrbit } from './cameraSolver';
+import { v3AssetState } from './V3Set';
 
 const VILLAGE_LIGHTS: PointLightDef[] = [
   { x: -0.2, y: 2.0, z: -1.6, color: '#FFB45A', intensity: 6, distance: 8.5 },
@@ -88,6 +92,9 @@ function currentMood(rt: typeof v2Runtime): Mood {
 }
 
 const COLLIDERS: Collider[] = V3_COLLIDERS.map((c) => ({ type: 'circle' as const, x: c.x, z: c.z, r: c.r }));
+const KINGDOM_OCCLUDERS = kingdomOccluders();
+const INSPECT_OCCLUDERS = inspectOccluders();
+const KINGDOM_ORBIT = { yawMin: -0.42, yawMax: 0.18, pitchMin: 0.5, pitchMax: 1.08, distMin: 12, distMax: 23 };
 const SMOKE: THREE.Vector3[] = [
   new THREE.Vector3(8.6, 9.1, -7.9),
   new THREE.Vector3(-13.45, 5.9, -3.38),
@@ -205,9 +212,21 @@ function V3Rig({ sprites, audio, frozenTime, bellRef, onReady, onStats }: RigPro
   const statTick = useRef(0);
 
   useEffect(() => {
+    const pulseProject = () => {
+      if (!v2Runtime.project) return;
+      v2PulseProject(sharedUniforms.uTime.value);
+      const kind = v2Runtime.project === 'pavilion-forge' ? 'bell' : v2Runtime.project === 'pavilion-orrery' ? 'rune' : 'ui-click';
+      audio?.playSfx(kind);
+    };
+    (window as unknown as { __v3ProjectAction?: () => void }).__v3ProjectAction = pulseProject;
+    (window as unknown as { __v3CloseProject?: () => void }).__v3CloseProject = () => v2CloseDialogue();
     (window as unknown as { __v3Interact?: () => void }).__v3Interact = () => {
       if (v2Runtime.dialogue) {
         v2CloseDialogue();
+        return;
+      }
+      if (v2Runtime.project) {
+        pulseProject();
         return;
       }
       const p = player.current;
@@ -218,13 +237,17 @@ function V3Rig({ sprites, audio, frozenTime, bellRef, onReady, onStats }: RigPro
         if (pav) {
           const dx = pav.x - 0.75 * Math.sin(pav.rotY);
           const dz = pav.z - 0.75 * Math.cos(pav.rotY);
-          v2SetFocus({ x: dx, y: KINGDOM.y + 1.95, z: dz, yaw: pav.focusYaw - 0.42, dist: 4.9, pitch: 0.14 });
-          v2Dialogue({ title: pav.title, body: pav.body });
+          // inspection framing: three-quarter front view of the miniature, solved clear of torches and banner poles
+          const aim = { x: dx, y: KINGDOM.y + 1.42, z: dz };
+          const view = inspectView(pav.focusYaw, aim, { x: dx, y: KINGDOM.y + 1.0, z: dz }, INSPECT_OCCLUDERS);
+          v2SetFocus({ ...aim, yaw: view.yaw, pitch: view.pitch, dist: view.dist });
+          v2OpenProject(pav.id);
           audio?.playSfx('ui-open');
         }
       } else if (it.id === 'kingdom-lookout') {
-        v2SetFocus({ x: 42, y: 40, z: -74, yaw: -0.635, pitch: 0.169, dist: 47.7 });
-        v2Dialogue({ title: it.title ?? 'The Lookout', body: it.body ?? '' });
+        // lookout panorama: the dais (telescope + brazier) in the foreground, Journey Tower beyond
+        v2SetFocus({ x: 30, y: 26.5, z: -53.5, yaw: -0.55, pitch: -0.166, dist: 11.5, fov: 58 });
+        v2Toast(it.body ? it.body.split('. ')[0] + '.' : 'The Lookout');
         audio?.playSfx('ui-open');
       } else if (it.kind === 'bell') {
         v2Runtime.bellRung = true;
@@ -264,10 +287,16 @@ function V3Rig({ sprites, audio, frozenTime, bellRef, onReady, onStats }: RigPro
       player.current.vz = 0;
       pathRef.current = [];
       pathIdx.current = 0;
+      if (v2Runtime.project || v2Runtime.dialogue || v2Runtime.focus) {
+        v2SetFocus(null);
+        v2CloseDialogue();
+      }
     };
     return () => {
       delete (window as unknown as { __v3Interact?: () => void }).__v3Interact;
       delete (window as unknown as { __v3Teleport?: (x: number, z: number) => void }).__v3Teleport;
+      delete (window as unknown as { __v3ProjectAction?: () => void }).__v3ProjectAction;
+      delete (window as unknown as { __v3CloseProject?: () => void }).__v3CloseProject;
     };
   }, [audio, npcs]);
 
@@ -405,6 +434,7 @@ function V3Rig({ sprites, audio, frozenTime, bellRef, onReady, onStats }: RigPro
     }
     p.animTime += dt;
 
+    playerRt.current.visible = rt.project === null;
     playerRt.current.x = p.x;
     playerRt.current.y = p.y;
     playerRt.current.z = p.z;
@@ -441,15 +471,23 @@ function V3Rig({ sprites, audio, frozenTime, bellRef, onReady, onStats }: RigPro
     if (shot) {
       const hero = shot === 'sanctuary' ? V3_HERO_SANCTUARY : shot === 'kingdom' ? V3_HERO_KINGDOM : V3_HERO;
       const portrait = size.width < size.height;
-      const k = portrait ? (shot === 'sanctuary' ? 1.62 : shot === 'kingdom' ? 1.42 : 1.5) : 1;
+      const k = portrait ? (shot === 'sanctuary' ? 1.62 : shot === 'kingdom' ? 1.72 : 1.5) : 1;
       let tx = hero.target[0];
       let ty = hero.target[1];
       let tz = hero.target[2];
+      let heroFov = portrait ? 44 : hero.fov;
       if (portrait && shot === 'sanctuary') {
         // portrait sanctuary: lean the framing toward the arch so it stays whole in the narrow frame
         tx += (35.4 - tx) * 0.22;
         ty += (SANCTUARY.y + 3.6 - ty) * 0.2;
         tz += (0.2 - tz) * 0.22;
+      }
+      if (portrait && shot === 'kingdom') {
+        // portrait kingdom: back off and lift the camera so gate, courtyard, hall and beacon all fit the narrow frame
+        tx = KINGDOM.x + 1.8;
+        ty = KINGDOM.y + 4.0;
+        tz = KINGDOM.z - 3.2;
+        heroFov = 50;
       }
       cam.position.set(
         tx + (hero.position[0] - tx) * k,
@@ -458,7 +496,6 @@ function V3Rig({ sprites, audio, frozenTime, bellRef, onReady, onStats }: RigPro
       );
       camLook.current.set(tx, ty, tz);
       cam.lookAt(camLook.current);
-      const heroFov = portrait ? 44 : hero.fov;
       if (Math.abs(cam.fov - heroFov) > 0.01) {
         cam.fov = heroFov;
         cam.updateProjectionMatrix();
@@ -473,8 +510,9 @@ function V3Rig({ sprites, audio, frozenTime, bellRef, onReady, onStats }: RigPro
       camLook.current.lerp(target.current, 1 - Math.exp(-dt * 14));
       cam.position.copy(camPos.current);
       cam.lookAt(camLook.current);
-      if (Math.abs(cam.fov - 38) > 0.01) {
-        cam.fov = 38;
+      const focusFov = f.fov ?? 38;
+      if (Math.abs(cam.fov - focusFov) > 0.01) {
+        cam.fov = focusFov;
         cam.updateProjectionMatrix();
       }
       if (Math.hypot(mv.x, mv.y) > 0.05) v2CloseDialogue();
@@ -524,10 +562,11 @@ function V3Rig({ sprites, audio, frozenTime, bellRef, onReady, onStats }: RigPro
       }
       target.current.set(tx, ty, tz);
       const dist = rt.camDist * (portrait ? (sanct ? 1.46 : kingdomView ? 1.22 : 1.12) : 1);
-      const pitchEff = rt.camPitch;
       // Keep the camera out of the sanctuary plateau and cliff: when the default orbit would put
       // it below the rock surface, swing it round to the outward side of the plateau (stair climb).
       let yawEff = rt.camYaw;
+      let pitchEff = rt.camPitch;
+      let distEff = dist;
       if (!kingdomView) {
         const [ox0, oy0, oz0] = cameraOffset(rt.camYaw, pitchEff, dist);
         const cx = tx + ox0;
@@ -541,9 +580,17 @@ function V3Rig({ sprites, audio, frozenTime, bellRef, onReady, onStats }: RigPro
         }
       }
       yawEff = avoidOccluders(tx, tz, yawEff, dist);
-      const [ox, oy, oz] = cameraOffset(yawEff, pitchEff, dist);
-      const safe = kingdomView ? dist : occludeDistance(tx, ty, tz, ox, oy, oz, dist);
-      const f = safe / dist;
+      if (kingdomView) {
+        // the walled kingdom: the diorama camera steps over the gatehouse / pavilion roofs whenever
+        // the traveler would otherwise be hidden behind them
+        const solved = resolveOrbit(target.current, { x: p.x, y: p.y + 0.7, z: p.z }, yawEff, pitchEff, dist, KINGDOM_OCCLUDERS, KINGDOM_ORBIT);
+        yawEff = solved.yaw;
+        pitchEff = solved.pitch;
+        distEff = solved.dist;
+      }
+      const [ox, oy, oz] = cameraOffset(yawEff, pitchEff, distEff);
+      const safe = kingdomView ? distEff : occludeDistance(tx, ty, tz, ox, oy, oz, distEff);
+      const f = safe / distEff;
       desired.current.set(tx + ox * f, ty + oy * f, tz + oz * f);
       if (kingdomView) {
         // keep the diorama camera near the courtyard axis so the side walls never cut across the view
@@ -603,7 +650,8 @@ function V3Rig({ sprites, audio, frozenTime, bellRef, onReady, onStats }: RigPro
     onStats?.({ calls: rt.calls, mainCalls: rt.mainCalls, triangles: rt.triangles, textures: rt.textures, geometries: rt.geometries });
 
     frames.current++;
-    if (!readyFired.current && frames.current >= 3) {
+    const needKingdom = rt.heroShot === 'kingdom';
+    if (!readyFired.current && frames.current >= 3 && v3AssetState.core && (!needKingdom || v3AssetState.kingdom)) {
       readyFired.current = true;
       onReady();
     }
