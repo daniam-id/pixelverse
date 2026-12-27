@@ -1,103 +1,129 @@
-# PIXELVERSE M2-V3.1 — Blind Visual Review Rubric
+# PIXELVERSE M2-V3.2 — Blind Art Review Rubric
 
-**Reviewer:** independent art director / visual reviewer (blind — no access to author reports, decisions, notes, or previous rubrics)
-**Date:** 2026-12-27
-**Build:** https://lid-grows-extension-sofa.trycloudflare.com/v3/ (branch `m2-v3-skill-sanctuary`, served `out/v3/index.html` byte-identical to the checkout)
-**Scope:** one build, two locations — Origin Village (existing V3 benchmark) and Skill Sanctuary (east-cliff plateau) — on the "Art-First HD-2D Hybrid" (C + A) pipeline. Focused fix pass on M2-V3.
+**Build reviewed:** PIXELVERSE **M2-V3.2** — "Skill Sanctuary" on the Art-First HD-2D Hybrid (C + A) pipeline  
+**Live build:** https://lid-grows-extension-sofa.trycloudflare.com/v3/  
+**Repo checkout:** `/home/ubuntu/.capy/worktrees/jam_01MAQ1X9E1A0TMKVB3ZZRF1YTG/pixelverse` (branch `m2-v3-skill-sanctuary`)  
+**Review date:** 2026-12-27  
+**Reviewer stance:** independent, blind art director / visual reviewer. No stake in the approach. I did not open `reports/`, `docs/decisions.md`, any `reviewer-rubric.md`, or any author notes/decisions log. I read source only to drive the live build (debug API, interactable coordinates, HUD selectors, camera logic) and judged only what I could see and run.
 
 ---
 
 ## §0 Materials inspected and method
 
-### Captures inspected (lossless PNGs, `renders/PIXE-2/m2-v3/`)
-- **Village:** `village-bench.png` (1920×1080), `village-play.png` (1920×1080), `village-low.png` (1920×1080, play view), `village-med.png` (1280×720, play view), `village-mobile.png` (390×844).
-- **Sanctuary:** `sanctuary-hero.png` (1920×1080), `sanctuary-hero-nohud.png` (1920×1080), `sanctuary-woken.png`, `sanctuary-play.png`, `sanctuary-rune.png`, `sanctuary-keeper.png`, `sanctuary-stair.png` (all 1920×1080), `sanctuary-low.png` (1920×1080), `sanctuary-med.png` (1280×720), `sanctuary-mobile.png` (390×844).
-- **Comparison sheets:** `compare-village.jpg` (A / C / M2-V3.1), `compare-sanctuary.jpg` (pre-V3 pipeline vs M2-V3.1).
-- **Video:** `m2-v3-gameplay.mp4` (32.28 s, 1280×720, 25 fps, h264, medium tier, SwiftShader) — contact sheet at 2 s intervals plus full-res frames at 12.5–16.0 s (stair transition).
-- **Telemetry:** `perf.json` (8 runs), `bundle.json` (v3 16 files, 1916.2 KB raw / 573.1 KB gzip; v2a 901.2/259.9; v2c 1906.3/569.1).
-- **Baselines:** `m1-v2/final-a.png`, `final-c.png`; `m1-v3/v3-bench.png`, `v3-play.png`, `v3-mobile.png`, `v3-low.png`, `v3-med.png`.
+### Captures inspected (all at full frame, then 2–4× crops)
 
-### Crops inspected (2–4×, generated from the captures)
-Sanctuary: arch, hut, altar + dais, front-left/right rune stones, Making/Light/Sound/Weather/Gravity rune effects (4× hero crops), paving, right-hand tree, constellation (un-woken and woken), spring/waterfall, rim stones, HUD top-left/top-right (hero, play, rune, woken), woken beam, dialogue boxes (Rune of Weather, Sanctuary Keeper), toasts, controls hint, stair/cliff, stair-side village. Village: bridge/stream, bench centre, inn, HUD. Mobile: top and bottom thirds of both locations.
+**M2-V3.2 evidence set** (`~/.capy/artifacts/captain-capy-pixelverse/renders/PIXE-2/m2-v3/`):
 
-### Live verification (headless Chromium 1260, Playwright 1.66.1, SwiftShader flags)
-- **19 primary page loads** (results.json): 1280×720 high full flow; 1920×1080 high/medium/low × (sanctuary hero + perf, village benchmark, sanctuary play); 1280×720 medium/low × (sanctuary, benchmark); 1920×1080 high stateful flow; 390×844 DPR 2 touch flow; mobile perf; mobile DPR 1 captures.
-- **6 follow-up loads** (followup.json): 1920 high/low hero with HUD, 1920 high play + rune dialogue, 1280 high dialogue/toast with long wait, 1280 medium stair arc (135°–170° + walk-up), mobile long-wait dialogue/toast.
-- **3 village-play captures** (high 1920, low 1920, medium 1280), **6 rune-effect captures** (1280 high), **2 probes** (dialogue animation timeline; stair/cliff walk-off).
-- **Checks:** HTTP status, `window.__pixelverse.ready === true`, console errors, page errors, failed requests, non-2xx responses, `getState()`, `stats()`, canvas resolution, HUD rects and pairwise overlaps, real `touchscreen.tap` on USE, live-vs-capture full-frame diffs (MAD, p95, % pixels > 16).
-- **Source read only to drive the live build:** `src/game/v3/*` (debug API `window.__pixelverse`, selectors, rune/stair layout, HUD CSS), `src/game/world/sanctuary/layout.ts`, `src/game/world/terrain.ts`, `src/game/ui/ui.css`. No author reports, decisions log, notes, or previous rubrics were opened.
-- **Note on M2-V3 evidence:** M2-V3 captures were not in the review packet (only M1-V2/M1-V3 baselines and the two compare sheets). §4 therefore compares against the M2-V3 scorecard given in the brief and the M1-V3.2 village baseline, and flags what cannot be attributed with certainty.
+- Village: `village-bench.png`, `village-play.png`, `village-low.png`, `village-med.png`, `village-mobile.png`
+- Sanctuary: `sanctuary-hero.png`, `sanctuary-hero-nohud.png`, `sanctuary-woken.png`, `sanctuary-play.png`, `sanctuary-rune.png`, `sanctuary-keeper.png`, `sanctuary-stair.png`, `sanctuary-mobile.png`, `sanctuary-low.png`, `sanctuary-med.png`
+- Comparisons: `compare-village.jpg`, `compare-sanctuary.jpg`
+- Motion: `m2-v3-gameplay.mp4` (1280×720, 25 fps, 39.36 s, medium tier, SwiftShader). Extracted a 10-frame contact sheet and scanned 25–36 s at 5 fps; the full-screen tree clip is at **33.0–33.8 s**.
+- Telemetry: `perf.json`, `bundle.json`
+
+**Baselines inspected** (`~/.capy/artifacts/captain-capy-pixelverse/renders/PIXE-2/`):
+
+- `m1-v2/final-a.png` (A, hand-painted 2D), `m1-v2/final-c.png` (C, earlier hybrid 2.5D)
+- `m1-v3/v3-bench.png`, `v3-play.png`, `v3-mobile.png`, `v3-low.png`, `v3-med.png` (M1-V3.2 benchmark)
+
+**Crops made and inspected** (2–4×, LANCZOS; nearest-pixel checks where useful):
+
+- Sanctuary: arch (including the cyan `rune_glow` panels), hut (roof, door, both windows), altar crystal + dais + pedestal, rune stones (left and right groups, glyph plaques, keeper), all six rune effects individually (Light, Motion, Sound, Weather, Making, Gravity), paving/terrace, right-hand tree cluster, constellation (dormant and woken), spring/waterfall, rim stones and lanterns, stair/cliff, woken beam.
+- Village: bridge, stream, bell pavilion, houses/inn/elder's house/tower, foreground grass, HUD.
+- UI: top-left title card + badge + runes chip, top-right actions, rune dialogue, keeper dialogue, elder dialogue, mobile top third and bottom third (sanctuary and village).
+
+### Live verification method
+
+- Headless Chromium via Playwright `playwright-core` 1.66.1, Chromium at `~/.cache/ms-playwright/chromium-1260/chrome-linux64/chrome`, SwiftShader flags: `--enable-unsafe-swiftshader --use-gl=angle --use-angle=swiftshader --ignore-gpu-blocklist --enable-webgl --disable-dev-shm-usage --no-sandbox`.
+- Desktop **1280×720 high**: full interaction flow (boot, movement, bell, elder dialogue, view cycle, weather rune, keeper, all six runes → woken, arch plaque, stair, sound toggle, `?hud=0`, `?perf=1`).
+- Desktop **1920×1080 high / low / medium**: hero (`?shot=sanctuary`), benchmark, play, quality tiers, perf overlay.
+- Desktop **1280×720 medium**: hero and benchmark.
+- Mobile **390×844 DPR 2 touch** (low and high): layout, overflow, USE button, badge/runes/prompt/USE rects, real `touchscreen.tap` on USE, dialogue persistence, close via tap, toast vs badge/runes, tap-to-walk.
+- Targeted tests: 1280×720 toast vs badge/loc/actions; mobile toast vs runes chip; keeper dialogue framing; orbit at Rune of Making/Light/Motion/Sound; hover/active button computed style; elder dialogue recheck; spring view; canvas render resolution.
+- All runs checked HTTP status, `window.__pixelverse.ready === true`, console errors, page errors, failed requests, and HTTP ≥400 responses.
+- Live captures and raw JSON results are in `~/.capy/work/review-m2v32/live/` (`results-partial.json`, `results2.json`, `results3.json`).
+
+### Live-vs-capture diff method
+
+- Decoded both images to RGB, computed per-pixel absolute difference, and reported **MAD**, **p95**, **% pixels > 16**, and **% pixels > 32**.
+- Fixed-camera pairs (hero, benchmark, low, medium, mobile, woken) are the meaningful build-match check. Play/stair captures use different camera/player states, so their full-frame diffs are reported but not treated as build mismatches; visual inspection confirms the same set pieces and state.
+
+### Blindness note
+
+I did not read any author report, decisions log, notes, previous review, or prior rubric. I did not inspect M2-V3.1 directly; §4 compares the current evidence to the M2-V3.1 anchor profile and the M1-V3.2/M2-V3 anchors, and says so explicitly.
 
 ---
 
 ## §1 Scorecard
 
-| # | Criterion | A (hand-painted 2D) | C (earlier hybrid 2.5D) | M1-V3.2 pipeline | M2-V3 | **M2-V3.1** | Δ vs M2-V3 |
-|---|-----------|:---:|:---:|:---:|:---:|:---:|:---:|
-| 1 | Material craftsmanship | — | — | 8.3 | 8.2 | **8.3** | +0.1 |
-| 2 | Architectural detail | — | — | 8.5 | 8.4 | **8.4** | 0.0 |
-| 3 | Composition | — | — | 8.7 | 8.4 | **8.4** | 0.0 |
-| 4 | Character integration | — | — | 8.8 | 8.7 | **8.7** | 0.0 |
-| 5 | Atmospheric depth | — | — | 8.8 | 8.7 | **8.7** | 0.0 |
-| 6 | Original artistic identity | — | — | 9.0 | 8.9 | **8.9** | 0.0 |
-| 7 | Gameplay appearance / cohesion | — | — | 8.5 | 8.2 | **8.4** | +0.2 |
-| 8 | Overall premium feel | — | — | 8.6 | 8.3 | **8.4** | +0.1 |
-| 9 | Would a player stop and admire it? | — | — | 8.9 | 8.7 | **8.7** | 0.0 |
-| | **Overall (mean of 9)** | **8.4** | **7.1** | **8.68** | **8.61** | **8.54** | **−0.07** |
+### Criteria × anchors
 
-*A/C per-category scores were not provided in the brief; only their overall anchors (8.4 and 7.1) are shown.*
+| # | Criterion | A (hand-painted 2D) | C (earlier hybrid 2.5D) | M1-V3.2 | M2-V3 | M2-V3.1 | **M2-V3.2** |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 1 | Material craftsmanship | — | — | 8.3 | 8.2 | 8.3 | **8.2** |
+| 2 | Architectural detail | — | — | 8.5 | 8.4 | 8.4 | **8.3** |
+| 3 | Composition | — | — | 8.7 | 8.4 | 8.4 | **8.1** |
+| 4 | Character integration | — | — | 8.8 | 8.7 | 8.7 | **8.6** |
+| 5 | Atmospheric depth | — | — | 8.8 | 8.7 | 8.7 | **8.7** |
+| 6 | Original artistic identity | — | — | 9.0 | 8.9 | 8.9 | **8.9** |
+| 7 | Gameplay appearance / cohesion | — | — | 8.5 | 8.2 | 8.4 | **8.2** |
+| 8 | Overall premium feel | — | — | 8.6 | 8.3 | 8.4 | **8.4** |
+| 9 | Would a player stop and admire it? | — | — | 8.9 | 8.7 | 8.7 | **8.6** |
+| | **Overall (average)** | **8.4** | **7.1** | **8.68** | **8.61** | **8.54** | **8.44** |
+
+*A and C category cells are "—" because the brief supplied only their overall anchors; I did not invent category splits for them.*
 
 ### Acceptance targets verdict
+
 | Target | Result | Verdict |
 |---|---|---|
-| Overall ≥ 8.5 | **8.54** (+0.04) | **Met** (marginal) |
-| No category below 8 | lowest **8.3** (material) | **Met** |
-| Overall premium feel ≥ 8.5 | **8.4** (−0.1) | **Not met** |
+| Overall ≥ 8.5 | **8.44** | **Not met** (short by 0.06) |
+| No category below 8 | Lowest: Composition **8.1** | **Met** |
+| Overall premium feel ≥ 8.5 | **8.4** | **Not met** (short by 0.1) |
 
-### Comparison to the anchors
-- **vs A (hand-painted 2D, 8.4): +0.14.** The build is clearly more ambitious and richer than A: 3D depth, golden-hour/blue-hour lighting, a second location, a full rune sequence with a constellation/beam payoff, and a polished HUD. A is more consistent in material quality; M2-V3.1's sanctuary has weaker assets (cliff, rune stones, spring) that A never has to show, but the village and the woken moment are well above A.
-- **vs C (earlier hybrid 2.5D, 7.1): +1.44.** Not a close comparison: M2-V3.1 is far cleaner, more cohesive, better lit, and better composed than C's noisy textures and blobby trees.
-- **vs M1-V3.2 pipeline (8.68): −0.14.** The village matches M1-V3.2 (same assets, same quality; see §5 diff 0.79 MAD on the bench). The two-location build sits slightly below the village-only benchmark because the sanctuary's weak assets (cliff/stair, rune stones, spring) and the hero's rune-effect overlaps pull material/composition/premium down.
-- **vs M2-V3 (8.61): −0.07 on my scorecard.** The pass improves gameplay appearance (+0.2) and premium feel (+0.1) through HUD/mobile/flow fixes, but material, architecture, composition, character, atmosphere, identity and stop-and-admire are flat, and the sanctuary's core weaknesses (cliff/stair, rune stones) remain. The overall is effectively flat vs M2-V3.
+**Verdict:** two of three acceptance targets are narrowly missed; the floor target (no category below 8) is met. This is not a quality collapse — the village, UI, atmosphere, and identity are strong — but the sanctuary's camera/tree occlusion and focal material rough edges keep the combined score below the bar.
+
+### Comparison to anchors
+
+- **vs A (8.4):** M2-V3.2 is essentially tied overall (8.44 vs 8.4), but the comparison is not apples-to-apples. A is a flat hand-painted 2D baseline with strong art direction; M2-V3.2 has more depth, lighting, atmosphere, and a second location, but its sanctuary material/camera issues keep it from clearly surpassing A. The **village portion alone (8.71)** is above A; the **sanctuary portion (8.27)** drags the combined score down.
+- **vs C (7.1):** M2-V3.2 is clearly ahead (+1.34 overall). The V3 pipeline's lighting, sprites, UI, and set pieces are much stronger than C's blurry/painterly hybrid; `compare-village.jpg` shows the leap.
+- **vs M1-V3.2 (8.68):** M2-V3.2 is below (−0.24). The village matches the M1-V3.2 benchmark's quality, but the sanctuary is materially simpler and the combined build is pulled down by composition/gameplay camera defects and material rough edges. M2-V3.2 is lower in every category except identity (8.9 vs 9.0) and atmosphere (8.7 vs 8.8), where it is close.
+- **vs M2-V3 (8.61):** M2-V3.2 is below (−0.17). Premium improved slightly (+0.1: 8.4 vs 8.3), material/atmosphere/identity/gameplay tie, but architecture (−0.1), composition (−0.3), character (−0.1), and stop-and-admire (−0.1) are lower. The composition drop is driven by the tree occlusion and keeper framing.
+- **vs M2-V3.1 (8.54):** M2-V3.2 is below (−0.10). Material (−0.1), architecture (−0.1), composition (−0.3), character (−0.1), gameplay (−0.2), stop-and-admire (−0.1) are lower; atmosphere/identity/premium tie. The drop is not a functional regression — the loop works — but the current evidence exposes camera/tree occlusion and focal material issues that the anchor profile did not penalize as heavily. If those are fixed, the build should return to ~8.55–8.6.
 
 ---
 
 ## §2 Per-location and per-set-piece scores
 
-### Location scores
-| Location | Score | Summary |
-|---|:---:|---|
-| **Origin Village** | **8.7** | The strongest part of the build. Rich warm golden-hour village with the inn, bell pavilion, tower, elder's house, well, bridge/stream, six characters, flowers, trees, cloud sea and floating islands. Cohesive, detailed, atmospheric. Minor: bench framing crops the bridge at the bottom edge; badge copy says "Skill Sanctuary" on the village. |
-| **Skill Sanctuary** | **8.1** | Strong hero/play/woken composition and atmosphere (arch, hut, altar/dais, paving, constellation, beam, blue-hour cloud sea, village visible below the cliff). Held back by the cliff/stair transition (blurry cliff, wooden ramp, walk-off/stuck bug, camera clip in video), flat purple rune stones with illegible white blob glyphs, the Making tile-ring effect, the flat spring slab, and the hero's rune-effect overlaps (Gravity behind the arch, Sound on the hut roof, Making/Light overlapping). |
+### Per-location
 
-### Per-set-piece scores
+| Location | Material | Architecture | Composition | Character | Atmosphere | Identity | Gameplay | Premium | Stop & admire | **Overall** |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **Origin Village** | 8.6 | 8.6 | 8.6 | 8.8 | 8.8 | 8.9 | 8.7 | 8.7 | 8.7 | **8.71** |
+| **Skill Sanctuary** | 7.9 | 8.0 | 8.0 | 8.4 | 8.7 | 8.9 | 7.9 | 8.2 | 8.4 | **8.27** |
+
+**Combined build:** 8.44. The village is at M1-V3.2 benchmark level; the sanctuary is the weaker half. The sanctuary's atmosphere and identity are strong; its material, architecture, composition, and gameplay appearance are held back by the tree occlusion and simpler focal set pieces.
+
+### Per-set-piece
+
 | Set piece | Score | Notes |
-|---|:---:|---|
-| Village — inn | 8.9 | Teal shingle roof with dormers, timber framing, stone base, lit windows, flower boxes, barrels, sign; best single asset. |
-| Village — bell pavilion | 8.8 | Tiered teal roof, golden bell, banners, steps, lanterns, timber posts. |
-| Village — stone tower | 8.6 | Block courses, balcony, conical roof, reads well behind the pavilion. |
-| Village — elder's house | 8.6 | Terracotta roof, timber, lit window, chimney. |
-| Village — well / signpost / fences / cart | 8.5 | Clean props, good scale and placement. |
-| Village — bridge & stream | 8.4 | Stone bridge with railings and posts; stream is a blue band with foam, slightly flat; bridge cropped at the bottom edge in the bench shot. |
-| Village — characters (traveler, elder, child, innkeeper, herald) | 8.8 | Crisp sprites, blob shadows, warm rim light, good scale and placement. |
-| Village — trees / foliage / flowers | 8.7 | Painted billboards, varied species, grass tufts and flowers. |
-| Village — sky / cloud sea / floating islands | 8.9 | Golden-hour plates, islands with waterfalls, warm haze, birds. |
-| Sanctuary — arch | 8.5 | Block courses, keystone, banners, cyan plaque; the Gravity effect pokes out of the right pillar in the hero. |
-| Sanctuary — hut | 8.4 | Blue conical roof with ribs, cream walls, wooden door, lit windows, chimney; walls are plain. |
-| Sanctuary — altar & dais | 8.4 | Cyan crystal, pedestal, ring of stone blocks with posts; crystal is flat/simple in the hero, stronger when woken. |
-| Sanctuary — rune stones (6) | **7.0** | Flat saturated purple slabs with grey panels; glyphs are 16×16 additive-blended sprites that blow out to white cloud-like blobs at hero/play distance; not distinguishable as six runes. |
-| Sanctuary — rune effects | 7.9 avg | Light 8.4 (prism + colour fan reads well), Weather 8.2 (cloud in a dashed bubble; flat cream cloud, noisy ring), Gravity 8.2 (dark pearl + purple ring reads well, but half-hidden behind the arch in the hero), Motion 7.8 (ring of stones + core), Sound 7.8 (dotted rings + crystals, reads as floating tiles at distance), Making 7.0 (mostly a ring/cluster of 7×7 px square tiles; the assembled golem is brief and small). |
-| Sanctuary — paving | 8.6 | Concentric ring mosaic + cobble tiles, per-stone tone, moss, cracks; one of the best sanctuary materials. |
-| Sanctuary — rim stones / benches | 8.4 | Clean stone benches with dark outlines. |
-| Sanctuary — lamp posts / lanterns / banners | 8.4 | Cyan lanterns, blue banners with gold diamonds, good accents. |
-| Sanctuary — right-hand tree | 7.5 | Flat round canopy, cut off at the right edge; magenta/pink fringe on the canopy's left edge (edge chromatic aberration in the grade or texture edge); sits between the default camera and the keeper at (47.4, 3.6), blocking the altar/keeper. |
-| Sanctuary — constellation | 8.5 | Subtle dark-teal lines + purple diamonds un-woken (near-invisible in play view); bright cyan/white and clear when woken. |
-| Sanctuary — spring / waterfall | **6.5** | Flat tilted pale-cyan slab with streaks, cut off at the left edge; reads as a glass pane/ice slab, not a spring or waterfall; no basin or rock surround visible. |
-| Sanctuary — stair / cliff | **6.5** | Cliff face is a huge (≈40% of frame) blurry, smeared low-detail texture with pixelated edges; stair is a steep wooden plank ramp, not stone steps; player can step off the ramp onto the cliff face and get stuck; video shows cliff-face walking and camera clipping into the cliff. |
-| Sanctuary — grass / flowers / foreground | 8.4 | Tufts, small flowers, dark vignette; good on high/medium, sparser on low. |
-| Sanctuary — sky / clouds / floating islands | 8.5 | Blue-hour plates, cloud sea, islands with tower/waterfalls; clouds are repetitive soft blobs compared to the village. |
-| Sanctuary — keeper | 8.5 | Good sprite, but a recolour of the innkeeper (purple robe + cyan belt). |
-| HUD / UI (both locations) | 8.6 | Clean, crisp, legible; no overlaps at 1280/1920/mobile; mobile layout wraps cleanly; badge copy mismatch on the village. |
+|---|---:|---|
+| Origin Village benchmark (bell pavilion, inn, elder's house, tower) | **8.7** | Rich, warm, detailed; strong focal hierarchy; best-in-class for this pipeline. |
+| Village bridge & stream | **8.4** | Bridge adds depth and a new landmark; stonework is blocky and the stream is a flat ribbon without reflections, but it reads well at full frame. |
+| Sanctuary arch | **7.8** | Good silhouette and banners; blocky stonework; two flat cyan `rune_glow` rectangles read as placeholders; the six lintel marks described in dialogue are not visible. |
+| Sanctuary hut | **8.0** | Charming round hut, good blue conical roof and wooden door; left window is a flat unlit peach rectangle while the right window glows; walls are simple. |
+| Altar crystal & dais | **7.8** | Crystal is a flat two-tone cyan diamond; pedestal has two flat cyan squares; dais ring is crude blocky segments with gaps. Woken beam payoff lifts the moment, but the base object is under-detailed. |
+| Rune stones | **8.0** | Readable glyph plaques and solid silhouettes; plaques look like pasted UI icons; two peaked-cap stones vs four flat-cap stones is inconsistent. |
+| Six rune effects | **8.2** | Distinct and readable: Light 8.5 (prism + rainbow rays), Sound 8.4 (crystals + rings + notes), Weather 8.4 (cloud bubble), Motion 8.3 (orbiting stones), Gravity 8.3 (dark pearl + ring), Making 7.4 (blocky beige golem reads as a robot/UI icon and becomes giant rectangles at close range). |
+| Paving / terrace | **7.9** | Close-up shows rounded cobbles with moss and dark grout; at full frame it reads as a uniform grid, and the intended concentric ring mosaic is not visible. |
+| Right-hand tree cluster | **7.5** | Stylized pines read at full frame; close-up foliage is coarse with large flat pale-green/white patches; the cluster is the direct cause of the play/dialogue occlusion. |
+| Constellation | **8.0** | Strong concept and woken payoff (8.6); dormant state (7.5) is thick dark-teal pixel lines with large purple diamond nodes, reading as a wireframe/network overlay rather than a celestial constellation. |
+| Spring / waterfall | **7.7** | Thin waterfall strip behind the arch; basin hidden behind rune stones; not visible in the hero framing. Under-showcased. |
+| Rim stones & lanterns | **8.2** | Simple low blocks; cyan lanterns are a nice accent and read well. |
+| Stair / cliff transition | **8.0** | Dramatic stair climb with village below; cliff wall is a giant banded strata face with little sculpted variation and dominates half the frame. |
+| Woken beam | **8.2** | Clear, dramatic payoff; hard-edged dithered cylinder with scanline bands, opaque enough to obscure the hut roof; lacks soft falloff/glow. |
+| Dialogue boxes | **8.8** | Polished parchment/gold, readable serif body, clear Close button; consistent across village and sanctuary; mobile version is clean. |
+| HUD | **8.5** | Cohesive title card, badge, runes chip, actions; minor issues: bold cyan 6 reads as 8, stale perf overlay label, village badge copy mentions runes/constellation. |
+| Mobile layout | **8.2** | No overflow; USE works with real touch; toast/badge/runes/prompt/USE do not overlap; tap-to-walk works. Framing crops out hut/altar; buttons wrap; no movement hint; canvas is 195×422 upscaled 4×. |
 
 ---
 
@@ -105,146 +131,219 @@ Sanctuary: arch, hut, altar + dais, front-left/right rune stones, Making/Light/S
 
 ### Major
 
-**M1. Stair/cliff transition: blurry cliff face + walk-off/stuck + camera clip.**
-- *Evidence:* `sanctuary-stair.png`, live `s1920-high-stair.png`, `d1280-stair-150.png`, `stair-135…170.png`, `cliffwalk-1.png` / `cliffwalk-end.png`, and `m2-v3-gameplay.mp4` frames 13.5–15.5 s.
-- *What is wrong:* (a) The cliff face is a huge, blurry, smeared brown/purple texture with pixelated edges occupying ~40% of the stair view — the single worst visual in the build, and a stark contrast to the crisp village beside it. (b) The stair is a steep wooden plank ramp with a wooden railing, not the stone stair the sanctuary's architecture implies. (c) The player can step off the ramp onto the cliff face: live probe from (34.25, 13.93) (r=17, village) holding `d` moved the player to (35.13, 13.05) (r=15.78), flipped the district to `sanctuary` ("Skill Sanctuary" / "Runes 0 / 6") while still on the cliff base, and the player got stuck there (no further movement). (d) The gameplay video shows the player walking on the cliff face at 13.5–15.0 s and the camera clipping into the cliff at 15.5 s (full-screen blurry cliff).
-- *Root cause (source):* walkable ramp arc at r=17 with half-width 1.3 (r=15.7–18.3) overlaps the cliff ring (r=12.2–17.8); the stair mesh sits at r≈17, so the inner half of the walkable ramp is visually on the cliff. The camera-swing guard only applies when `p.y < SANCTUARY.y - 1.0`, so near the top the camera can enter the cliff.
-- *Impact:* Major gameplay/visual defect on the only path between the two locations; directly caps premium feel and gameplay appearance.
+**M1. Sanctuary play camera is occluded by the east/south tree cluster; the video shows a full-screen tree clip.**
+- **Evidence:**
+  - `m2-v3-gameplay.mp4` at **33.0–33.8 s**: the screen fills with giant green tree pixels for ~1 s while the prompt reads "Touch the Rune of Making" and the HUD shows Runes 5/6. This is normal play, not a contrived camera.
+  - Live `orbit-rune-sound-base.png`: giant pines cover ~70% of the frame and completely hide the player and the Rune of Sound stone at the default camera.
+  - Live `orbit-rune-motion-left.png`: giant pines cover ~60% of the frame, hiding the player and most of the scene.
+  - Live `d1280-low-rune-rune-motion.png`, `d1280-low-rune-rune-sound.png`, `d1280-low-rune-rune-weather.png`: trees dominate the foreground; the player is hidden or reduced to a sliver.
+  - Live camera positions: at Rune of Light the camera is at `(56.07, 18.73, 6.58)`, **0.42 units** from tree `san-t5` at `(56.1, 7.0)`; at Rune of Making it is at `(55.21, 19.13, 6.35)`, **1.10 units** from `san-t5`. The tree half-width is ~2.0, so the camera sits inside the billboard footprint; the video shows the billboard crossing the near plane during the approach.
+  - At Rune of Sound the camera is at `(59.78, 19.13, 18.02)`; tree `san-t6` at `(52.4, 10.0)` lies on the camera→player line.
+- **Root cause (from camera logic):** the camera avoidance/pull-in handles buildings, hut, and altar, but not tree billboards. The tree cluster at `(52.4–57.2, 4.8–10.0)` sits in the default camera arc for the eastern/southern runes.
+- **Impact:** the core rune-lighting loop is visually broken at several stations; the player cannot see their character or the rune stone; the full-screen green clip is jarring. This is the top defect and the main reason composition/gameplay sit at 8.1/8.2.
+- **Fix direction:** include tree billboards in camera avoidance/pull-in (or move/remove the east cluster), fade/shrink trees that cross the camera→player line, and add a camera test at all six rune stations plus the approach transitions.
 
-**M2. Rune stones: flat purple slabs with illegible white blob glyphs.**
-- *Evidence:* `s_runestone_left.png`, `s_runestones_right.png`, `s_play_chars.png`, `s1920-high-sanctuary-hero.png`, `rune_effects_sheet.jpg`.
-- *What is wrong:* The six rune stones are the central objects of the new location, yet they read as flat, highly saturated purple boxes with grey panels. The glyphs (16×16 px, additive blending, 0.72 world units) blow out to white cloud-like splotches at hero/play distance; the six runes are not visually distinguishable. The purple is the most saturated element in the blue-hour palette and pulls the eye away from the altar crystal.
-- *Impact:* Material and identity weakness at the heart of the sanctuary; the player relies on prompt text and effects, not the stones.
+**M2. Sanctuary Keeper dialogue hides the NPC and player behind foreground pines.**
+- **Evidence:** `sanctuary-keeper.png`; live `play-1920-high-keeper-dialogue.png`; live `d1280-low-keeper-dialogue.png`. In all three, the foreground pine cluster covers the center/right of the frame; the Keeper is reduced to a sliver of purple robe behind the tree, and the player is hidden. The dialogue box is the only readable element.
+- **Root cause:** same tree-occlusion issue. At the keeper position `(46.2, 3.2)`, the camera is at `(57.29, 18.92, 14.94)`; tree `san-t6` at `(52.4, 10.0)` lies directly on the camera→keeper line.
+- **Impact:** a key NPC conversation is visually broken — the player is talking to a tree. This is a Major composition/character-integration defect.
+- **Fix direction:** same tree occlusion fix; ensure the keeper dialogue camera has clear line-of-sight to keeper and player; add a framing test for the keeper interaction.
 
-**M3. Hero composition: rune effects overlap architecture and each other.**
-- *Evidence:* `hero_gravity.png` (dark pearl + purple ring poking out from behind the arch's right pillar at x≈530, y≈420), `hero_making.png` + `hero_light.png` (Making tile cluster overlapping the Light prism at x≈680–760, y≈380–470), `hero_hutroof.png` (Sound rings/crystals sitting on the hut roof at x≈1050–1130, y≈370–420), `hero_weather.png` (Weather bubble overlapping the pine tree at x≈1140–1420, y≈360–540), `s1920-high-sanctuary-hero.png`.
-- *What is wrong:* In the hero shot the Gravity effect reads as a black blob stuck to the arch; the Making tiles and Light prism overlap; the Sound effect sits on the hut roof; the Weather bubble overlaps a pine. The first-glance read is "busy effects" rather than six clean, legible rune stations.
-- *Impact:* Composition and stop-and-admire; the hero is the money shot and it is cluttered at the focal area.
+**M3. Flat cyan `rune_glow` panels on the arch and altar read as untextured placeholder quads; the arch's promised six lintel marks are absent.**
+- **Evidence:** `arch_cyan.png`, `altar_cyan.png`, `sanctuary-hero.png`, `sanctuary-rune.png`, live `d1280-low-arch-prompt.png`. The arch has two large bright-cyan rectangles on the pillars with no glyph, bevel, frame, or texture; the altar pedestal has two similar flat cyan rectangles. The arch dialogue says "Six marks are carved into the lintel, one for each rune", but the lintel is plain stone and no six marks are visible.
+- **Impact:** the sanctuary's two most important focal objects look unfinished at close range and in the hero; the narrative/visual mismatch undermines the "carved rune" story. This is the main material defect keeping material at 8.2 and premium at 8.4.
+- **Fix direction:** replace the flat quads with inset glyph plates/emissive textures (six distinct marks on the lintel, smaller framed rune panels on the pedestal); reduce saturation/size; add bevel/shadow so they sit in the stone.
 
 ### Minor
 
-**m1. Making rune effect legibility.** `hero_making.png`, `rune_effects_sheet.jpg` (bottom-left). The self-assembling golem spends most of its 1.33 s cycle as a ring/cluster of 7×7 px square tiles; the assembled golem is brief and small. Reads as floating tiles/blocks, not a golem.
+**m1. Rune effects are oversized at close range; the Making golem reads as a blocky robot/UI icon.**
+- **Evidence:** `spring-view-orbit.png` (the Making golem fills the foreground as giant beige/cyan rectangles), `sanctuary-rune.png` (huge cloud bubble), `sanctuary-mobile.png` (cloud bubble dominates). The six effects are distinct and readable at hero distance, but the 2.4-world-unit billboards become giant pixel blobs when the camera is close. The golem's beige halo and blocky body read more like a character icon than a magical construct.
+- **Fix direction:** scale effects down with camera distance or cap screen-space size; refine the golem silhouette/halo; add depth/glow so they sit in the world rather than on top of it.
 
-**m2. Spring/waterfall is a flat tilted cyan slab.** `s_spring.png`, `s1920-high-sanctuary-hero.png` (far left). Cut off at the left edge, reads as a glass pane/ice slab; no basin or rock surround visible.
+**m2. Dormant constellation reads as a wireframe/network overlay.**
+- **Evidence:** `constellation_close.png`, `sanctuary-hero.png`, `sanctuary-hero-nohud.png`. Thick dark-teal pixel lines with large flat purple diamond nodes; low contrast against the blue-hour sky; the lines cross the floating islands and arch like a diagram. The woken state is much better (bright cyan/white lines, glowing nodes).
+- **Fix direction:** thinner lines, smaller star-like nodes, subtle sparkles/twinkle, a more celestial palette in the dormant state; keep the strong woken transformation.
 
-**m3. Big right-hand tree: flat blob + magenta fringe + occludes keeper.** `s_right_tree.png` (pink/magenta fringe on the canopy's left edge), `s1920-high-woken.png` / `s1920-high-keeper.png` (tree at (54.5, 8.0) sits between the default camera and the keeper at (47.4, 3.6), blocking the altar/keeper; the tree is not in `V3_OCCLUDERS`).
+**m3. Tree billboards are coarse at close range.**
+- **Evidence:** `tree_close.png`, `orbit-rune-sound-base.png`, `sanctuary-keeper.png`. Large flat pale-green/white patches and blocky silhouettes; when the trees fill the frame they look like low-res sprites rather than crafted trees.
+- **Fix direction:** higher-resolution or more layered foliage with less flat highlight area; reduce the size/opacity of trees near the camera; keep the stylized pine silhouette.
 
-**m4. Village bench framing crops the bridge.** `village-bench.png`, `s1920-high-village-bench.png` vs M1-V3.2 `v3-bench.png`. The M2-V3.1 bench camera pulls back/lower to show the bridge, but only the top railings are visible, cut by the bottom edge; M1-V3.2's tighter framing was cleaner.
+**m4. Woken beam is a hard-edged dithered cylinder.**
+- **Evidence:** `woken_beam_close.png`, `sanctuary-woken.png`. The beam is opaque, with visible horizontal scanline/dither bands and hard rectangular edges; it obscures the hut roof and background. It reads as a pixel-art light pillar, but lacks soft falloff/glow.
+- **Fix direction:** soften the edge, increase transparency/falloff toward the top and sides, reduce hard dither bands, add motes/glow; keep the bright core.
 
-**m5. HUD badge copy mismatch on the village.** `v_bench_hud_tl.png`, `v_hud_tl.png`, `m_vill_top.png`, `d1280-bell-toast2.png`. The badge reads "M2-V3.1 Skill Sanctuary · HD-2D Hybrid" on the Origin Village screen; on the stair the title says "Origin Village" while the badge says "Skill Sanctuary". It is a build label, but it reads as a location mismatch.
+**m5. Cliff wall is repetitive and dominates the stair shot.**
+- **Evidence:** `sanctuary-stair.png`, live `play-1920-high-stair.png`, `d1280-low-stair.png`. The cliff face is a giant banded strata wall with little sculpted variation; it occupies half the frame and reads as a shader pattern rather than rock.
+- **Fix direction:** break up the bands with outcrops, ledges, moss, cracks, and larger-scale variation; reduce the wall's visual dominance or add foreground interest.
 
-**m6. Stair district label.** `sanctuary-stair.png`, `d1280-stair-150.png`, `stair-135…170.png`. The HUD title says "Origin Village" while on the stair leading to the sanctuary (district = village at r=17), then flips to "Skill Sanctuary" when the player steps onto the cliff face (r≤16.5). The label transition is tied to the cliff radius, not the stair/terrace.
+**m6. Mobile sanctuary framing crops out the hut and altar crystal.**
+- **Evidence:** `sanctuary-mobile.png`, live `m390-low-sanctuary-prompt.png`, `m390-high-sanctuary-prompt.png`. The arch, rune stones, player, and cloud bubble are visible, but the altar crystal and hut are off-screen right; the right-hand tree is clipped. The mobile view reads as a sanctuary, but misses its main landmarks.
+- **Fix direction:** adjust the portrait hero/play camera target/FOV (or use a dedicated portrait composition) to include the altar/hut or a tighter arch+altar composition; test at 390×844.
+
+**m7. Hut left window is flat and unlit.**
+- **Evidence:** `hut_windows.png`. The left window is a flat peach rectangle with a dark frame and no panes/glow; the right window glows warm yellow with light spill. The asymmetry looks unfinished.
+- **Fix direction:** add panes/frame/glow or make the left window a closed wooden shutter.
+
+**m8. Spring/waterfall is under-showcased.**
+- **Evidence:** `spring_close.png`, live `spring-view.png`. The waterfall is a thin flat strip behind the arch; the spring basin is hidden behind rune stones; neither is visible in the hero framing.
+- **Fix direction:** reposition/scale the spring and waterfall so they read as a landmark; add foam/mist and a clearer sightline from the plaza.
+
+**m9. Rune stone plaques look like pasted UI icons; stone shapes are inconsistent.**
+- **Evidence:** `rune_stone_close.png`, `runes_left.png`, `runes_right.png`. The glyph plaques are flat blue squares with white pixel icons; two stones have peaked caps and four have flat caps without a clear visual rule.
+- **Fix direction:** inset/carve the plaques into the stone with a bevel/shadow; make the peaked-cap stones clearly special (e.g., Light/Sound) or unify the shapes.
+
+**m10. Mobile top-right buttons wrap awkwardly.**
+- **Evidence:** `village-mobile.png`, `sanctuary-mobile.png`, live `m390-low-village.png`, `m390-high-sanctuary-prompt.png`. "View: Play" and "Sound on" wrap to two lines inside 44px-high buttons; "Sound on" splits "Sound" / "on". Readable, but cramped.
+- **Fix direction:** shorten labels ("Play", "Sound"), use icons, or allow a compact stacked layout on mobile.
+
+**m11. No mobile movement affordance.**
+- **Evidence:** live mobile tap-to-walk works (six taps moved the player 0.83–5.87 units), but there is no joystick rendered and the desktop movement hint is hidden on mobile. The only visible control is USE.
+- **Fix direction:** add a subtle "tap to walk" hint or a joystick; test discoverability on a real phone.
+
+**m12. Village bridge/stream material is flatter than the houses.**
+- **Evidence:** `village_bridge.png`, `village_stream.png`. Bridge stonework is blocky; the stream is a bright flat ribbon without reflections of the bridge/houses. Still good at full frame.
+- **Fix direction:** add subtle reflections/foam variation and more stone variation on the bridge.
 
 ### Polish
 
-**p1. Rune effect noise / flat cloud.** Weather's cloud is a flat cream blob inside a noisy dashed ring; Sound and Motion read as generic rings with cores at a glance (`hero_weather.png`, `hero_sound.png`, `rune_effects_sheet.jpg`).
+**p1. Bold cyan "6" in the rune counter reads as "8".**
+- **Evidence:** `woken_runes_capture.png`, live `woken_runes_1920.png`, `woken_runes_1280.png`. The DOM text is "Runes 6 / 6 · Woken", but the bold cyan 6 in Pixelify Sans has a closed top loop and reads as "8 / 6" at 14px. This is visible in the provided `sanctuary-woken.png` and in live.
+- **Fix direction:** use normal weight for the digit, a different font/digit, or a clearer format ("6 of 6"); test at 1280×720.
 
-**p2. Sanctuary clouds are repetitive/flat.** Big soft blobs compared to the village's cloud sea; the sanctuary is noticeably desaturated (mean saturation 0.348 vs village 0.483; mean luminance 0.409 vs 0.495) — intentional blue hour, but the flat purple stones and grey paving make the mid-frame feel slightly washed.
+**p2. Perf overlay still says "M2-V3.1 perf".**
+- **Evidence:** live `d1280-low-perf.png`, `d1920-high-perf.png`, `d1920-medium-perf.png`; overlay title reads "M2-V3.1 perf · high tier · sanctuary" while the HUD badge says M2-V3.2.
+- **Fix direction:** update the version string to M2-V3.2.
 
-**p3. Constellation lines are thin/dark un-woken.** 1–2 px dark teal on blue sky; near-invisible in the play view, good when woken (`s_constellation.png`, `s_woken_constellation.png`).
+**p3. Village badge copy mentions "runes · constellation".**
+- **Evidence:** `village-bench.png`, `village-mobile.png`, live `hover-benchmark-hover.png`. The badge subline is "Art-first hybrid · runes · constellation" on Origin Village; runes/constellation are sanctuary features.
+- **Fix direction:** use a location-specific subline (e.g., "Art-first hybrid · bell · bridge" for the village).
 
-**p4. Keeper is a recolour of the innkeeper.** Purple robe + cyan belt; a unique silhouette/hat would strengthen the sanctuary's identity.
+**p4. HUD badge subline is low-contrast at small sizes.**
+- **Evidence:** `hud_topleft.png`, mobile top crops. The 11px (9px mobile) gray subline on navy is readable but subtle; on mobile it is the smallest text on screen.
+- **Fix direction:** raise contrast slightly or shorten the subline.
 
-**p5. Mobile canvas renders at 195×422 on DPR 2** (0.5 CSS px scale, 0.25× physical pixels). The pixel-art look is preserved, but fine details (rune glyphs, small props) are very low-res on phones (`m390-sanctuary-perf.png` shows "390×844 @2x · render 195×422").
+**p5. Mobile canvas renders at 195×422 and upscales 4×.**
+- **Evidence:** live canvas check: 390×844 DPR 2 → canvas `195×422` (0.5 DPR), CSS 390×844; desktop 1920×1080 → canvas `960×540` (2× upscale). The mobile scene is noticeably chunkier than desktop; the DOM HUD is crisp, creating a resolution mismatch.
+- **Fix direction:** consider an adaptive mobile DPR (e.g., 0.75–1.0) or a higher default `?res=` for mobile; keep the pixel-art look but reduce the 4× blockiness.
 
-**p6. Console warnings (benign).** 65× "THREE.WebGLRenderer: Texture marked for update but no image data found." and 19× "THREE.Clock: This module has been deprecated." No errors.
+**p6. View button labels read like actions but cycle views.**
+- **Evidence:** HUD buttons "View: Play", "View: Benchmark", "View: Sanctuary"; clicking the active "View: Sanctuary" goes to play, clicking "View: Play" goes to benchmark. The repo test expects this cycle, but the label can read as "go to this view" rather than "current view; click to cycle".
+- **Fix direction:** add a small cycle affordance or tooltip; keep the existing behavior.
+
+**p7. Rune stone / arch / hut architecture is simpler than the village.**
+- **Evidence:** `arch.png`, `hut.png`, `runes_left.png` vs `village_bell.png`, `village_houses.png`. The sanctuary focal pieces have fewer layers of trim, ornament, and material variation than the village's bell pavilion/inn/elder's house.
+- **Fix direction:** add trim, carved bands, roof shingles, window frames, and material variation to the arch/hut/altar; this is the main route to lifting material/architecture above 8.3.
 
 ---
 
-## §4 What improved vs M2-V3 and what regressed
+## §4 What improved vs M2-V3.1 and what regressed
 
-*M2-V3 captures were not in the packet; this section compares against the M2-V3 scorecard in the brief and the M1-V3.2 village baseline, and flags what cannot be attributed with certainty.*
+**Blindness caveat:** I did not inspect M2-V3.1 directly. This section compares the current evidence to the M2-V3.1 anchor profile (material 8.3, architecture 8.4, composition 8.4, character 8.7, atmosphere 8.7, identity 8.9, gameplay 8.4, premium 8.4, stop-and-admire 8.7; overall 8.54) and to the M1-V3.2/M2-V3 anchors. "Improved" and "regressed" below mean "visibly stronger/weaker in the current build relative to that anchor profile", not a verified diff against the prior build.
 
-### Improved
-- **Gameplay appearance / cohesion (8.2 → 8.4).** The full loop works end-to-end on desktop and mobile: WASD + click-to-walk, E/USE interact, bell, elder/sign/keeper/arch dialogues, six runes → constellation → woken beam, view cycle (Play/Benchmark/Sanctuary), sound toggle, Compare link. Mobile has a real 72×72 USE button, a clean portrait layout, and a real `touchscreen.tap` opens the dialogue, keeps it open, and closes via the Close button. HUD overlaps are fixed: 1280×720 toast sits 17.3 px below the badge and clear of the runes chip; mobile sanctuary toast sits 25.4 px below the runes chip; prompt sits 38 px above USE; dialogue hides prompt/USE and does not overlap toast/actions; perf overlay clears the HUD at 1920 and mobile.
-- **Premium feel (8.3 → 8.4).** Cleaner HUD/mobile presentation, no overlap bugs, crisp dialogue/toast/controls UI, and a strong woken payoff (beam + bright constellation).
-- **Material (8.2 → 8.3, marginal).** The sanctuary's paving (concentric ring mosaic + cobble), arch, hut, altar/dais, rim stones, lanterns, banners, grass/flowers and blue-hour sky are solid; the village remains at M1-V3.2 quality.
+### Improved / still strong
 
-### Flat
-- **Architecture (8.4), composition (8.4), character (8.7), atmosphere (8.7), identity (8.9), stop-and-admire (8.7).** The sanctuary's core set pieces and the village are unchanged in quality; the hero's rune-effect overlaps and the stair/cliff remain.
+- **A complete second location with a distinct mood.** The sanctuary is not a village reskin: blue-hour palette, cloud sea, floating islands, six rune effects, constellation, woken beam, spring/waterfall, stair/cliff, keeper/arch dialogue. It reads as a real place with its own identity.
+- **Woken state is a strong payoff.** Lighting all six runes transforms the constellation, brightens the rune effects, raises the beam, and updates the HUD to "Woken". The progression is clear and satisfying; this is the best moment in the sanctuary.
+- **Village remains premium.** The benchmark and play views are rich, warm, and detailed; the bridge/stream adds depth and a new landmark. The village portion (8.71) is at M1-V3.2 benchmark level.
+- **Mobile interaction flow is solid.** Real `touchscreen.tap` on USE opens the rune dialogue and it stays open; close via tap works; toast/badge/runes/prompt/USE rects do not overlap; no horizontal overflow; tap-to-walk works (0.83–5.87 units per tap). Low and high quality both run without errors.
+- **HUD/dialogue polish.** Parchment/gold dialogue boxes, readable serif body, clean title card/badge/runes chip, consistent actions. Toast placement is fixed at 1280×720 and 390×844; dialogue sits above USE; no overlap found.
+- **Stability.** HTTP 200, `ready === true`, zero console errors, zero page errors, zero failed requests, zero HTTP ≥400 responses across all live runs. Bundle is 574.4 KB gzip (v3) vs 569.2 KB (v2c), 16 files; no errors in `perf.json`.
+- **Rune effects are distinct and readable at hero distance.** Light prism, orbiting stones, singing crystals, weather bubble, golem, gravity well — each has a clear color and silhouette; the set reads as a system, not six random particles.
+- **Atmosphere and identity are the strongest categories.** Blue-hour sanctuary + warm village contrast, floating islands, cloud sea, particles, and the rune/constellation concept give the build a recognizable PIXELVERSE identity.
 
-### Regressed / new issues
-- **Village bench framing:** the camera pulls back/lower to include the bridge, but the bridge is cropped at the bottom edge (only the top railings visible) — slightly weaker than M1-V3.2's tighter `v3-bench.png` framing.
-- **Badge copy:** "Skill Sanctuary · HD-2D Hybrid" now appears on the Origin Village screen and on the stair (where the title says "Origin Village").
-- **Stair/cliff walk-off + camera clip:** confirmed live and in the gameplay video; cannot tell from the packet whether this existed in M2-V3 or was introduced by the stair/cliff changes in this pass, but it is present in M2-V3.1 and must be fixed.
+### Regressed / still weak relative to the anchor profile
+
+- **Composition and gameplay appearance dropped the most (−0.3 / −0.2 vs M2-V3.1).** The sanctuary play camera is occluded by the east/south tree cluster; the video shows a full-screen tree clip at 33.0–33.8 s; the keeper dialogue hides the NPC; Rune of Sound/Motion/Weather views hide the player or rune stone. Whether new in V3.2 or carried over, this is the dominant issue in the current build and the main reason the overall score is 8.44 rather than ≥8.5.
+- **Material/premium did not reach the 8.5 target.** Flat cyan `rune_glow` panels on the arch/altar, simple hut/arch, coarse tree billboards, dormant constellation wireframe, hard-edged beam, and repetitive cliff keep material at 8.2 and premium at 8.4. The sanctuary material (7.9) is well below the village (8.6) and below the M2-V3.1 material anchor (8.3).
+- **Mobile sanctuary framing is weaker than desktop.** The portrait crop loses the hut and altar crystal; the arch + runes + cloud bubble remain, but the composition is less balanced. The mobile canvas is 195×422 upscaled 4×, noticeably chunkier than desktop.
+- **HUD polish issues remain.** Bold cyan 6 reads as 8 in the woken counter; perf overlay still says M2-V3.1; village badge copy mentions runes/constellation; mobile action buttons wrap; no movement hint.
+- **Architecture/detail slightly lower than M2-V3.1.** The sanctuary's arch, hut, altar, and rune stones are simpler than the village's focal architecture; the stair/cliff is dramatic but repetitive. The arch's six lintel marks are described in dialogue but not visible.
+- **No functional regression found.** The full interaction flow, six-rune loop, woken state, dialogue, view cycle, sound toggle, HUD=0, perf overlay, mobile USE tap, and tap-to-walk all work. The regression is visual/compositional, not functional.
 
 ---
 
 ## §5 Live verification summary
 
-### HTTP, readiness, errors
-- **All page loads:** HTTP **200**, `window.__pixelverse.ready === true`, **0 console errors, 0 page errors, 0 failed requests, 0 non-2xx responses** (19 primary + 6 follow-up + 3 village-play + 6 rune captures + 2 probes).
-- **Console warnings only:** 65× "THREE.WebGLRenderer: Texture marked for update but no image data found." and 19× "THREE.Clock: This module has been deprecated." (benign).
-- **Served build matches the checkout:** live `/v3/` HTML is byte-identical to `out/v3/index.html` (7079 bytes, diff exit 0).
-
 ### Flows exercised
-- **Desktop 1280×720 high:** boot (village play), WASD walk (moved 1.48 u), click-to-walk (moved 1.66 u), bell prompt + ring (`bellRung: true`, toast "The bell rings out across the valley."), elder dialogue ("Village Elder"), sign ("Village Green"), well toast, teleport to sanctuary (district `sanctuary`, prompt "Touch the Rune of Weather"), rune-weather dialogue + toast + `runesLit: ["rune-weather"]`, all six runes lit in sequence (each dialogue title + toast correct), `sanctuaryWoken: true`, toast "The Sanctuary wakes — the constellation is complete.", keeper dialogue ("Sanctuary Keeper"), arch plaque ("The Ruined Arch"), stair arc 135°–170° + walk-up, view cycle (Play → Benchmark → Sanctuary → Play; `heroShot` null → green → sanctuary → null), sound toggle (Sound on → Sound off/muted true → Sound on/muted false), Compare link (`/v2/`, display flex), `?hud=0` (UI absent), `?res=0.4` (canvas 512×288 at 1280×720).
-- **1920×1080 high/medium/low:** sanctuary hero + perf overlay, village benchmark, sanctuary play; `?shot=sanctuary|benchmark`, `?quality=low|medium|high`, `?perf=1` all work. Perf overlay text/rect correct ("M2-V3.1 perf · high tier · sanctuary", 1920×1080 @1x · render 960×540); no overlap with hint/actions.
-- **1920×1080 high stateful:** play at (44, 7.8), rune-weather dialogue, all six runes, woken at keeper position, keeper dialogue, stair at (29.28, 8.5).
-- **Mobile 390×844 DPR 2 touch:** layout (loc 10..210.7, actions 280.5..380, badge 10..274.5, runes 10..104.3, prompt 65.3..324.7 y 673..712, USE 302..374 y 750..822, Compare hidden, hint hidden, coarse pointer true); real `touchscreen.tap` on USE → dialogue "Rune of Weather" opens, stays open after 900 ms, `runesLit: ["rune-weather"]`, `audioUnlocked: true`; tap Close → dialogue closes; second rune via USE → toast + dialogue; mobile perf overlay (10..368.8, y 631.7..748) clears HUD; DPR 1 captures for diff.
-- **Stair/cliff probe:** teleport (34.25, 13.93) r=17 village → hold `d` → player moves to (35.13, 13.05) r=15.78, district flips to `sanctuary`, player stuck (no further movement); camera stays outside (r≈25) at the bottom; video shows cliff-face walking (13.5–15.0 s) and camera clipping into the cliff (15.5 s).
 
-### HUD overlap / occlusion results (no overlaps found)
-| Viewport | Pair | Result |
-|---|---|---|
-| 1280×720 | toast (y 138–176) vs badge (y 87.1–120.7) | clear, 17.3 px gap |
-| 1280×720 | toast (x 441.5–838.5) vs runes (x 20–111.8) | no horizontal overlap |
-| 1280×720 | prompt (x 512–768, y 582–624) vs hint (x 20–328, y 633.5–702) | clear |
-| 1280×720 | dialogue vs hint | hint hidden when dialogue open |
-| 1280×720 | dialogue (y 505.8–698) vs toast (y 138–176) / actions (y 18–62) | clear |
-| 1920×1080 | toast (y 84–122, x 761.5–1158.5) vs badge (x 20–490.7) / runes (x 20–111.8) | clear |
-| 1920×1080 | perf (x 1546.8–1908, y 961.8–1068) vs hint / actions | clear |
-| 390×844 | badge (bottom 109.6) vs runes (top 117.6) | 8 px gap |
-| 390×844 | runes (bottom 146.6) vs toast (top 172) | 25.4 px gap |
-| 390×844 | prompt (bottom 712) vs USE (top 750) | 38 px gap |
-| 390×844 | toast (bottom 232) vs dialogue (top 604.2) | clear |
-| 390×844 | dialogue vs USE / prompt | hidden when dialogue open |
-| 390×844 | perf (bottom 748) vs USE (top 750) | 2 px gap (hero mode hides USE) |
+- **Desktop 1280×720 high:** boot (HTTP 200, `ready === true`), title/badge/buttons, WASD movement (1.72 units), bell ring + toast, elder dialogue open/close, view cycle Play → Benchmark → Sanctuary → Play, weather rune interaction + dialogue + toast, keeper dialogue, all six runes lit → `sanctuaryWoken === true`, HUD "Runes 6 / 6 · Woken" (DOM), arch plaque dialogue, stair/cliff teleport, sound toggle (`muted === true`), `?hud=0` (UI count 0), `?perf=1` overlay.
+- **Desktop 1920×1080 high/low/medium:** hero (`?shot=sanctuary`), benchmark, play, quality tiers, view cycle, perf overlay. All three tiers loaded and rendered; no errors.
+- **Desktop 1280×720 medium:** hero and benchmark; no errors.
+- **Mobile 390×844 DPR 2 touch (low and high):** layout, overflow 0, USE visible, buttons, badge/runes/prompt/USE rects, real `touchscreen.tap` on USE → dialogue visible and stays open (`dialogueAfterTap = 1`, `dialogueAfterSecondTap = 1`), close via tap (`dialogueAfterClose = 0`), toast vs badge/runes no overlap, bell toast, tap-to-walk (six taps moved 0.83–5.87 units). No errors.
+- **Targeted:** 1280×720 toast vs badge/loc/actions no overlap; keeper dialogue rect; rune/arch/stair camera; orbit at Rune of Making/Light/Motion/Sound; hover/active button computed style (gold/ink, correct); elder dialogue recheck (visible); spring view; canvas resolution check.
 
-### Live-vs-capture full-frame diffs
-Per-pixel mean absolute RGB difference; MAD = mean over pixels; p95 = 95th percentile; %>16 = share of pixels with mean abs diff > 16.
+### Errors / failures
 
-| Pair | MAD | p95 | % > 16 | Reading |
-|---|---:|---:|---:|---|
-| village-play (1920 high) | 0.18 | 0.33 | 0.18% | Near-perfect match |
-| village-bench (1920 high) | 0.79 | 1.67 | 1.30% | Near-perfect match |
-| village-low (1920 low, play) | 0.70 | 1.33 | 0.89% | Near-perfect match |
-| sanctuary-hero (1920 high, HUD) | 1.54 | 3.00 | 2.16% | Near-perfect match (animated effects only) |
-| sanctuary-hero-nohud (1920 high) | 2.71 | 12.67 | 4.24% | Good match (animated effects/water/particles) |
-| sanctuary-low (1920 low, HUD) | 0.50 | 0.67 | 0.65% | Near-perfect match |
-| sanctuary-med (1280 medium, HUD) | 5.02 | 24.33 | 7.77% | Good match (animation timing) |
-| village-med (1280 medium, play) | 6.28 | 31.33 | 9.82% | Good match (animation timing) |
-| sanctuary-stair (1920 high) | 14.44 | 64.00 | 26.25% | Same framing; diff is animated village (smoke/water/characters/clouds) + slight camera settle |
-| village-mobile (390 dpr1) | 9.57 | 50.00 | 19.53% | Same layout; small camera settle difference |
-| sanctuary-mobile (390 dpr1) | 23.16 | 81.33 | 46.81% | Same scene/layout; capture's player stands in front of the stone, live teleport put player inside the stone (camera shifted ~1 u) |
-| sanctuary-play (1920 high) | 30.19 | 89.67 | 61.74% | Same scene/state; capture player ≈ (44, 7.2), live (44, 7.8) → whole-frame camera shift |
-| sanctuary-rune (1920 high) | 26.43 | 91.67 | 50.95% | Same dialogue/toast/state; camera shift as above |
-| sanctuary-woken (1920 high) | 39.15 | 104.33 | 73.55% | Same woken state; capture player ≈ (46.5, 4.5), live at keeper (47.4, 3.6) → tree blocks center in live |
-| sanctuary-keeper (1920 high) | 25.92 | 94.33 | 48.20% | Same dialogue/state; camera shift as above |
+- **HTTP:** all page navigations returned **200**.
+- **Ready:** `window.__pixelverse.ready === true` on every run.
+- **Console errors:** **0**.
+- **Page errors:** **0**.
+- **Failed requests:** **0**.
+- **HTTP ≥400 responses:** **0**.
+- **Mobile overflow:** **0** (scrollWidth − clientWidth).
+- **HUD overlaps:** none found. 1280×720 toast vs badge: no overlap; mobile toast vs badge/runes: no overlap; prompt vs USE: no overlap; dialogue vs USE: no overlap.
+- **Touch USE:** real tap opens dialogue and it stays open; second tap after closing reopens and stays open.
+- **Tap-to-walk:** works; earlier single-tap test at a non-walkable point returned 0 movement, but the dedicated six-tap test moved the player every time. Not a defect.
+- **Hover/active button:** computed style is gold background / ink text when active and hovered; the dark "View: Benchmark" seen in two early screenshots was a transient capture-timing artifact, not reproducible. Not a defect.
+- **Elder dialogue:** visible on recheck; the missing-dialogue screenshot in the first run was a transient capture-timing artifact, not reproducible. Not a defect.
 
-**Interpretation:** the served build matches the evidence. The hero, bench, low, medium and village-play captures diff at MAD 0.18–6.28 (≤ 2.2% > 16 for the static hero/bench/low/play pairs). The stateful sanctuary captures (play/rune/woken/keeper/mobile) reproduce the same state, dialogue, toast, runes and scene, but the capture's exact player position is not recorded, so the camera framing shifts and inflates the full-frame diff; the side-by-side comparisons confirm the content matches. Note: `village-low.png` and `village-med.png` are **play-view** captures (not benchmark), which is why the initial bench comparison was invalid; the corrected play-view diffs are 0.70 and 6.28.
+### Live-vs-capture diffs
 
-### Stats vs perf.json
-- **High sanctuary (1920):** calls 84, tris 139,475, tex 59, geo 53 — exact match to `perf.json` sanctuary-high.
-- **Low sanctuary (1920):** calls 40, tris 74,591, tex 39, geo 39 — exact match to `perf.json` sanctuary-low.
-- **High benchmark (1920):** calls 84, tris 143,959, tex 64, geo 48 vs perf.json high-1080 calls 85, tris 143,961, tex 66, geo 49 (within 1 call / 2 tris).
-- **Medium benchmark (1920):** calls 84, tris 141,751, tex 64, geo 48 vs perf.json medium-720 calls 85, tris 141,753, tex 65, geo 49.
-- **Mobile high:** calls 82, tris 143,889, tex 62, geo 47 vs perf.json mobile-high calls 82, tris 143,889, tex 63, geo 47.
-- **Canvas resolution:** 960×540 at 1920×1080 (0.5 dpr), 640×360 at 1280×720, 195×422 at 390×844 DPR 2; `?res=0.4` gives 512×288 at 1280×720.
-- **Headless timing note:** the `pv-rise` entrance animation (0.16 s) stays at opacity 0 for ~1–2 s under SwiftShader at 2–6 fps (probe: opacity 0 at 173/332 ms, 1 at 2064 ms); dialogue/toast render correctly once the animation runs. This is a headless performance artifact, not a real-hardware defect.
+Fixed-camera pairs (meaningful build-match check):
+
+| Capture | Live counterpart | MAD | p95 | % > 16 | % > 32 | Reading |
+|---|---|---:|---:|---:|---:|---|
+| `sanctuary-hero.png` | 1920 high hero | **1.14** | 3.0 | 1.82% | 1.11% | Excellent match; differences are animated rune effects/particles. |
+| `sanctuary-low.png` | 1920 low hero | **1.55** | 4.0 | 2.75% | 1.97% | Excellent match. |
+| `village-bench.png` | 1920 high benchmark | **4.41** | 18.0 | 8.98% | 5.43% | Geometry matches; differences concentrated on swaying trees, grass, particles, and the view button. |
+| `sanctuary-med.png` | 1280 medium hero | **5.33** | 25.0 | 11.74% | 5.87% | Geometry matches; differences concentrated on animated rune effects, constellation stars, grass. |
+| `sanctuary-mobile.png` | 390 low prompt | **9.20** | 50.0 | 21.60% | 12.64% | HUD/prompt/USE match; differences concentrated on animated rune effects/cloud bubble, grass, tree edges. |
+| `village-mobile.png` | 390 low village | **1.14** | 2.0 | 2.54% | 1.70% | Excellent match. |
+| `sanctuary-woken.png` | 1920 high woken hero | **4.48** | 16.0 | 7.55% | 4.64% | Scene matches; differences are beam animation, particles, constellation twinkle, prompt text. |
+| `village-play.png` | 1920 high village start | **4.04** | 20.0 | 9.21% | 4.85% | Geometry matches; animation differences. |
+| `village-low.png` | 1920 low village start | **8.87** | 49.0 | 19.71% | 11.78% | Low tier has fewer particles/shadows; animation differences; geometry matches. |
+| `village-med.png` | 1280 medium village start | **6.03** | 28.0 | 13.01% | 6.61% | Geometry matches; animation differences. |
+
+Non-comparable full-frame pairs (different camera/player state, not build mismatches):
+
+- `sanctuary-play.png` vs live default play: MAD 34.14, p95 111, 70.53% > 16. The capture is zoomed/orbited differently (player off-center, arch larger, hut off-screen); live zoom-to-13 and visual inspection confirm the same scene/set pieces.
+- `sanctuary-stair.png` vs live stair: MAD 30.99, p95 106, 68.48% > 16. The capture is at a different stair position (player higher, camera closer to cliff); live confirms the same stair/cliff/village set. Note: `sanctuary-stair.png` is the **Origin Village** side of the stair/cliff transition (HUD title "Origin Village"), not the sanctuary plateau.
+
+**Conclusion:** the served build matches the evidence. Fixed-camera diffs are small and explained by animation/time/quality; no structural mismatch was found. The play/stair captures are different camera states, not a different build.
+
+### Perf / bundle notes
+
+- `perf.json` (SwiftShader software rendering; **not representative of real GPU**): high-1080 1.8 fps, medium-720 2.3 fps, low-1080 1.5 fps, low-720 4 fps, mobile-low 11.4 fps, mobile-high 6.9 fps, sanctuary-high 2.1 fps, sanctuary-low 1.5 fps. Calls: 85 high / 46 low; triangles: ~149k high / ~82k low; textures: 66/61 high, 45/41 low; geometries: 49/56 high, 46/42 low. No errors.
+- `bundle.json`: v3 16 files, 1920.5 KB raw, 574.4 KB gzip; v2a 11 files, 901.2 KB raw, 259.9 KB gzip; v2c 18 files, 1906.5 KB raw, 569.2 KB gzip. v3 is ~5 KB gzip heavier than v2c.
+- Canvas resolution: desktop 1920×1080 renders at 960×540 (0.5 DPR, 2× upscale); mobile 390×844 DPR 2 renders at 195×422 (0.5 DPR, 4× upscale). Intentional pixel-art scaling, but mobile is noticeably chunkier.
+- Perf overlay title is stale: "M2-V3.1 perf" (see p2).
 
 ---
 
 ## §6 Recommendation
 
-### **Another focused pass needed** (small, targeted scope)
+### **Another focused pass needed** (not a rebuild)
 
-The build is close: overall **8.54** meets the ≥ 8.5 bar, no category is below 8, the village is at M1-V3.2 quality, the sanctuary hero/play/woken are strong, and the HUD/mobile/flow fixes are real and verified. But **overall premium feel is 8.4 (target ≥ 8.5)**, and two of the three major defects sit in the most visible places: the stair/cliff transition (the only path between the two locations) and the six rune stones (the central objects of the new location). This is not a pipeline problem — it is a bounded asset/level fix.
+The build is close and the foundation is strong: the village is premium, the sanctuary has a distinct blue-hour identity, the woken payoff works, the UI/dialogue are polished, and the live build is stable with no errors. But two Major camera/occlusion defects and one Major focal-material defect keep it below the acceptance targets:
 
-### What would flip it to approve
-1. **Fix the stair/cliff (M1):** replace the blurry cliff texture with crisp, hand-painted rock strata matching the pixel-art language; make the stair read as stone steps (or a clearly stone-built ramp) consistent with the sanctuary; keep the player on the stair (block stepping off the ramp onto the cliff, or widen the stair mesh to cover the walkable ramp); fix the district trigger so "Skill Sanctuary" only appears on the terrace; prevent the camera from entering the cliff near the top (extend the camera-swing guard to the full ramp height / add the cliff to the occluders).
-2. **Fix the rune stones (M2):** carved stone material (not flat saturated purple), larger/clearer distinct glyphs (less additive blow-out, readable at hero/play distance), and a palette that sits in the blue-hour scene rather than jumping out of it.
-3. **Clean up the hero staging (M3):** move the Gravity rune out from behind the arch (or adjust the hero camera/arch position) so it does not read as a black blob on the pillar; separate the Making tiles and Light prism; move the Sound effect off the hut roof; keep the Weather bubble clear of the pine.
-4. **Minor fixes:** make the Making effect read as a golem for longer (or as a clearer assembling figure); give the spring a basin/rock surround and a readable waterfall; fix the tree's magenta fringe and add the big tree to the occluders; restore the village bench framing so the bridge is not cut by the bottom edge; fix the badge copy on the village (and the stair title/badge consistency); consider a unique keeper silhouette.
+- Overall **8.44** < 8.5 (short by 0.06)
+- Premium **8.4** < 8.5 (short by 0.1)
+- No category below 8: **met** (lowest 8.1)
 
-If items 1–3 land, premium feel should move to ~8.6–8.7 and the overall to ~8.65–8.75, clearing all three acceptance targets with margin. If only the minor items land and the cliff/rune stones stay as they are, the build remains at ~8.5 overall with premium at ~8.4 — a "good, not yet premium" result.
+This is a focused fix list, not a redesign. The village and UI should not be touched except for the small copy/legibility polish.
+
+### What would flip it
+
+1. **Fix sanctuary camera/tree occlusion (M1).** Add tree billboards to camera avoidance/pull-in, or move/remove the east tree cluster, or fade/shrink trees that cross the camera→player line. Verify line-of-sight to player and rune stone at all six rune stations and during approach transitions; add a camera test for Rune of Sound/Motion/Weather/Light/Making and the keeper dialogue. This alone should lift composition/gameplay by ~0.3–0.4 and remove the full-screen tree clip.
+2. **Fix keeper dialogue framing (M2).** Ensure the camera shows the Keeper and player; no foreground tree between camera and keeper. Add a framing test.
+3. **Replace the flat cyan `rune_glow` panels (M3).** Use inset glyph plates/emissive textures on the arch and altar; add the six lintel marks described in the arch dialogue; reduce saturation/size. This should lift material/premium.
+4. **Secondary polish (m1–m12, p1–p7):** reduce rune effect billboard size at close range and refine the Making golem; make the dormant constellation more celestial (thinner lines, stars, less wireframe); soften the woken beam; improve mobile sanctuary framing to include the hut/altar; fix the bold 6 legibility; update the perf overlay to M2-V3.2; fix the village badge copy; add a mobile movement hint; improve cliff variation and the hut's left window.
+5. **Re-run live verification and fixed-camera diffs.** If M1–M3 are fixed, the build should reach ~8.55–8.6 overall and premium ≥8.5, flipping the recommendation to **approve with minor fixes** (or **approve** if the secondary polish also lands).
+
+### What would not flip it
+
+- Adding more content, more runes, or more locations. The issue is focused camera/occlusion and material polish, not scope.
+- Removing all sanctuary trees. The right-hand tree cluster is a good composition element; keep it, but keep it out of the camera corridor and reduce its close-range blockiness.
+- Hiding the problem with a lower camera distance or a fixed camera. The play camera needs to work at all six rune stations and during transitions, including orbit and approach.
+
+**Bottom line:** M2-V3.2 is a strong, stable build with a premium village and a distinctive sanctuary, but it is not yet at the acceptance bar. Fix the tree occlusion/keeper framing and the flat cyan rune panels, then re-verify; that is the shortest path to ≥8.5 overall and ≥8.5 premium.
