@@ -152,6 +152,67 @@ test.describe('gameplay — desktop', () => {
     await expectNoErrors(errors);
   });
 
+  test('Skill Sanctuary: runes wake the constellation and the Keeper speaks', async ({ page }) => {
+    const errors = await boot(page, 'quality=low');
+    await teleport(page, 44, 4.2);
+    await waitForPrompt(page, 'rune-weather');
+    await expect(page.locator('.pv-loc-title')).toHaveText('Skill Sanctuary');
+    await expect(page.locator('.pv-loc-sub')).toHaveText('Where the Runes Wake');
+    await page.keyboard.press('e');
+    await page.waitForFunction(() => window.__pixelverse!.getState().runesLit.includes('rune-weather'), null, { timeout: 20_000 });
+    await expect(page.getByTestId('pv-dialogue')).toContainText('Rune of Weather');
+    await expect(page.getByTestId('pv-dialogue')).toContainText('Placeholder content');
+    await expect(page.getByTestId('pv-toast')).toContainText('wakes');
+    await page.keyboard.press('e');
+    await expect(page.getByTestId('pv-dialogue')).toBeHidden();
+
+    await teleport(page, 47.4, 3.6);
+    await waitForPrompt(page, 'npc-keeper-sanctuary');
+    await page.waitForTimeout(300);
+    await page.keyboard.press('e');
+    await expect(page.getByTestId('pv-dialogue')).toContainText('Sanctuary Keeper');
+    await page.keyboard.press('e');
+    await expect(page.getByTestId('pv-dialogue')).toBeHidden();
+
+    const runes: [string, number, number][] = [
+      ['rune-light', 44, -6.4],
+      ['rune-motion', 49.54, -3.2],
+      ['rune-sound', 49.54, 3.2],
+      ['rune-making', 38.46, 3.2],
+      ['rune-gravity', 38.46, -3.2],
+    ];
+    for (const [id, rx, rz] of runes) {
+      const d = Math.hypot(rx - 44, rz);
+      await teleport(page, rx + ((rx - 44) / d) * 1.8, rz + (rz / d) * 1.8);
+      await waitForPrompt(page, id);
+      await page.waitForTimeout(300);
+      await page.keyboard.press('e');
+      await page.waitForFunction((rid) => window.__pixelverse!.getState().runesLit.includes(rid), id, { timeout: 20_000 });
+      await page.keyboard.press('e');
+      await expect(page.getByTestId('pv-dialogue')).toBeHidden();
+    }
+    await page.waitForFunction(() => window.__pixelverse!.getState().sanctuaryWoken === true, null, { timeout: 20_000 });
+    const s = await state(page);
+    expect(s.runesLit).toHaveLength(6);
+    expect(s.sanctuaryWoken).toBe(true);
+    expect(s.district).toBe('sanctuary');
+    await expect(page.getByTestId('pv-toast')).toContainText('The Sanctuary wakes');
+
+    await page.getByRole('button', { name: 'Sanctuary', exact: true }).click();
+    await page.waitForFunction(
+      () => {
+        const st = window.__pixelverse!.stats();
+        return st.heroShot === 'sanctuary' && Math.abs(st.camera.x - 31.5) < 0.6 && Math.abs(st.camera.z - 19.5) < 0.6;
+      },
+      null,
+      { timeout: 20_000 },
+    );
+    fs.mkdirSync(path.resolve('renders/m2'), { recursive: true });
+    await page.waitForTimeout(600);
+    await page.screenshot({ path: path.resolve('renders/m2/sanctuary.png') });
+    await expectNoErrors(errors);
+  });
+
   test('reduced motion preference is honored from the URL', async ({ page }) => {
     const errors = await boot(page, 'quality=low&reduced=1');
     const s = await state(page);

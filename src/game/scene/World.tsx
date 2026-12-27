@@ -18,6 +18,7 @@ import { Water } from './Water';
 import { CloudBanks, IsleField, RidgeLayers, SignPlanes, TreeField } from './PixelArt';
 import { BuildingField } from './BuildingSprites';
 import { ModelField } from './ModelField';
+import { Sanctuary } from './Sanctuary';
 import { Foliage } from './Foliage';
 import { Lighting } from './Lighting';
 import { PostFX } from './PostFX';
@@ -91,6 +92,7 @@ export function World({ library, sprites, art, audio, quality, reducedMotion, fr
       {useSprites ? <BuildingField art={art} quality={quality} exclude={useModels ? ['inn', 'bell-frame'] : undefined} /> : null}
       {useModels ? <ModelField library={library} /> : null}
       <SignPlanes art={art} />
+      <Sanctuary library={library} />
       <Village built={built} reducedMotion={reducedMotion} />
       <Foliage quality={quality} colliders={built.colliders} smokeSources={built.smokeSources} />
       <Lighting quality={quality} lights={built.lights} />

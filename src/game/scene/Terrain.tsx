@@ -9,12 +9,14 @@ import {
   GREEN_CENTER,
   PATHS,
   PATH_SAMPLES,
+  SANCTUARY_CENTER,
+  SANCTUARY_Y,
   buildRibbonGeometry,
   buildTerrainGeometry,
   terrainHeight,
 } from '@/game/world/terrain';
 
-const MAX_GROUND_LIGHTS = 10;
+const MAX_GROUND_LIGHTS = 16;
 
 const GROUND_FRAG_COMMON = /* glsl */ `
 uniform vec3 uSunDir;
@@ -218,6 +220,41 @@ export function Terrain({ library, lights }: { library: MaterialLibrary; lights:
     return geo;
   }, []);
 
+  const terraceGeo = useMemo(() => {
+    const rings = 4;
+    const segs = 32;
+    const radius = 9.6;
+    const positions: number[] = [];
+    const uvs: number[] = [];
+    const indices: number[] = [];
+    for (let r = 0; r <= rings; r++) {
+      const rad = (r / rings) * radius;
+      for (let s = 0; s <= segs; s++) {
+        const a = (s / segs) * Math.PI * 2;
+        const x = SANCTUARY_CENTER.x + Math.cos(a) * rad;
+        const z = SANCTUARY_CENTER.z + Math.sin(a) * rad;
+        positions.push(x, SANCTUARY_Y + 0.06, z);
+        uvs.push(x / 2, z / 2);
+      }
+    }
+    for (let r = 0; r < rings; r++) {
+      for (let s = 0; s < segs; s++) {
+        const a = r * (segs + 1) + s;
+        const b = a + 1;
+        const c = a + segs + 1;
+        const d = c + 1;
+        indices.push(a, c, b, b, c, d);
+      }
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    geo.setIndex(indices);
+    geo.computeVertexNormals();
+    withWhiteColor(geo);
+    return geo;
+  }, []);
+
   return (
     <group>
       <mesh geometry={terrainGeo} material={terrainMat} />
@@ -225,6 +262,7 @@ export function Terrain({ library, lights }: { library: MaterialLibrary; lights:
         <mesh key={r.material} geometry={r.geo} material={pathMats[r.material]} />
       ))}
       <mesh geometry={plazaGeo} material={pathMats.cobblestone} />
+      <mesh geometry={terraceGeo} material={pathMats.cobblestone} />
     </group>
   );
 }

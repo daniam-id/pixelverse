@@ -1,4 +1,4 @@
-import { AmbientPlayer, MUSIC_MIX, MusicPlayer, buildOriginVillageScore } from './music';
+import { AmbientPlayer, MUSIC_MIX, MusicPlayer, buildOriginVillageScore, buildSanctuaryScore } from './music';
 import { getSfxRecipe, scheduleSfxRecipe } from './sfx';
 import {
   allocateVoice,
@@ -139,7 +139,7 @@ export class AudioEngine {
 
   playMusic(theme: ThemeId): void {
     if (this.disposed) return;
-    if (theme !== 'origin-village' && theme !== 'silence') return;
+    if (theme !== 'origin-village' && theme !== 'sanctuary' && theme !== 'silence') return;
     if (this.theme === theme) return;
     this.theme = theme;
     if (!this.unlocked || !this.ctx) return;
@@ -400,7 +400,7 @@ export class AudioEngine {
     const player = new MusicPlayer(
       ctx,
       musicBus,
-      buildOriginVillageScore(1),
+      this.theme === 'sanctuary' ? buildSanctuaryScore(1) : buildOriginVillageScore(1),
       noiseBuffer,
       convolver,
       delayNode,

@@ -1,4 +1,10 @@
 import { terrainHeight } from '../terrain';
+import {
+  SANCTUARY_HERO_SHOT,
+  SANCTUARY_ROCKS,
+  SANCTUARY_TREES,
+  sanctuaryStructureHeight,
+} from '../sanctuary/layout';
 
 export type Facing = 'down' | 'up' | 'left' | 'right';
 
@@ -13,7 +19,7 @@ export interface PlacedPiece {
 }
 
 export interface HeroShot {
-  id: 'approach' | 'green' | 'windmill' | 'overlook';
+  id: 'approach' | 'green' | 'windmill' | 'overlook' | 'sanctuary';
   title: string;
   subtitle: string;
   position: [number, number, number];
@@ -23,7 +29,7 @@ export interface HeroShot {
 
 export interface InteractableDef {
   id: string;
-  kind: 'plaque' | 'bell' | 'chest' | 'npc' | 'sign' | 'well';
+  kind: 'plaque' | 'bell' | 'chest' | 'npc' | 'sign' | 'well' | 'rune';
   label: string;
   x: number;
   z: number;
@@ -211,13 +217,15 @@ export const TREES: TreePlacement[] = [
   { id: 'tree-hill-11', kind: 'tree', x: 14.0, z: -34.0, rotY: 0.6, variant: 'pine', scale: 1.45 },
   { id: 'tree-hill-12', kind: 'tree', x: 26.5, z: -30.0, rotY: 2.3, variant: 'broadleaf', scale: 1.2 },
   { id: 'tree-east-3', kind: 'tree', x: 28.5, z: -4.0, rotY: 0.7, variant: 'broadleaf', scale: 1.15 },
-  { id: 'tree-east-4', kind: 'tree', x: 31.5, z: 2.0, rotY: 1.8, variant: 'pine', scale: 1.3 },
-  { id: 'tree-east-5', kind: 'tree', x: 29.5, z: 8.5, rotY: 2.5, variant: 'broadleaf', scale: 1.1 },
-  { id: 'tree-east-6', kind: 'tree', x: 33.0, z: -10.0, rotY: 0.3, variant: 'pine', scale: 1.4 },
+  { id: 'tree-east-4', kind: 'tree', x: 46.5, z: 12.8, rotY: 1.8, variant: 'pine', scale: 1.3 },
+  { id: 'tree-east-5', kind: 'tree', x: 24.5, z: 10.5, rotY: 2.5, variant: 'broadleaf', scale: 1.1 },
+  { id: 'tree-east-6', kind: 'tree', x: 33.5, z: -14.5, rotY: 0.3, variant: 'pine', scale: 1.4 },
   { id: 'tree-west-1', kind: 'tree', x: -24.5, z: -8.0, rotY: 1.1, variant: 'pine', scale: 1.3 },
   { id: 'tree-west-2', kind: 'tree', x: -26.0, z: 2.0, rotY: 2.0, variant: 'broadleaf', scale: 1.1 },
   { id: 'tree-west-3', kind: 'tree', x: -25.0, z: 10.0, rotY: 0.5, variant: 'pine', scale: 1.25 },
 ];
+
+TREES.push(...SANCTUARY_TREES);
 
 export interface RockPlacement extends PlacedPiece {
   variant: 'small' | 'medium' | 'large';
@@ -244,6 +252,8 @@ export const ROCKS: RockPlacement[] = [
   { id: 'rock-small-4', kind: 'rock', x: 17.0, z: 1.6, rotY: 0.5, variant: 'small', scale: 1.0 },
   { id: 'rock-small-5', kind: 'rock', x: -3.0, z: 12.0, rotY: 1.7, variant: 'small', scale: 0.9 },
 ];
+
+ROCKS.push(...SANCTUARY_ROCKS);
 
 export const NPCS: NpcDef[] = [
   { id: 'elder', character: 'elder', name: 'Village Elder', x: -3.4, z: -2.2, facing: 'down', placeholder: true },
@@ -288,6 +298,7 @@ export const HERO_SHOTS: HeroShot[] = [
     target: [-13.0, 3.0, 38.0],
     fov: 40,
   },
+  SANCTUARY_HERO_SHOT,
 ];
 
 export const INTERACTABLES: InteractableDef[] = [
@@ -415,6 +426,9 @@ export function structureHeight(x: number, z: number): number | null {
   if (Math.abs(ox) <= 2.8 && Math.abs(oz) <= 1.7) {
     return terrainHeight(OVERLOOK.x, OVERLOOK.z) + 0.34;
   }
+  // Skill Sanctuary stone stair + bridge
+  const san = sanctuaryStructureHeight(x, z);
+  if (san !== null) return san;
   return null;
 }
 

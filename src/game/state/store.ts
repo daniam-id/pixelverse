@@ -35,6 +35,9 @@ export interface GameStore {
   hudVisible: boolean;
   chestOpened: boolean;
   bellRung: boolean;
+  runesLit: string[];
+  sanctuaryWoken: boolean;
+  district: 'village' | 'sanctuary';
   audioUnlocked: boolean;
   loadMs: number;
   setPhase: (p: 'loading' | 'ready') => void;
@@ -53,6 +56,9 @@ export interface GameStore {
   setHudVisible: (v: boolean) => void;
   setChestOpened: (v: boolean) => void;
   setBellRung: (v: boolean) => void;
+  lightRune: (id: string) => void;
+  setSanctuaryWoken: (v: boolean) => void;
+  setDistrict: (d: 'village' | 'sanctuary') => void;
   setAudioUnlocked: (v: boolean) => void;
   setLoadMs: (ms: number) => void;
 }
@@ -75,6 +81,9 @@ export const useGameStore = create<GameStore>((set) => ({
   hudVisible: true,
   chestOpened: false,
   bellRung: false,
+  runesLit: [],
+  sanctuaryWoken: false,
+  district: 'village',
   audioUnlocked: false,
   loadMs: 0,
   setPhase: (phase) => set({ phase }),
@@ -93,6 +102,9 @@ export const useGameStore = create<GameStore>((set) => ({
   setHudVisible: (hudVisible) => set({ hudVisible }),
   setChestOpened: (chestOpened) => set({ chestOpened }),
   setBellRung: (bellRung) => set({ bellRung }),
+  lightRune: (id) => set((s) => (s.runesLit.includes(id) ? s : { runesLit: [...s.runesLit, id] })),
+  setSanctuaryWoken: (sanctuaryWoken) => set({ sanctuaryWoken }),
+  setDistrict: (district) => set({ district }),
   setAudioUnlocked: (audioUnlocked) => set({ audioUnlocked }),
   setLoadMs: (loadMs) => set({ loadMs }),
 }));

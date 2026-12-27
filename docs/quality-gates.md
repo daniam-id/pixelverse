@@ -28,6 +28,18 @@ The Playwright config launches the cached Chromium with SwiftShader (`--enable-u
 | Functional correctness | E2E: load, WASD and click-to-move, interact, dialogue, open Atlas, reduced motion, mobile viewport; unit tests for movement, nav, state, generators, audio | M1-R: unit **163/163** across 9 files (incl. 6 pixel-art generator tests); E2E **28/28** (smoke 1 + rendering 9 + gameplay 10 + audio 4 + quality 4); tsc clean; lint 0 errors. | pass | `tests/unit/*`, `tests/e2e/*` |
 | Audio | Unlock on first gesture, music + ambient + SFX, mute/volume, zero console errors; evaluation of live synthesis vs offline render | 65 unit tests; live Chromium capture matches offline reference within 0.04–0.6 dB RMS; mute reaches digital silence; `renders/m1/audio-report.md` recommends keeping live synthesis conditional on a human listening pass. | pass (human listening pass pending) | `tests/unit/audio.test.ts`, `tests/e2e/audio.spec.ts`, `renders/m1/audio-report.md` |
 
+## Gate results (Milestone 2 — Skill Sanctuary)
+
+Measured on branch `m2-skill-sanctuary` (stacked on `m1-visual-benchmark`). Full report: `reports/m2-benchmark.md`.
+
+| Area | Criterion | Measured | Status | Evidence |
+|---|---|---|---|---|
+| Functional correctness | Unit + E2E + typecheck + lint | Unit **175/175** (10 files, incl. 12 new sanctuary tests: layout, ramp continuity, nav route up the ramp without a cliff jump, state, score); E2E **29/29** (new "Skill Sanctuary: runes wake the constellation and the Keeper speaks"); tsc clean; lint 0 errors (19 pre-existing warnings) | pass | `tests/unit/sanctuary.test.ts`, `tests/e2e/gameplay.spec.ts`, `renders/m2/sanctuary.png` |
+| Rendering performance | Draw calls ≤ 150 / 100 / 70; triangles ≤ 400k / 250k / 150k; zero console errors | mainCalls **94 High / 94 Medium / 65 Low**; total GPU calls 105 / 105 / 80; triangles **43,417 / 37,751 / 28,627**; textures 97 / 97 / 93; zero console errors. Low tier uses a LOD (rune stones/effects merged into the static mesh, particles skipped). SwiftShader frame times: High 405 ms avg / 560 p95, Medium 250 / 508, Low 224 / 305, mobile 390×844 83 / 158 (12.1 FPS) | pass on budgets; frame time is a software-renderer proxy only | `renders/m1/perf.json`, `tests/e2e/rendering.spec.ts` |
+| Loading performance | Initial JS ≤ 600 KB gzip; assets ≤ 30 MB | initial JS **178.7 KB gzip** (7 chunks; scene chunk is lazy), assets 1.11 MB, `out/` 3.6 MB; ready 2.7 s High / 2.4 s Medium / 2.0 s Low / 1.6 s mobile on SwiftShader | pass | `renders/m1/bundle-size.json`, `renders/m1/perf.json` |
+| Navigation | Paths reach the Sanctuary without cliff jumps; 20 random targets still reached | Height-aware nav grid (A* step ≤ 0.8 m, line-of-sight height jump ≤ 0.5 m per 0.25 m, conservative terrain margin); movement rejects > 0.9 m steps; path from the village green to the altar routes up the apron and stair | pass | `tests/unit/nav.test.ts`, `tests/unit/sanctuary.test.ts` |
+| Visual quality | Fresh-reviewer rubric ≥ 8 on every criterion | **not re-scored for M2**; M1-R gate not met (Subagent 19: 50/100, premium test NO; Subagent 20 post-fix re-review queued, not returned) | not met / pending | `renders/m1r/reviewer-rubric.md`, `reports/m1-benchmark.md` §0, `renders/m2/` |
+
 ## Notes on measurement definitions
 
 - **Main-pass draw calls** (`stats().mainCalls`) counts visible meshes in the scene graph — the number an artist controls. **Total GPU calls** (`stats().calls`) is `renderer.info.render.calls` accumulated across the shadow map, main pass, bloom mip chain and grade pass in one frame (`gl.info.autoReset = false`, reset at frame start).

@@ -11,6 +11,7 @@ import { sharedUniforms } from '@/game/scene/shared';
 import { structureHeight, walkHeight, type InteractableDef } from '@/game/world/village/layout';
 import type { BuiltVillage } from '@/game/world/village/build';
 import { nearestPath, nearestStream } from '@/game/world/terrain';
+import { inSanctuary } from '@/game/world/sanctuary/layout';
 
 export type SfxId =
   | 'step-grass'
@@ -22,13 +23,14 @@ export type SfxId =
   | 'chest-open'
   | 'bell'
   | 'plaque'
-  | 'prompt';
+  | 'prompt'
+  | 'rune';
 
 export interface AudioLike {
   unlock(): Promise<void>;
   setMuted(muted: boolean): void;
   setVolume(v: number): void;
-  playMusic(theme: 'origin-village' | 'silence'): void;
+  playMusic(theme: 'origin-village' | 'sanctuary' | 'silence'): void;
   playSfx(id: SfxId): void;
   setAmbient?(id: 'village' | 'none'): void;
   getState?(): { unlocked: boolean; muted: boolean; volume: number; theme: string };
@@ -99,6 +101,20 @@ export function GameSystems({ built, navGrid, audio, frozenTime, reducedMotion }
         audio?.playSfx('chest-open');
       } else {
         audio?.playSfx('ui-open');
+      }
+      store.openDialogue({ title: it.title, body: it.body, placeholder: it.placeholder });
+      return;
+    }
+    if (it.kind === 'rune') {
+      const already = store.runesLit.includes(it.id);
+      store.lightRune(it.id);
+      audio?.playSfx('rune');
+      const litCount = store.runesLit.includes(it.id) ? store.runesLit.length : store.runesLit.length + 1;
+      if (litCount >= 6 && !store.sanctuaryWoken) {
+        store.setSanctuaryWoken(true);
+        store.showToast('The Sanctuary wakes — the constellation is complete.', 'Placeholder');
+      } else if (!already) {
+        store.showToast(`${it.title} wakes — look up at the constellation.`, 'Placeholder');
       }
       store.openDialogue({ title: it.title, body: it.body, placeholder: it.placeholder });
       return;
@@ -237,6 +253,13 @@ export function GameSystems({ built, navGrid, audio, frozenTime, reducedMotion }
       playerRuntime.animTime += dt;
     }
 
+    // district + music theme
+    const district: 'village' | 'sanctuary' = inSanctuary(playerRuntime.x, playerRuntime.z) ? 'sanctuary' : 'village';
+    if (store.district !== district) {
+      store.setDistrict(district);
+      audio?.playMusic(district === 'sanctuary' ? 'sanctuary' : 'origin-village');
+    }
+
     // interaction prompt + trigger
     const nearest = findNearestInteractable(playerRuntime.x, playerRuntime.z, built.interactables);
     const nearestId = nearest?.id ?? null;
@@ -324,6 +347,9 @@ export function GameSystems({ built, navGrid, audio, frozenTime, reducedMotion }
           prompt: store.prompt,
           chestOpened: store.chestOpened,
           bellRung: store.bellRung,
+          runesLit: store.runesLit,
+          sanctuaryWoken: store.sanctuaryWoken,
+          district: store.district,
           quality: store.quality,
           reducedMotion: store.reducedMotion,
           muted: store.muted,
