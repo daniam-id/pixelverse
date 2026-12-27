@@ -2,7 +2,7 @@
 
 **Directive:** Adam, 2026-12-27 — M1-V3 "Art-First HD-2D Hybrid": build the representative Origin Village benchmark on the C + A hybrid pipeline — C's interactive 3D environment and handcrafted geometry as the technical foundation, with A's artistic quality as the visual standard. Fix every defect named by the M1-V2 blind review (Subagent 21), hit the performance budgets, publish a public playable preview, run an independent blind review, deliver side-by-sides vs A and C, desktop/mobile screenshots, gameplay recordings, performance/optimization report and remaining limitations. Keep M2 frozen; do not merge PR #1/#2, start M3 or begin full-world work; request Adam's explicit approval of M1-V3 before proceeding.
 **Branch:** `m1-v3-art-first-hybrid` (off `m1-v2-pipeline-experiments` at `5a9be78`; no PR opened, nothing merged).
-**Status:** playable benchmark built, verified, recorded and published at a public preview URL. Independent blind review (Subagent 22) requested — see §6 for its status. M1-R and M2 are untouched; PR #1 and PR #2 stay open and unmerged.
+**Status:** playable benchmark built, verified, recorded and published at a public preview URL. Independent blind review (Subagent 22) returned 2026-12-27T01:31Z: **V3 8.4 average (A 8.4, C 7.1) — overall ≥ 8.5 target NOT met by 0.1; no category below 8 met; premium feel 8.5 met; verdict: continue the C + A hybrid.** See §6 for the scorecard, remaining defects and recommended next step. M1-R and M2 are untouched; PR #1 and PR #2 stay open and unmerged; awaiting Adam's decision after seeing the score.
 
 ---
 
@@ -158,6 +158,7 @@ Files are in `renders/m1-v3/` (repo) and `renders/PIXE-2/m1-v3/` (Captain artifa
 | `v3-crops.jpg` | Close-ups: bell/traveler/signpost, inn, tower/elder's house |
 | `v3-gameplay.mp4` | 18.9 s normal gameplay recording (1280×720, medium tier, SwiftShader — choppy) |
 | `v3-perf.json`, `v3-bundle.json` | Raw perf and bundle measurements |
+| `reviewer-rubric.md` | Subagent 22 independent blind review: scorecard, defect checklist, remaining defects, verdict (§6) |
 
 Gameplay verification (headless Chromium, `/v3/`, zero console errors): keyboard walk (1.4, 0.6 → 2.26, −0.26), bell prompt → `E` → bell rung + toast, Elder prompt → `E` → dialogue open → `E` closes, click-to-move (three click targets moved the player 1.2–1.6 m), benchmark toggle on/off, mobile 390×844 boots with USE button.
 
@@ -165,13 +166,69 @@ Gameplay verification (headless Chromium, `/v3/`, zero console errors): keyboard
 
 ## 6. Independent blind review (Subagent 22)
 
-**Status as of 2026-12-27T00:52Z: Subagent 22 (M1-V3 blind reviewer) is QUEUED — no score exists yet.**
+**Returned 2026-12-27T01:31Z. Full rubric: `renders/m1-v3/reviewer-rubric.md` (also `renders/PIXE-2/m1-v3/reviewer-rubric.md` in the Captain artifacts).** The reviewer was blind to the build, read the M1-V2 rubric first, inspected the lossless captures, crops, recording and perf JSON, and verified the live public URL in headless Chromium (Playwright/SwiftShader): `/v3/` and `?shot=benchmark` booted with zero console errors; WASD, click-to-walk, E interact (bell prompt + "The bell rings out across the valley." toast), orbit drag, wheel zoom, benchmark toggle, mobile 390×844 (no overflow, Compare hidden), and low/medium tiers all worked; the live build matched the captured evidence.
 
-Subagent 22 was spawned at 2026-12-27T00:31Z on the ad-supported model pool (the same pool where Subagent 21, the M1-V2 reviewer, waited ~4 h before starting). Its brief gives it the public URLs (V3, `/v2/a/`, `/v2/c/`), the lossless screenshots, the gameplay recording and the perf JSON in `renders/PIXE-2/m1-v3/`, the M1-V2 rubric, and the 9-criteria scorecard (overall ≥ 8.5, no category < 8, premium ≥ 8.5 as diagnostic targets). It is asked to write its rubric to `renders/PIXE-2/m1-v3/reviewer-rubric.md` and reply with the scorecard and verdict.
+### Scorecard (0–10)
 
-Nothing in this report claims an independent score for M1-V3. The public preview stays live for the reviewer, and when Subagent 22 returns its scorecard will be recorded here and the rubric copied to `renders/m1-v3/reviewer-rubric.md`.
+| Criterion | A — 2D layered (M1-V2) | C — hybrid (M1-V2) | **V3 — Art-First HD-2D Hybrid** |
+|---|---:|---:|---:|
+| Material craftsmanship | 8.0 | 6.5 | **8.0** |
+| Architectural detail | 8.5 | 7.5 | **8.5** |
+| Composition | 9.0 | 7.5 | **8.5** |
+| Character integration | 8.5 | 5.5 | **8.5** |
+| Atmospheric depth | 8.0 | 7.5 | **8.5** |
+| Original artistic identity | 8.5 | 8.0 | **8.5** |
+| Gameplay appearance / cohesion | 8.0 | 6.5 | **8.0** |
+| Overall premium feel | 8.5 | 7.0 | **8.5** |
+| Would a player stop and admire the world | 8.5 | 7.5 | **8.5** |
+| **Average** | **8.4** | **7.1** | **8.4** |
 
-Prior independent reviews (for reference, not M1-V3 scores): Subagent 21 — M1-V2 blind review, A 8.4 / C 7.1 / B 6.3, recommended the C + A hybrid (`renders/PIXE-2/m1-v2/reviewer-rubric.md`); Subagent 20 — M1-R post-fix 56/100, gate not met (`renders/PIXE-2/m1r/reviewer-rubric.md`).
+### Acceptance targets
+
+| Target | Result | Met? |
+|---|---|---|
+| Overall average ≥ 8.5 | **8.4** | **No — 0.1 short** |
+| No category below 8 | lowest: Material craftsmanship 8.0, Gameplay appearance/cohesion 8.0 | **Yes (at the boundary)** |
+| Overall premium feel ≥ 8.5 | **8.5** | **Yes (at the boundary)** |
+
+**The overall ≥ 8.5 target is NOT met — V3 scores 8.4, 0.1 short.** It matches A's average (8.4 vs 8.4), beats C by 1.3 (7.1 → 8.4), exceeds A in atmospheric depth (8.5 vs 8.0), and trails A only in composition (8.5 vs 9.0) and ground craft.
+
+### Verdict
+
+**"The C+A hybrid direction is viable for production — continue it; do not fall back to fixed-camera 2D."** V3 proves the hybrid thesis: a real 3D playable set (orbit/zoom, shadows, depth-correct occlusion, extensible Blender/texture pipeline) can carry A-level pixel-art craftsmanship and cohesion with a painted sky/cloud backdrop, while being much lighter than C (78 draw calls / 121k tris / 553.7 KB gzip vs 403 draw calls / 2.75 MB models + 297 KB plates / 568.5 KB gzip; 2.5 fps high-1080, 10.5 fps low-720, 15.8 fps mobile-low on SwiftShader vs C's 2.6 fps). A fixed-camera 2D fallback would throw away the real depth, camera freedom and extensibility V3 now delivers without a visible quality penalty; the remaining defects are art-pass fixes, not architectural ones. Main risk: real-GPU performance is still unverified, and the ground/foreground art pass must actually land — without it V3 stays at 8.4 ("a very good HD-2D diorama with a repetitive floor") rather than crossing into 8.5+.
+
+### M1-V2 defect checklist (reviewer's verdict)
+
+**9 fixed (one with a minor subtitle-truncation caveat), 4 partly fixed, 0 not fixed.** Fixed: cloud-sea seam/flat band, foreground plate covering the stream, blobby foliage, inn bare gable + flat blue roof triangle, elder's wicker roof, cross signpost, squat tower, cluttered pavilion railing, washed-out traveler halo, mobile HUD overflow. Partly fixed: left-island house (roofed house now, but the wall is still horizontally striped beige/purple), cobblestone/dirt (clean pixel art now, but the cobble grid repeats visibly and dirt is speckled), bell (reads as a bell with band/clapper, but silhouette is soft/beehive-like and partly hidden behind banners/posts), aerial haze (backdrop crisp and mountains hazy, but the 3D midground stays saturated).
+
+### Remaining defects in V3 (reviewer's ranked list)
+
+1. **Cobblestone grid repetition + speckled dirt** — dominant in play view (~half the frame); uniform high-contrast rounded-diamond grid, speckled tan dirt, flat grass. Biggest single visual win.
+2. **Broken/collapsed bench left of the pavilion** — diagonal planks + grey legs read as debris and overlap the signpost.
+3. **Play view loses the sky** — follow camera pitches down, so the village-above-clouds identity is out of frame; ground-heavy framing.
+4. **Bell still soft/partly hidden** — reads as a bell now, but beehive-like and hidden behind banners/posts from the benchmark angle.
+5. **Thin sky band + HUD covering the left island house** in benchmark framing (~15% of frame).
+6. **Flat/stiff banners and flat well roof.**
+7. **Left island house still horizontally striped.**
+8. **Limited aerial haze between 3D midground and backdrop.**
+9. **Mobile composition decent but not excellent** — inn/elder's house cropped at edges, cluttered bottom quarter (fence/banner/purple rock/mailbox/crate), truncated subtitle.
+10. **Minor:** repetitive grass tufts, smooth 3D hill, visible sky banding line, blue banner overlapping foreground grass, cage-like tower balcony railing.
+
+### Reviewer's priority fix list to clear 8.5
+
+1. Ground: break up the cobble grid repetition (larger/varied stone clusters, softer contrast, fewer uniform rows), calm the dirt speckle, add subtle grass variation.
+2. Bench left of the pavilion: fix the collapsed/tilted planks and grey legs; separate it from the signpost.
+3. Play-view framing: raise the follow-camera pitch/FOV slightly so a strip of sky/cloud sea stays visible in ordinary gameplay.
+4. Bell: sharpen the silhouette (clear rim, clapper, highlight) and move/trim the banners so it is not hidden from the benchmark angle.
+5. Benchmark framing: give the sky/cloud sea ~20–25% of frame and move the top-left HUD badge off the left island house.
+6. Banners/well roof: add fold/wave to banners and a pitched/beveled read to the well roof.
+7. Left island house: replace horizontal stripes with plaster/timber or stone.
+8. Mobile: tighten the bottom foreground cluster, keep pavilion + inn + sky in the portrait frame, let the subtitle wrap or shorten.
+9. Real-GPU verification: measure high/medium/low on a mid-range laptop and a phone; SwiftShader numbers are not representative.
+
+### Author's recommended next step
+
+**Iterate M1-V3 once more (a focused V3.1 art pass) before asking Adam to approve** — the gap is 0.1 overall and concentrated in two fixable areas (ground craft and play-view framing/sky visibility) plus the broken bench and soft bell. Items 1–8 are art/data edits in `tools/pixelart/v3plates.ts`, `tools/blender/make_v3_set.py`, `src/game/v3/layout.ts` and `SceneV3.tsx`; none requires architecture changes. Real-GPU verification (item 9) cannot be done on this GPU-less device and remains a documented limitation. If Adam prefers to accept 8.4 as-is (equal to A, hybrid direction validated), M1-V3 is ready at the current head.
 
 ---
 
@@ -189,10 +246,10 @@ Prior independent reviews (for reference, not M1-V3 scores): Subagent 21 — M1-
 - **Characters** are 2D billboards with warm light pickup; they do not receive real shadows or per-pixel lighting.
 - **Mobile portrait** crops the hero framing to the centre of the village (tower, pavilion, inn edge); the full village is visible in the pulled-back portrait hero view but the inn's right wing is partly off-frame.
 - **Tunnel lifetime**: the public preview is a Cloudflare quick tunnel from a detached process on this device; if the device sleeps or the process dies the hostname changes (the static export in `out/` can be re-served).
-- **Independent review** may still be queued/running when this report is read — see §6.
+- **Independent review score is 8.4, below the 8.5 overall target** (see §6); the reviewer's remaining defects (ground repetition, broken bench, play-view sky, soft bell, thin sky band, flat banners/well roof, striped left-island house, limited midground haze, mobile bottom clutter) are not yet fixed in this build.
 
 ---
 
 ## 8. Approval request
 
-M1-V3 is ready for Adam's review at https://lid-grows-extension-sofa.trycloudflare.com/v3/ (baselines: `/v2/a/`, `/v2/c/`). Per the directive, no PR was opened, nothing was merged, M2 stays frozen, and no M3 or full-world work has started. Awaiting Adam's explicit approval of M1-V3 before proceeding.
+M1-V3 is ready for Adam's review at https://lid-grows-extension-sofa.trycloudflare.com/v3/ (baselines: `/v2/a/`, `/v2/c/`). The independent blind review returned **8.4 overall** (A 8.4, C 7.1): the overall ≥ 8.5 target is missed by 0.1, no category is below 8, premium feel is 8.5, and the reviewer's verdict is to continue the C + A hybrid. Per the directive, no PR was opened, nothing was merged, M2 stays frozen, and no M3 or full-world work has started. **Awaiting Adam's decision after seeing the score**: approve M1-V3 as-is, or authorize a focused V3.1 art pass on the reviewer's priority list (ground repetition, bench, play-view sky, bell, sky band/HUD, banners/well roof, left-island house, mobile bottom) to clear 8.5. The author's recommendation is the focused V3.1 art pass.
