@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { v2Runtime, v2Subscribe, v2Dialogue } from '@/game/v2/state';
 import '@/game/ui/ui.css';
 import './v3.css';
@@ -30,7 +30,7 @@ function V3PerfOverlay() {
   const res = cv ? `${cv.width}×${cv.height}` : '—';
   return (
     <div className="v3-perf" data-testid="v3-perf" role="status">
-      <div className="v3-perf-title">M2-V3 perf · {rt.quality} tier · {rt.heroShot ?? 'play'}</div>
+      <div className="v3-perf-title">M2-V3.1 perf · {rt.quality} tier · {rt.heroShot ?? 'play'}</div>
       <div className="v3-perf-row"><b>{fps.toFixed(1)}</b> fps · avg {avg.toFixed(1)} ms · p95 {p95.toFixed(1)} ms</div>
       <div className="v3-perf-row">calls {rt.calls} · tris {rt.triangles.toLocaleString()} · tex {rt.textures} · geo {rt.geometries}</div>
       <div className="v3-perf-row">{vw}×{vh} @{dpr}x · render {res}</div>
@@ -57,11 +57,15 @@ export function V3HUD({ onInteract, onToggleHero, onToggleMute }: V3HUDProps) {
   const toastVisible = rt.toast && now - rt.toastAt < 3.4;
   const dialogue = rt.dialogue;
   const sanctuary = rt.heroShot === 'sanctuary' || (rt.heroShot === null && rt.district === 'sanctuary');
-  const viewLabel = rt.heroShot === null ? 'Benchmark view' : rt.heroShot === 'green' ? 'Sanctuary view' : 'Play view';
+  const viewLabel = rt.heroShot === null ? 'View: Play' : rt.heroShot === 'green' ? 'View: Benchmark' : 'View: Sanctuary';
+  const openedAt = useRef(0);
+  useEffect(() => {
+    if (dialogue) openedAt.current = performance.now();
+  }, [dialogue]);
   if (!rt.hud) return perf ? <V3PerfOverlay /> : null;
 
   return (
-    <div className="pv-ui v3-ui" data-testid="pixelverse-ui">
+    <div className="pv-ui v3-ui" data-testid="pixelverse-ui" data-sanctuary={sanctuary ? 'true' : 'false'}>
       <div className="pv-hud-top">
         <div className="v3-top-left">
           <div className="pv-loc">
@@ -74,7 +78,7 @@ export function V3HUD({ onInteract, onToggleHero, onToggleMute }: V3HUDProps) {
             </div>
           </div>
           <div className="v3-badge" data-testid="v3-badge">
-            <span className="v3-badge-code">M2-V3</span>
+            <span className="v3-badge-code">M2-V3.1</span>
             <span className="v3-badge-name">Skill Sanctuary · HD-2D Hybrid</span>
             <span className="v3-badge-sub">Art-first hybrid · runes · constellation</span>
           </div>
@@ -103,8 +107,8 @@ export function V3HUD({ onInteract, onToggleHero, onToggleMute }: V3HUDProps) {
           >
             {rt.muted ? 'Sound off' : 'Sound on'}
           </button>
-          <a className="pv-icon-btn v3-text-btn" href="/v2/" title="Compare with the M1-V2 experiments">
-            M1-V2
+          <a className="pv-icon-btn v3-text-btn v3-compare" href="/v2/" title="Compare with the M1-V2 experiments">
+            Compare
           </a>
         </div>
       </div>
@@ -140,7 +144,15 @@ export function V3HUD({ onInteract, onToggleHero, onToggleMute }: V3HUDProps) {
           </div>
           <p className="pv-dialogue-body">{dialogue.body}</p>
           <div className="pv-dialogue-foot">
-            <button type="button" className="pv-dialogue-close" onClick={() => v2Dialogue(null)}>
+            <button
+              type="button"
+              className="pv-dialogue-close"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={() => {
+                if (performance.now() - openedAt.current < 350) return;
+                v2Dialogue(null);
+              }}
+            >
               Close <kbd>E</kbd>
             </button>
           </div>

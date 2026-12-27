@@ -1051,16 +1051,17 @@ def build_cart():
 
 
 def build_bridge():
-    """Low stone footbridge over the stream: gentle arch deck, low kerbs, no tall posts."""
+    """Low stone footbridge over the stream: gentle arch deck, low solid parapets, arch ring, end posts."""
     reset()
     stone, trim, moss = mat("limestone"), mat("weathered_stone"), mat("mossy_stone")
     p = []
     half = 3.3
-    segs = 6
+    segs = 8
+    width = 2.9
 
     def deck_z(y):
         t = min(1.0, abs(y) / half)
-        return 1.07 - 0.87 * t * t
+        return 0.86 - 0.66 * t * t
 
     for i in range(segs):
         y0 = -half + (2 * half) * i / segs
@@ -1069,16 +1070,37 @@ def build_bridge():
         z0, z1 = deck_z(y0), deck_z(y1)
         zc = (z0 + z1) / 2
         ang = math.atan2(z1 - z0, y1 - y0)
-        ln = math.hypot(y1 - y0, z1 - z0) + 0.06
-        p.append(box("deck", (2.7, ln, 0.2), (0, yc, zc - 0.1), rot=(ang, 0, 0), material=stone, bevel=0.02))
+        ln = math.hypot(y1 - y0, z1 - z0) + 0.05
+        p.append(box("deck", (width, ln, 0.22), (0, yc, zc - 0.11), rot=(ang, 0, 0), material=stone, bevel=0.0))
         for sx in (-1, 1):
-            p.append(box("kerb", (0.24, ln, 0.22), (sx * 1.28, yc, zc + 0.1), rot=(ang, 0, 0), material=trim, bevel=0.03))
+            p.append(box("parapet", (0.2, ln, 0.46), (sx * 1.34, yc, zc + 0.23), rot=(ang, 0, 0), material=stone, bevel=0.0))
+            p.append(box("parapet_cap", (0.28, ln, 0.1), (sx * 1.34, yc, zc + 0.5), rot=(ang, 0, 0), material=trim, bevel=0.0))
     for sy in (-1, 1):
         for sx in (-1, 1):
-            p.append(box("end_post", (0.34, 0.34, 0.5), (sx * 1.28, sy * 3.2, deck_z(sy * 3.2) + 0.2), material=stone, bevel=0.04))
-            p.append(sphere("bank_rock", 0.3, (sx * 1.7, sy * 3.3, 0.1), material=moss, scale=(1.2, 1.0, 0.7)))
+            z = deck_z(sy * 3.15)
+            p.append(box("end_post", (0.4, 0.4, 0.86), (sx * 1.34, sy * 3.15, z + 0.43), material=stone, bevel=0.03))
+            p.append(box("end_cap", (0.48, 0.48, 0.1), (sx * 1.34, sy * 3.15, z + 0.9), material=trim, bevel=0.02))
+            p.append(cyl("end_finial", 0.16, 0.2, (sx * 1.34, sy * 3.15, z + 1.05), verts=4, material=trim, r2=0.02))
+            p.append(sphere("bank_rock", 0.3, (sx * 1.75, sy * 3.35, 0.12), material=moss, scale=(1.2, 1.0, 0.7)))
     for sx in (-1, 1):
-        p.append(box("rib", (0.36, 5.4, 0.8), (sx * 0.9, 0, 0.42), material=trim, bevel=0.03))
+        for k in range(7):
+            a0 = math.pi * k / 7
+            a1 = math.pi * (k + 1) / 7
+            am = (a0 + a1) / 2
+            y = math.cos(am) * 2.6
+            z = 0.05 + math.sin(am) * 0.57
+            ln = 2.6 * (a1 - a0) + 0.08
+            p.append(box("voussoir", (0.26, ln, 0.34), (sx * 1.2, y, z), rot=(am + math.pi / 2, 0, 0), material=trim, bevel=0.0))
+    for k in range(6):
+        a0 = math.pi * k / 6
+        a1 = math.pi * (k + 1) / 6
+        am = (a0 + a1) / 2
+        y = math.cos(am) * 2.5
+        z = 0.05 + math.sin(am) * 0.57
+        ln = 2.5 * (a1 - a0) + 0.1
+        p.append(box("arch", (width - 0.2, ln, 0.2), (0, y, z), rot=(am + math.pi / 2, 0, 0), material=stone, bevel=0.0))
+    for sy in (-1, 1):
+        p.append(box("abutment", (width + 0.3, 0.9, 0.9), (0, sy * 3.0, 0.25), material=trim, bevel=0.0))
     obj = join(p, "bridge")
     export(obj, "bridge.glb")
 
@@ -1144,6 +1166,11 @@ def build_sanctuary_hut():
     p.append(cyl("chimney_cap", 0.24, 0.12, (0.9, 0.7, 5.5), verts=8, material=iron))
     p.append(box("door_frame", (1.16, 0.2, 2.1), (0, -2.32, 1.5), material=timber, bevel=0.04))
     p.append(box("door", (0.9, 0.16, 1.86), (0, -2.4, 1.43), material=wood, bevel=0.03))
+    for k in range(3):
+        p.append(box("door_plank", (0.04, 0.04, 1.8), (-0.22 + k * 0.22, -2.49, 1.43), material=timber, bevel=0.0))
+    for hz in (0.85, 1.95):
+        p.append(box("door_hinge", (0.5, 0.04, 0.08), (-0.18, -2.49, hz), material=iron, bevel=0.0))
+    p.append(box("door_handle", (0.1, 0.06, 0.1), (0.28, -2.49, 1.4), material=iron, bevel=0.01))
     p.append(box("door_step", (1.4, 0.6, 0.16), (0, -2.7, 0.08), material=stone, bevel=0.04))
     for a in (-0.95, 0.95):
         wx, wy = math.sin(a) * 2.3, -math.cos(a) * 2.3
@@ -1153,20 +1180,38 @@ def build_sanctuary_hut():
     export(obj, "sanctuary_hut.glb")
 
 
-def build_sanctuary_rune_stone():
+def build_sanctuary_rune_stone(variant=0):
     reset()
     stone, trim, rock = mat("rune_stone"), mat("weathered_stone"), mat("cliff_rock")
     p = []
-    p.append(box("slab", (1.0, 0.5, 2.3), (0, 0, 1.15), material=stone, bevel=0.08))
-    p.append(box("cap", (0.8, 0.44, 0.24), (0, 0, 2.4), material=trim, bevel=0.06))
-    p.append(box("base", (1.24, 0.72, 0.22), (0, 0, 0.11), material=trim, bevel=0.05))
-    for sx in (-1, 1):
-        p.append(box("edge", (0.1, 0.54, 2.1), (sx * 0.47, 0, 1.15), material=trim, bevel=0.03))
-    p.append(box("glyph_frame", (0.74, 0.06, 0.74), (0, -0.27, 1.45), material=trim, bevel=0.02))
+    if variant == 0:
+        p.append(box("slab", (1.0, 0.5, 2.3), (0, 0, 1.15), material=stone, bevel=0.08))
+        p.append(box("cap", (0.8, 0.44, 0.24), (0, 0, 2.4), material=trim, bevel=0.06))
+        p.append(box("base", (1.24, 0.72, 0.22), (0, 0, 0.11), material=trim, bevel=0.05))
+        for sx in (-1, 1):
+            p.append(box("edge", (0.1, 0.54, 2.1), (sx * 0.47, 0, 1.15), material=trim, bevel=0.03))
+        p.append(box("glyph_frame", (0.74, 0.06, 0.74), (0, -0.27, 1.45), material=trim, bevel=0.02))
+        name = "sanctuary_rune_stone"
+    elif variant == 1:
+        p.append(box("slab_l", (0.46, 0.5, 2.15), (-0.3, 0, 1.08), rot=(0, 0.05, 0), material=stone, bevel=0.07))
+        p.append(box("slab_r", (0.4, 0.5, 1.8), (0.32, 0, 0.9), rot=(0, -0.08, 0), material=stone, bevel=0.07))
+        p.append(box("cap_l", (0.42, 0.44, 0.2), (-0.32, 0, 2.24), rot=(0, 0.05, 0), material=trim, bevel=0.05))
+        p.append(box("cap_r", (0.36, 0.44, 0.18), (0.34, 0, 1.88), rot=(0, -0.08, 0), material=trim, bevel=0.05))
+        p.append(box("base", (1.34, 0.72, 0.22), (0, 0, 0.11), material=trim, bevel=0.05))
+        p.append(box("glyph_frame", (0.74, 0.06, 0.74), (0, -0.27, 1.35), material=trim, bevel=0.02))
+        name = "sanctuary_rune_stone_b"
+    else:
+        p.append(box("slab", (0.9, 0.5, 2.0), (0, 0, 1.0), material=stone, bevel=0.08))
+        p.append(cyl("cap", 0.56, 0.5, (0, 0, 2.25), verts=4, material=trim, r2=0.06))
+        p.append(box("base", (1.2, 0.72, 0.22), (0, 0, 0.11), material=trim, bevel=0.05))
+        for sx in (-1, 1):
+            p.append(box("edge", (0.1, 0.54, 1.85), (sx * 0.42, 0, 1.0), material=trim, bevel=0.03))
+        p.append(box("glyph_frame", (0.7, 0.06, 0.7), (0, -0.27, 1.4), material=trim, bevel=0.02))
+        name = "sanctuary_rune_stone_c"
     for (x, y, z, s) in ((-0.62, -0.1, 0.16, 0.26), (0.64, 0.08, 0.14, 0.22), (0.1, 0.42, 0.12, 0.2)):
         p.append(sphere("base_rock", s, (x, y, z), material=rock, scale=(1.2, 1, 0.7)))
-    obj = join(p, "sanctuary_rune_stone")
-    export(obj, "sanctuary_rune_stone.glb")
+    obj = join(p, name)
+    export(obj, name + ".glb")
 
 
 def build_sanctuary_lantern():
@@ -1220,10 +1265,13 @@ def build_sanctuary_stair():
     a1 = math.radians(175)
     h0, h1 = 1.95, 14.45
     flat = math.radians(8)
+    top_flat = math.radians(4)
     n = 8
+    half = 1.9
+    par = 1.74
 
     def arc_h(a):
-        t = max(0.0, min(1.0, (a - a0 - flat) / (a1 - a0 - flat)))
+        t = max(0.0, min(1.0, (a - a0 - flat) / (a1 - a0 - flat - top_flat)))
         return h0 + (h1 - h0) * t
 
     pts = []
@@ -1233,8 +1281,8 @@ def build_sanctuary_stair():
         pts.append((math.cos(a) * r, -math.sin(a) * r, arc_h(a) - 14.5))
     pts.append((-12.4, -1.0, 0.02))
     pts.append((-9.2, -0.6, 0.06))
-    terrain = [1.92, 1.85, 1.91, 2.06, 2.16, 2.08, 1.89, 1.69, 1.63, 14.5, 14.5]
-    half = 1.5
+    pts.append((-8.2, -0.5, 0.06))
+    terrain = [1.92, 1.85, 1.91, 2.06, 2.16, 2.08, 1.89, 1.69, 1.63, 2.0, 9.3, 14.5]
 
     def seg_box(center, yaw, pitch, along, lat, up, size, material, bevel=0.04):
         ex = (math.cos(yaw) * math.cos(pitch), math.sin(yaw) * math.cos(pitch), math.sin(pitch))
@@ -1242,6 +1290,16 @@ def build_sanctuary_stair():
         ez = (-math.cos(yaw) * math.sin(pitch), -math.sin(yaw) * math.sin(pitch), math.cos(pitch))
         pos = tuple(center[k] + ex[k] * along + ey[k] * lat + ez[k] * up for k in range(3))
         return box("stair", size, pos, rot=(0, -pitch, yaw), material=material, bevel=bevel)
+
+    # real steps along the arc: treads + risers + a lighter nose strip on the downhill edge
+    run = a1 - a0 - flat
+    steps = 44
+    for k in range(steps):
+        a = a0 + flat + (k + 0.5) / steps * run
+        x, y = math.cos(a) * r, -math.sin(a) * r
+        z = arc_h(a) - 14.5
+        yaw = math.atan2(-math.cos(a), -math.sin(a))
+        p.append(box("step", (0.46, half * 2 - 0.12, 0.34), (x, y, z - 0.13), rot=(0, 0, yaw), material=stone, bevel=0.0))
 
     for i in range(len(pts) - 1):
         ax, ay, az = pts[i]
@@ -1252,28 +1310,45 @@ def build_sanctuary_stair():
         yaw = math.atan2(dy, dx)
         pitch = math.atan2(dz, hlen)
         c = ((ax + bx) / 2, (ay + by) / 2, (az + bz) / 2)
-        p.append(seg_box(c, yaw, pitch, 0, 0, -0.17, (ln, half * 2, 0.34), stone, 0.04))
-        p.append(seg_box(c, yaw, pitch, 0, 0, -0.42, (ln, half * 2 + 0.16, 0.16), trim, 0.03))
-        for side in (-1, 1):
-            p.append(seg_box(c, yaw, pitch, 0, side * 1.44, 0.26, (ln, 0.22, 0.52), trim, 0.0))
-            p.append(seg_box(c, yaw, pitch, 0, side * 1.44, 0.62, (ln, 0.16, 0.12), stone, 0.0))
-        # rail posts at the segment start
-        for side in (-1, 1):
-            p.append(seg_box((ax, ay, az), yaw, pitch, 0, side * 1.44, 0.5, (0.24, 0.24, 1.0), stone, 0.0))
-        # piers down to the terrain (arc segments only)
-        if i < n:
-            th = terrain[i]
-            top = az - 0.34
-            bot = th - 0.5
-            if top - bot > 0.6:
-                for side in (-1, 1):
-                    px = ax + (-math.sin(yaw)) * side * 1.0
-                    py = ay + (math.cos(yaw)) * side * 1.0
-                    p.append(box("pier", (0.8, 0.8, top - bot), (px, py, (top + bot) / 2), rot=(0, 0, yaw), material=trim, bevel=0.0))
-                    p.append(box("pier_cap", (0.98, 0.98, 0.2), (px, py, top - 0.1), rot=(0, 0, yaw), material=stone, bevel=0.03))
-    # landing at the stair foot
+        is_bridge = i >= n
+        # solid stringer body under the deck
+        p.append(seg_box(c, yaw, pitch, 0, 0, -0.42, (ln, half * 2, 0.62), stone, 0.0))
+        p.append(seg_box(c, yaw, pitch, 0, 0, -0.78, (ln, half * 2 + 0.16, 0.16), trim, 0.0))
+        if is_bridge:
+            # flush deck slab on the bridge segments
+            p.append(seg_box(c, yaw, pitch, 0, 0, -0.11, (ln, half * 2, 0.22), stone, 0.0))
+            sides = [(-par, 1.35), (par, 1.35)]
+        else:
+            sides = [(-par, 1.35), (par, 0.95)]
+        for side, hgt in sides:
+            if hgt > 1.0:
+                # tall solid parapet on the drop side
+                p.append(seg_box(c, yaw, pitch, 0, side, 0.5, (ln, 0.24, 1.0), stone, 0.0))
+                p.append(seg_box(c, yaw, pitch, 0, side, 1.06, (ln, 0.34, 0.14), trim, 0.0))
+            else:
+                # low wall on the cliff side
+                p.append(seg_box(c, yaw, pitch, 0, side, 0.28, (ln, 0.24, 0.56), stone, 0.0))
+                p.append(seg_box(c, yaw, pitch, 0, side, 0.6, (ln, 0.32, 0.12), trim, 0.0))
+        # posts at the segment start
+        for side, hgt in sides:
+            p.append(seg_box((ax, ay, az), yaw, pitch, 0, side, hgt / 2 - 0.1, (0.36, 0.36, hgt), trim, 0.0))
+            p.append(seg_box((ax, ay, az), yaw, pitch, 0, side, hgt - 0.06, (0.44, 0.44, 0.12), stone, 0.0))
+        # piers down to the terrain
+        th = terrain[i]
+        top = az - 0.62
+        bot = th - 0.5
+        if top - bot > 0.6:
+            for side in (-1, 1):
+                px = ax + (-math.sin(yaw)) * side * 1.15
+                py = ay + math.cos(yaw) * side * 1.15
+                p.append(box("pier", (0.9, 0.9, top - bot), (px, py, (top + bot) / 2), rot=(0, 0, yaw), material=trim, bevel=0.0))
+                p.append(box("pier_cap", (1.1, 1.1, 0.22), (px, py, top - 0.11), rot=(0, 0, yaw), material=stone, bevel=0.0))
+    # landing at the stair foot (two steps down to the path)
     fx, fy, fz = pts[0]
-    p.append(box("foot", (2.4, 3.4, 0.3), (fx + 0.6, fy + 0.5, fz - 0.15), rot=(0, 0, math.radians(125)), material=stone, bevel=0.05))
+    p.append(box("foot", (2.6, 3.8, 0.3), (fx + 0.6, fy + 0.5, fz - 0.15), rot=(0, 0, math.radians(125)), material=stone, bevel=0.05))
+    p.append(box("foot_step", (2.6, 1.2, 0.18), (fx + 1.25, fy + 1.05, fz - 0.42), rot=(0, 0, math.radians(125)), material=trim, bevel=0.04))
+    # threshold slab flush with the terrace at the bridge end
+    p.append(box("threshold", (1.7, 3.3, 0.12), (-9.0, -0.55, 0.0), material=stone, bevel=0.03))
     obj = join(p, "sanctuary_stair")
     export(obj, "sanctuary_stair.glb")
 
@@ -1300,7 +1375,9 @@ if __name__ == "__main__":
     build_sanctuary_altar()
     build_sanctuary_arch()
     build_sanctuary_hut()
-    build_sanctuary_rune_stone()
+    build_sanctuary_rune_stone(0)
+    build_sanctuary_rune_stone(1)
+    build_sanctuary_rune_stone(2)
     build_sanctuary_lantern()
     build_sanctuary_spring()
     build_sanctuary_rim_stone()

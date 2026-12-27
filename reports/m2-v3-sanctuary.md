@@ -1,8 +1,8 @@
-# PIXELVERSE — M2-V3 Report: Skill Sanctuary on the Art-First HD-2D Hybrid pipeline
+# PIXELVERSE — M2-V3 / M2-V3.1 Report: Skill Sanctuary on the Art-First HD-2D Hybrid pipeline
 
 **Directive:** Adam, 2026-12-27 (via Captain) — after approving M1-V3.2 (blind review 8.68, all targets met): open a PR for the approved benchmark (`m1-v3-art-first-hybrid` → `main`), then rebuild/re-skin **M2 Skill Sanctuary** on the approved V3 pipeline — V3 plates (sky/clouds/fore), toon-shaded Blender set with 64×64 albedo textures, painted tree billboards, V3 ground, V3 characters, constrained orbit camera, V3 HUD — keeping the M2 systems (height-aware nav, six runes + living effects, constellation, Keeper, blue-hour score, rune SFX, hero shot) and folding the remaining V3.2 polish items into this milestone's art pass. Branch `m2-v3-skill-sanctuary` off `m1-v3-art-first-hybrid` so the benchmark PR stays at `e63c3b9`; stacked PR for M2 based on `m1-v3-art-first-hybrid`; keep the V3 preview live; no merging.
 
-**Status:** built, tested, rendered, pushed; PR #4 open (retargeted to `main` after PR #3 merged); preview updated in place at the same public URL. **Fresh independent blind review (Subagent 25): M2-V3 8.61 overall (A 8.4, C 7.1, M1-V3.2 8.68) — overall ≥ 8.5 met, no category below 8 met, premium feel 8.3 (target ≥ 8.5) NOT met; recommendation: another focused art pass needed.** See §2.
+**Status:** M2-V3 built, tested, rendered, pushed (PR #4 open, base `main`); blind review (Subagent 25) scored **8.61 overall** (A 8.4, C 7.1, M1-V3.2 8.68; premium feel 8.3 below the 8.5 target) and recommended another focused art pass. **M2-V3.1 focused fix pass shipped on the same branch** (pixel-art rune VFX, stair/cliff rework, volumetric woken beam, mobile dialogue tap fix, bridge/stream rework, plus the visible minors) and re-reviewed blind by Subagent 26 — see §3. Preview updated in place at the same public URL.
 
 ---
 
@@ -34,6 +34,29 @@
 | Mobile bottom third empty ground | Portrait camera kept at ×1.12 with the bridge and path in the foreground; the sanctuary mobile view shows the terrace, rune ring and cloud sea. |
 | "Compare" glyph reads "0ompare" | Link label is now `M1-V2` (title "Compare with the M1-V2 experiments"). |
 | Rock purple patches | `cliff_rock` tones warmed/desaturated; `rune_stone` repainted as slate grey-violet with cyan veins. |
+
+---
+
+### 1.3 M2-V3.1 focused fix pass (Subagent 25 defects)
+
+| Subagent 25 defect | M2-V3.1 fix |
+|---|---|
+| **Major 1 — rune effects read as flat geometric placeholders** | Replaced the instanced primitives with code-drawn pixel-art VFX: `src/game/v3/runeVfx.ts` builds a 48×48 px × 8-frame × 6-effect atlas in the ART palette (light prism + rays, orbiting stones, singing crystals + rings, weather bubble + cloud + rain, self-assembling golem blocks, gravity well + motes) plus a glow texture; `RuneBillboards` renders all six as merged billboard quads (1 draw call for sprites, 1 for halos) with shader-animated frames and a lit boost; `RuneHearts` adds an instanced octahedral heart per rune in its colour. Low tier keeps the sprite billboards (no halos) — the low tier no longer drops the effects. |
+| **Major 2 — stair/cliff** | `build_sanctuary_stair` rebuilt: 44 real steps (tread 0.46, rise 0.34), solid stringer, tall outer parapet (1.0 + cap + posts) on the drop side, low wall (0.56) on the cliff side, tall parapets both sides on the bridge, flush bridge deck, piers to the terrain, foot landing + threshold slab, 4° flat top landing level with the bridge (`RAMP_TOP_FLAT`, mirrored in Blender `arc_h`). `RAMP_HALF_WIDTH` 1.5 → 1.3 (visual half 1.9, parapets at ±1.74) so the player stays on the deck. Cliff: `aCliff` attribute displaces the cliff ring inward by noise, the cliff ring is forced rock, and the shader draws cylindrical rock UVs with strata bands, cracks and mossy ledges; `CliffRocks` adds 18 face rocks + 8 rim rocks. |
+| **Major 3 — woken beam flat translucent rectangle** | `makeBeamMaterial` ShaderMaterial: facing-ratio core, vertical fade, flow, streaks, 2×2 Bayer dither, additive; two cylinders (halo r 1.15→0.5, core r 0.46→0.2, height 30) + 16 rising instanced motes. |
+| **Major 4 — mobile dialogue tap bug** | `V3HUD.tsx`: `openedAt` ref — Close ignores clicks within 350 ms of opening and stops pointerdown propagation; `v3.css` on ≤720 px moves the dialogue above USE (`bottom: max(100px, safe-area + 92px)`). Verified with a real `touchscreen.tap` on USE (E2E + check script): dialogue stays open, Close/USE overlap 0. |
+| **Major 5 — village bridge + stream** | `build_bridge` rebuilt: 2.9 m deck, 8 tight slabs, low solid parapets (0.46) + caps, end posts + caps + finials, 7 voussoirs per side + arch underside (crown 0.62), abutments, bank rocks; deck profile lowered to 0.86 − 0.66 t² (matching `structureHeight`), walkable width \|lx\| ≤ 1.2. Stream shader: wider soft blend, two-layer scrolling water, depth gradient, darker teal, edge foam, ripples, wet bank ring. |
+| Minor — pavilion occlusion | `avoidOccluders` swings to the tangent and stands the camera opposite the player when within r + 0.8; occluders extended with inn/elder's-house wings; pull `max(3.4, dist·t − r − 0.9)`. Verified: player visible, camera outside the pavilion. |
+| Minor — monotonous paving | Concentric ring mosaic in the terrace shader (`aTerrace`): ring width 1.05, per-stone hash tone, dark joints, moss, cracks. |
+| Minor — right-hand tree dominates hero | `san-t4` (58.6, 8.6, 0.82), `san-t5` (57.2, 1.2, 0.95), `san-t6` (54.5, 8.0, 0.8), `san-t7` (49.5, −11.5, 0.9) — the big tree is now a smaller tree at the frame edge (~10 % width). |
+| Minor — 1280×720 toast overlaps badge; mobile toast overlaps runes chip | `@media (max-width: 1440px)` toast `top: max(132px, safe-area + 124px)`; mobile sanctuary toast top 172. Verified overlap 0 at 1280×720 and 390×844. |
+| Minor — "M1-V2" glyph reads "M1-V8"/"M1-V3" | Link label is now **Compare** in the body font (`v3-compare`). |
+| Minor — woken prompt unchanged | Prompt reads `Rune — awake` when the Sanctuary is woken (`Rune of Gravity — awake`). |
+| Minor — low tier drops rune effects | Low tier renders the sprite billboards (no halos). |
+| Minor — repetitive purple rune stones | Three Blender variants (slab, split slab, obelisk) alternating with scales [1.0, 0.96, 1.06]; `texRuneStone` repainted calmer slate blue-grey with fewer cyan veins. |
+| Minor — blue-hour reads as pink dusk | Cooler stage gradient; sky/cloud plates filtered `sepia + hue-rotate` to blue hour; blue grade overlay; cooler haze; `V3Lights` lerps sun/fill/hemisphere/fog to cool in the sanctuary. |
+| Minor — flat waterfall | New `texWaterfall` (64×128), 2.5 m plane + 2.9 m second layer (opacity 0.45), scrolling, foam/mist puffs; spring disc uses the water texture. |
+| Polish — hut roof polka dots/door, flat altar crystal, button label | Smoke source moved to the chimney (the "polka dots" were smoke puffs); hut door planks/hinges/handle; altar crystal halo + brighter core; view button labels **View: Play / Benchmark / Sanctuary**; badge **M2-V3.1**; perf overlay **M2-V3.1 perf**; asset query `?v=33`. |
 
 ---
 
@@ -73,90 +96,94 @@ A fresh independent blind reviewer (Subagent 25, on-device, $0.00, 106 turns) sc
 
 **Reviewer's recommendation:** **another art pass needed (focused, not a rebuild)** — would flip to "approve with minor fixes" once the rune effects, stair/cliff, beam, mobile dialogue tap bug, and the 1280×720 toast/badge overlap + "M1-V2" glyph are fixed.
 
-## 3. Verification
+## 3. Independent blind re-review of M2-V3.1 (Subagent 26, fresh, blind)
+
+<!-- REVIEW26 -->
+
+## 4. Verification
 
 | Check | Result | Evidence |
 |---|---|---|
 | TypeScript | clean | `npx tsc --noEmit` |
 | Lint | 0 errors, 19 pre-existing warnings | `npm run lint` |
 | Build | static export, 8 routes (`/`, `/v2`, `/v2/a`, `/v2/b`, `/v2/c`, `/v3`, …) | `npm run build` |
-| Unit tests | **183/183** across 11 files (175 existing + 8 new in `tests/unit/v3sanctuary.test.ts`) | `npx vitest run` |
-| E2E tests | **32/32** (29 existing + 3 new in `tests/e2e/v3.spec.ts`: village boot/walk/bell/Elder/view cycle; sanctuary runes → woken constellation + Keeper; mobile 390×844 USE/no overflow/toast below badge) | `npx playwright test` |
+| Unit tests | **183/183** across 11 files | `npx vitest run` |
+| E2E tests | **32/32** (v3 spec: village boot/walk/bell/Elder/view cycle; sanctuary runes → woken constellation + Keeper; mobile 390×844 in a touch context — real `touchscreen.tap` on USE keeps the dialogue open, toast below badge, toast/runes-chip no overlap, no horizontal overflow) | `npx playwright test` |
 | Console errors | none in any capture, test or perf run | scripts + E2E |
-| Public preview | updated in place, verified 200 + headless Chromium `ready=true`, zero errors | `pubcheck.mjs` |
+| Public preview | updated in place, verified 200 + headless Chromium `ready=true`, zero errors, badge M2-V3.1 | `pubcheck.mjs` |
 
 ---
 
-## 4. Performance (SwiftShader software rasterizer — proxies only; real-GPU FPS unverified)
+## 5. Performance (SwiftShader software rasterizer — proxies only; real-GPU FPS unverified)
 
-Measured on the shared device under moderate external CPU load (load average ≈ 6); treat frame times as ±20%.
+Measured on the shared device under moderate external CPU load; treat frame times as ±20%.
 
 | Case | Viewport | Ready | Asset load | Avg ms | p50 | p95 | Calls (main) | Tris | Tex | Geo |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| high-1080 (village play) | 1920×1080 | 3001 | 1656 | 492.4 | 483.9 | 978.7 | 81 (64) | 142,489 | 63 | 45 |
-| medium-720 (`res=0.4`) | 1280×720 | 1578 | 1048 | 161.2 | 155.6 | 272.5 | 81 (64) | 140,281 | 63 | 45 |
-| low-1080 | 1920×1080 | 1769 | 1137 | 246.4 | 240.7 | 518.7 | 44 (48) | 78,705 | 44 | 44 |
-| low-720 (`res=0.4`) | 1280×720 | 1644 | 715 | 97.3 | 89.6 | 194.6 | 44 (48) | 78,705 | 44 | 44 |
-| mobile-low | 390×844 | 1221 | 812 | 53.2 | 48.1 | 98.3 | 41 (48) | 78,633 | 41 | 41 |
-| mobile-high | 390×844 | 1602 | 705 | 115.2 | 97.8 | 199.2 | 78 (64) | 142,417 | 60 | 43 |
-| sanctuary-high | 1920×1080 | 2469 | 1942 | 355.3 | 331.6 | 714.5 | 90 (64) | 139,329 | 54 | 61 |
-| sanctuary-low | 1920×1080 | 2213 | 1399 | 204.3 | 191.0 | 371.4 | 38 (48) | 74,353 | 35 | 37 |
+| high-1080 (village play) | 1920×1080 | 3026 | 1776 | 414.9 | 420.7 | 811.2 | 85 (58) | 143,961 | 66 | 49 |
+| medium-720 (`res=0.4`) | 1280×720 | 1524 | 1080 | 167.0 | 160.9 | 302.5 | 85 (58) | 141,753 | 65 | 49 |
+| low-1080 | 1920×1080 | 1867 | 1234 | 241.8 | 243.1 | 453.1 | 46 (52) | 79,265 | 45 | 46 |
+| low-720 (`res=0.4`) | 1280×720 | 1548 | 1048 | 103.1 | 96.9 | 202.3 | 46 (52) | 79,265 | 45 | 46 |
+| mobile-low | 390×844 | 1384 | 700 | 58.9 | 52.5 | 110.3 | 43 (52) | 79,193 | 42 | 43 |
+| mobile-high | 390×844 | 1586 | 708 | 113.6 | 105.8 | 203.5 | 82 (58) | 143,889 | 63 | 47 |
+| sanctuary-high | 1920×1080 | 2796 | 1849 | 327.7 | 318.0 | 632.8 | 84 (58) | 139,475 | 59 | 53 |
+| sanctuary-low | 1920×1080 | 2388 | 1614 | 212.0 | 185.4 | 451.8 | 40 (52) | 74,591 | 39 | 39 |
 
-| Budget | Target | M1-V3.2 | **M2-V3** | Met |
-|---|---|---:|---:|---|
-| High-tier draw calls | ≤ 120 | 79 | **81** (sanctuary 90) | Yes |
-| Low-tier draw calls | ≤ 70 | 42 | **44** (sanctuary low 38) | Yes |
-| Triangles | ≤ 150k | 124.7k | **142.5k** (low 78.7k) | Yes |
-| Textures | ≤ 120 | 62 | **63** (low 44) | Yes |
-| Initial JS gzip | ≤ 600 KB | 554.5 KB | **569.0 KB** (16 files; A 259.9 KB, C 569.1 KB) | Yes |
-| Load to ready (high) | ≤ 3 s | 2.56 s | **3.00 s** (asset load 1.66 s; measured under shared-machine load) | At the limit |
-| Mobile 390×844 low frame avg | ≤ 100 ms | 46.0 ms | **53.2 ms** (p50 48.1, p95 98.3) | Yes |
+| Budget | Target | M1-V3.2 | M2-V3 | **M2-V3.1** | Met |
+|---|---|---:|---:|---:|---|
+| High-tier draw calls | ≤ 120 | 79 | 81 (sanctuary 90) | **85** (sanctuary 84) | Yes |
+| Low-tier draw calls | ≤ 70 | 42 | 44 (sanctuary low 38) | **46** (sanctuary low 40) | Yes |
+| Triangles | ≤ 150k | 124.7k | 142.5k (low 78.7k) | **144.0k** (low 79.3k) | Yes |
+| Textures | ≤ 120 | 62 | 63 (low 44) | **66** (low 45) | Yes |
+| Initial JS gzip | ≤ 600 KB | 554.5 KB | 569.0 KB (16 files; A 259.9 KB, C 569.1 KB) | **573.1 KB** (16 files; A 259.9 KB, C 569.1 KB) | Yes |
+| Load to ready (high) | ≤ 3 s | 2.56 s | 3.00 s | **3.03 s** (asset load 1.78 s; shared-machine load) | At the limit |
+| Mobile 390×844 low frame avg | ≤ 100 ms | 46.0 ms | 53.2 ms | **58.9 ms** (p50 52.5, p95 110.3) | Yes |
 
-Village high-tier frame time rose from 370 ms (V3.2) to 492 ms: +3 point lights (11 vs 8, sanctuary altar/hut/spring), the bridge and sanctuary geometry in the merged buckets, and the shared-machine load. The sanctuary hero shot itself is 355 ms at high (90 calls, 139k tris) and 204 ms at low (38 calls).
+The pixel-art rune billboards cost one extra draw call on high (85 vs 81) and two on low (46 vs 44); the sanctuary hero is 84 calls / 139.5k tris at high and 40 calls / 74.6k tris at low.
 
 ---
 
-## 5. Renders (`renders/m2-v3/`; lossless PNGs in `~/.capy/artifacts/captain-capy-pixelverse/renders/PIXE-2/m2-v3/`)
+## 6. Renders (`renders/m2-v3/`; lossless PNGs in `~/.capy/artifacts/captain-capy-pixelverse/renders/PIXE-2/m2-v3/`)
 
 | File | What it shows |
 |---|---|
-| `village-bench.png` | 1920×1080 village benchmark framing, HUD on (M2-V3 badge, Sanctuary view button) |
-| `village-play.png` | 1920×1080 ordinary play view (bridge, stream water, herald in frame, sky strip) |
+| `village-bench.png` | 1920×1080 village benchmark framing, HUD on (M2-V3.1 badge, View: Benchmark, Compare) |
+| `village-play.png` | 1920×1080 ordinary play view (reworked bridge, calmer stream, herald in frame, sky strip) |
 | `village-low.png`, `village-med.png` | Low tier 1920×1080 and medium tier 1280×720 |
 | `village-mobile.png` | 390×844 village play view |
-| `sanctuary-hero.png`, `sanctuary-hero-nohud.png` | 1920×1080 sanctuary hero framing (HUD on / off): arch, hut, altar crystal, rune stones, lanterns, banners, rim stones, trees, cloud sea, constellation |
-| `sanctuary-woken.jpg` | Hero framing after all six runes: light beam, gold constellation, active rune effects, "Runes 6 / 6 · Woken" |
+| `sanctuary-hero.png`, `sanctuary-hero-nohud.png` | 1920×1080 sanctuary hero framing (HUD on / off): blue-hour sky, arch, hut, altar crystal, three rune-stone variants, ring-mosaic paving, pixel-art rune effects, waterfall, smaller right-hand tree, cloud sea, constellation |
+| `sanctuary-woken.jpg` | Hero framing after all six runes: dithered volumetric beam, gold constellation, active rune effects, "Runes 6 / 6 · Woken" |
 | `sanctuary-play.png` | Ordinary play view on the terrace (traveler, Keeper, rune ring, effects) |
 | `sanctuary-rune.png`, `sanctuary-keeper.png` | Rune dialogue + toast; Keeper dialogue |
-| `sanctuary-stair.png` | Mid-stair vista: the stone stair climbing the cliff, village below, plateau above |
+| `sanctuary-stair.png` | Mid-stair vista: real stone steps, tall outer parapet, rock cliff face, village below |
 | `sanctuary-mobile.jpg` | 390×844 sanctuary play view (Tap USE, USE button, runes chip) |
 | `sanctuary-woken.png`, `mobile-sanctuary.png` | Low-tier captures written by the E2E suite (`tests/e2e/v3.spec.ts`) on every run |
-| `sanctuary-low.png`, `sanctuary-med.png` | Sanctuary hero at low tier and medium tier |
-| `compare-village.jpg` | A · C · M2-V3 village benchmark framing stacked |
-| `compare-sanctuary.jpg` | M2 Skill Sanctuary on the old M1-R pipeline vs M2-V3 (before / after) |
-| `m2-v3-gameplay.mp4` | 33.7 s normal gameplay recording (1280×720, medium tier, SwiftShader): village walk, bell, Elder, stair vista, rune dialogue, six runes, woken beam, sanctuary hero |
+| `sanctuary-low.png`, `sanctuary-med.png` | Sanctuary hero at low tier (rune sprites kept) and medium tier |
+| `compare-village.jpg` | A · C · M2-V3.1 village benchmark framing stacked |
+| `compare-sanctuary.jpg` | M2 Skill Sanctuary on the old M1-R pipeline vs M2-V3.1 (before / after) |
+| `m2-v3-gameplay.mp4` | 32.3 s normal gameplay recording (1280×720, medium tier, SwiftShader): village walk, bell, Elder, stair vista, rune dialogue, six runes, woken beam, sanctuary hero |
 | `perf.json`, `bundle.json` | Perf table above and bundle sizes |
 
 ---
 
-## 6. Known limitations and open items
+## 7. Known limitations and open items
 
-- **Blind review (Subagent 25): 8.61 overall, premium feel 8.3 — below the 8.5 premium target.** The reviewer's five major defects (rune effects read as flat geometric placeholders, stair/cliff, flat woken beam, mobile dialogue tap bug, village bridge/stream) and the minor ones (pavilion occlusion, paving, right-hand tree, 1280×720 toast/badge overlap, mobile toast/runes-chip overlap, "M1-V2" glyph, woken prompt, low-tier effects, rune stone repetition, blue-hour, waterfall) are listed in §2 and in `renders/m2-v3/reviewer-rubric.md`.
 - **Real-GPU frame rate unverified** on this GPU-less device; `?perf=1` overlay and `docs/m1-v3-hardware-verification.md` remain the hardware path. High-tier ready time is at the 3 s budget under shared-machine load.
+- **Cliff face close-up is still soft** (cylindrical rock UVs stretch at the stair); the stair view reads as a rock cliff with strata and rocks rather than a flat green wall.
+- **Right-hand tree is reduced, not gone** — a smaller tree still sits at the right frame edge (~10 % width).
+- **Blue-hour is a filter over the same V3 plates** (`sepia + hue-rotate` on the sky/cloud plates, cooler stage gradient, lerped lights/fog); there is no separate night plate.
 - **Sanctuary hero framing differs from M2's** (camera lowered from y 23.5 to 20.6) so the cloud sea stays in frame with the V3 plates; the M2 `SANCTUARY_HERO_SHOT` constant is untouched for the old pipeline.
-- **Constellation height lowered** from y 27.5–31 to y 20.8–23.6 and moved over the northern cloud sea so it is visible from the V3 play and hero cameras (the M2 heights were above the top of the frame).
-- **Stair camera:** on the stair the camera swings to the outward side of the plateau; the player can still be partly hidden by the cliff rim if they hug the inner edge of the stair.
+- **Constellation height lowered** from y 27.5–31 to y 20.8–23.6 and moved over the northern cloud sea so it is visible from the V3 play and hero cameras.
 - **Bridge in the village foreground:** the low stone bridge sits on the camera–player diagonal from the default play camera; it reads as a foreground element on desktop and fills the lower-middle on mobile portrait.
-- **Rune stones are static slabs** in the merged set (the M2 pipeline bobbed them); the glyphs pulse/brighten and the six living effects float above them.
-- **Blue-hour treatment is a CSS mood over the same V3 plates** (cooler sky/cloud filter, indigo haze, deeper vignette) plus cyan lights/emissives; there is no separate blue-hour sky plate.
+- **Rune stones are static slabs** in the merged set; the glyphs pulse/brighten and the pixel-art effects float above them.
 - **Audio not auditioned by ear**; the sanctuary score and rune SFX are verified by construction and unit tests.
 - **Rune, Keeper and arch copy is placeholder** (as in M2).
-- **No AI-generated assets**; all plates, textures and models are code- or script-authored.
+- **No AI-generated assets**; all plates, textures, sprites and models are code- or script-authored.
 
 ---
 
-## 7. Next steps
+## 8. Next steps
 
-1. Focused M2-V3.1 art pass on the reviewer's five major defects (pixel-art rune effects, stair/cliff rework, volumetric woken beam, mobile dialogue tap fix, village bridge/stream) plus the visible minors (pavilion occlusion, 1280×720 toast/badge overlap, mobile toast/runes-chip overlap, "M1-V2" glyph, woken prompt, low-tier effects), then a fresh blind re-review.
+1. Adam's decision on M2-V3.1 (PR #4 stays open; the Captain handles the merge after approval).
 2. Hardware verification with `?perf=1` on a mid-range laptop and a phone (`docs/m1-v3-hardware-verification.md`).
-3. Keep M2's old pipeline branch (`m2-skill-sanctuary`, PR #2) untouched; PR #4 stays open until Adam approves after the re-review.
+3. Keep M2's old pipeline branch (`m2-skill-sanctuary`, PR #2) untouched.

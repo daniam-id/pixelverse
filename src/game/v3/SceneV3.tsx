@@ -13,7 +13,7 @@ import { sharedUniforms, SUN_DIRECTION } from '@/game/scene/shared';
 import { cameraOffset } from '@/game/systems/camera';
 import { SANCTUARY } from '@/game/world/sanctuary/layout';
 import { V3Set } from './V3Set';
-import { V3Terrain, V3_FOG_COLOR, V3_FOG_DENSITY } from './V3Terrain';
+import { V3Terrain, V3_FOG, V3_FOG_COLOR, V3_FOG_DENSITY } from './V3Terrain';
 import { V3Trees } from './V3Trees';
 import { V3Foliage } from './V3Foliage';
 import { V3Sprite } from './V3Sprite';
@@ -51,7 +51,9 @@ const LIGHTS: PointLightDef[] = [
 ];
 
 const COLLIDERS: Collider[] = V3_COLLIDERS.map((c) => ({ type: 'circle' as const, x: c.x, z: c.z, r: c.r }));
-const SMOKE: THREE.Vector3[] = [new THREE.Vector3(8.6, 9.1, -7.9), new THREE.Vector3(-13.45, 5.9, -3.38), new THREE.Vector3(52.3, SANCTUARY.y + 5.6, -6.5)];
+const SMOKE: THREE.Vector3[] = [new THREE.Vector3(8.6, 9.1, -7.9), new THREE.Vector3(-13.45, 5.9, -3.38), new THREE.Vector3(52.54, SANCTUARY.y + 5.72, -7.27)];
+const WARM_FOG = new THREE.Color(V3_FOG_COLOR);
+const COOL_FOG = new THREE.Color('#9AA6DC');
 
 const PLAY_PITCH = 0.2;
 const MAX_STEP_UP = 0.9;
@@ -67,7 +69,35 @@ function angleDelta(a: number, b: number): number {
   return d;
 }
 
-/** Pulls the play camera in front of any tall volume between it and the traveler. */
+/** Swings the camera yaw around a tall volume that would sit between camera and traveler. */
+function avoidOccluders(tx: number, tz: number, yaw: number, dist: number): number {
+  let y = yaw;
+  for (const o of V3_OCCLUDERS) {
+    const dx = o.x - tx;
+    const dz = o.z - tz;
+    const d = Math.hypot(dx, dz);
+    if (d < 0.4 || d > dist + o.r + 1.0) continue;
+    const ay = Math.atan2(dx, dz);
+    const delta = angleDelta(y, ay);
+    const along = d * Math.cos(delta);
+    if (along < 0.2 || along > dist + o.r) continue;
+    const perp = Math.abs(d * Math.sin(delta));
+    const clear = o.r + 0.8;
+    if (perp < clear) {
+      if (d < clear) {
+        // the traveler is right beside the volume: stand the camera on the far side of them
+        y = ay + Math.PI;
+      } else {
+        const half = Math.asin(Math.min(1, clear / d));
+        const side = delta >= 0 ? 1 : -1;
+        y = ay + side * (half + 0.12);
+      }
+    }
+  }
+  return y;
+}
+
+/** Pulls the play camera in front of any tall volume still between it and the traveler. */
 function occludeDistance(tx: number, ty: number, tz: number, ox: number, oy: number, oz: number, dist: number): number {
   let best = dist;
   const len = Math.hypot(ox, oz);
@@ -83,7 +113,7 @@ function occludeDistance(tx: number, ty: number, tz: number, ox: number, oy: num
     if (d < o.r + 0.5) {
       const rayY = ty + oy * t;
       if (rayY < o.h + 0.6 && t > 0.08) {
-        const pull = Math.max(5.5, dist * t - 1.6);
+        const pull = Math.max(3.4, dist * t - o.r - 0.9);
         if (pull < best) best = pull;
       }
     }
@@ -384,6 +414,7 @@ function V3Rig({ sprites, audio, frozenTime, bellRef, onReady, onStats }: RigPro
           yawEff = rt.camYaw + angleDelta(outYaw, rt.camYaw);
         }
       }
+      yawEff = avoidOccluders(tx, tz, yawEff, dist);
       const [ox, oy, oz] = cameraOffset(yawEff, pitchEff, dist);
       const safe = occludeDistance(tx, ty, tz, ox, oy, oz, dist);
       const f = safe / dist;
@@ -413,7 +444,7 @@ function V3Rig({ sprites, audio, frozenTime, bellRef, onReady, onStats }: RigPro
     }
 
     const it = v3NearestInteractable(p.x, p.z);
-    const prompt = it ? it.label : null;
+    const prompt = it ? (it.kind === 'rune' && rt.sanctuaryWoken ? (it.title ?? 'Rune') + ' \u2014 awake' : it.label) : null;
     if (prompt !== lastPrompt.current) {
       lastPrompt.current = prompt;
       v2SetPrompt(prompt);
@@ -461,7 +492,17 @@ function V3Rig({ sprites, audio, frozenTime, bellRef, onReady, onStats }: RigPro
 function V3Lights({ quality }: { quality: QualityTier }) {
   const sun = useMemo(() => SUN_DIRECTION.clone().multiplyScalar(40), []);
   const lightRef = useRef<THREE.DirectionalLight>(null);
+  const fillRef = useRef<THREE.DirectionalLight>(null);
+  const hemiRef = useRef<THREE.HemisphereLight>(null);
   const { scene, camera } = useThree();
+  const warmSun = useMemo(() => new THREE.Color('#FFF2E0'), []);
+  const coolSun = useMemo(() => new THREE.Color('#D6E0FF'), []);
+  const warmFill = useMemo(() => new THREE.Color('#9A88E0'), []);
+  const coolFill = useMemo(() => new THREE.Color('#7E8EE6'), []);
+  const warmHemiSky = useMemo(() => new THREE.Color('#FFF2E4'), []);
+  const coolHemiSky = useMemo(() => new THREE.Color('#C8D4FF'), []);
+  const warmHemiGround = useMemo(() => new THREE.Color('#8474C0'), []);
+  const coolHemiGround = useMemo(() => new THREE.Color('#5A62A8'), []);
   const shadowSize = quality === 'high' ? 2048 : 1024;
   const lights = quality === 'low' ? LIGHTS.slice(0, 5) : LIGHTS;
   useEffect(() => {
@@ -472,7 +513,7 @@ function V3Lights({ quality }: { quality: QualityTier }) {
       scene.remove(l.target);
     };
   }, [scene]);
-  useFrame(() => {
+  useFrame((_, delta) => {
     const l = lightRef.current;
     if (!l) return;
     const inSanctuaryView = camera.position.x > 22;
@@ -482,6 +523,20 @@ function V3Lights({ quality }: { quality: QualityTier }) {
     l.target.position.set(tx, ty, tz);
     l.position.set(tx + sun.x, ty + sun.y, tz + sun.z);
     l.target.updateMatrixWorld();
+    // blue-hour mood: cool the sun, fill, hemisphere and fog in the sanctuary
+    const rt = v2Runtime;
+    const mood = rt.heroShot === 'sanctuary' || (rt.heroShot === null && rt.district === 'sanctuary');
+    const k = 1 - Math.exp(-Math.min(delta, 0.1) * 2.2);
+    l.color.lerp(mood ? coolSun : warmSun, k);
+    l.intensity += ((mood ? 1.85 : 2.15) - l.intensity) * k;
+    if (fillRef.current) fillRef.current.color.lerp(mood ? coolFill : warmFill, k);
+    if (hemiRef.current) {
+      hemiRef.current.color.lerp(mood ? coolHemiSky : warmHemiSky, k);
+      hemiRef.current.groundColor.lerp(mood ? coolHemiGround : warmHemiGround, k);
+    }
+    V3_FOG.color.lerp(mood ? COOL_FOG : WARM_FOG, k);
+    const fog = scene.fog as THREE.FogExp2 | null;
+    if (fog) fog.color.copy(V3_FOG.color);
   });
   return (
     <>
@@ -502,8 +557,8 @@ function V3Lights({ quality }: { quality: QualityTier }) {
         shadow-bias={-0.0006}
         shadow-normalBias={0.05}
       />
-      <directionalLight color="#9A88E0" intensity={0.5} position={[26, 14, -18]} />
-      <hemisphereLight args={['#FFF2E4', '#8474C0', 0.82]} />
+      <directionalLight ref={fillRef} color="#9A88E0" intensity={0.5} position={[26, 14, -18]} />
+      <hemisphereLight ref={hemiRef} args={['#FFF2E4', '#8474C0', 0.82]} />
       <ambientLight color="#7A6AB8" intensity={0.26} />
       {lights.map((l, i) => (
         <pointLight key={i} position={[l.x, l.y, l.z]} color={l.color} intensity={l.intensity} distance={l.distance} decay={2} />
@@ -574,10 +629,10 @@ export function SceneV3({ sprites, quality, audio, frozenTime, onReady, onStats,
   return (
     <div ref={stageRef} className="v3-stage">
       <div ref={plateRefs.sky} className="v3-plate v3-plate-sky" aria-hidden="true">
-        <img src="/v3/sky.png?v=32" alt="" draggable={false} />
+        <img src="/v3/sky.png?v=33" alt="" draggable={false} />
       </div>
       <div ref={plateRefs.clouds} className="v3-plate v3-plate-clouds" aria-hidden="true">
-        <img src="/v3/clouds.png?v=32" alt="" draggable={false} />
+        <img src="/v3/clouds.png?v=33" alt="" draggable={false} />
       </div>
       <div ref={plateRefs.haze} className="v3-plate v3-plate-haze" aria-hidden="true" />
       <Canvas
@@ -605,7 +660,7 @@ export function SceneV3({ sprites, quality, audio, frozenTime, onReady, onStats,
         <V3PostFX quality={quality} />
       </Canvas>
       <div ref={plateRefs.fore} className="v3-plate v3-plate-fore" aria-hidden="true">
-        <img src="/v3/fore.png?v=32" alt="" draggable={false} />
+        <img src="/v3/fore.png?v=33" alt="" draggable={false} />
       </div>
       <div className="v3-grade" aria-hidden="true" />
     </div>

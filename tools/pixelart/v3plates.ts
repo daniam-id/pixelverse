@@ -414,10 +414,10 @@ function texRuneGlow(): PixelArt {
 
 function texRuneStone(): PixelArt {
   const c = new PixelArt(T, T);
-  const base = mixHex(ART.rockMid, ART.rockWarm, 0.5);
+  const base = mixHex(ART.rockLight, ART.stoneMid, 0.45);
   fill(c, base);
   const rnd = mulberry32(91);
-  const tones = [mixHex(ART.rockDark, ART.rockWarm, 0.45), mixHex(ART.rockLight, ART.rockWarm, 0.55), mixHex(ART.rockMid, ART.stoneMid, 0.45)];
+  const tones = [mixHex(ART.rockMid, ART.stoneMid, 0.5), mixHex(ART.rockLight, ART.stoneHi, 0.35), mixHex(ART.rockDark, ART.stoneMid, 0.55)];
   for (let i = 0; i < 6; i++) {
     const cx = rnd() * T;
     const cy = rnd() * T;
@@ -431,10 +431,40 @@ function texRuneStone(): PixelArt {
       }
     }
   }
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 3; i++) {
     const x0 = 8 + Math.floor(rnd() * 48);
     const y0 = 8 + Math.floor(rnd() * 48);
-    for (let k = 0; k < 10; k++) c.set(wrap(x0 + k, T), wrap(y0 + Math.round(Math.sin(k * 0.8) * 3), T), ART.glowCyan);
+    for (let k = 0; k < 8; k++) c.set(wrap(x0 + k, T), wrap(y0 + Math.round(Math.sin(k * 0.8) * 3), T), mixHex(ART.glowCyan, ART.waterAqua, 0.35));
+  }
+  for (let i = 0; i < 5; i++) {
+    const x = Math.floor(rnd() * T);
+    const y = Math.floor(rnd() * T);
+    c.set(x, y, ART.stoneShade);
+    c.set(wrap(x + 1, T), y, ART.stoneShade);
+  }
+  return c;
+}
+
+function texWaterfall(): PixelArt {
+  const c = new PixelArt(64, 128);
+  const rnd = mulberry32(131);
+  const deep = mixHex(ART.waterAqua, ART.roofTealDeep, 0.5);
+  const mid = mixHex(ART.waterAqua, ART.roofTealLight, 0.35);
+  const light = mixHex(ART.waterFoam, ART.waterAqua, 0.4);
+  for (let x = 0; x < 64; x++) {
+    const col = rnd();
+    const speed = 0.6 + rnd() * 0.8;
+    for (let y = 0; y < 128; y++) {
+      const n = Math.sin(x * 0.52 + Math.sin(y * 0.09 * speed + x * 0.21) * 1.6) + Math.sin(x * 0.19 + y * 0.05) * 0.55;
+      let cc = deep;
+      if (n > 0.95) cc = light;
+      else if (n > 0.4) cc = mid;
+      else if (n < -0.85) cc = mixHex(deep, ART.roofTealDeep, 0.45);
+      if (col > 0.8 && (y + Math.floor(col * 9)) % 11 < 6) cc = ART.waterFoam;
+      if (y < 5) cc = y < 2 ? ART.waterFoam : mixHex(ART.waterFoam, ART.waterAqua, 0.35);
+      if (y > 114) cc = rnd() > 0.3 ? ART.waterFoam : light;
+      c.set(x, y, cc);
+    }
   }
   return c;
 }
@@ -1068,6 +1098,7 @@ function main(): void {
     rune_glow: texRuneGlow(),
     rune_stone: texRuneStone(),
     water: texWater(),
+    waterfall: texWaterfall(),
     parchment: texParchment(),
     foliage: texFoliage(),
     grass: texGrass(),

@@ -145,7 +145,7 @@ export function V3Foliage({
   useEffect(() => {
     let cancelled = false;
     const loader = new THREE.TextureLoader();
-    Promise.all([loader.loadAsync('/v3/textures/grass_tuft.png?v=32'), loader.loadAsync('/v3/textures/flower_tuft.png?v=32')])
+    Promise.all([loader.loadAsync('/v3/textures/grass_tuft.png?v=33'), loader.loadAsync('/v3/textures/flower_tuft.png?v=33')])
       .then(([g, f]) => {
         if (cancelled) return;
         for (const t of [g, f]) {

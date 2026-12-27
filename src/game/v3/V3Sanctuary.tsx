@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -13,9 +13,11 @@ import {
   SANCTUARY_RUNES,
   SANCTUARY_SPRING,
   SANCTUARY_WATERFALL,
-  type RuneDef,
 } from '@/game/world/sanctuary/layout';
+import { terrainHeight } from '@/game/world/terrain';
 import { V3_CONSTELLATION } from './layout';
+import { loadV3Texture, makeGradientMap } from './V3Set';
+import { RUNE_EFFECT_COLORS, glowTexture, makeRuneEffectAtlas } from './runeVfx';
 
 const basic = (color: string, opts: THREE.MeshBasicMaterialParameters = {}) => new THREE.MeshBasicMaterial({ color, ...opts });
 
@@ -205,232 +207,192 @@ function RuneGlyphs() {
   return <mesh geometry={built.geo} material={built.mat} renderOrder={6} />;
 }
 
-function RuneEffect({ rune, lowDetail }: { rune: RuneDef; lowDetail: boolean }) {
-  const group = useRef<THREE.Group>(null);
-  const rays = useRef<THREE.InstancedMesh>(null);
-  const motes = useRef<THREE.InstancedMesh>(null);
-  const crystals = useRef<THREE.InstancedMesh>(null);
-  const rings = useRef<THREE.Mesh[]>([]);
-  const rain = useRef<THREE.InstancedMesh>(null);
-  const blocks = useRef<THREE.InstancedMesh>(null);
-  const baseY = SANCTUARY.y + 3.75;
+const RUNE_ORDER = SANCTUARY_RUNES.map((r) => r.id);
 
+/** Merged billboard quads (one draw call) for the six pixel-art rune effects and their soft halos. */
+function RuneBillboards({ kind }: { kind: 'sprite' | 'halo' }) {
   const built = useMemo(() => {
-    const g = new THREE.Group();
-    const add = (geo: THREE.BufferGeometry, mat: THREE.Material, x = 0, y = 0, z = 0) => {
-      const m = new THREE.Mesh(geo, mat);
-      m.position.set(x, y, z);
-      g.add(m);
-      return m;
-    };
-    const inst = (geo: THREE.BufferGeometry, mat: THREE.Material, count: number, colors: string[]) => {
-      const m = new THREE.InstancedMesh(geo, mat, count);
-      const c = new THREE.Color();
-      for (let i = 0; i < count; i++) {
-        m.setColorAt(i, c.set(colors[i % colors.length]));
-        setInstance(m, i, 0, 0, 0);
+    const baseY = SANCTUARY.y + 3.85;
+    const pos: number[] = [];
+    const uv: number[] = [];
+    const center: number[] = [];
+    const rune: number[] = [];
+    const lit: number[] = [];
+    const col: number[] = [];
+    const idx: number[] = [];
+    SANCTUARY_RUNES.forEach((r, i) => {
+      const o = i * 4;
+      pos.push(-0.5, -0.5, 0, 0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 0);
+      uv.push(0, 0, 1, 0, 1, 1, 0, 1);
+      for (let k = 0; k < 4; k++) {
+        center.push(r.x, baseY, r.z);
+        rune.push(r.glyph);
+        lit.push(0);
+        const c = new THREE.Color(RUNE_EFFECT_COLORS[r.id]);
+        col.push(c.r, c.g, c.b);
       }
-      m.instanceMatrix.needsUpdate = true;
-      if (m.instanceColor) m.instanceColor.needsUpdate = true;
-      g.add(m);
-      return m;
-    };
-    if (rune.id === 'rune-light') {
-      const p = add(new THREE.OctahedronGeometry(0.46, 0), basic(ART.foam, { transparent: true, opacity: 0.9 }));
-      p.name = 'prism';
-      if (!lowDetail) rays.current = inst(new THREE.PlaneGeometry(0.09, 1.7), basic('#ffffff', { transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }), 3, [ART.glowCyan, ART.goldLight, ART.glowCyan]);
-    } else if (rune.id === 'rune-motion') {
-      add(new THREE.SphereGeometry(0.24, 8, 6), basic(ART.stoneHi));
-      if (!lowDetail) motes.current = inst(new THREE.BoxGeometry(0.2, 0.2, 0.2), basic('#ffffff'), 5, [ART.stoneLight, ART.stoneMid]);
-    } else if (rune.id === 'rune-sound') {
-      crystals.current = inst(new THREE.ConeGeometry(0.17, 0.7, 5), basic('#ffffff', { transparent: true, opacity: 0.92 }), 3, [ART.foam, ART.glowCyan, ART.glowCyan]);
-      if (!lowDetail) {
-        for (let i = 0; i < 2; i++) {
-          const m = add(new THREE.TorusGeometry(0.55, 0.035, 5, 18), basic(ART.glowCyan, { transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending }));
-          m.rotation.x = Math.PI / 2;
-          rings.current.push(m);
-        }
-      }
-    } else if (rune.id === 'rune-weather') {
-      add(new THREE.SphereGeometry(0.9, 12, 10), basic(ART.foam, { transparent: true, opacity: 0.16, depthWrite: false }));
-      const cloud = new ColorBatch();
-      cloud.add(new THREE.SphereGeometry(0.26, 7, 5), ART.cloudCream, mat4(-0.2, 0.28, 0.05));
-      cloud.add(new THREE.SphereGeometry(0.2, 7, 5), ART.cloudCream, mat4(0.16, 0.32, -0.08));
-      cloud.add(new THREE.SphereGeometry(0.18, 7, 5), ART.cloudPeach, mat4(0.0, 0.24, 0.2));
-      const cloudGeo = cloud.geometry();
-      if (cloudGeo) add(cloudGeo, new THREE.MeshBasicMaterial({ vertexColors: true }));
-      if (!lowDetail) rain.current = inst(new THREE.BoxGeometry(0.035, 0.24, 0.035), basic(ART.waterAqua, { transparent: true, opacity: 0.8 }), 5, [ART.waterAqua]);
-    } else if (rune.id === 'rune-making') {
-      blocks.current = inst(new THREE.BoxGeometry(0.24, 0.24, 0.24), basic('#ffffff'), 8, [ART.stoneHi, ART.stoneLight, ART.stoneMid]);
-    } else {
-      add(new THREE.SphereGeometry(0.34, 10, 8), basic(ART.midnightIndigo));
-      if (!lowDetail) {
-        add(new THREE.TorusGeometry(0.5, 0.03, 5, 20), basic(ART.portalViolet, { transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending })).rotation.x = Math.PI / 2;
-        motes.current = inst(new THREE.SphereGeometry(0.075, 6, 5), basic('#ffffff'), 8, [ART.glowCyan, ART.foam]);
-      }
-    }
-    g.traverse((o) => {
-      const im = o as THREE.InstancedMesh;
-      if (im.isInstancedMesh) {
-        im.computeBoundingSphere();
-        if (im.boundingSphere) im.boundingSphere.radius += 2.2;
-      }
+      idx.push(o, o + 1, o + 2, o, o + 2, o + 3);
     });
-    return g;
-  }, [rune.id, lowDetail]);
-
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    geo.setAttribute('aCenter', new THREE.Float32BufferAttribute(center, 3));
+    geo.setAttribute('aRune', new THREE.Float32BufferAttribute(rune, 1));
+    geo.setAttribute('aLit', new THREE.Float32BufferAttribute(lit, 1));
+    geo.setAttribute('aColor', new THREE.Float32BufferAttribute(col, 3));
+    geo.setIndex(idx);
+    geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(SANCTUARY.x, baseY, SANCTUARY.z), 14);
+    const atlas = kind === 'sprite' ? makeRuneEffectAtlas(RUNE_ORDER) : glowTexture();
+    const mat = new THREE.ShaderMaterial({
+      uniforms: { uMap: { value: atlas }, uTime: sharedUniforms.uTime },
+      vertexShader: /* glsl */ `
+        attribute vec3 aCenter;
+        attribute float aRune;
+        attribute float aLit;
+        attribute vec3 aColor;
+        uniform float uTime;
+        varying vec2 vUv;
+        varying float vRune;
+        varying float vLit;
+        varying vec3 vColor;
+        void main() {
+          vUv = uv;
+          vRune = aRune;
+          vLit = aLit;
+          vColor = aColor;
+          float t = uTime;
+          vec3 center = aCenter + vec3(0.0, sin(t * 0.8 + aRune * 1.3) * 0.12, 0.0);
+          vec3 toCam = normalize(cameraPosition - center);
+          vec3 right = normalize(cross(vec3(0.0, 1.0, 0.0), toCam));
+          vec3 up = vec3(0.0, 1.0, 0.0);
+          float size = ${kind === 'sprite' ? '3.0' : '3.9'};
+          float scale = mix(1.0, 1.14, aLit) * (1.0 + sin(t * 2.2 + aRune) * 0.035);
+          vec3 wp = center + right * position.x * size * scale + up * position.y * size * scale;
+          gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        uniform sampler2D uMap;
+        uniform float uTime;
+        varying vec2 vUv;
+        varying float vRune;
+        varying float vLit;
+        varying vec3 vColor;
+        void main() {
+          ${
+            kind === 'sprite'
+              ? `float frame = mod(floor(uTime * 6.0 + vRune * 1.7), 8.0);
+          vec2 uv = vec2((frame + vUv.x) / 8.0, 1.0 - (vRune + 1.0 - vUv.y) / 6.0);
+          vec4 t = texture2D(uMap, uv);
+          if (t.a < 0.02) discard;
+          vec3 col = t.rgb * mix(0.94, 1.12, vLit);
+          gl_FragColor = vec4(col, t.a);`
+              : `vec4 t = texture2D(uMap, vUv);
+          float alpha = mix(0.2, 0.42, vLit) + sin(uTime * 1.7 + vRune) * 0.05;
+          gl_FragColor = vec4(vColor * t.rgb, t.a * alpha);`
+          }
+        }
+      `,
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      fog: false,
+      toneMapped: false,
+      blending: kind === 'halo' ? THREE.AdditiveBlending : THREE.NormalBlending,
+    });
+    return { geo, mat };
+  }, [kind]);
+  const litKey = useRef('');
   useFrame(() => {
-    const t = sharedUniforms.uTime.value * (1 - sharedUniforms.uReduced.value * 0.85);
-    const lit = v2Runtime.runesLit.includes(rune.id);
-    const boost = lit ? 1.45 : 1;
-    const g = group.current;
-    if (g) g.position.y = baseY + Math.sin(t * 0.8 + rune.glyph) * 0.12;
-    if (rune.id === 'rune-light') {
-      const p = built.getObjectByName('prism') as THREE.Mesh | null;
-      if (p) {
-        p.rotation.y = t * 0.9 * boost;
-        p.rotation.x = t * 0.4;
-        p.scale.setScalar(1 + Math.sin(t * 2.2) * 0.06 + (lit ? 0.12 : 0));
-      }
-      const r = rays.current;
-      if (r) {
-        for (let i = 0; i < 3; i++) {
-          const a = t * 0.7 * boost + (i * Math.PI * 2) / 3;
-          setInstance(r, i, Math.cos(a) * 0.85, Math.sin(a * 1.3) * 0.25, Math.sin(a) * 0.85, 0.4, -a, a * 0.6);
-        }
-        r.instanceMatrix.needsUpdate = true;
-      }
-    } else if (rune.id === 'rune-motion') {
-      const m = motes.current;
-      if (m) {
-        for (let i = 0; i < 5; i++) {
-          const a = t * 0.9 * boost + (i * Math.PI * 2) / 5;
-          const rad = 1.05 + Math.sin(t * 1.3 + i) * 0.12;
-          setInstance(m, i, Math.cos(a) * rad, Math.sin(t * 1.6 + i * 1.3) * 0.32, Math.sin(a) * rad, t * 0.8 + i, t * 0.6, 0);
-        }
-        m.instanceMatrix.needsUpdate = true;
-      }
-    } else if (rune.id === 'rune-sound') {
-      const c = crystals.current;
-      if (c) {
-        for (let i = 0; i < 3; i++) {
-          const a = (i / 3) * Math.PI * 2;
-          const s = 1 + Math.sin(t * 3.2 * boost + i * 2.1) * 0.16;
-          setInstance(c, i, Math.cos(a) * 0.5, 0, Math.sin(a) * 0.5, 0, t * 0.5 + i, 0, s);
-        }
-        c.instanceMatrix.needsUpdate = true;
-      }
-      rings.current.forEach((m, i) => {
-        const p = ((t * 0.55 * boost + i * 0.5) % 1 + 1) % 1;
-        m.scale.setScalar(0.6 + p * 1.7);
-        (m.material as THREE.MeshBasicMaterial).opacity = (1 - p) * (lit ? 0.75 : 0.5);
-      });
-    } else if (rune.id === 'rune-weather') {
-      const r = rain.current;
-      if (r) {
-        for (let i = 0; i < 5; i++) {
-          const p = ((t * 0.9 * boost + i * 0.23) % 1 + 1) % 1;
-          setInstance(r, i, (i - 2) * 0.16, 0.12 - p * 0.85, ((i % 3) - 1) * 0.12);
-        }
-        r.instanceMatrix.needsUpdate = true;
-      }
-    } else if (rune.id === 'rune-making') {
-      const b = blocks.current;
-      if (b) {
-        const cycle = ((t * 0.22 * boost) % 1 + 1) % 1;
-        const assemble = cycle < 0.5 ? Math.min(1, cycle * 2.4) : Math.max(0, 1 - (cycle - 0.5) * 2.4);
-        const e = assemble * assemble * (3 - 2 * assemble);
-        const targets: [number, number, number][] = [
-          [0, 0.1, 0],
-          [0, 0.42, 0],
-          [0, 0.74, 0],
-          [-0.36, 0.42, 0],
-          [0.36, 0.42, 0],
-          [-0.18, -0.2, 0],
-          [0.18, -0.2, 0],
-          [0, -0.05, 0.22],
-        ];
-        for (let i = 0; i < 8; i++) {
-          const a = (i / 8) * Math.PI * 2 + t * 0.3;
-          const sx = Math.cos(a) * 1.15;
-          const sy = Math.sin(a * 1.7 + i) * 0.55;
-          const sz = Math.sin(a) * 1.15;
-          const [tx, ty, tz] = targets[i];
-          setInstance(b, i, sx + (tx - sx) * e, sy + (ty - sy) * e, sz + (tz - sz) * e, (1 - e) * t * 0.8 + i, (1 - e) * t * 0.6, 0);
-        }
-        b.instanceMatrix.needsUpdate = true;
-      }
-    } else {
-      const m = motes.current;
-      if (m) {
-        for (let i = 0; i < 8; i++) {
-          const p = ((t * 0.35 * boost + i * 0.125) % 1 + 1) % 1;
-          const a = t * 1.1 * boost + (i * Math.PI * 2) / 8 + p * 2.4;
-          const rad = 1.55 - p * 0.95;
-          setInstance(m, i, Math.cos(a) * rad, Math.sin(a * 1.4 + i) * 0.22, Math.sin(a) * rad, 0, 0, 0, 0.6 + (1 - p) * 0.7);
-        }
-        m.instanceMatrix.needsUpdate = true;
-      }
-    }
+    const key = v2Runtime.runesLit.join(',');
+    if (key === litKey.current) return;
+    litKey.current = key;
+    const attr = built.geo.getAttribute('aLit') as THREE.BufferAttribute;
+    SANCTUARY_RUNES.forEach((r, i) => {
+      const v = v2Runtime.runesLit.includes(r.id) ? 1 : 0;
+      for (let k = 0; k < 4; k++) attr.setX(i * 4 + k, v);
+    });
+    attr.needsUpdate = true;
   });
-
-  return (
-    <group ref={group} position={[rune.x, baseY, rune.z]}>
-      <primitive object={built} />
-    </group>
-  );
+  return <mesh geometry={built.geo} material={built.mat} renderOrder={kind === 'halo' ? 6 : 7} frustumCulled={false} />;
 }
 
-/** Low-tier LOD: the six rune effects as static primaries merged into one vertex-coloured mesh. */
-function LowRuneEffects() {
-  const geo = useMemo(() => {
-    const solid = new ColorBatch();
-    const baseY = SANCTUARY.y + 3.75;
-    for (const rune of SANCTUARY_RUNES) {
-      const g = mat4(rune.x, baseY, rune.z);
-      if (rune.id === 'rune-light') {
-        solid.add(new THREE.OctahedronGeometry(0.46, 0), ART.foam, g.clone());
-      } else if (rune.id === 'rune-motion') {
-        solid.add(new THREE.SphereGeometry(0.24, 8, 6), ART.stoneHi, g.clone());
-      } else if (rune.id === 'rune-sound') {
-        for (let i = 0; i < 3; i++) {
-          const a = (i / 3) * Math.PI * 2;
-          solid.add(new THREE.ConeGeometry(0.17, 0.7, 5), i === 0 ? ART.foam : ART.glowCyan, g.clone().multiply(mat4(Math.cos(a) * 0.5, 0, Math.sin(a) * 0.5)));
-        }
-      } else if (rune.id === 'rune-weather') {
-        solid.add(new THREE.SphereGeometry(0.26, 7, 5), ART.cloudCream, g.clone().multiply(mat4(-0.2, 0.28, 0.05)));
-        solid.add(new THREE.SphereGeometry(0.2, 7, 5), ART.cloudCream, g.clone().multiply(mat4(0.16, 0.32, -0.08)));
-        solid.add(new THREE.SphereGeometry(0.18, 7, 5), ART.cloudPeach, g.clone().multiply(mat4(0.0, 0.24, 0.2)));
-      } else if (rune.id === 'rune-making') {
-        const targets: [number, number, number][] = [
-          [0, 0.1, 0],
-          [0, 0.42, 0],
-          [0, 0.74, 0],
-          [-0.36, 0.42, 0],
-          [0.36, 0.42, 0],
-          [-0.18, -0.2, 0],
-          [0.18, -0.2, 0],
-          [0, -0.05, 0.22],
-        ];
-        targets.forEach(([tx, ty, tz], i) => {
-          solid.add(new THREE.BoxGeometry(0.24, 0.24, 0.24), i % 3 === 0 ? ART.stoneHi : i % 3 === 1 ? ART.stoneLight : ART.stoneMid, g.clone().multiply(mat4(tx, ty, tz)));
-        });
-      } else {
-        solid.add(new THREE.SphereGeometry(0.34, 10, 8), ART.midnightIndigo, g.clone());
-        solid.add(new THREE.TorusGeometry(0.5, 0.03, 5, 20), ART.portalViolet, g.clone().multiply(mat4(0, 0, 0, Math.PI / 2, 0, 0)));
+/** Six floating rune heart crystals (one instanced draw call), tinted per rune and brightened when lit. */
+function RuneHearts() {
+  const mesh = useRef<THREE.InstancedMesh>(null);
+  const geo = useMemo(() => new THREE.OctahedronGeometry(0.17, 0), []);
+  const mat = useMemo(() => new THREE.MeshBasicMaterial({ color: '#ffffff', fog: false }), []);
+  const colors = useMemo(() => SANCTUARY_RUNES.map((r) => new THREE.Color(RUNE_EFFECT_COLORS[r.id])), []);
+  const dims = useMemo(() => colors.map((c) => c.clone().multiplyScalar(0.55)), [colors]);
+  useFrame(() => {
+    const m = mesh.current;
+    if (!m) return;
+    const t = sharedUniforms.uTime.value * (1 - sharedUniforms.uReduced.value * 0.85);
+    const c = new THREE.Color();
+    SANCTUARY_RUNES.forEach((r, i) => {
+      const lit = v2Runtime.runesLit.includes(r.id);
+      setInstance(m, i, r.x, SANCTUARY.y + 2.95 + Math.sin(t * 1.6 + r.glyph) * 0.08, r.z, 0, t * 1.1 + r.glyph, 0, lit ? 1.35 + Math.sin(t * 3.1) * 0.12 : 0.9);
+      m.setColorAt(i, c.copy(lit ? colors[i] : dims[i]));
+    });
+    m.instanceMatrix.needsUpdate = true;
+    if (m.instanceColor) m.instanceColor.needsUpdate = true;
+  });
+  return <instancedMesh ref={mesh} args={[geo, mat, SANCTUARY_RUNES.length]} frustumCulled={false} />;
+}
+
+function makeBeamMaterial(color: string, opacity: number): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    uniforms: { uTime: sharedUniforms.uTime, uColor: { value: new THREE.Color(color) }, uOpacity: { value: opacity } },
+    vertexShader: /* glsl */ `
+      varying vec2 vUv;
+      varying vec3 vN;
+      varying vec3 vV;
+      void main() {
+        vUv = uv;
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vN = normalize(mat3(modelMatrix) * normal);
+        vV = normalize(cameraPosition - wp.xyz);
+        gl_Position = projectionMatrix * viewMatrix * wp;
       }
-    }
-    return solid.geometry();
-  }, []);
-  const mat = useMemo(() => new THREE.MeshBasicMaterial({ vertexColors: true }), []);
-  if (!geo) return null;
-  return <mesh geometry={geo} material={mat} />;
+    `,
+    fragmentShader: /* glsl */ `
+      uniform float uTime;
+      uniform vec3 uColor;
+      uniform float uOpacity;
+      varying vec2 vUv;
+      varying vec3 vN;
+      varying vec3 vV;
+      float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float bayer2(vec2 p) {
+        vec2 q = mod(floor(p), 2.0);
+        return (q.x + q.y * 2.0) * 0.25 + 0.125;
+      }
+      void main() {
+        float facing = abs(dot(normalize(vN), normalize(vV)));
+        float core = pow(facing, 2.0);
+        float vfade = smoothstep(0.0, 0.1, vUv.y) * (1.0 - smoothstep(0.76, 1.0, vUv.y));
+        float flow = 0.7 + 0.3 * sin(vUv.y * 34.0 - uTime * 3.4 + sin(vUv.x * 14.0 + uTime * 0.8) * 1.4);
+        float streak = hash(floor(vec2(vUv.x * 20.0, vUv.y * 120.0 - uTime * 7.0)));
+        float a = core * vfade * flow * (0.72 + 0.28 * streak) * uOpacity;
+        float d = bayer2(gl_FragCoord.xy);
+        a = floor(a * 5.0 + d) / 5.0;
+        vec3 col = uColor * (0.75 + 0.55 * core);
+        gl_FragColor = vec4(col, a);
+      }
+    `,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+    fog: false,
+  });
 }
 
 function Constellation() {
   const stars = useRef<THREE.InstancedMesh>(null);
   const lines = useRef<THREE.Mesh>(null);
-  const beam = useRef<THREE.Mesh>(null);
+  const beam = useRef<THREE.Group>(null);
+  const motes = useRef<THREE.InstancedMesh>(null);
   const built = useMemo(() => {
     const geos: THREE.BufferGeometry[] = [];
     const up = new THREE.Vector3(0, 1, 0);
@@ -461,6 +423,10 @@ function Constellation() {
   }, []);
   const starMat = useMemo(() => basic('#ffffff', { transparent: true, opacity: 0.95, fog: false }), []);
   const starGeo = useMemo(() => new THREE.OctahedronGeometry(0.42, 0), []);
+  const beamCore = useMemo(() => makeBeamMaterial(ART.foam, 0.95), []);
+  const beamHalo = useMemo(() => makeBeamMaterial(ART.glowCyan, 0.42), []);
+  const moteGeo = useMemo(() => new THREE.BoxGeometry(0.13, 0.13, 0.13), []);
+  const moteMat = useMemo(() => basic('#ffffff', { transparent: true, opacity: 0.9, fog: false, blending: THREE.AdditiveBlending, depthWrite: false }), []);
   useFrame(() => {
     const t = sharedUniforms.uTime.value;
     const lit = v2Runtime.runesLit;
@@ -491,31 +457,66 @@ function Constellation() {
       }
       col.needsUpdate = true;
     }
-    if (beam.current) {
-      beam.current.visible = woken;
-      (beam.current.material as THREE.MeshBasicMaterial).opacity = 0.2 + Math.sin(t * 1.6) * 0.05;
+    if (beam.current) beam.current.visible = woken;
+    const mm = motes.current;
+    if (mm) {
+      mm.visible = woken;
+      if (woken) {
+        const c = new THREE.Color();
+        for (let i = 0; i < 16; i++) {
+          const p = ((t * 0.16 + i / 16) % 1 + 1) % 1;
+          const a = t * 1.1 + i * 2.4;
+          const rad = 0.55 + (1 - p) * 0.7;
+          setInstance(mm, i, SANCTUARY_ALTAR.x + Math.cos(a) * rad, SANCTUARY.y + 1.2 + p * 22, SANCTUARY_ALTAR.z + Math.sin(a) * rad, 0, a, 0, 0.7 + (1 - p) * 0.8);
+          mm.setColorAt(i, c.set(i % 2 === 0 ? ART.foam : ART.glowCyan));
+        }
+        mm.instanceMatrix.needsUpdate = true;
+        if (mm.instanceColor) mm.instanceColor.needsUpdate = true;
+      }
     }
   });
   return (
     <group>
       <instancedMesh ref={stars} args={[starGeo, starMat, V3_CONSTELLATION.length]} frustumCulled={false} />
       <primitive ref={lines} object={built} />
-      <mesh ref={beam} position={[SANCTUARY_ALTAR.x, SANCTUARY.y + 16, SANCTUARY_ALTAR.z]} visible={false}>
-        <cylinderGeometry args={[0.22, 0.5, 30, 8, 1, true]} />
-        <meshBasicMaterial color={ART.glowCyan} transparent opacity={0.22} depthWrite={false} blending={THREE.AdditiveBlending} side={THREE.DoubleSide} fog={false} />
-      </mesh>
+      <group ref={beam} position={[SANCTUARY_ALTAR.x, SANCTUARY.y + 16, SANCTUARY_ALTAR.z]} visible={false}>
+        <mesh material={beamHalo} renderOrder={5}>
+          <cylinderGeometry args={[0.5, 1.15, 30, 14, 1, true]} />
+        </mesh>
+        <mesh material={beamCore} renderOrder={6}>
+          <cylinderGeometry args={[0.2, 0.46, 30, 12, 1, true]} />
+        </mesh>
+      </group>
+      <instancedMesh ref={motes} args={[moteGeo, moteMat, 16]} frustumCulled={false} visible={false} />
     </group>
   );
 }
 
 function SpringAndWaterfall({ lowDetail }: { lowDetail: boolean }) {
-  const fallRef = useRef<THREE.Mesh>(null);
   const fallTex = useMemo(() => {
-    const t = new THREE.TextureLoader().load('/v3/textures/water.png?v=32');
+    const t = new THREE.TextureLoader().load('/v3/textures/waterfall.png?v=33');
     t.colorSpace = THREE.SRGBColorSpace;
     t.wrapS = THREE.RepeatWrapping;
     t.wrapT = THREE.RepeatWrapping;
-    t.repeat.set(1, 3);
+    t.repeat.set(1, 2);
+    t.magFilter = THREE.NearestFilter;
+    t.minFilter = THREE.LinearMipmapLinearFilter;
+    t.needsUpdate = true;
+    return t;
+  }, []);
+  const fallTex2 = useMemo(() => {
+    const t = fallTex.clone();
+    t.needsUpdate = true;
+    t.repeat.set(1.4, 2.6);
+    t.offset.set(0.3, 0.4);
+    return t;
+  }, [fallTex]);
+  const poolTex = useMemo(() => {
+    const t = new THREE.TextureLoader().load('/v3/textures/water.png?v=33');
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.wrapS = THREE.RepeatWrapping;
+    t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(1.4, 1.4);
     t.magFilter = THREE.NearestFilter;
     t.minFilter = THREE.LinearMipmapLinearFilter;
     t.needsUpdate = true;
@@ -530,38 +531,108 @@ function SpringAndWaterfall({ lowDetail }: { lowDetail: boolean }) {
     return { mid, len, yaw: Math.atan2(dir.x, dir.z), pitch: Math.atan2(dir.y, Math.hypot(dir.x, dir.z)) };
   }, []);
   useFrame((_, dt) => {
-    fallTex.offset.y -= Math.min(dt, 0.05) * 0.9 * (1 - sharedUniforms.uReduced.value * 0.8);
+    const step = Math.min(dt, 0.05) * (1 - sharedUniforms.uReduced.value * 0.8);
+    fallTex.offset.y -= step * 1.1;
+    fallTex2.offset.y -= step * 1.6;
+    poolTex.offset.x += step * 0.12;
+    poolTex.offset.y -= step * 0.08;
   });
   const foam = useMemo(() => {
     const b = new ColorBatch();
-    b.add(new THREE.SphereGeometry(1.1, 8, 6), ART.foam, mat4(SANCTUARY_WATERFALL.bottomX, SANCTUARY_WATERFALL.bottomY + 0.5, SANCTUARY_WATERFALL.bottomZ));
-    b.add(new THREE.SphereGeometry(0.7, 8, 6), ART.foam, mat4(SANCTUARY_WATERFALL.bottomX + 0.7, SANCTUARY_WATERFALL.bottomY + 0.2, SANCTUARY_WATERFALL.bottomZ - 0.5));
+    b.add(new THREE.SphereGeometry(1.3, 8, 6), ART.foam, mat4(SANCTUARY_WATERFALL.bottomX, SANCTUARY_WATERFALL.bottomY + 0.5, SANCTUARY_WATERFALL.bottomZ, 0, 0, 0, 1.2, 0.7, 1.0));
+    b.add(new THREE.SphereGeometry(0.8, 8, 6), ART.foam, mat4(SANCTUARY_WATERFALL.bottomX + 0.9, SANCTUARY_WATERFALL.bottomY + 0.2, SANCTUARY_WATERFALL.bottomZ - 0.6, 0, 0, 0, 1.1, 0.6, 1.0));
+    b.add(new THREE.SphereGeometry(0.6, 8, 6), ART.waterFoam, mat4(SANCTUARY_WATERFALL.bottomX - 0.7, SANCTUARY_WATERFALL.bottomY + 0.1, SANCTUARY_WATERFALL.bottomZ + 0.5, 0, 0, 0, 1.1, 0.6, 1.0));
     return b.geometry();
   }, []);
   return (
     <group>
       <mesh position={[SANCTUARY_SPRING.x, SANCTUARY.y + 0.3, SANCTUARY_SPRING.z]} rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[1.3, 16]} />
-        <meshBasicMaterial color={ART.waterAqua} transparent opacity={0.9} />
+        <meshBasicMaterial map={poolTex} color="#BFE8E4" transparent opacity={0.95} />
       </mesh>
-      <mesh ref={fallRef} position={[fall.mid.x, fall.mid.y, fall.mid.z]} rotation={[fall.pitch, fall.yaw, 0]}>
-        <planeGeometry args={[1.9, fall.len]} />
-        <meshBasicMaterial map={fallTex} transparent opacity={0.88} side={THREE.DoubleSide} color="#D9F2F0" />
+      <mesh position={[fall.mid.x, fall.mid.y, fall.mid.z]} rotation={[fall.pitch, fall.yaw, 0]}>
+        <planeGeometry args={[2.5, fall.len]} />
+        <meshBasicMaterial map={fallTex} transparent opacity={0.95} side={THREE.DoubleSide} color="#E8F7F4" />
       </mesh>
+      {!lowDetail && (
+        <mesh position={[fall.mid.x + 0.12, fall.mid.y, fall.mid.z + 0.12]} rotation={[fall.pitch, fall.yaw, 0]}>
+          <planeGeometry args={[2.9, fall.len]} />
+          <meshBasicMaterial map={fallTex2} transparent opacity={0.45} side={THREE.DoubleSide} color="#BFE8E4" depthWrite={false} />
+        </mesh>
+      )}
       {foam && !lowDetail ? (
         <mesh geometry={foam}>
-          <meshBasicMaterial vertexColors transparent opacity={0.55} depthWrite={false} />
+          <meshBasicMaterial vertexColors transparent opacity={0.6} depthWrite={false} />
         </mesh>
       ) : null}
     </group>
   );
 }
 
+/** Rock outcrops around the sanctuary cliff face and rim (one merged toon mesh). */
+function CliffRocks() {
+  const [mat, setMat] = useState<THREE.MeshToonMaterial | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    loadV3Texture(new THREE.TextureLoader(), 'cliff_rock')
+      .then((tex) => {
+        if (cancelled) return;
+        setMat(new THREE.MeshToonMaterial({ map: tex, gradientMap: makeGradientMap(), fog: true, color: new THREE.Color('#D8C8B4') }));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  const geo = useMemo(() => {
+    const geos: THREE.BufferGeometry[] = [];
+    const base = new THREE.IcosahedronGeometry(1, 0);
+    const rnd = (() => {
+      let s = 1337;
+      return () => {
+        s = (s * 1664525 + 1013904223) % 4294967296;
+        return s / 4294967296;
+      };
+    })();
+    for (let i = 0; i < 18; i++) {
+      const a = (i / 18) * Math.PI * 2 + 0.12;
+      const deg = ((a * 180) / Math.PI + 360) % 360;
+      if (deg > 112 && deg < 190) continue;
+      const r = 15.6 + rnd() * 0.9;
+      const x = SANCTUARY.x + Math.cos(a) * r;
+      const z = SANCTUARY.z + Math.sin(a) * r;
+      const h = terrainHeight(x, z);
+      const y = Math.min(SANCTUARY.y - 0.8, h + 0.5 + rnd() * 1.4);
+      const g = nonIndexed(base);
+      g.applyMatrix4(mat4(x, y, z, rnd() * 0.5, rnd() * 6.28, rnd() * 0.5, 0.55 + rnd() * 0.5, 0.6 + rnd() * 0.7, 0.55 + rnd() * 0.5));
+      geos.push(g);
+    }
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2 + 0.5;
+      const deg = ((a * 180) / Math.PI + 360) % 360;
+      if (deg > 112 && deg < 190) continue;
+      const r = 13.9 + rnd() * 0.6;
+      const x = SANCTUARY.x + Math.cos(a) * r;
+      const z = SANCTUARY.z + Math.sin(a) * r;
+      const g = nonIndexed(base);
+      g.applyMatrix4(mat4(x, SANCTUARY.y - 0.2, z, rnd() * 0.4, rnd() * 6.28, rnd() * 0.4, 0.5 + rnd() * 0.4, 0.35 + rnd() * 0.25, 0.5 + rnd() * 0.4));
+      geos.push(g);
+    }
+    const merged = mergeGeometries(geos, false);
+    for (const g of geos) g.dispose();
+    return merged;
+  }, []);
+  if (!mat || !geo) return null;
+  return <mesh geometry={geo} material={mat} castShadow receiveShadow />;
+}
+
 export function V3Sanctuary({ quality }: { quality: 'high' | 'medium' | 'low' }) {
   const lowDetail = quality === 'low';
   const crystal = useRef<THREE.Mesh>(null);
   const crystalCore = useRef<THREE.Mesh>(null);
-  useFrame(() => {
+  const crystalHalo = useRef<THREE.Mesh>(null);
+  const glow = useMemo(() => glowTexture(), []);
+  useFrame(({ camera }) => {
     const t = sharedUniforms.uTime.value * (1 - sharedUniforms.uReduced.value * 0.85);
     const woken = v2Runtime.sanctuaryWoken;
     if (crystal.current) {
@@ -572,6 +643,10 @@ export function V3Sanctuary({ quality }: { quality: 'high' | 'medium' | 'low' })
       crystalCore.current.rotation.y = -t * 0.9;
       crystalCore.current.scale.setScalar(1 + Math.sin(t * 2.6) * 0.1);
     }
+    if (crystalHalo.current) {
+      crystalHalo.current.rotation.y = Math.atan2(camera.position.x - SANCTUARY_ALTAR.x, camera.position.z - SANCTUARY_ALTAR.z);
+      (crystalHalo.current.material as THREE.MeshBasicMaterial).opacity = (woken ? 0.6 : 0.42) + Math.sin(t * 1.9) * 0.06;
+    }
   });
   const y = SANCTUARY.y;
   return (
@@ -579,21 +654,26 @@ export function V3Sanctuary({ quality }: { quality: 'high' | 'medium' | 'low' })
       <RuneGlyphs />
       <SpringAndWaterfall lowDetail={lowDetail} />
       <Constellation />
+      <CliffRocks />
       <mesh ref={crystal} position={[SANCTUARY_ALTAR.x, y + 2.35, SANCTUARY_ALTAR.z]}>
-        <octahedronGeometry args={[0.5, 0]} />
+        <octahedronGeometry args={[0.52, 0]} />
         <meshBasicMaterial color={ART.glowCyan} fog={false} />
       </mesh>
       {!lowDetail ? (
         <mesh ref={crystalCore} position={[SANCTUARY_ALTAR.x, y + 2.35, SANCTUARY_ALTAR.z]}>
-          <octahedronGeometry args={[0.24, 0]} />
+          <octahedronGeometry args={[0.26, 0]} />
           <meshBasicMaterial color={ART.foam} fog={false} />
         </mesh>
       ) : null}
-      {lowDetail ? (
-        <LowRuneEffects />
-      ) : (
-        SANCTUARY_RUNES.map((r) => <RuneEffect key={r.id} rune={r} lowDetail={lowDetail} />)
-      )}
+      {!lowDetail ? (
+        <mesh ref={crystalHalo} position={[SANCTUARY_ALTAR.x, y + 2.35, SANCTUARY_ALTAR.z]} renderOrder={5}>
+          <planeGeometry args={[3.4, 3.4]} />
+          <meshBasicMaterial map={glow} color={ART.glowCyan} transparent opacity={0.42} depthWrite={false} blending={THREE.AdditiveBlending} side={THREE.DoubleSide} fog={false} toneMapped={false} />
+        </mesh>
+      ) : null}
+      <RuneBillboards kind="sprite" />
+      {!lowDetail && <RuneBillboards kind="halo" />}
+      <RuneHearts />
     </group>
   );
 }

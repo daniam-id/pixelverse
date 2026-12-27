@@ -40,7 +40,7 @@ const EMISSIVE: Record<string, { color: string; intensity: number }> = {
   rune_glow: { color: '#7FE3E0', intensity: 0.95 },
 };
 
-function makeGradientMap(): THREE.DataTexture {
+export function makeGradientMap(): THREE.DataTexture {
   const steps = [0.38, 0.58, 0.8, 0.94, 1.0];
   const data = new Uint8Array(steps.length * 4);
   steps.forEach((v, i) => {
@@ -59,7 +59,7 @@ function makeGradientMap(): THREE.DataTexture {
 }
 
 export function loadV3Texture(loader: THREE.TextureLoader, name: string): Promise<THREE.Texture> {
-  return loader.loadAsync(`/v3/textures/${name}.png?v=32`).then((tex) => {
+  return loader.loadAsync(`/v3/textures/${name}.png?v=33`).then((tex) => {
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.wrapS = THREE.RepeatWrapping;
     tex.wrapT = THREE.RepeatWrapping;
@@ -124,7 +124,7 @@ export function V3Set({ bellRef }: V3SetProps) {
   useEffect(() => {
     let cancelled = false;
     const loader = new GLTFLoader();
-    Promise.all(V3_MODEL_FILES.map((f) => loader.loadAsync(`/models/v3/${f}.glb?v=32`).then((g) => [f, g.scene] as const)))
+    Promise.all(V3_MODEL_FILES.map((f) => loader.loadAsync(`/models/v3/${f}.glb?v=33`).then((g) => [f, g.scene] as const)))
       .then((entries) => {
         if (!cancelled) setTemplates(new Map(entries));
       })

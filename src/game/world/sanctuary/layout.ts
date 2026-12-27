@@ -104,8 +104,9 @@ export const SANCTUARY_KEEPER: NpcDef = {
 /** Ramp: a stone stair that spirals up the cliff from the village east side to the terrace. */
 const RAMP_ARC = { r: 17.0, a0: (125 * Math.PI) / 180, a1: (175 * Math.PI) / 180, h0: 1.95, h1: SANCTUARY_Y - 0.05 };
 const RAMP_SAMPLES = 8;
-/** The first stretch of the stair is a flat apron flush with the village ground. */
+/** The first stretch of the stair is a flat apron flush with the village ground; the last stretch is a landing level with the bridge. */
 const RAMP_FLAT_ANGLE = (8 * Math.PI) / 180;
+const RAMP_TOP_FLAT = (4 * Math.PI) / 180;
 
 export interface RampPoint {
   x: number;
@@ -114,7 +115,7 @@ export interface RampPoint {
 }
 
 function rampArcHeight(angle: number): number {
-  const t = Math.max(0, Math.min(1, (angle - RAMP_ARC.a0 - RAMP_FLAT_ANGLE) / (RAMP_ARC.a1 - RAMP_ARC.a0 - RAMP_FLAT_ANGLE)));
+  const t = Math.max(0, Math.min(1, (angle - RAMP_ARC.a0 - RAMP_FLAT_ANGLE) / (RAMP_ARC.a1 - RAMP_ARC.a0 - RAMP_FLAT_ANGLE - RAMP_TOP_FLAT)));
   return RAMP_ARC.h0 + (RAMP_ARC.h1 - RAMP_ARC.h0) * t;
 }
 
@@ -134,7 +135,7 @@ export const SANCTUARY_RAMP: RampPoint[] = (() => {
   return pts;
 })();
 
-export const RAMP_HALF_WIDTH = 1.5;
+export const RAMP_HALF_WIDTH = 1.3;
 
 function project(x: number, z: number, a: RampPoint, b: RampPoint): { d: number; t: number } {
   const dx = b.x - a.x;

@@ -22,7 +22,7 @@ describe('M2-V3 Skill Sanctuary layout', () => {
     for (const id of ['sanctuary-altar', 'sanctuary-arch', 'sanctuary-hut', 'sanctuary-spring', 'sanctuary-stair', 'bridge']) {
       expect(ids).toContain(id);
     }
-    expect(V3_PLACEMENTS.filter((p) => p.model === 'sanctuary_rune_stone')).toHaveLength(6);
+    expect(V3_PLACEMENTS.filter((p) => p.model.startsWith('sanctuary_rune_stone'))).toHaveLength(6);
     expect(V3_PLACEMENTS.filter((p) => p.model === 'sanctuary_lantern')).toHaveLength(4);
     expect(V3_PLACEMENTS.filter((p) => p.model === 'sanctuary_rim_stone').length).toBeGreaterThanOrEqual(9);
     const bridge = V3_PLACEMENTS.find((p) => p.id === 'bridge')!;

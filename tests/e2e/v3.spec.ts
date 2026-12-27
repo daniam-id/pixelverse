@@ -37,7 +37,7 @@ async function state(page: Page): Promise<V3State> {
 }
 
 async function waitForPrompt(page: Page, text: string): Promise<void> {
-  await page.waitForFunction((t) => window.__pixelverse!.getState().prompt === t, text, { timeout: 20_000 });
+  await page.waitForFunction((t) => (window.__pixelverse!.getState() as unknown as V3State).prompt === t, text, { timeout: 20_000 });
 }
 
 async function pressInteract(page: Page): Promise<void> {
@@ -71,13 +71,14 @@ test.describe('M2-V3: Skill Sanctuary on the Art-First HD-2D hybrid pipeline', (
     await pressInteract(page);
     await expect(page.getByTestId('pv-dialogue')).toBeHidden();
 
-    await page.getByRole('button', { name: 'Benchmark view' }).click();
+    await page.getByRole('button', { name: 'View: Play' }).click();
     await page.waitForFunction(() => window.__pixelverse!.stats().heroShot === 'green', null, { timeout: 20_000 });
-    await page.getByRole('button', { name: 'Sanctuary view' }).click();
+    await page.getByRole('button', { name: 'View: Benchmark' }).click();
     await page.waitForFunction(() => window.__pixelverse!.stats().heroShot === 'sanctuary', null, { timeout: 20_000 });
     await expect(page.locator('.pv-loc-title')).toHaveText('Skill Sanctuary');
-    await page.getByRole('button', { name: 'Play view' }).click();
+    await page.getByRole('button', { name: 'View: Sanctuary' }).click();
     await page.waitForFunction(() => window.__pixelverse!.stats().heroShot === null, null, { timeout: 20_000 });
+    await expect(page.getByRole('link', { name: 'Compare' })).toHaveAttribute('href', '/v2/');
     expect(errors).toEqual([]);
   });
 
@@ -126,9 +127,11 @@ test.describe('M2-V3: Skill Sanctuary on the Art-First HD-2D hybrid pipeline', (
     await expect(page.getByTestId('pv-toast')).toContainText('The Sanctuary wakes');
     await expect(page.getByTestId('v3-runes')).toContainText('6 / 6');
 
-    await page.getByRole('button', { name: 'Benchmark view' }).click();
+    await teleport(page, 44, 5.2);
+    await waitForPrompt(page, 'Rune of Weather \u2014 awake');
+    await page.getByRole('button', { name: 'View: Play' }).click();
     await page.waitForFunction(() => window.__pixelverse!.stats().heroShot === 'green', null, { timeout: 20_000 });
-    await page.getByRole('button', { name: 'Sanctuary view' }).click();
+    await page.getByRole('button', { name: 'View: Benchmark' }).click();
     await page.waitForFunction(() => window.__pixelverse!.stats().heroShot === 'sanctuary', null, { timeout: 20_000 });
     fs.mkdirSync(path.resolve('renders/m2-v3'), { recursive: true });
     await page.waitForTimeout(800);
@@ -136,7 +139,10 @@ test.describe('M2-V3: Skill Sanctuary on the Art-First HD-2D hybrid pipeline', (
     expect(errors).toEqual([]);
   });
 
-  test('mobile 390x844: USE button, no overflow, toast below the badge', async ({ page }) => {
+  test.describe('mobile 390x844', () => {
+    test.use({ hasTouch: true });
+
+    test('mobile 390x844: USE button, no overflow, toast below the badge, dialogue stays open on tap', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     const errors = await bootV3(page, 'quality=low');
     await expect(page.getByRole('button', { name: 'Interact' })).toBeVisible();
@@ -151,9 +157,24 @@ test.describe('M2-V3: Skill Sanctuary on the Art-First HD-2D hybrid pipeline', (
     const toast = await page.getByTestId('pv-toast').boundingBox();
     expect(toast).not.toBeNull();
     expect(toast!.y).toBeGreaterThanOrEqual(badge!.y + badge!.height - 1);
+    const runes = await page.getByTestId('v3-runes').boundingBox();
+    expect(runes).not.toBeNull();
+    const overlapX = Math.min(toast!.x + toast!.width, runes!.x + runes!.width) - Math.max(toast!.x, runes!.x);
+    const overlapY = Math.min(toast!.y + toast!.height, runes!.y + runes!.height) - Math.max(toast!.y, runes!.y);
+    expect(overlapX <= 0 || overlapY <= 0).toBe(true);
+    // a real touch tap on USE opens the dialogue and the tap-up must not close it
+    await page.waitForTimeout(400);
+    await page.locator('.pv-dialogue-close').tap();
+    await expect(page.getByTestId('pv-dialogue')).toHaveCount(0);
+    const use = await page.getByRole('button', { name: 'Interact' }).boundingBox();
+    expect(use).not.toBeNull();
+    await page.touchscreen.tap(use!.x + use!.width / 2, use!.y + use!.height / 2);
+    await page.waitForTimeout(600);
+    await expect(page.getByTestId('pv-dialogue')).toBeVisible();
+    await expect(page.getByTestId('pv-dialogue')).toContainText('Rune of Weather');
     fs.mkdirSync(path.resolve('renders/m2-v3'), { recursive: true });
-    await page.waitForTimeout(500);
     await page.screenshot({ path: path.resolve('renders/m2-v3/mobile-sanctuary.png') });
     expect(errors).toEqual([]);
+    });
   });
 });

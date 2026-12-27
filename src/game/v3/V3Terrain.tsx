@@ -15,6 +15,7 @@ import {
   buildRibbonGeometry,
   buildTerrainGeometry,
   nearestStream,
+  terrainNormal,
 } from '@/game/world/terrain';
 import { sharedUniforms } from '@/game/scene/shared';
 import { loadV3Texture } from './V3Set';
@@ -22,6 +23,8 @@ import { loadV3Texture } from './V3Set';
 const MAX_GROUND_LIGHTS = 12;
 export const V3_FOG_COLOR = '#F2BE94';
 export const V3_FOG_DENSITY = 0.006;
+/** Shared fog colour: warm golden hour in the village, cooled toward blue hour in the sanctuary. */
+export const V3_FOG = { color: new THREE.Color(V3_FOG_COLOR) };
 
 const GROUND_FRAG_COMMON = /* glsl */ `
 uniform vec3 uSunDir;
@@ -87,7 +90,7 @@ function groundUniforms(lights: PointLightDef[]) {
   }
   return {
     uSunDir: { value: SUN_DIRECTION.clone() },
-    uFogColor: { value: new THREE.Color(V3_FOG_COLOR) },
+    uFogColor: { value: V3_FOG.color },
     uFogDensity: { value: V3_FOG_DENSITY },
     uLightPos: { value: pos },
     uLightCol: { value: col },
@@ -100,6 +103,10 @@ function groundUniforms(lights: PointLightDef[]) {
 function whiteColors(geo: THREE.BufferGeometry): void {
   const n = geo.getAttribute('position').count;
   geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).fill(1), 3));
+}
+
+function cliffNoise(a: number, y: number): number {
+  return 0.5 + 0.5 * Math.sin(a * 3.1 + Math.sin(y * 0.42 + a * 1.3) * 1.7) * Math.cos(y * 0.27 + a * 0.6);
 }
 
 export function V3Terrain({ lights }: { lights: PointLightDef[] }) {
@@ -121,31 +128,53 @@ export function V3Terrain({ lights }: { lights: PointLightDef[] }) {
 
   const terrainGeo = useMemo(() => {
     const geo = buildTerrainGeometry(1).geometry;
-    const pos = geo.getAttribute('position');
+    const pos = geo.getAttribute('position') as THREE.BufferAttribute;
     const bank = new Float32Array(pos.count);
     const stream = new Float32Array(pos.count);
+    const cliff = new Float32Array(pos.count);
     for (let i = 0; i < pos.count; i++) {
       const d = nearestStream(pos.getX(i), pos.getZ(i)).dist;
-      bank[i] = 1 - Math.min(1, Math.max(0, (d - 0.9) / 1.5));
-      stream[i] = 1 - Math.min(1, Math.max(0, (d - 0.3) / 0.6));
+      bank[i] = 1 - Math.min(1, Math.max(0, (d - 1.0) / 1.6));
+      stream[i] = 1 - Math.min(1, Math.max(0, (d - 0.35) / 0.75));
     }
-    geo.setAttribute('aBank', new THREE.BufferAttribute(bank, 1));
-    geo.setAttribute('aStream', new THREE.BufferAttribute(stream, 1));
     // The shared terrain masks mark everything east of x = 35 as cliff rock; the sanctuary
-    // plateau top is grass with a cobblestone terrace, so restore its mask here.
+    // plateau top is grass with a cobblestone terrace, so restore its mask here (flat top only —
+    // the steep cliff ring stays rock and gets a rock-strata shader below).
     const mask = geo.getAttribute('aMask') as THREE.BufferAttribute;
     for (let i = 0; i < pos.count; i++) {
       const x = pos.getX(i);
       const y = pos.getY(i);
       const z = pos.getZ(i);
       const sd = Math.hypot(x - SANCTUARY_CENTER.x, z - SANCTUARY_CENTER.z);
-      if (sd < SANCTUARY_RADIUS - 0.6 && y > SANCTUARY_Y - 1.4) {
+      const cliffW =
+        Math.min(1, Math.max(0, (17.8 - sd) / 1.2)) *
+        Math.min(1, Math.max(0, (sd - 12.2) / 1.2)) *
+        Math.min(1, Math.max(0, (SANCTUARY_Y - 0.3 - y) / 0.9)) *
+        Math.min(1, Math.max(0, (y - 0.8) / 1.2));
+      cliff[i] = cliffW;
+      if (cliffW > 0.02) {
+        // pull the cliff face inward so the stair hugs rock instead of a smooth green wall
+        const ang = Math.atan2(z - SANCTUARY_CENTER.z, x - SANCTUARY_CENTER.x);
+        const n = cliffNoise(ang, y);
+        const r = sd - (0.35 + 0.75 * n) * cliffW;
+        pos.setX(i, SANCTUARY_CENTER.x + Math.cos(ang) * r);
+        pos.setZ(i, SANCTUARY_CENTER.z + Math.sin(ang) * r);
+      }
+      const nrm = terrainNormal(x, z, 0.5);
+      if (sd < SANCTUARY_RADIUS - 0.6 && y > SANCTUARY_Y - 1.4 && nrm.y > 0.72) {
         const t = Math.max(0, Math.min(1, (sd - 9.2) / 1.0));
         const cob = 1 - t * t * (3 - 2 * t);
         mask.setXYZW(i, 1 - cob, 0, cob, 0);
+      } else if (cliffW > 0.05) {
+        mask.setXYZW(i, 0, 0, 0, 1);
       }
     }
     mask.needsUpdate = true;
+    pos.needsUpdate = true;
+    geo.setAttribute('aBank', new THREE.BufferAttribute(bank, 1));
+    geo.setAttribute('aStream', new THREE.BufferAttribute(stream, 1));
+    geo.setAttribute('aCliff', new THREE.BufferAttribute(cliff, 1));
+    geo.computeVertexNormals();
     return geo;
   }, []);
 
@@ -166,9 +195,11 @@ export function V3Terrain({ lights }: { lights: PointLightDef[] }) {
         attribute vec4 aMask;
         attribute float aBank;
         attribute float aStream;
+        attribute float aCliff;
         varying vec4 vMask;
         varying float vBank;
         varying float vStream;
+        varying float vCliff;
         varying vec3 vWPos;
         varying vec3 vWNormal;
         varying vec3 vCol;
@@ -176,6 +207,7 @@ export function V3Terrain({ lights }: { lights: PointLightDef[] }) {
           vMask = aMask;
           vBank = aBank;
           vStream = aStream;
+          vCliff = aCliff;
           vCol = color;
           vec4 wp = modelMatrix * vec4(position, 1.0);
           vWPos = wp.xyz;
@@ -193,6 +225,7 @@ export function V3Terrain({ lights }: { lights: PointLightDef[] }) {
         varying vec4 vMask;
         varying float vBank;
         varying float vStream;
+        varying float vCliff;
         ${GROUND_FRAG_COMMON}
         void main() {
           vec2 pvPix = (floor(vWPos.xz * 32.0) + 0.5) / 64.0;
@@ -208,14 +241,38 @@ export function V3Terrain({ lights }: { lights: PointLightDef[] }) {
           vec3 tBank = texture2D(uBank, pvPix4).rgb;
           vec3 base = tGrass * vMask.x + tDirt * vMask.y + tCobble * vMask.z + tRock * vMask.w;
           base = mix(base, tBank, vBank);
+          // sanctuary cliff: cylindrical rock strata with crevices and mossy ledges
+          if (vCliff > 0.01) {
+            float ang = atan(vWPos.z, vWPos.x - 44.0);
+            vec2 cuv = vec2(ang * 15.0 / 2.0, vWPos.y / 2.0);
+            vec2 cpix = (floor(cuv * 32.0) + 0.5) / 64.0;
+            vec3 rock = texture2D(uRock, cpix).rgb;
+            float strata = sin(vWPos.y * 2.1 + pvNoise(vec2(ang * 5.0, vWPos.y * 0.35)) * 3.2);
+            rock *= mix(0.74, 1.14, smoothstep(0.05, 0.75, strata));
+            float crack = pvNoise(vec2(ang * 14.0, vWPos.y * 1.6));
+            rock *= mix(0.68, 1.0, smoothstep(0.22, 0.46, crack));
+            float ledge = smoothstep(0.5, 0.8, vWNormal.y);
+            vec3 mossy = mix(rock, texture2D(uGrass, cpix).rgb * 0.92, 0.6);
+            rock = mix(rock, mossy, ledge * 0.85);
+            base = mix(base, rock, vCliff);
+          }
+          // stream: soft banks, depth gradient, moving ripples, edge foam
+          float wm = smoothstep(0.22, 0.86, vStream);
           vec2 flow = normalize(vec2(-0.55, 0.83));
-          vec2 wpos = vWPos.xz - flow * uTime * 1.1;
+          vec2 wpos = vWPos.xz - flow * uTime * 0.9;
           vec2 wuv = (floor(wpos * 16.0) + 0.5) / 32.0;
           vec3 tWater = texture2D(uWater, wuv).rgb;
-          float foam = smoothstep(0.3, 0.55, vStream) * (1.0 - smoothstep(0.55, 0.78, vStream));
-          tWater = mix(tWater, vec3(0.82, 0.93, 0.92), foam * 0.5);
-          float wm = smoothstep(0.5, 0.74, vStream);
-          base = mix(base, mix(tWater, tBank, 0.12), wm);
+          vec2 wuv2 = (floor((wpos * 1.7 + vec2(3.1, 1.7)) * 16.0) + 0.5) / 32.0;
+          vec3 tWater2 = texture2D(uWater, wuv2).rgb;
+          float depth = smoothstep(0.55, 1.0, vStream);
+          vec3 deep = mix(tWater, tWater2, 0.35) * mix(0.66, 0.9, depth);
+          deep = mix(deep, vec3(0.12, 0.3, 0.36), (1.0 - depth) * 0.45);
+          float edgeFoam = smoothstep(0.3, 0.55, vStream) * (1.0 - smoothstep(0.6, 0.86, vStream));
+          float ripple = smoothstep(0.72, 0.9, pvNoise(wpos * 1.3 + vec2(0.0, uTime * 0.6)));
+          deep = mix(deep, vec3(0.85, 0.95, 0.94), edgeFoam * 0.45 + ripple * 0.22 * depth);
+          float wet = smoothstep(0.05, 0.3, vStream) * (1.0 - wm);
+          base = mix(base, base * vec3(0.72, 0.78, 0.8), wet * 0.7);
+          base = mix(base, deep, wm);
           gl_FragColor = vec4(pvGroundLight(pvGroundVar(base)), 1.0);
         }
       `,
@@ -231,11 +288,14 @@ export function V3Terrain({ lights }: { lights: PointLightDef[] }) {
         vertexColors: true,
         uniforms: { ...groundUniforms(lights), uMap: { value: t } },
         vertexShader: /* glsl */ `
+          attribute float aTerrace;
           varying vec3 vWPos;
           varying vec3 vWNormal;
           varying vec3 vCol;
+          varying float vTerrace;
           void main() {
             vCol = color;
+            vTerrace = aTerrace;
             vec4 wp = modelMatrix * vec4(position, 1.0);
             vWPos = wp.xyz;
             vWNormal = normalize(mat3(modelMatrix) * normal);
@@ -244,10 +304,37 @@ export function V3Terrain({ lights }: { lights: PointLightDef[] }) {
         `,
         fragmentShader: /* glsl */ `
           uniform sampler2D uMap;
+          varying float vTerrace;
           ${GROUND_FRAG_COMMON}
           void main() {
             vec2 pvPix = (floor(vWPos.xz * 32.0) + 0.5) / 128.0;
             vec3 base = texture2D(uMap, pvPix).rgb;
+            if (vTerrace > 0.5) {
+              // concentric ring mosaic around the altar: per-stone tone, dark joints, moss, cracks
+              vec2 d = vWPos.xz - vec2(44.0, 0.0);
+              float rr = length(d);
+              float aa = atan(d.y, d.x);
+              float ringW = 1.05;
+              float ring = floor(rr / ringW);
+              float segs = 16.0 + ring * 4.0;
+              float sa = aa / 6.2831853 * segs + ring * 0.5;
+              float fi = floor(sa);
+              float fa = fract(sa);
+              float fr = fract(rr / ringW);
+              float jointA = min(fa, 1.0 - fa) * (6.2831853 * max(rr, 0.6) / segs);
+              float jointR = min(fr, 1.0 - fr) * ringW;
+              float joint = min(jointA, jointR);
+              float h = pvHash(vec2(fi, ring));
+              vec3 stone = base * (0.86 + 0.26 * h);
+              stone = mix(stone, stone * vec3(1.08, 1.04, 0.94), step(0.72, h));
+              float mossN = pvNoise(vWPos.xz * 0.55 + 3.0);
+              float moss = smoothstep(0.6, 0.82, mossN) * (1.0 - smoothstep(0.1, 0.24, joint));
+              stone = mix(stone, vec3(0.24, 0.42, 0.3), moss * 0.75);
+              float crackN = pvNoise(vWPos.xz * 2.3 + 11.0);
+              stone *= mix(0.78, 1.0, smoothstep(0.18, 0.3, crackN));
+              stone = mix(stone, vec3(0.3, 0.28, 0.33), smoothstep(0.085, 0.02, joint) * 0.85);
+              base = stone;
+            }
             gl_FragColor = vec4(pvGroundLight(pvGroundVar(base)), 1.0);
           }
         `,
@@ -265,6 +352,9 @@ export function V3Terrain({ lights }: { lights: PointLightDef[] }) {
     const byMat = new Map<string, THREE.BufferGeometry[]>();
     const push = (material: string, geo: THREE.BufferGeometry) => {
       whiteColors(geo);
+      if (!geo.getAttribute('aTerrace')) {
+        geo.setAttribute('aTerrace', new THREE.BufferAttribute(new Float32Array(geo.getAttribute('position').count), 1));
+      }
       const list = byMat.get(material) ?? [];
       list.push(geo);
       byMat.set(material, list);
@@ -278,7 +368,7 @@ export function V3Terrain({ lights }: { lights: PointLightDef[] }) {
       });
       push(p.material, geo);
     }
-    const disc = (cx: number, cz: number, radius: number, y: number, rings: number, segs: number): THREE.BufferGeometry => {
+    const disc = (cx: number, cz: number, radius: number, y: number, rings: number, segs: number, terrace = 0): THREE.BufferGeometry => {
       const positions: number[] = [];
       const uvs: number[] = [];
       const indices: number[] = [];
@@ -304,12 +394,13 @@ export function V3Terrain({ lights }: { lights: PointLightDef[] }) {
       const geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
       geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      geo.setAttribute('aTerrace', new THREE.Float32BufferAttribute(new Float32Array(positions.length / 3).fill(terrace), 1));
       geo.setIndex(indices);
       geo.computeVertexNormals();
       return geo;
     };
-    push('cobblestone', disc(GREEN_CENTER.x, GREEN_CENTER.z, GREEN_CENTER.r - 0.15, 0.055, 5, 28));
-    push('cobblestone', disc(SANCTUARY_CENTER.x, SANCTUARY_CENTER.z, 9.6, SANCTUARY_Y + 0.06, 4, 32));
+    push('cobblestone', disc(GREEN_CENTER.x, GREEN_CENTER.z, GREEN_CENTER.r - 0.15, 0.055, 5, 28, 0));
+    push('cobblestone', disc(SANCTUARY_CENTER.x, SANCTUARY_CENTER.z, 9.6, SANCTUARY_Y + 0.06, 4, 32, 1));
     return [...byMat.entries()].map(([material, geos]) => {
       const merged = geos.length === 1 ? geos[0] : mergeGeometries(geos, false);
       if (geos.length > 1) for (const g of geos) g.dispose();

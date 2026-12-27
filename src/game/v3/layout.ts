@@ -101,7 +101,11 @@ export interface V3Occluder {
 export const V3_OCCLUDERS: V3Occluder[] = [
   { x: -2.2, z: -0.9, r: 2.7, h: 5.6 },
   { x: 5.6, z: -9.2, r: 3.3, h: 8.6 },
+  { x: 7.59, z: -7.55, r: 2.5, h: 8.6 },
+  { x: 3.61, z: -10.85, r: 2.5, h: 8.6 },
   { x: -11.8, z: -4.2, r: 3.4, h: 6.4 },
+  { x: -11.0, z: -5.0, r: 2.2, h: 6.4 },
+  { x: -12.6, z: -3.4, r: 2.2, h: 6.4 },
   { x: -10.6, z: -8.4, r: 2.2, h: 12.4 },
   { x: SANCTUARY_HUT.x, z: SANCTUARY_HUT.z, r: 3.3, h: SANCTUARY.y + 5.6 },
   { x: SANCTUARY_ALTAR.x, z: SANCTUARY_ALTAR.z, r: 2.6, h: SANCTUARY.y + 3.0 },
@@ -154,7 +158,14 @@ export const V3_PLACEMENTS: V3Placement[] = [
   { id: 'sanctuary-hut', model: 'sanctuary_hut', x: SANCTUARY_HUT.x, z: SANCTUARY_HUT.z, rotY: SANCTUARY_HUT.rotY },
   { id: 'sanctuary-spring', model: 'sanctuary_spring', x: SANCTUARY_SPRING.x, z: SANCTUARY_SPRING.z, rotY: 0.4 },
   { id: 'sanctuary-stair', model: 'sanctuary_stair', x: SANCTUARY.x, z: SANCTUARY.z, rotY: 0, y: SANCTUARY.y },
-  ...SANCTUARY_RUNES.map((r) => ({ id: r.id, model: 'sanctuary_rune_stone', x: r.x, z: r.z, rotY: -r.angle + Math.PI / 2 })),
+  ...SANCTUARY_RUNES.map((r, i) => ({
+    id: r.id,
+    model: ['sanctuary_rune_stone', 'sanctuary_rune_stone_b', 'sanctuary_rune_stone_c'][i % 3],
+    x: r.x,
+    z: r.z,
+    rotY: -r.angle + Math.PI / 2,
+    scale: [1.0, 0.96, 1.06][i % 3],
+  })),
   ...[45, 135, 225, 315].map((deg, i) => {
     const a = (deg * Math.PI) / 180;
     return { id: `sanctuary-lantern-${i}`, model: 'sanctuary_lantern', x: SANCTUARY.x + Math.cos(a) * 8.7, z: SANCTUARY.z + Math.sin(a) * 8.7, rotY: -a };
@@ -222,10 +233,10 @@ export const V3_TREES: V3Tree[] = [
   { id: 'san-t1', cell: [1, 1], x: 33.0, z: -13.0, scale: 1.15 },
   { id: 'san-t2', cell: [2, 1], x: 41.5, z: -12.5, scale: 1.05 },
   { id: 'san-t3', cell: [1, 1], x: 55.5, z: -4.0, scale: 1.2 },
-  { id: 'san-t4', cell: [0, 0], x: 56.0, z: 5.5, scale: 1.05, flip: true },
-  { id: 'san-t5', cell: [2, 1], x: 55.0, z: 2.5, scale: 1.1 },
-  { id: 'san-t6', cell: [1, 0], x: 41.0, z: 12.8, scale: 0.95 },
-  { id: 'san-t7', cell: [1, 1], x: 40.5, z: 11.5, scale: 1.0, flip: true },
+  { id: 'san-t4', cell: [0, 0], x: 58.6, z: 8.6, scale: 0.82, flip: true },
+  { id: 'san-t5', cell: [2, 1], x: 57.2, z: 1.2, scale: 0.95 },
+  { id: 'san-t6', cell: [1, 0], x: 54.5, z: 8.0, scale: 0.8 },
+  { id: 'san-t7', cell: [1, 1], x: 49.5, z: -11.5, scale: 0.9, flip: true },
   { id: 'san-t8', cell: [2, 0], x: 54.5, z: -7.0, scale: 0.95 },
   { id: 'san-b1', cell: [3, 1], x: 36.4, z: 8.6, scale: 0.62 },
   { id: 'san-b2', cell: [3, 1], x: 36.2, z: -6.2, scale: 0.6, flip: true },
