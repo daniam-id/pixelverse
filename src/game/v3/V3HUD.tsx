@@ -30,7 +30,7 @@ function V3PerfOverlay() {
   const res = cv ? `${cv.width}×${cv.height}` : '—';
   return (
     <div className="v3-perf" data-testid="v3-perf" role="status">
-      <div className="v3-perf-title">M2-V3.1 perf · {rt.quality} tier · {rt.heroShot ?? 'play'}</div>
+      <div className="v3-perf-title">M2-V3.3 perf · {rt.quality} tier · {rt.heroShot ?? 'play'}</div>
       <div className="v3-perf-row"><b>{fps.toFixed(1)}</b> fps · avg {avg.toFixed(1)} ms · p95 {p95.toFixed(1)} ms</div>
       <div className="v3-perf-row">calls {rt.calls} · tris {rt.triangles.toLocaleString()} · tex {rt.textures} · geo {rt.geometries}</div>
       <div className="v3-perf-row">{vw}×{vh} @{dpr}x · render {res}</div>
@@ -78,13 +78,13 @@ export function V3HUD({ onInteract, onToggleHero, onToggleMute }: V3HUDProps) {
             </div>
           </div>
           <div className="v3-badge" data-testid="v3-badge">
-            <span className="v3-badge-code">M2-V3.2</span>
+            <span className="v3-badge-code">M2-V3.3</span>
             <span className="v3-badge-name">{sanctuary ? 'Skill Sanctuary · HD-2D Hybrid' : 'Origin Village · HD-2D Hybrid'}</span>
-            <span className="v3-badge-sub">Art-first hybrid · runes · constellation</span>
+            <span className="v3-badge-sub">{sanctuary ? 'Art-first hybrid · runes · constellation' : 'Art-first hybrid · bell · bridge'}</span>
           </div>
           {sanctuary && (
             <div className="v3-runes" data-testid="v3-runes">
-              Runes <b>{rt.runesLit.length}</b> / 6{rt.sanctuaryWoken ? ' · Woken' : ''}
+              Runes <span className="v3-runes-n">{rt.runesLit.length}</span> / 6{rt.sanctuaryWoken ? ' · Woken' : ''}
             </div>
           )}
         </div>
@@ -159,6 +159,11 @@ export function V3HUD({ onInteract, onToggleHero, onToggleMute }: V3HUDProps) {
         </div>
       )}
 
+      {!dialogue && !rt.hero && (
+        <div className="v3-touch-hint" aria-hidden="true">
+          Tap the ground to walk · Tap USE to interact
+        </div>
+      )}
       {!dialogue && !rt.hero && (
         <button type="button" className="pv-mobile-interact" aria-label="Interact" onPointerDown={(e) => { e.preventDefault(); onInteract(); }}>
           USE

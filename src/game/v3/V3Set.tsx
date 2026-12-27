@@ -25,6 +25,7 @@ export const V3_SET_MATERIALS = [
   'roof_terracotta',
   'roof_thatch',
   'rune_glow',
+  'rune_plate',
   'rune_stone',
   'timber',
   'water',
@@ -77,7 +78,7 @@ function useToonMaterials(names: string[]): Map<string, THREE.MeshToonMaterial> 
     let cancelled = false;
     const loader = new THREE.TextureLoader();
     const grad = makeGradientMap();
-    Promise.all(names.map((n) => loadV3Texture(loader, n).then((t) => [n, t] as const)))
+    Promise.all(names.map((n) => loadV3Texture(loader, n === 'rune_plate' ? 'rune_stone' : n).then((t) => [n, t] as const)))
       .then((entries) => {
         if (cancelled) return;
         const out = new Map<string, THREE.MeshToonMaterial>();
@@ -198,7 +199,7 @@ export function V3Set({ bellRef }: V3SetProps) {
   return (
     <group name="v3-set">
       {merged.map(({ name, geo }) => (
-        <mesh key={name} geometry={geo} material={mats.get(name)!} castShadow={name !== 'window_glow' && name !== 'rune_glow'} receiveShadow />
+        <mesh key={name} geometry={geo} material={mats.get(name)!} castShadow={name !== 'window_glow' && name !== 'rune_glow' && name !== 'rune_plate'} receiveShadow />
       ))}
       {bell}
     </group>

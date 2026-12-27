@@ -46,6 +46,7 @@ MAT_COLORS = {
     "rune_stone": (0.40, 0.42, 0.50),
     "water": (0.30, 0.52, 0.60),
     "rune_glow": (0.50, 0.89, 0.88),
+    "rune_plate": (0.40, 0.42, 0.50),
 }
 
 
@@ -1107,17 +1108,18 @@ def build_bridge():
 
 def build_sanctuary_altar():
     reset()
-    stone, trim, rune = mat("limestone"), mat("weathered_stone"), mat("rune_glow")
+    stone, trim, plate = mat("limestone"), mat("weathered_stone"), mat("rune_plate")
     p = []
     p.append(lathe("dais1", [(2.7, 0.0), (2.7, 0.3), (2.5, 0.3)], (0, 0, 0), 20, trim))
     p.append(lathe("dais2", [(1.9, 0.3), (1.9, 0.6), (1.75, 0.6)], (0, 0, 0), 20, stone))
     p.append(box("pedestal", (0.95, 0.95, 1.0), (0, 0, 1.1), material=stone, bevel=0.06))
     p.append(box("pedestal_band", (1.08, 1.08, 0.16), (0, 0, 1.36), material=trim, bevel=0.04))
     p.append(box("top", (1.3, 1.3, 0.18), (0, 0, 1.68), material=stone, bevel=0.05))
-    p.append(box("top_inlay", (0.7, 0.7, 0.05), (0, 0, 1.78), material=rune, bevel=0.01))
+    # carved top plate (the star glyph sits on it) and four rune panels on the pedestal sides
+    p.append(box("top_plate", (0.74, 0.74, 0.1), (0, 0, 1.78), material=plate, bevel=0.0))
     for sx, sy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-        size = (0.06, 0.34, 0.34) if sx != 0 else (0.34, 0.06, 0.34)
-        p.append(box("glyph", size, (sx * 0.49, sy * 0.49, 1.1), material=rune, bevel=0.01))
+        size_p = (0.1, 0.38, 0.38) if sx != 0 else (0.38, 0.1, 0.38)
+        p.append(box("glyph_plate", size_p, (sx * 0.49, sy * 0.49, 1.1), material=plate, bevel=0.0))
     for i in range(4):
         a = math.pi / 4 + i * math.pi / 2
         p.append(box("corner", (0.34, 0.34, 0.5), (math.cos(a) * 2.2, math.sin(a) * 2.2, 0.55), rot=(0, 0, a), material=trim, bevel=0.05))
@@ -1127,7 +1129,7 @@ def build_sanctuary_altar():
 
 def build_sanctuary_arch():
     reset()
-    stone, trim, rune, moss = mat("limestone"), mat("weathered_stone"), mat("rune_glow"), mat("mossy_stone")
+    stone, trim, moss, plate = mat("limestone"), mat("weathered_stone"), mat("mossy_stone"), mat("rune_plate")
     p = []
     for sy in (-2.3, 2.3):
         p.append(box("pillar", (1.1, 1.1, 4.4), (0, sy, 2.2), material=stone, bevel=0.07))
@@ -1135,7 +1137,8 @@ def build_sanctuary_arch():
         p.append(box("base", (1.5, 1.5, 0.3), (0, sy, 0.15), material=trim, bevel=0.06))
         p.append(box("cap", (1.36, 1.36, 0.26), (0, sy, 4.5), material=trim, bevel=0.05))
         gy = sy - 0.58 if sy < 0 else sy + 0.58
-        p.append(box("glyph", (0.5, 0.06, 0.5), (0, gy, 2.6), material=rune, bevel=0.01))
+        # carved rune panel on the outer face of each pillar
+        p.append(box("glyph_plate", (0.5, 0.1, 0.5), (0, gy, 2.6), material=plate, bevel=0.0))
     R = 2.3
     n = 9
     for i in range(n):
@@ -1147,7 +1150,15 @@ def build_sanctuary_arch():
         ln = R * (a1 - a0) + 0.14
         p.append(box("arch", (0.84, ln, 0.84), (0, y, z), rot=(am + math.pi / 2, 0, 0), material=stone, bevel=0.05))
     p.append(box("keystone", (0.94, 0.62, 0.94), (0, 0, 4.5 + R + 0.12), material=trim, bevel=0.06))
-    p.append(box("keystone_rune", (0.5, 0.06, 0.5), (0, -0.34, 4.5 + R + 0.12), material=rune, bevel=0.01))
+    # keystone carved panel (south face)
+    p.append(box("keystone_plate", (0.5, 0.1, 0.5), (0, -0.34, 4.5 + R + 0.12), material=plate, bevel=0.0))
+    # six lintel marks carved into both faces of the arch ring (one per rune)
+    for i in range(6):
+        a = math.radians(20 + i * 28)
+        y = math.cos(a) * R
+        z = 4.5 + math.sin(a) * R
+        for sx in (-1, 1):
+            p.append(box("lintel_plate", (0.1, 0.44, 0.44), (sx * 0.44, y, z), rot=(a + math.pi / 2, 0, 0), material=plate, bevel=0.0))
     for (x, y, z, ry, s) in ((0.9, -3.1, 0.22, 0.4, 0.5), (-0.7, 3.2, 0.18, 1.1, 0.42), (0.5, 3.4, 0.14, 2.0, 0.34)):
         p.append(box("rubble", (s * 1.3, s, s * 0.8), (x, y, z), rot=(0, 0, ry), material=moss, bevel=0.05))
     obj = join(p, "sanctuary_arch")
@@ -1176,6 +1187,8 @@ def build_sanctuary_hut():
         wx, wy = math.sin(a) * 2.3, -math.cos(a) * 2.3
         p.append(box("win_frame", (0.86, 0.16, 0.86), (wx, wy, 2.1), rot=(0, 0, a), material=timber, bevel=0.03))
         p.append(box("win_glow", (0.66, 0.1, 0.66), (wx * 1.03, wy * 1.03, 2.1), rot=(0, 0, a), material=glow, bevel=0.01))
+        p.append(box("win_mullion_v", (0.06, 0.08, 0.7), (wx * 1.045, wy * 1.045, 2.1), rot=(0, 0, a), material=timber, bevel=0.0))
+        p.append(box("win_mullion_h", (0.7, 0.08, 0.06), (wx * 1.045, wy * 1.045, 2.1), rot=(0, 0, a), material=timber, bevel=0.0))
     obj = join(p, "sanctuary_hut")
     export(obj, "sanctuary_hut.glb")
 
@@ -1210,7 +1223,7 @@ def build_sanctuary_rune_stone(variant=0):
         name = "sanctuary_rune_stone_b"
     else:
         p.append(box("slab", (0.9, 0.5, 2.0), (0, 0, 1.0), material=stone, bevel=0.08))
-        p.append(cyl("cap", 0.56, 0.5, (0, 0, 2.25), verts=4, material=trim, r2=0.06))
+        p.append(box("cap", (0.8, 0.44, 0.24), (0, 0, 2.12), material=trim, bevel=0.0))
         p.append(box("base", (1.2, 0.72, 0.22), (0, 0, 0.11), material=trim, bevel=0.05))
         for sx in (-1, 1):
             p.append(box("edge", (0.1, 0.54, 1.85), (sx * 0.42, 0, 1.0), material=trim, bevel=0.03))

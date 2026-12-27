@@ -139,6 +139,36 @@ test.describe('M2-V3: Skill Sanctuary on the Art-First HD-2D hybrid pipeline', (
     expect(errors).toEqual([]);
   });
 
+  test('sanctuary camera: no tree covers the traveler at the six rune stations or the Keeper', async ({ page }) => {
+    const errors = await bootV3(page, 'quality=low');
+    const stations: [string, number, number][] = [
+      ['rune-light', 45.82, -6.34],
+      ['rune-motion', 50.48, -1.26],
+      ['rune-sound', 48.5, 7.21],
+      ['rune-weather', 46.04, 6.28],
+      ['rune-making', 43.32, -6.46],
+      ['rune-gravity', 40.9, -5.83],
+      ['keeper', 46.2, 3.2],
+    ];
+    for (const [name, rx, rz] of stations) {
+      const d = Math.hypot(rx - 44, rz);
+      const px = name === 'keeper' ? rx : rx - ((rx - 44) / d) * 1.0;
+      const pz = name === 'keeper' ? rz : rz - (rz / d) * 1.0;
+      await teleport(page, px, pz);
+      await page.waitForFunction(
+        () => {
+          const occ = window.__pixelverse!.treeOcclusion?.();
+          return !!occ && occ.camDist > 12 && occ.camDist < 22 && occ.blocked.length === 0;
+        },
+        null,
+        { timeout: 30_000 },
+      );
+      const occ = await page.evaluate(() => window.__pixelverse!.treeOcclusion?.());
+      expect(occ!.blocked, name).toEqual([]);
+    }
+    expect(errors).toEqual([]);
+  });
+
   test.describe('mobile 390x844', () => {
     test.use({ hasTouch: true });
 

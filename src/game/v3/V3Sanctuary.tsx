@@ -10,9 +10,11 @@ import { v2Runtime } from '@/game/v2/state';
 import {
   SANCTUARY,
   SANCTUARY_ALTAR,
+  SANCTUARY_ARCH,
   SANCTUARY_RUNES,
   SANCTUARY_SPRING,
   SANCTUARY_WATERFALL,
+  type RuneId,
 } from '@/game/world/sanctuary/layout';
 import { terrainHeight } from '@/game/world/terrain';
 import { V3_CONSTELLATION } from './layout';
@@ -69,6 +71,7 @@ class ColorBatch {
 }
 
 const GLYPH_CELL = 32;
+const GLYPH_COUNT = 7;
 const GLYPH_PLATE = '#232C4A';
 const GLYPH_RIM_HI = '#3E4A74';
 const GLYPH_RIM_LO = '#141A30';
@@ -132,6 +135,15 @@ const GLYPH_SHAPES: { bright: GlyphRect[]; mid?: GlyphRect[]; holes?: GlyphRect[
     ],
     mid: [[15, 5, 2, 2], [15, 25, 2, 2], [5, 15, 2, 2], [25, 15, 2, 2]],
   },
+  {
+    // sanctuary star — eight-point sigil for the arch keystone, pillars and altar
+    bright: [
+      [15, 4, 2, 6], [15, 22, 2, 6], [4, 15, 6, 2], [22, 15, 6, 2],
+      [10, 10, 2, 2], [20, 10, 2, 2], [10, 20, 2, 2], [20, 20, 2, 2],
+      [14, 14, 4, 4], [13, 15, 2, 2], [17, 15, 2, 2], [15, 13, 2, 2], [15, 17, 2, 2],
+    ],
+    mid: [[12, 12, 2, 2], [18, 12, 2, 2], [12, 18, 2, 2], [18, 18, 2, 2]],
+  },
 ];
 
 function drawGlyph(ctx: CanvasRenderingContext2D, index: number, ox: number) {
@@ -155,11 +167,11 @@ function drawGlyph(ctx: CanvasRenderingContext2D, index: number, ox: number) {
 
 function makeRuneGlyphAtlas(): THREE.Texture {
   const c = document.createElement('canvas');
-  c.width = GLYPH_CELL * 6;
+  c.width = GLYPH_CELL * GLYPH_COUNT;
   c.height = GLYPH_CELL;
   const ctx = c.getContext('2d');
   if (!ctx) return new THREE.Texture();
-  for (let i = 0; i < 6; i++) drawGlyph(ctx, i, i * GLYPH_CELL);
+  for (let i = 0; i < GLYPH_COUNT; i++) drawGlyph(ctx, i, i * GLYPH_CELL);
   const tex = new THREE.CanvasTexture(c);
   tex.magFilter = THREE.NearestFilter;
   tex.minFilter = THREE.NearestFilter;
@@ -171,26 +183,91 @@ function makeRuneGlyphAtlas(): THREE.Texture {
 function glyphPlaneGeometry(glyph: number, size: number): THREE.PlaneGeometry {
   const g = new THREE.PlaneGeometry(size, size);
   const uv = g.attributes.uv as THREE.BufferAttribute;
-  for (let k = 0; k < uv.count; k++) uv.setX(k, (glyph + uv.getX(k)) / 6);
+  for (let k = 0; k < uv.count; k++) uv.setX(k, (glyph + uv.getX(k)) / GLYPH_COUNT);
   return g;
 }
 
-/** Twelve carved glyph plates (front and back of each rune stone) merged into one mesh; aLit brightens lit runes. */
-function RuneGlyphs() {
+interface GlyphQuad {
+  glyph: number;
+  size: number;
+  matrix: THREE.Matrix4;
+  rune?: RuneId;
+  base: number;
+}
+
+function archLocal(lx: number, ly: number, lz: number): [number, number, number] {
+  const c = Math.cos(SANCTUARY_ARCH.rotY);
+  const s = Math.sin(SANCTUARY_ARCH.rotY);
+  return [SANCTUARY_ARCH.x + lx * c + lz * s, SANCTUARY.y + ly, SANCTUARY_ARCH.z - lx * s + lz * c];
+}
+
+function buildGlyphQuads(): GlyphQuad[] {
+  const quads: GlyphQuad[] = [];
+  SANCTUARY_RUNES.forEach((rune, i) => {
+    const yaw = -rune.angle + Math.PI / 2;
+    const scale = [1.0, 0.96, 1.06][i % 3];
+    for (const side of [1, -1]) {
+      quads.push({
+        glyph: rune.glyph,
+        size: 0.7 * scale,
+        matrix: mat4(rune.x, SANCTUARY.y + 1.45 * scale, rune.z, 0, yaw + (side < 0 ? Math.PI : 0), 0).multiply(mat4(0, 0, 0.305 * scale)),
+        rune: rune.id,
+        base: 0,
+      });
+    }
+  });
+  // arch: six lintel marks on both faces of the ring (one per rune), carved star panels on the pillars and keystone
+  const R = 2.3;
+  for (let i = 0; i < 6; i++) {
+    const a = ((20 + i * 28) * Math.PI) / 180;
+    const ly = 4.5 + Math.sin(a) * R;
+    const lz = -Math.cos(a) * R;
+    for (const sx of [-1, 1]) {
+      const [wx, wy, wz] = archLocal(sx * 0.495, ly, lz);
+      quads.push({ glyph: i, size: 0.46, matrix: mat4(wx, wy, wz, 0, SANCTUARY_ARCH.rotY + (sx * Math.PI) / 2, 0), rune: SANCTUARY_RUNES[i].id, base: 0 });
+    }
+  }
+  const archPanels: [number, number, number, number, number][] = [
+    [0, 2.6, 2.935, 0, 0.5],
+    [0, 2.6, -2.935, Math.PI, 0.5],
+    [0, 6.92, 0.395, 0, 0.62],
+  ];
+  for (const [lx, ly, lz, ry, base] of archPanels) {
+    const [wx, wy, wz] = archLocal(lx, ly, lz);
+    quads.push({ glyph: 6, size: 0.46, matrix: mat4(wx, wy, wz, 0, SANCTUARY_ARCH.rotY + ry, 0), base });
+  }
+  // altar: four framed rune panels on the pedestal sides + the star plate on top
+  const pedestal: [number, number, number, number][] = [
+    [1, 0, 1, Math.PI / 2],
+    [-1, 0, 0, -Math.PI / 2],
+    [0, 1, 2, Math.PI],
+    [0, -1, 3, 0],
+  ];
+  for (const [sx, sy, glyph, ry] of pedestal) {
+    quads.push({
+      glyph,
+      size: 0.4,
+      matrix: mat4(SANCTUARY_ALTAR.x + sx * 0.545, SANCTUARY.y + 1.1, SANCTUARY_ALTAR.z - sy * 0.545, 0, ry, 0),
+      rune: SANCTUARY_RUNES[glyph].id,
+      base: 0,
+    });
+  }
+  quads.push({ glyph: 6, size: 0.66, matrix: mat4(SANCTUARY_ALTAR.x, SANCTUARY.y + 1.835, SANCTUARY_ALTAR.z, -Math.PI / 2, 0, 0), base: 0.62 });
+  return quads;
+}
+
+/** Carved glyph plates — rune stones (front + back), arch lintel marks, pillar/keystone panels and altar panels — one mesh, one draw call. */
+function GlyphPlates() {
   const built = useMemo(() => {
+    const quads = buildGlyphQuads();
     const geos: THREE.BufferGeometry[] = [];
     const lit: number[] = [];
-    SANCTUARY_RUNES.forEach((rune, i) => {
-      const yaw = -rune.angle + Math.PI / 2;
-      const scale = [1.0, 0.96, 1.06][i % 3];
-      for (const side of [1, -1]) {
-        const g = glyphPlaneGeometry(rune.glyph, 0.7 * scale);
-        const m = mat4(rune.x, SANCTUARY.y + 1.45 * scale, rune.z, 0, yaw + (side < 0 ? Math.PI : 0), 0).multiply(mat4(0, 0, 0.305 * scale));
-        g.applyMatrix4(m);
-        geos.push(g);
-        for (let k = 0; k < 4; k++) lit.push(0);
-      }
-    });
+    for (const q of quads) {
+      const g = glyphPlaneGeometry(q.glyph, q.size);
+      g.applyMatrix4(q.matrix);
+      geos.push(g);
+      for (let k = 0; k < 4; k++) lit.push(q.base);
+    }
     const geo = mergeGeometries(geos, false) as THREE.BufferGeometry;
     geo.setAttribute('aLit', new THREE.BufferAttribute(new Float32Array(lit), 1));
     const mat = new THREE.ShaderMaterial({
@@ -222,7 +299,7 @@ function RuneGlyphs() {
       depthWrite: false,
       fog: false,
     });
-    return { geo, mat };
+    return { geo, mat, quads };
   }, []);
   const litKey = useRef('');
   useFrame(() => {
@@ -230,9 +307,9 @@ function RuneGlyphs() {
     if (key === litKey.current) return;
     litKey.current = key;
     const attr = built.geo.getAttribute('aLit') as THREE.BufferAttribute;
-    SANCTUARY_RUNES.forEach((r, i) => {
-      const v = v2Runtime.runesLit.includes(r.id) ? 1 : 0;
-      for (let k = 0; k < 8; k++) attr.setX(i * 8 + k, v);
+    built.quads.forEach((q, i) => {
+      const v = q.rune ? (v2Runtime.runesLit.includes(q.rune) ? 1 : 0) : q.base;
+      for (let k = 0; k < 4; k++) attr.setX(i * 4 + k, v);
     });
     attr.needsUpdate = true;
   });
@@ -297,7 +374,8 @@ function RuneBillboards({ kind }: { kind: 'sprite' | 'halo' }) {
           vec3 toCam = normalize(cameraPosition - center);
           vec3 right = normalize(cross(vec3(0.0, 1.0, 0.0), toCam));
           vec3 up = vec3(0.0, 1.0, 0.0);
-          float size = ${kind === 'sprite' ? '2.4' : '3.2'};
+          float dist = distance(cameraPosition, center);
+          float size = ${kind === 'sprite' ? '2.4' : '3.2'} * clamp(dist / 15.0, 0.5, 1.0);
           float scale = mix(1.0, 1.14, aLit) * (1.0 + sin(t * 2.2 + aRune) * 0.035);
           vec3 wp = center + right * position.x * size * scale + up * position.y * size * scale;
           gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
@@ -401,14 +479,14 @@ function makeBeamMaterial(color: string, opacity: number): THREE.ShaderMaterial 
       }
       void main() {
         float facing = abs(dot(normalize(vN), normalize(vV)));
-        float core = pow(facing, 2.0);
-        float vfade = smoothstep(0.0, 0.1, vUv.y) * (1.0 - smoothstep(0.76, 1.0, vUv.y));
-        float flow = 0.7 + 0.3 * sin(vUv.y * 34.0 - uTime * 3.4 + sin(vUv.x * 14.0 + uTime * 0.8) * 1.4);
-        float streak = hash(floor(vec2(vUv.x * 20.0, vUv.y * 120.0 - uTime * 7.0)));
-        float a = core * vfade * flow * (0.72 + 0.28 * streak) * uOpacity;
+        float core = pow(facing, 1.5);
+        float vfade = smoothstep(0.0, 0.08, vUv.y) * (1.0 - smoothstep(0.5, 1.0, vUv.y));
+        float flow = 0.72 + 0.28 * sin(vUv.y * 30.0 - uTime * 3.0 + sin(vUv.x * 12.0 + uTime * 0.8) * 1.2);
+        float streak = hash(floor(vec2(vUv.x * 18.0, vUv.y * 110.0 - uTime * 6.0)));
+        float a = core * vfade * flow * (0.74 + 0.26 * streak) * uOpacity;
         float d = bayer2(gl_FragCoord.xy);
-        a = floor(a * 5.0 + d) / 5.0;
-        vec3 col = uColor * (0.75 + 0.55 * core);
+        a = mix(a, floor(a * 8.0 + d) / 8.0, 0.5);
+        vec3 col = uColor * (0.78 + 0.42 * core);
         gl_FragColor = vec4(col, a);
       }
     `,
@@ -419,6 +497,25 @@ function makeBeamMaterial(color: string, opacity: number): THREE.ShaderMaterial 
     fog: false,
   });
 }
+
+const V3_EXTRA_STARS: [number, number, number][] = [
+  [33.5, 22.4, -15.5],
+  [36.8, 24.2, -19.0],
+  [41.0, 21.6, -14.5],
+  [43.2, 25.0, -21.0],
+  [47.5, 24.4, -20.5],
+  [51.5, 22.2, -15.0],
+  [55.0, 23.4, -11.0],
+  [52.0, 20.6, -8.0],
+  [38.0, 20.4, -10.0],
+  [46.0, 21.4, -12.0],
+  [49.0, 25.2, -16.0],
+  [35.0, 24.8, -12.0],
+  [42.0, 22.8, -17.0],
+  [54.0, 24.6, -14.0],
+];
+const STAR_DORMANT = new THREE.Color('#BFD2FF');
+const STAR_FAINT = new THREE.Color('#9FB6E8');
 
 function Constellation() {
   const stars = useRef<THREE.InstancedMesh>(null);
@@ -436,11 +533,11 @@ function Constellation() {
       const len = dir.length();
       const q = new THREE.Quaternion().setFromUnitVectors(up, dir.clone().normalize());
       const m = new THREE.Matrix4().compose(mid, q, new THREE.Vector3(1, 1, 1));
-      const g = new THREE.BoxGeometry(0.09, len, 0.09);
+      const g = new THREE.BoxGeometry(0.05, len, 0.05);
       g.applyMatrix4(m);
       const n = g.attributes.position.count;
       const col = new Float32Array(n * 3);
-      const c = new THREE.Color(ART.glowCyan).multiplyScalar(0.08);
+      const c = new THREE.Color(ART.glowCyan).multiplyScalar(0.05);
       for (let k = 0; k < n; k++) {
         col[k * 3] = c.r;
         col[k * 3 + 1] = c.g;
@@ -454,9 +551,10 @@ function Constellation() {
     return new THREE.Mesh(geo, mat);
   }, []);
   const starMat = useMemo(() => basic('#ffffff', { transparent: true, opacity: 0.95, fog: false }), []);
-  const starGeo = useMemo(() => new THREE.OctahedronGeometry(0.42, 0), []);
-  const beamCore = useMemo(() => makeBeamMaterial(ART.foam, 0.95), []);
-  const beamHalo = useMemo(() => makeBeamMaterial(ART.glowCyan, 0.42), []);
+  const starGeo = useMemo(() => new THREE.OctahedronGeometry(0.26, 0), []);
+  const starCount = V3_CONSTELLATION.length + V3_EXTRA_STARS.length;
+  const beamCore = useMemo(() => makeBeamMaterial(ART.foam, 0.72), []);
+  const beamHalo = useMemo(() => makeBeamMaterial(ART.glowCyan, 0.5), []);
   const moteGeo = useMemo(() => new THREE.BoxGeometry(0.13, 0.13, 0.13), []);
   const moteMat = useMemo(() => basic('#ffffff', { transparent: true, opacity: 0.9, fog: false, blending: THREE.AdditiveBlending, depthWrite: false }), []);
   useFrame(() => {
@@ -469,9 +567,17 @@ function Constellation() {
       for (let i = 0; i < V3_CONSTELLATION.length; i++) {
         const on = lit.includes(SANCTUARY_RUNES[i].id);
         const [x, y, z] = V3_CONSTELLATION[i];
-        const s = on ? 1.15 + Math.sin(t * 2.4 + i) * 0.12 : 0.78;
+        const twinkle = 0.82 + 0.18 * Math.sin(t * 1.7 + i * 1.9);
+        const s = on ? 1.25 + Math.sin(t * 2.4 + i) * 0.14 : 0.82 * twinkle;
         setInstance(sm, i, x, y, z, 0, t * 0.5 + i, 0, s);
-        sm.setColorAt(i, c.set(on ? ART.goldHi : ART.stoneViolet));
+        sm.setColorAt(i, c.copy(on ? new THREE.Color(ART.goldHi) : STAR_DORMANT).multiplyScalar(on ? 1 : 0.72 + 0.2 * twinkle));
+      }
+      for (let j = 0; j < V3_EXTRA_STARS.length; j++) {
+        const i = V3_CONSTELLATION.length + j;
+        const [x, y, z] = V3_EXTRA_STARS[j];
+        const tw = 0.55 + 0.45 * Math.sin(t * 1.1 + j * 2.3);
+        setInstance(sm, i, x, y, z, 0, t * 0.3 + j, 0, 0.42 + 0.3 * tw);
+        sm.setColorAt(i, c.copy(STAR_FAINT).multiplyScalar(0.45 + 0.4 * tw));
       }
       sm.instanceMatrix.needsUpdate = true;
       if (sm.instanceColor) sm.instanceColor.needsUpdate = true;
@@ -484,7 +590,7 @@ function Constellation() {
       for (let i = 0; i < V3_CONSTELLATION.length; i++) {
         const on = lit.includes(SANCTUARY_RUNES[i].id);
         const nextOn = lit.includes(SANCTUARY_RUNES[(i + 1) % SANCTUARY_RUNES.length].id);
-        c.set(ART.glowCyan).multiplyScalar(on && nextOn ? 0.85 : 0.1);
+        c.set(ART.glowCyan).multiplyScalar(on && nextOn ? 0.9 : 0.06);
         for (let k = 0; k < per; k++) col.setXYZ(i * per + k, c.r, c.g, c.b);
       }
       col.needsUpdate = true;
@@ -509,14 +615,14 @@ function Constellation() {
   });
   return (
     <group>
-      <instancedMesh ref={stars} args={[starGeo, starMat, V3_CONSTELLATION.length]} frustumCulled={false} />
+      <instancedMesh ref={stars} args={[starGeo, starMat, starCount]} frustumCulled={false} />
       <primitive ref={lines} object={built} />
       <group ref={beam} position={[SANCTUARY_ALTAR.x, SANCTUARY.y + 16, SANCTUARY_ALTAR.z]} visible={false}>
         <mesh material={beamHalo} renderOrder={5}>
-          <cylinderGeometry args={[0.5, 1.15, 30, 14, 1, true]} />
+          <cylinderGeometry args={[0.75, 1.7, 30, 16, 1, true]} />
         </mesh>
         <mesh material={beamCore} renderOrder={6}>
-          <cylinderGeometry args={[0.2, 0.46, 30, 12, 1, true]} />
+          <cylinderGeometry args={[0.18, 0.4, 30, 12, 1, true]} />
         </mesh>
       </group>
       <instancedMesh ref={motes} args={[moteGeo, moteMat, 16]} frustumCulled={false} visible={false} />
@@ -728,7 +834,7 @@ export function V3Sanctuary({ quality }: { quality: 'high' | 'medium' | 'low' })
   const y = SANCTUARY.y;
   return (
     <group name="v3-sanctuary">
-      <RuneGlyphs />
+      <GlyphPlates />
       <SpringAndWaterfall lowDetail={lowDetail} />
       <Constellation />
       <CliffRocks />

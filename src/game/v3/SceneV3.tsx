@@ -47,7 +47,7 @@ const LIGHTS: PointLightDef[] = [
   { x: -6.4, y: 1.6, z: 3.6, color: '#FFD08A', intensity: 4, distance: 7 },
   // Skill Sanctuary: altar crystal, hut window, spring
   { x: SANCTUARY.x, y: SANCTUARY.y + 2.5, z: SANCTUARY.z, color: '#7FE3E0', intensity: 11, distance: 15 },
-  { x: 51.2, y: SANCTUARY.y + 2.2, z: -5.4, color: '#FFC070', intensity: 6, distance: 9 },
+  { x: 50.45, y: SANCTUARY.y + 2.2, z: -6.5, color: '#FFC070', intensity: 6, distance: 9 },
   { x: 37.2, y: SANCTUARY.y + 1.0, z: -9.4, color: '#4FB3BF', intensity: 4, distance: 7 },
 ];
 
@@ -396,12 +396,18 @@ function V3Rig({ sprites, audio, frozenTime, bellRef, onReady, onStats }: RigPro
       rt.camYaw += (rt.targetYaw - rt.camYaw) * k;
       rt.camPitch += (rt.targetPitch - rt.camPitch) * k;
       rt.camDist += (rt.targetDist - rt.camDist) * k;
-      const tx = p.x + p.vx * 0.16;
-      const tz = p.z + p.vz * 0.16;
+      const portrait = size.width < size.height;
+      const sanct = inSanctuary(p.x, p.z);
+      let tx = p.x + p.vx * 0.16;
+      let tz = p.z + p.vz * 0.16;
+      if (portrait && sanct) {
+        // portrait sanctuary: bias the frame toward the altar so the arch, altar and hut stay in view
+        tx += (SANCTUARY.x - tx) * 0.34;
+        tz += (SANCTUARY.z - tz) * 0.34;
+      }
       const ty = p.y + 1.25;
       target.current.set(tx, ty, tz);
-      const portrait = size.width < size.height;
-      const dist = rt.camDist * (portrait ? 1.12 : 1);
+      const dist = rt.camDist * (portrait ? (sanct ? 1.46 : 1.12) : 1);
       const pitchEff = rt.camPitch;
       // Keep the camera out of the sanctuary plateau and cliff: when the default orbit would put
       // it below the rock surface, swing it round to the outward side of the plateau (stair climb).
@@ -427,7 +433,7 @@ function V3Rig({ sprites, audio, frozenTime, bellRef, onReady, onStats }: RigPro
       camLook.current.lerp(target.current, 1 - Math.exp(-dt * 9));
       cam.position.copy(camPos.current);
       cam.lookAt(camLook.current);
-      const fov = portrait ? 46 : 40;
+      const fov = portrait ? (sanct ? 56 : 46) : 40;
       if (Math.abs(cam.fov - fov) > 0.01) {
         cam.fov = fov;
         cam.updateProjectionMatrix();

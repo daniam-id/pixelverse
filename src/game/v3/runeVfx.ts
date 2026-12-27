@@ -167,19 +167,24 @@ function drawMaking(ctx: Ctx, ox: number, f: number): void {
   const t = f / FRAMES;
   const cx = 24;
   const cy = 26;
-  // assemble fast, hold the golem, then scatter
+  // assemble fast, hold the stone golem, then scatter
   const assemble = t < 0.34 ? Math.min(1, t / 0.34) : t < 0.72 ? 1 : Math.max(0, 1 - (t - 0.72) / 0.28);
   const e = assemble * assemble * (3 - 2 * assemble);
-  const parts: { x: number; y: number; w: number; h: number; col: string; lit: string }[] = [
-    { x: 24, y: 11.5, w: 10, h: 7, col: ART.stoneLight, lit: ART.stoneHi },
-    { x: 24, y: 21, w: 14, h: 10, col: ART.stoneLight, lit: ART.stoneHi },
-    { x: 14, y: 20.5, w: 4, h: 9, col: ART.stoneMid, lit: ART.stoneLight },
-    { x: 34, y: 20.5, w: 4, h: 9, col: ART.stoneMid, lit: ART.stoneLight },
-    { x: 20.5, y: 30.5, w: 5, h: 7, col: ART.stoneMid, lit: ART.stoneLight },
-    { x: 27.5, y: 30.5, w: 5, h: 7, col: ART.stoneMid, lit: ART.stoneLight },
+  const parts: { x: number; y: number; w: number; h: number; col: string; hi: string; lo: string }[] = [
+    { x: 20, y: 9, w: 8, h: 6, col: ART.stoneLight, hi: ART.stoneHi, lo: ART.stoneMid },
+    { x: 16, y: 15, w: 16, h: 4, col: ART.stoneLight, hi: ART.stoneHi, lo: ART.stoneMid },
+    { x: 18, y: 18, w: 12, h: 8, col: ART.stoneLight, hi: ART.stoneHi, lo: ART.stoneMid },
+    { x: 13, y: 17, w: 4, h: 8, col: ART.stoneMid, hi: ART.stoneLight, lo: ART.stoneShade },
+    { x: 31, y: 17, w: 4, h: 8, col: ART.stoneMid, hi: ART.stoneLight, lo: ART.stoneShade },
+    { x: 12, y: 24, w: 5, h: 4, col: ART.stoneMid, hi: ART.stoneLight, lo: ART.stoneShade },
+    { x: 31, y: 24, w: 5, h: 4, col: ART.stoneMid, hi: ART.stoneLight, lo: ART.stoneShade },
+    { x: 19, y: 26, w: 4, h: 6, col: ART.stoneMid, hi: ART.stoneLight, lo: ART.stoneShade },
+    { x: 25, y: 26, w: 4, h: 6, col: ART.stoneMid, hi: ART.stoneLight, lo: ART.stoneShade },
+    { x: 18, y: 31, w: 6, h: 2, col: ART.stoneMid, hi: ART.stoneLight, lo: ART.stoneShade },
+    { x: 24, y: 31, w: 6, h: 2, col: ART.stoneMid, hi: ART.stoneLight, lo: ART.stoneShade },
   ];
   if (e > 0.8) {
-    ctx.fillStyle = 'rgba(255,217,138,0.16)';
+    ctx.fillStyle = 'rgba(255,217,138,0.14)';
     ctx.beginPath();
     ctx.arc(ox + cx, 21, 17, 0, Math.PI * 2);
     ctx.fill();
@@ -190,25 +195,31 @@ function drawMaking(ctx: Ctx, ox: number, f: number): void {
     const sy = cy + Math.sin(a) * 13;
     const x = Math.round(sx + (p.x - sx) * e);
     const y = Math.round(sy + (p.y - sy) * e);
-    const x0 = Math.round(x - p.w / 2);
-    const y0 = Math.round(y - p.h / 2);
-    px(ctx, ox, x0 - 1, y0 - 1, ART.stoneShade, p.w + 2, p.h + 2);
-    px(ctx, ox, x0, y0, p.col, p.w, p.h);
-    px(ctx, ox, x0, y0, p.lit, p.w, 1);
-    px(ctx, ox, x0, y0 + p.h - 1, ART.stoneMid, p.w, 1);
-    px(ctx, ox, x0 + p.w - 1, y0 + 1, ART.stoneMid, 1, p.h - 2);
+    px(ctx, ox, x - 1, y - 1, ART.stoneShade, p.w + 2, p.h + 2);
+    px(ctx, ox, x, y, p.col, p.w, p.h);
+    px(ctx, ox, x, y, p.hi, p.w, 1);
+    px(ctx, ox, x, y + p.h - 1, p.lo, p.w, 1);
+    px(ctx, ox, x + p.w - 1, y + 1, p.lo, 1, p.h - 2);
   });
   if (e > 0.9) {
-    px(ctx, ox, 21, 10, ART.glowCyan, 2, 2);
-    px(ctx, ox, 26, 10, ART.glowCyan, 2, 2);
-    px(ctx, ox, 22, 19, ART.goldHi, 4, 4);
-    px(ctx, ox, 23, 20, ART.foam, 2, 2);
-    px(ctx, ox, 23, 8, ART.goldHi, 2, 1);
+    // brow ridge, glowing eyes, chest core, moss on the shoulder
+    px(ctx, ox, 21, 11, ART.stoneMid, 6, 1);
+    px(ctx, ox, 22, 12, ART.glowCyan, 2, 2);
+    px(ctx, ox, 26, 12, ART.glowCyan, 2, 2);
+    px(ctx, ox, 22, 12, ART.foam, 1, 1);
+    px(ctx, ox, 26, 12, ART.foam, 1, 1);
+    px(ctx, ox, 23, 20, ART.goldHi, 3, 3);
+    px(ctx, ox, 24, 21, ART.foam, 1, 1);
+    px(ctx, ox, 17, 16, ART.leafMoss, 3, 1);
+    px(ctx, ox, 29, 23, ART.stoneShade, 1, 2);
   }
   if (e > 0.1 && e < 0.95) {
-    for (let i = 0; i < 4; i++) {
-      const a = (i / 4) * Math.PI * 2 + t * 9;
-      px(ctx, ox, cx + Math.cos(a) * 13, cy + Math.sin(a) * 9, ART.goldHi);
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2 + t * 9;
+      const px0 = Math.round(cx + Math.cos(a) * 15);
+      const py0 = Math.round(cy + Math.sin(a) * 10);
+      px(ctx, ox, px0 - 1, py0 - 1, ART.stoneShade, 4, 4);
+      px(ctx, ox, px0, py0, ART.stoneLight, 2, 2);
     }
   }
 }

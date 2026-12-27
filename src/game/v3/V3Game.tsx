@@ -12,6 +12,7 @@ const SceneV3 = dynamic(() => import('./SceneV3').then((m) => m.SceneV3), { ssr:
 import { attachV2Input, v2Input } from '@/game/v2/input';
 import { v2Emit, v2Runtime, v2SetHeroShot, type V2HeroShot } from '@/game/v2/state';
 import { V3_PLAYER_START } from './layout';
+import { sanctuaryTreeOcclusion } from './treeFade';
 import './v3.css';
 
 interface Boot {
@@ -207,6 +208,11 @@ export function V3Game() {
           ready: rt.ready,
           audioUnlocked: audioUnlocked.current,
         };
+      },
+      treeOcclusion() {
+        const cam = (window as unknown as { __v3cam?: { position: { x: number; z: number } } }).__v3cam;
+        if (!cam) return null;
+        return sanctuaryTreeOcclusion(cam.position.x, cam.position.z, v2Runtime.x, v2Runtime.z);
       },
       frameTimes: v2Runtime.frameTimes,
       audioState: () => (audioRef.current && typeof audioRef.current.getState === 'function' ? audioRef.current.getState() : null),

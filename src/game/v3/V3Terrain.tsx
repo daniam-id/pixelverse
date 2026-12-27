@@ -248,11 +248,16 @@ export function V3Terrain({ lights }: { lights: PointLightDef[] }) {
             vec2 cpix = (floor(cuv * 32.0) + 0.5) / 64.0;
             vec3 rock = texture2D(uRock, cpix).rgb;
             // crisp stepped strata: thin warped ledges with a lit lip and a dark seam
-            float warp = (pvNoise(vec2(ang * 2.2, 1.7)) - 0.5) * 2.4 + (pvNoise(vec2(ang * 6.0, 4.3)) - 0.5) * 0.7;
+            float outcrop = pvNoise(vec2(ang * 1.6, vWPos.y * 0.16) + 3.7);
+            float buttress = pvNoise(vec2(ang * 3.3, 1.1));
+            float warp = (pvNoise(vec2(ang * 2.2, 1.7)) - 0.5) * 2.4 + (pvNoise(vec2(ang * 6.0, 4.3)) - 0.5) * 0.7 + (outcrop - 0.5) * 1.6;
             float by = vWPos.y * 1.55 + warp;
             float band = floor(by);
             float bf = fract(by);
             rock *= 0.82 + 0.26 * pvNoise(vec2(band * 2.3, 5.1));
+            // every fourth ledge is a deeper shelf with a heavier shadow
+            float major = floor(by / 4.0);
+            rock *= 0.88 + 0.2 * pvNoise(vec2(major * 1.9, 2.3));
             rock *= mix(0.72, 1.0, smoothstep(0.0, 0.12, bf));
             rock = mix(rock, rock * 1.2, smoothstep(0.8, 0.9, bf) * (1.0 - smoothstep(0.9, 0.98, bf)));
             // sparse vertical cracks, staggered per band
@@ -260,6 +265,11 @@ export function V3Terrain({ lights }: { lights: PointLightDef[] }) {
             float joint = smoothstep(0.0, 0.014, jf) * (1.0 - smoothstep(0.014, 0.03, jf));
             joint *= step(0.42, pvNoise(vec2(band * 3.1, 7.7)));
             rock *= mix(0.66, 1.0, joint);
+            // buttress shading, a darker base and mossy patches on the face
+            rock *= 0.84 + 0.26 * buttress;
+            rock *= mix(0.8, 1.06, smoothstep(3.0, 14.5, vWPos.y));
+            float mossN = smoothstep(0.62, 0.84, pvNoise(vec2(ang * 4.2, vWPos.y * 0.55) + 9.0));
+            rock = mix(rock, texture2D(uGrass, cpix).rgb * 0.82, mossN * 0.4);
             float ledge = smoothstep(0.5, 0.8, vWNormal.y);
             vec3 mossy = mix(rock, texture2D(uGrass, cpix).rgb * 0.92, 0.6);
             rock = mix(rock, mossy, ledge * 0.85);

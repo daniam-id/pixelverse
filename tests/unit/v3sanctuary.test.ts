@@ -15,6 +15,7 @@ import {
 } from '@/game/v3/layout';
 import { SANCTUARY, SANCTUARY_HUT, SANCTUARY_RAMP, SANCTUARY_RUNES, inSanctuary, sanctuaryStructureHeight } from '@/game/world/sanctuary/layout';
 import { BRIDGE } from '@/game/world/village/layout';
+import { V3_FADE_TREES, sanctuaryTreeOcclusion, treeHide } from '@/game/v3/treeFade';
 
 describe('M2-V3 Skill Sanctuary layout', () => {
   it('places the sanctuary set, bridge and rune ring on the V3 pipeline', () => {
@@ -111,6 +112,33 @@ describe('M2-V3 navigation on the height-aware grid', () => {
     }
     expect(nearRamp).toBe(true);
     expect(Math.hypot(prev.x - 44, prev.z - 4.5)).toBeLessThan(1.2);
+  });
+
+  it('fades sanctuary trees that would sit between the camera and the traveler at the rune stations and the keeper', () => {
+    // default play camera: yaw 45°, pitch 0.2, dist 17
+    const off = [Math.sin(Math.PI / 4) * 17 * Math.cos(0.2), Math.cos(Math.PI / 4) * 17 * Math.cos(0.2)];
+    const stations: [string, number, number][] = [
+      ['rune-light', 45.82, -6.34],
+      ['rune-motion', 50.48, -1.26],
+      ['rune-sound', 48.5, 7.21],
+      ['rune-weather', 46.04, 6.28],
+      ['rune-making', 43.32, -6.46],
+      ['rune-gravity', 40.9, -5.83],
+      ['keeper', 46.2, 3.2],
+    ];
+    for (const [name, px, pz] of stations) {
+      const occ = sanctuaryTreeOcclusion(px + off[0], pz + off[1], px, pz);
+      expect(occ.blocked, name).toEqual([]);
+    }
+    // the camera sitting inside a tree's footprint hides it completely
+    const t3 = V3_FADE_TREES.find((t) => t.id === 'san-t3')!;
+    expect(treeHide(t3, t3.x + 0.4, t3.z, 45.82, -6.34)).toBeLessThan(0.05);
+    // a tree far from the camera→traveler line stays at full size
+    expect(treeHide(t3, 30, 20, 44, 0)).toBe(1);
+    // the keeper camera hides the pine that used to sit on the keeper line
+    const t6 = V3_FADE_TREES.find((t) => t.id === 'san-t6')!;
+    expect(treeHide(t6, 57.98, 14.98, 46.2, 3.2)).toBe(1);
+    expect(treeHide(V3_FADE_TREES.find((t) => t.id === 'san-t4')!, 57.98, 14.98, 46.2, 3.2)).toBeLessThan(0.7);
   });
 
   it('finds the nearest interactable at the rune ring and the Keeper', () => {
