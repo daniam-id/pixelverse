@@ -68,68 +68,98 @@ class ColorBatch {
   }
 }
 
+const GLYPH_CELL = 32;
+const GLYPH_PLATE = '#232C4A';
+const GLYPH_RIM_HI = '#3E4A74';
+const GLYPH_RIM_LO = '#141A30';
+const GLYPH_HI = '#E6F7F4';
+const GLYPH_MID = '#8FE6E2';
+
+type GlyphRect = [number, number, number, number];
+
+const GLYPH_SHAPES: { bright: GlyphRect[]; mid?: GlyphRect[]; holes?: GlyphRect[] }[] = [
+  {
+    // light — sun with a diamond core
+    bright: [
+      [15, 4, 2, 5], [15, 23, 2, 5], [4, 15, 5, 2], [23, 15, 5, 2],
+      [8, 8, 2, 2], [22, 8, 2, 2], [8, 22, 2, 2], [22, 22, 2, 2],
+      [14, 14, 4, 4], [13, 15, 2, 2], [17, 15, 2, 2], [15, 13, 2, 2], [15, 17, 2, 2],
+    ],
+    mid: [[10, 10, 2, 2], [20, 10, 2, 2], [10, 20, 2, 2], [20, 20, 2, 2]],
+  },
+  {
+    // motion — three chevrons
+    bright: [
+      [6, 9, 2, 2], [8, 11, 2, 2], [10, 13, 2, 2], [12, 15, 2, 2], [10, 17, 2, 2], [8, 19, 2, 2], [6, 21, 2, 2],
+      [13, 9, 2, 2], [15, 11, 2, 2], [17, 13, 2, 2], [19, 15, 2, 2], [17, 17, 2, 2], [15, 19, 2, 2], [13, 21, 2, 2],
+      [20, 9, 2, 2], [22, 11, 2, 2], [24, 13, 2, 2], [26, 15, 2, 2], [24, 17, 2, 2], [22, 19, 2, 2], [20, 21, 2, 2],
+    ],
+  },
+  {
+    // sound — crystal with two arcs each side
+    bright: [
+      [15, 13, 2, 6], [14, 14, 4, 4],
+      [10, 10, 2, 2], [8, 12, 2, 2], [7, 14, 2, 2], [7, 16, 2, 2], [8, 18, 2, 2], [10, 20, 2, 2],
+      [20, 10, 2, 2], [22, 12, 2, 2], [23, 14, 2, 2], [23, 16, 2, 2], [22, 18, 2, 2], [20, 20, 2, 2],
+    ],
+    mid: [
+      [6, 8, 2, 2], [4, 10, 2, 2], [3, 13, 2, 2], [3, 17, 2, 2], [4, 20, 2, 2], [6, 22, 2, 2],
+      [24, 8, 2, 2], [26, 10, 2, 2], [27, 13, 2, 2], [27, 17, 2, 2], [26, 20, 2, 2], [24, 22, 2, 2],
+    ],
+  },
+  {
+    // weather — cloud with rain
+    bright: [
+      [8, 13, 12, 5], [10, 11, 8, 2], [12, 10, 4, 2], [7, 15, 14, 3],
+      [10, 20, 2, 4], [15, 21, 2, 4], [20, 20, 2, 4],
+    ],
+    mid: [[12, 24, 2, 2], [18, 24, 2, 2]],
+  },
+  {
+    // making — blocky golem
+    bright: [
+      [12, 6, 8, 5], [11, 12, 10, 7], [7, 13, 3, 6], [22, 13, 3, 6], [12, 20, 3, 5], [17, 20, 3, 5],
+    ],
+    mid: [[15, 14, 2, 3]],
+    holes: [[13, 8, 2, 2], [17, 8, 2, 2]],
+  },
+  {
+    // gravity — pearl with an orbit ring
+    bright: [
+      [14, 14, 4, 4], [13, 15, 2, 2], [17, 15, 2, 2], [15, 13, 2, 2], [15, 17, 2, 2],
+      [9, 12, 2, 2], [11, 10, 2, 2], [14, 9, 2, 2], [16, 9, 2, 2], [19, 10, 2, 2], [21, 12, 2, 2],
+      [21, 18, 2, 2], [19, 20, 2, 2], [16, 21, 2, 2], [14, 21, 2, 2], [11, 20, 2, 2], [9, 18, 2, 2],
+    ],
+    mid: [[15, 5, 2, 2], [15, 25, 2, 2], [5, 15, 2, 2], [25, 15, 2, 2]],
+  },
+];
+
 function drawGlyph(ctx: CanvasRenderingContext2D, index: number, ox: number) {
-  const px = (x: number, y: number, w = 1, h = 1, col = '#7FE3E0') => {
+  const rect = (x: number, y: number, w: number, h: number, col: string) => {
     ctx.fillStyle = col;
     ctx.fillRect(ox + x, y, w, h);
   };
-  const hi = '#D9F2F0';
-  if (index === 0) {
-    px(7, 3, 2, 10, hi);
-    px(3, 7, 10, 2, hi);
-    px(5, 5, 2, 2);
-    px(9, 5, 2, 2);
-    px(5, 9, 2, 2);
-    px(9, 9, 2, 2);
-    px(7, 7, 2, 2, hi);
-  } else if (index === 1) {
-    for (let k = 0; k < 3; k++) {
-      const x = 3 + k * 4;
-      px(x, 4, 2, 2);
-      px(x + 1, 6, 2, 2);
-      px(x + 2, 8, 2, 2);
-      px(x + 1, 10, 2, 2);
-      px(x, 12, 2, 2);
-    }
-  } else if (index === 2) {
-    px(3, 6, 2, 6, hi);
-    px(7, 3, 2, 10, hi);
-    px(11, 5, 2, 8, hi);
-    px(2, 13, 12, 1);
-  } else if (index === 3) {
-    px(4, 5, 8, 4, hi);
-    px(3, 6, 10, 2, hi);
-    px(6, 4, 4, 1, hi);
-    px(4, 11, 1, 2);
-    px(8, 11, 1, 2);
-    px(11, 11, 1, 2);
-  } else if (index === 4) {
-    px(5, 3, 6, 4, hi);
-    px(4, 7, 8, 5, hi);
-    px(3, 8, 1, 3);
-    px(12, 8, 1, 3);
-    px(5, 12, 2, 2);
-    px(9, 12, 2, 2);
-  } else {
-    px(7, 2, 2, 2, hi);
-    px(7, 12, 2, 2, hi);
-    px(2, 7, 2, 2, hi);
-    px(12, 7, 2, 2, hi);
-    px(4, 4, 2, 2);
-    px(10, 4, 2, 2);
-    px(4, 10, 2, 2);
-    px(10, 10, 2, 2);
-    px(7, 7, 2, 2, hi);
-  }
+  rect(2, 2, 28, 28, GLYPH_RIM_LO);
+  rect(3, 3, 26, 26, GLYPH_RIM_HI);
+  rect(4, 4, 24, 24, GLYPH_PLATE);
+  rect(4, 4, 24, 1, GLYPH_RIM_LO);
+  rect(4, 4, 1, 24, GLYPH_RIM_LO);
+  rect(5, 5, 22, 22, GLYPH_PLATE);
+  const shape = GLYPH_SHAPES[index] ?? GLYPH_SHAPES[0];
+  const all = [...shape.bright, ...(shape.mid ?? [])];
+  for (const [x, y, w, h] of all) rect(x + 1, y + 1, w, h, '#0B1224');
+  for (const [x, y, w, h] of shape.mid ?? []) rect(x, y, w, h, GLYPH_MID);
+  for (const [x, y, w, h] of shape.bright) rect(x, y, w, h, GLYPH_HI);
+  for (const [x, y, w, h] of shape.holes ?? []) rect(x, y, w, h, GLYPH_PLATE);
 }
 
 function makeRuneGlyphAtlas(): THREE.Texture {
   const c = document.createElement('canvas');
-  c.width = 96;
-  c.height = 16;
+  c.width = GLYPH_CELL * 6;
+  c.height = GLYPH_CELL;
   const ctx = c.getContext('2d');
   if (!ctx) return new THREE.Texture();
-  for (let i = 0; i < 6; i++) drawGlyph(ctx, i, i * 16);
+  for (let i = 0; i < 6; i++) drawGlyph(ctx, i, i * GLYPH_CELL);
   const tex = new THREE.CanvasTexture(c);
   tex.magFilter = THREE.NearestFilter;
   tex.minFilter = THREE.NearestFilter;
@@ -145,18 +175,22 @@ function glyphPlaneGeometry(glyph: number, size: number): THREE.PlaneGeometry {
   return g;
 }
 
-/** Six glyph planes merged into one mesh; a per-vertex aLit attribute brightens lit runes. */
+/** Twelve carved glyph plates (front and back of each rune stone) merged into one mesh; aLit brightens lit runes. */
 function RuneGlyphs() {
   const built = useMemo(() => {
     const geos: THREE.BufferGeometry[] = [];
     const lit: number[] = [];
-    for (const rune of SANCTUARY_RUNES) {
-      const g = glyphPlaneGeometry(rune.glyph, 0.72);
-      const m = mat4(rune.x, SANCTUARY.y + 1.45, rune.z, 0, -rune.angle + Math.PI / 2, 0).multiply(mat4(0, 0, 0.305));
-      g.applyMatrix4(m);
-      geos.push(g);
-      for (let k = 0; k < 4; k++) lit.push(0);
-    }
+    SANCTUARY_RUNES.forEach((rune, i) => {
+      const yaw = -rune.angle + Math.PI / 2;
+      const scale = [1.0, 0.96, 1.06][i % 3];
+      for (const side of [1, -1]) {
+        const g = glyphPlaneGeometry(rune.glyph, 0.7 * scale);
+        const m = mat4(rune.x, SANCTUARY.y + 1.45 * scale, rune.z, 0, yaw + (side < 0 ? Math.PI : 0), 0).multiply(mat4(0, 0, 0.305 * scale));
+        g.applyMatrix4(m);
+        geos.push(g);
+        for (let k = 0; k < 4; k++) lit.push(0);
+      }
+    });
     const geo = mergeGeometries(geos, false) as THREE.BufferGeometry;
     geo.setAttribute('aLit', new THREE.BufferAttribute(new Float32Array(lit), 1));
     const mat = new THREE.ShaderMaterial({
@@ -179,15 +213,13 @@ function RuneGlyphs() {
         void main() {
           vec4 t = texture2D(uMap, vUv);
           if (t.a < 0.3) discard;
-          float pulse = 0.7 + 0.16 * sin(uTime * 2.1 + vUv.x * 60.0);
-          float a = mix(pulse, 1.0, vLit);
-          vec3 col = mix(t.rgb * 0.82, t.rgb * 1.3, vLit);
-          gl_FragColor = vec4(col, t.a * a);
+          float pulse = 0.9 + 0.1 * sin(uTime * 2.1 + vUv.x * 60.0);
+          vec3 col = t.rgb * mix(0.86 * pulse, 1.22, vLit);
+          gl_FragColor = vec4(col, 1.0);
         }
       `,
       transparent: true,
       depthWrite: false,
-      blending: THREE.AdditiveBlending,
       fog: false,
     });
     return { geo, mat };
@@ -200,7 +232,7 @@ function RuneGlyphs() {
     const attr = built.geo.getAttribute('aLit') as THREE.BufferAttribute;
     SANCTUARY_RUNES.forEach((r, i) => {
       const v = v2Runtime.runesLit.includes(r.id) ? 1 : 0;
-      for (let k = 0; k < 4; k++) attr.setX(i * 4 + k, v);
+      for (let k = 0; k < 8; k++) attr.setX(i * 8 + k, v);
     });
     attr.needsUpdate = true;
   });
@@ -265,7 +297,7 @@ function RuneBillboards({ kind }: { kind: 'sprite' | 'halo' }) {
           vec3 toCam = normalize(cameraPosition - center);
           vec3 right = normalize(cross(vec3(0.0, 1.0, 0.0), toCam));
           vec3 up = vec3(0.0, 1.0, 0.0);
-          float size = ${kind === 'sprite' ? '3.0' : '3.9'};
+          float size = ${kind === 'sprite' ? '2.4' : '3.2'};
           float scale = mix(1.0, 1.14, aLit) * (1.0 + sin(t * 2.2 + aRune) * 0.035);
           vec3 wp = center + right * position.x * size * scale + up * position.y * size * scale;
           gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
@@ -494,11 +526,11 @@ function Constellation() {
 
 function SpringAndWaterfall({ lowDetail }: { lowDetail: boolean }) {
   const fallTex = useMemo(() => {
-    const t = new THREE.TextureLoader().load('/v3/textures/waterfall.png?v=33');
+    const t = new THREE.TextureLoader().load('/v3/textures/waterfall.png?v=34');
     t.colorSpace = THREE.SRGBColorSpace;
     t.wrapS = THREE.RepeatWrapping;
     t.wrapT = THREE.RepeatWrapping;
-    t.repeat.set(1, 2);
+    t.repeat.set(1, 3);
     t.magFilter = THREE.NearestFilter;
     t.minFilter = THREE.LinearMipmapLinearFilter;
     t.needsUpdate = true;
@@ -507,12 +539,12 @@ function SpringAndWaterfall({ lowDetail }: { lowDetail: boolean }) {
   const fallTex2 = useMemo(() => {
     const t = fallTex.clone();
     t.needsUpdate = true;
-    t.repeat.set(1.4, 2.6);
+    t.repeat.set(1.4, 3.6);
     t.offset.set(0.3, 0.4);
     return t;
   }, [fallTex]);
   const poolTex = useMemo(() => {
-    const t = new THREE.TextureLoader().load('/v3/textures/water.png?v=33');
+    const t = new THREE.TextureLoader().load('/v3/textures/water.png?v=34');
     t.colorSpace = THREE.SRGBColorSpace;
     t.wrapS = THREE.RepeatWrapping;
     t.wrapT = THREE.RepeatWrapping;
@@ -522,13 +554,31 @@ function SpringAndWaterfall({ lowDetail }: { lowDetail: boolean }) {
     t.needsUpdate = true;
     return t;
   }, []);
+  const [lipMat, setLipMat] = useState<THREE.MeshToonMaterial | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    loadV3Texture(new THREE.TextureLoader(), 'limestone')
+      .then((tex) => {
+        if (!cancelled) setLipMat(new THREE.MeshToonMaterial({ map: tex, gradientMap: makeGradientMap(), fog: true, color: new THREE.Color('#D8C8B4') }));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   const fall = useMemo(() => {
     const top = new THREE.Vector3(SANCTUARY_WATERFALL.x, SANCTUARY_WATERFALL.topY, SANCTUARY_WATERFALL.z);
     const bot = new THREE.Vector3(SANCTUARY_WATERFALL.bottomX, SANCTUARY_WATERFALL.bottomY, SANCTUARY_WATERFALL.bottomZ);
     const mid = top.clone().add(bot).multiplyScalar(0.5);
     const dir = bot.clone().sub(top);
     const len = dir.length();
-    return { mid, len, yaw: Math.atan2(dir.x, dir.z), pitch: Math.atan2(dir.y, Math.hypot(dir.x, dir.z)) };
+    const up = dir.clone().normalize();
+    const out = new THREE.Vector3(top.x - SANCTUARY.x, 0, top.z - SANCTUARY.z).normalize();
+    const side = new THREE.Vector3().crossVectors(out, up).normalize();
+    const normal = new THREE.Vector3().crossVectors(side, up).normalize();
+    const quat = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(side, up, normal));
+    const lipQuat = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(side, new THREE.Vector3(0, 1, 0), out));
+    return { top, mid, len, quat, lipQuat, out, side };
   }, []);
   useFrame((_, dt) => {
     const step = Math.min(dt, 0.05) * (1 - sharedUniforms.uReduced.value * 0.8);
@@ -544,22 +594,49 @@ function SpringAndWaterfall({ lowDetail }: { lowDetail: boolean }) {
     b.add(new THREE.SphereGeometry(0.6, 8, 6), ART.waterFoam, mat4(SANCTUARY_WATERFALL.bottomX - 0.7, SANCTUARY_WATERFALL.bottomY + 0.1, SANCTUARY_WATERFALL.bottomZ + 0.5, 0, 0, 0, 1.1, 0.6, 1.0));
     return b.geometry();
   }, []);
+  const rill = useMemo(() => {
+    const a = new THREE.Vector3(SANCTUARY_SPRING.x - 0.62 * 1.5, SANCTUARY.y + 0.08, SANCTUARY_SPRING.z - 0.78 * 1.5);
+    const b = new THREE.Vector3(SANCTUARY_WATERFALL.x, SANCTUARY_WATERFALL.topY + 0.06, SANCTUARY_WATERFALL.z);
+    const mid = a.clone().add(b).multiplyScalar(0.5);
+    const dx = b.x - a.x;
+    const dz = b.z - a.z;
+    return { mid, len: Math.hypot(dx, dz) + 0.3, yaw: Math.atan2(-dx, -dz) };
+  }, []);
+  const lip = useMemo(() => new THREE.BoxGeometry(1, 1, 1), []);
+  const lx = fall.top.x + fall.out.x * 0.15;
+  const lz = fall.top.z + fall.out.z * 0.15;
+  const ly = fall.top.y - 0.05;
   return (
     <group>
       <mesh position={[SANCTUARY_SPRING.x, SANCTUARY.y + 0.3, SANCTUARY_SPRING.z]} rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[1.3, 16]} />
         <meshBasicMaterial map={poolTex} color="#BFE8E4" transparent opacity={0.95} />
       </mesh>
-      <mesh position={[fall.mid.x, fall.mid.y, fall.mid.z]} rotation={[fall.pitch, fall.yaw, 0]}>
-        <planeGeometry args={[2.5, fall.len]} />
+      <mesh position={[fall.mid.x, fall.mid.y, fall.mid.z]} quaternion={fall.quat}>
+        <planeGeometry args={[2.0, fall.len]} />
         <meshBasicMaterial map={fallTex} transparent opacity={0.95} side={THREE.DoubleSide} color="#E8F7F4" />
       </mesh>
       {!lowDetail && (
-        <mesh position={[fall.mid.x + 0.12, fall.mid.y, fall.mid.z + 0.12]} rotation={[fall.pitch, fall.yaw, 0]}>
-          <planeGeometry args={[2.9, fall.len]} />
-          <meshBasicMaterial map={fallTex2} transparent opacity={0.45} side={THREE.DoubleSide} color="#BFE8E4" depthWrite={false} />
+        <mesh position={[fall.mid.x + fall.out.x * 0.12, fall.mid.y, fall.mid.z + fall.out.z * 0.12]} quaternion={fall.quat}>
+          <planeGeometry args={[2.4, fall.len]} />
+          <meshBasicMaterial map={fallTex2} transparent opacity={0.4} side={THREE.DoubleSide} color="#BFE8E4" depthWrite={false} />
         </mesh>
       )}
+      <mesh position={[rill.mid.x, rill.mid.y, rill.mid.z]} rotation={[-Math.PI / 2, 0, rill.yaw]}>
+        <planeGeometry args={[0.7, rill.len]} />
+        <meshBasicMaterial map={poolTex} color="#BFE8E4" transparent opacity={0.9} />
+      </mesh>
+      <mesh position={[SANCTUARY_WATERFALL.bottomX, SANCTUARY_WATERFALL.bottomY + 0.04, SANCTUARY_WATERFALL.bottomZ]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[1.7, 16]} />
+        <meshBasicMaterial map={poolTex} color="#BFE8E4" transparent opacity={0.9} />
+      </mesh>
+      {lipMat ? (
+        <group position={[lx, ly, lz]} quaternion={fall.lipQuat}>
+          <mesh geometry={lip} material={lipMat} position={[0, 0, 0]} scale={[2.3, 0.5, 0.6]} />
+          <mesh geometry={lip} material={lipMat} position={[-1.05, -0.12, 0.05]} scale={[0.5, 0.62, 0.72]} />
+          <mesh geometry={lip} material={lipMat} position={[1.05, -0.12, 0.05]} scale={[0.5, 0.62, 0.72]} />
+        </group>
+      ) : null}
       {foam && !lowDetail ? (
         <mesh geometry={foam}>
           <meshBasicMaterial vertexColors transparent opacity={0.6} depthWrite={false} />

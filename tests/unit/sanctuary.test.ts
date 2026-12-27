@@ -66,8 +66,17 @@ describe('Skill Sanctuary layout', () => {
     expect(SANCTUARY_RUNES).toHaveLength(6);
     expect(new Set(SANCTUARY_RUNES.map((r) => r.id)).size).toBe(6);
     expect(SANCTUARY_RUNES.map((r) => r.glyph).sort()).toEqual([0, 1, 2, 3, 4, 5]);
+    const radii = SANCTUARY_RUNES.map((r) => Math.hypot(r.x - SANCTUARY.x, r.z - SANCTUARY.z));
+    for (const rad of radii) {
+      expect(rad).toBeGreaterThan(6.0);
+      expect(rad).toBeLessThan(9.0);
+    }
+    const angles = SANCTUARY_RUNES.map((r) => r.angle).sort((a, b) => a - b);
+    for (let i = 0; i < angles.length; i++) {
+      const next = i === angles.length - 1 ? angles[0] + Math.PI * 2 : angles[i + 1];
+      expect(next - angles[i]).toBeGreaterThan(0.2);
+    }
     for (const r of SANCTUARY_RUNES) {
-      expect(Math.hypot(r.x - SANCTUARY.x, r.z - SANCTUARY.z)).toBeCloseTo(6.4, 1);
       expect(r.name.length).toBeGreaterThan(3);
       expect(r.skill.length).toBeGreaterThan(3);
       expect(r.body.length).toBeGreaterThan(20);

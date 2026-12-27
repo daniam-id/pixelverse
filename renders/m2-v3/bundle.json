@@ -1,8 +1,8 @@
 {
   "v3": {
     "files": 16,
-    "rawKB": 1916.2,
-    "gzipKB": 573.1
+    "rawKB": 1920.5,
+    "gzipKB": 574.4
   },
   "v2a": {
     "files": 11,
@@ -11,7 +11,7 @@
   },
   "v2c": {
     "files": 18,
-    "rawKB": 1906.3,
-    "gzipKB": 569.1
+    "rawKB": 1906.5,
+    "gzipKB": 569.2
   }
 }

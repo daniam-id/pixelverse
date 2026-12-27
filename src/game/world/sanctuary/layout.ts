@@ -75,21 +75,31 @@ const RUNE_SPECS: { id: RuneId; name: string; skill: string; label: string; body
   },
 ];
 
-export const SANCTUARY_RUNES: RuneDef[] = RUNE_SPECS.map((spec, i) => {
-  const angle = -Math.PI / 2 + (i * Math.PI) / 3;
+/** Rune stations around the altar, placed so the six effects read clearly in the hero framing. */
+const RUNE_POSITIONS: Record<RuneId, { x: number; z: number }> = {
+  'rune-gravity': { x: 40.9, z: -5.83 },
+  'rune-making': { x: 43.32, z: -6.46 },
+  'rune-light': { x: 45.82, z: -6.34 },
+  'rune-motion': { x: 50.48, z: -1.26 },
+  'rune-weather': { x: 46.04, z: 6.28 },
+  'rune-sound': { x: 48.5, z: 7.21 },
+};
+
+export const SANCTUARY_RUNES: RuneDef[] = RUNE_SPECS.map((spec) => {
+  const p = RUNE_POSITIONS[spec.id];
   return {
     ...spec,
-    angle,
-    x: SANCTUARY.x + Math.cos(angle) * SANCTUARY.runeRing,
-    z: SANCTUARY.z + Math.sin(angle) * SANCTUARY.runeRing,
+    angle: Math.atan2(p.z - SANCTUARY.z, p.x - SANCTUARY.x),
+    x: p.x,
+    z: p.z,
   };
 });
 
 export const SANCTUARY_ALTAR = { x: SANCTUARY.x, z: SANCTUARY.z };
 export const SANCTUARY_ARCH = { x: 35.4, z: 0.2, rotY: 0.08 };
-export const SANCTUARY_HUT = { x: 51.4, z: -7.2, rotY: -0.6 };
+export const SANCTUARY_HUT = { x: 51.2, z: -7.6, rotY: -0.6 };
 export const SANCTUARY_SPRING = { x: 37.2, z: -9.4 };
-export const SANCTUARY_WATERFALL = { x: 35.4, z: -11.6, topY: SANCTUARY_Y - 0.2, bottomX: 30.2, bottomZ: -17.2, bottomY: 4.4 };
+export const SANCTUARY_WATERFALL = { x: 34.9, z: -10.11, topY: SANCTUARY_Y - 0.15, bottomX: 33.16, bottomZ: -12.04, bottomY: 4.35 };
 
 export const SANCTUARY_KEEPER: NpcDef = {
   id: 'keeper-sanctuary',
@@ -149,13 +159,17 @@ function project(x: number, z: number, a: RampPoint, b: RampPoint): { d: number;
 function nearestRamp(x: number, z: number): { dist: number; h: number } {
   let best = Infinity;
   let bestH = 0;
-  // spiral stair: height follows the angle so the deck is continuous across segment joins
+  // spiral stair: height follows the angle so the deck is continuous across segment joins.
+  // Only the outer half of the arc is walkable — the inner half is buried in the cliff face.
   const arcH = rampArcHeight(Math.atan2(z - SANCTUARY.z, x - SANCTUARY.x));
-  for (let i = 0; i < RAMP_SAMPLES; i++) {
-    const { d } = project(x, z, SANCTUARY_RAMP[i], SANCTUARY_RAMP[i + 1]);
-    if (d < best) {
-      best = d;
-      bestH = arcH;
+  const rad = Math.hypot(x - SANCTUARY.x, z - SANCTUARY.z);
+  if (rad >= RAMP_ARC.r - 0.05) {
+    for (let i = 0; i < RAMP_SAMPLES; i++) {
+      const { d } = project(x, z, SANCTUARY_RAMP[i], SANCTUARY_RAMP[i + 1]);
+      if (d < best) {
+        best = d;
+        bestH = arcH;
+      }
     }
   }
   // bridge onto the terrace
@@ -179,7 +193,7 @@ export function sanctuaryStructureHeight(x: number, z: number): number | null {
 }
 
 export function inSanctuary(x: number, z: number): boolean {
-  return Math.hypot(x - SANCTUARY.x, z - SANCTUARY.z) <= SANCTUARY.radius + 1.5;
+  return Math.hypot(x - SANCTUARY.x, z - SANCTUARY.z) <= SANCTUARY.radius - 0.2;
 }
 
 export function sanctuaryGroundY(x: number, z: number): number {

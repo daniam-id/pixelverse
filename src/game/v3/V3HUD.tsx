@@ -78,8 +78,8 @@ export function V3HUD({ onInteract, onToggleHero, onToggleMute }: V3HUDProps) {
             </div>
           </div>
           <div className="v3-badge" data-testid="v3-badge">
-            <span className="v3-badge-code">M2-V3.1</span>
-            <span className="v3-badge-name">Skill Sanctuary · HD-2D Hybrid</span>
+            <span className="v3-badge-code">M2-V3.2</span>
+            <span className="v3-badge-name">{sanctuary ? 'Skill Sanctuary · HD-2D Hybrid' : 'Origin Village · HD-2D Hybrid'}</span>
             <span className="v3-badge-sub">Art-first hybrid · runes · constellation</span>
           </div>
           {sanctuary && (

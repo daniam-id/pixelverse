@@ -64,8 +64,8 @@ export interface V3Tree {
 
 /** Benchmark framing for the Art-First HD-2D hybrid (same village, tuned composition). */
 export const V3_HERO = {
-  position: [11.4, 10.8, 16.8] as [number, number, number],
-  target: [-1.7, 4.5, -2.7] as [number, number, number],
+  position: [13.2, 11.8, 23.6] as [number, number, number],
+  target: [-1.7, 3.2, -1.6] as [number, number, number],
   fov: 38,
 };
 
@@ -231,13 +231,13 @@ export const V3_TREES: V3Tree[] = [
   { id: 'b-7', cell: [3, 1], x: 13.8, z: 4.6, scale: 0.6 },
   // ── Skill Sanctuary plateau ──
   { id: 'san-t1', cell: [1, 1], x: 33.0, z: -13.0, scale: 1.15 },
-  { id: 'san-t2', cell: [2, 1], x: 41.5, z: -12.5, scale: 1.05 },
-  { id: 'san-t3', cell: [1, 1], x: 55.5, z: -4.0, scale: 1.2 },
-  { id: 'san-t4', cell: [0, 0], x: 58.6, z: 8.6, scale: 0.82, flip: true },
-  { id: 'san-t5', cell: [2, 1], x: 57.2, z: 1.2, scale: 0.95 },
-  { id: 'san-t6', cell: [1, 0], x: 54.5, z: 8.0, scale: 0.8 },
-  { id: 'san-t7', cell: [1, 1], x: 49.5, z: -11.5, scale: 0.9, flip: true },
-  { id: 'san-t8', cell: [2, 0], x: 54.5, z: -7.0, scale: 0.95 },
+  { id: 'san-t2', cell: [2, 1], x: 40.0, z: -13.5, scale: 1.05 },
+  { id: 'san-t3', cell: [1, 1], x: 57.2, z: 4.8, scale: 1.2 },
+  { id: 'san-t4', cell: [0, 0], x: 54.7, z: 9.0, scale: 0.82, flip: true },
+  { id: 'san-t5', cell: [2, 1], x: 56.1, z: 7.0, scale: 0.95 },
+  { id: 'san-t6', cell: [2, 1], x: 52.4, z: 10.0, scale: 0.9 },
+  { id: 'san-t7', cell: [1, 1], x: 54.0, z: -13.0, scale: 0.9, flip: true },
+  { id: 'san-t8', cell: [2, 0], x: 55.0, z: -10.5, scale: 0.95 },
   { id: 'san-b1', cell: [3, 1], x: 36.4, z: 8.6, scale: 0.62 },
   { id: 'san-b2', cell: [3, 1], x: 36.2, z: -6.2, scale: 0.6, flip: true },
   { id: 'san-b3', cell: [3, 1], x: 47.0, z: -11.4, scale: 0.64 },

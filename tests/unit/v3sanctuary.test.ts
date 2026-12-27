@@ -13,7 +13,7 @@ import {
   v3WalkHeight,
   v3Walkable,
 } from '@/game/v3/layout';
-import { SANCTUARY, SANCTUARY_RAMP, SANCTUARY_RUNES } from '@/game/world/sanctuary/layout';
+import { SANCTUARY, SANCTUARY_HUT, SANCTUARY_RAMP, SANCTUARY_RUNES, inSanctuary, sanctuaryStructureHeight } from '@/game/world/sanctuary/layout';
 import { BRIDGE } from '@/game/world/village/layout';
 
 describe('M2-V3 Skill Sanctuary layout', () => {
@@ -62,7 +62,7 @@ describe('M2-V3 Skill Sanctuary layout', () => {
 
   it('lists the pavilion and sanctuary hut as camera occluders', () => {
     expect(V3_OCCLUDERS.some((o) => Math.abs(o.x + 2.2) < 0.01 && Math.abs(o.z + 0.9) < 0.01)).toBe(true);
-    expect(V3_OCCLUDERS.some((o) => Math.abs(o.x - 51.4) < 0.01 && Math.abs(o.z + 7.2) < 0.01)).toBe(true);
+    expect(V3_OCCLUDERS.some((o) => Math.abs(o.x - SANCTUARY_HUT.x) < 0.01 && Math.abs(o.z - SANCTUARY_HUT.z) < 0.01)).toBe(true);
   });
 });
 
@@ -76,6 +76,19 @@ describe('M2-V3 navigation on the height-aware grid', () => {
     const mid = SANCTUARY_RAMP[4];
     expect(v3Walkable(mid.x, mid.z)).toBe(true);
     expect(v3WalkHeight(mid.x, mid.z)).toBeCloseTo(mid.h + 0.04, 1);
+  });
+
+  it('keeps the stair walkable band on the outer half of the arc and the cliff face out of bounds', () => {
+    // stair foot probe from the M2-V3.1 review: stepping off the ramp onto the cliff face got stuck
+    expect(sanctuaryStructureHeight(35.13, 13.05)).toBeNull();
+    expect(inSanctuary(35.13, 13.05)).toBe(false);
+    expect(v3Walkable(35.13, 13.05)).toBe(false);
+    // the outer half of the arc stays a walkable stair
+    const mid = SANCTUARY_RAMP[4];
+    expect(sanctuaryStructureHeight(mid.x, mid.z)).not.toBeNull();
+    // the district only flips once the traveler reaches the terrace, not at the cliff base
+    expect(inSanctuary(44, 4.5)).toBe(true);
+    expect(inSanctuary(34.25, 13.93)).toBe(false);
   });
 
   it('routes from the village green up the stair to the sanctuary without a cliff jump', () => {

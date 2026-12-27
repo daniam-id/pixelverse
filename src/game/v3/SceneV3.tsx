@@ -12,6 +12,7 @@ import type { PointLightDef } from '@/game/scene/Lighting';
 import { sharedUniforms, SUN_DIRECTION } from '@/game/scene/shared';
 import { cameraOffset } from '@/game/systems/camera';
 import { SANCTUARY } from '@/game/world/sanctuary/layout';
+import { terrainHeight } from '@/game/world/terrain';
 import { V3Set } from './V3Set';
 import { V3Terrain, V3_FOG, V3_FOG_COLOR, V3_FOG_DENSITY } from './V3Terrain';
 import { V3Trees } from './V3Trees';
@@ -46,12 +47,12 @@ const LIGHTS: PointLightDef[] = [
   { x: -6.4, y: 1.6, z: 3.6, color: '#FFD08A', intensity: 4, distance: 7 },
   // Skill Sanctuary: altar crystal, hut window, spring
   { x: SANCTUARY.x, y: SANCTUARY.y + 2.5, z: SANCTUARY.z, color: '#7FE3E0', intensity: 11, distance: 15 },
-  { x: 51.4, y: SANCTUARY.y + 2.2, z: -5.0, color: '#FFC070', intensity: 6, distance: 9 },
+  { x: 51.2, y: SANCTUARY.y + 2.2, z: -5.4, color: '#FFC070', intensity: 6, distance: 9 },
   { x: 37.2, y: SANCTUARY.y + 1.0, z: -9.4, color: '#4FB3BF', intensity: 4, distance: 7 },
 ];
 
 const COLLIDERS: Collider[] = V3_COLLIDERS.map((c) => ({ type: 'circle' as const, x: c.x, z: c.z, r: c.r }));
-const SMOKE: THREE.Vector3[] = [new THREE.Vector3(8.6, 9.1, -7.9), new THREE.Vector3(-13.45, 5.9, -3.38), new THREE.Vector3(52.54, SANCTUARY.y + 5.72, -7.27)];
+const SMOKE: THREE.Vector3[] = [new THREE.Vector3(8.6, 9.1, -7.9), new THREE.Vector3(-13.45, 5.9, -3.38), new THREE.Vector3(52.34, SANCTUARY.y + 5.72, -7.67)];
 const WARM_FOG = new THREE.Color(V3_FOG_COLOR);
 const COOL_FOG = new THREE.Color('#9AA6DC');
 
@@ -402,13 +403,16 @@ function V3Rig({ sprites, audio, frozenTime, bellRef, onReady, onStats }: RigPro
       const portrait = size.width < size.height;
       const dist = rt.camDist * (portrait ? 1.12 : 1);
       const pitchEff = rt.camPitch;
-      // Keep the camera out of the sanctuary plateau: when the default orbit would put it
-      // inside the cliff, swing it round to the outward side of the plateau (stair climb).
+      // Keep the camera out of the sanctuary plateau and cliff: when the default orbit would put
+      // it below the rock surface, swing it round to the outward side of the plateau (stair climb).
       let yawEff = rt.camYaw;
-      if (p.y < SANCTUARY.y - 1.0) {
+      {
         const [ox0, oy0, oz0] = cameraOffset(rt.camYaw, pitchEff, dist);
-        const cr = Math.hypot(tx + ox0 - SANCTUARY.x, tz + oz0 - SANCTUARY.z);
-        if (cr < 16.4 && ty + oy0 < SANCTUARY.y + 0.8) {
+        const cx = tx + ox0;
+        const cy = ty + oy0;
+        const cz = tz + oz0;
+        const cr = Math.hypot(cx - SANCTUARY.x, cz - SANCTUARY.z);
+        if (cr < 18.4 && cy < terrainHeight(cx, cz) + 0.9) {
           const a = Math.atan2(p.z - SANCTUARY.z, p.x - SANCTUARY.x);
           const outYaw = Math.PI / 2 - a;
           yawEff = rt.camYaw + angleDelta(outYaw, rt.camYaw);

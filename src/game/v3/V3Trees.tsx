@@ -1,9 +1,11 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { sharedUniforms } from '@/game/scene/shared';
 import { makeBlobShadowTexture } from '@/game/scene/proceduralTextures';
+import { v2Runtime } from '@/game/v2/state';
 import { V3_TREES, v3GroundY } from './layout';
 import { V3_FOG_COLOR, V3_FOG_DENSITY } from './V3Terrain';
 
@@ -28,6 +30,12 @@ const BILLBOARD_VERT = /* glsl */ `
 /** Painted pixel-art tree billboards placed in the 3D world (replaces 3D canopy blobs). */
 export function V3Trees({ quality }: { quality: 'high' | 'medium' | 'low' }) {
   const [tex, setTex] = useState<THREE.Texture | null>(null);
+  const mood = useRef({ value: 0 });
+  useFrame((_, delta) => {
+    const rt = v2Runtime;
+    const target = rt.heroShot === 'sanctuary' || (rt.heroShot === null && rt.district === 'sanctuary') ? 1 : 0;
+    mood.current.value += (target - mood.current.value) * (1 - Math.exp(-Math.min(delta, 0.1) * 2.2));
+  });
   useEffect(() => {
     let cancelled = false;
     new THREE.TextureLoader()
@@ -63,6 +71,7 @@ export function V3Trees({ quality }: { quality: 'high' | 'medium' | 'low' }) {
         uFogColor: { value: new THREE.Color(V3_FOG_COLOR) },
         uFogDensity: { value: V3_FOG_DENSITY },
         uTint: { value: new THREE.Color('#FFF4E2') },
+        uMood: mood.current,
       },
       vertexShader: /* glsl */ `
         uniform float uTime;
@@ -96,6 +105,7 @@ export function V3Trees({ quality }: { quality: 'high' | 'medium' | 'low' }) {
         uniform vec3 uFogColor;
         uniform float uFogDensity;
         uniform vec3 uTint;
+        uniform float uMood;
         varying vec2 vUv;
         varying vec3 vWorld;
         varying float vV;
@@ -103,6 +113,9 @@ export function V3Trees({ quality }: { quality: 'high' | 'medium' | 'low' }) {
           vec4 t = texture2D(uMap, vUv);
           if (t.a < 0.5) discard;
           vec3 col = t.rgb * uTint;
+          // blue hour: pull the warm rim light toward a cool moonlit edge
+          float warm = smoothstep(0.0, 0.35, col.r - col.b);
+          col = mix(col, vec3(0.72, 0.86, 0.95) * (0.55 + 0.45 * col.g), uMood * warm * 0.8);
           col *= mix(0.8, 1.0, smoothstep(0.0, 0.24, vV));
           float fogF = 1.0 - exp(-pow(distance(vWorld, cameraPosition) * uFogDensity, 2.0));
           col = mix(col, uFogColor, fogF);

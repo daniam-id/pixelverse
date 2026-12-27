@@ -279,51 +279,52 @@ function texMossyStone(): PixelArt {
 
 function texCliffRock(): PixelArt {
   const c = new PixelArt(T, T);
-  const base = mixHex(ART.rockMid, ART.rockWarm, 0.62);
-  fill(c, base);
   const rnd = mulberry32(71);
+  const warm = ART.rockWarm;
+  const hi = ART.rockHi;
+  const dark = ART.rockDark;
+  const mid = ART.rockMid;
+  const deep = ART.rockDeep;
+  const bands = [7, 5, 9, 6, 8, 5, 7, 6, 5, 6];
   const tones = [
-    mixHex(ART.rockMid, ART.rockWarm, 0.78),
-    mixHex(ART.rockLight, ART.rockWarm, 0.72),
-    mixHex(ART.rockDark, ART.rockWarm, 0.7),
-    mixHex(ART.rockLight, ART.rockHi, 0.4),
-    mixHex(ART.rockLight, ART.rockWarm, 0.82),
+    mixHex(warm, hi, 0.36),
+    mixHex(warm, dark, 0.24),
+    mixHex(warm, hi, 0.16),
+    mixHex(warm, mid, 0.3),
+    mixHex(warm, dark, 0.4),
+    mixHex(warm, hi, 0.28),
+    mixHex(warm, mid, 0.18),
+    mixHex(warm, dark, 0.3),
+    mixHex(warm, hi, 0.2),
+    mixHex(warm, dark, 0.46),
   ];
-  for (let i = 0; i < 12; i++) {
-    const cx = rnd() * T;
-    const cy = rnd() * T;
-    const r = 6 + rnd() * 12;
-    const tone = tones[i % tones.length];
-    for (let y = 0; y < T; y++) {
+  let y0 = 0;
+  for (let bi = 0; bi < bands.length; bi++) {
+    const h = bands[bi];
+    const tone = tones[bi];
+    const lip = mixHex(tone, hi, 0.45);
+    const seam = mixHex(tone, dark, 0.58);
+    for (let y = y0; y < y0 + h; y++) {
       for (let x = 0; x < T; x++) {
-        const dx = Math.min(Math.abs(x - cx), T - Math.abs(x - cx));
-        const dy = Math.min(Math.abs(y - cy), T - Math.abs(y - cy));
-        const d = Math.hypot(dx, dy);
-        if (d < r) {
-          const e = (r - d) / r;
-          if (e > 0.3 || rnd() < e * 2.2) c.set(x, y, tone);
-        }
+        let col = tone;
+        if (y === y0) col = lip;
+        else if (y === y0 + h - 1) col = seam;
+        else if (y === y0 + h - 2 && h > 5) col = mixHex(tone, dark, 0.3);
+        else if (rnd() < 0.08) col = rnd() < 0.5 ? mixHex(tone, hi, 0.2) : mixHex(tone, dark, 0.24);
+        c.set(x, y, col);
       }
     }
-  }
-  for (let i = 0; i < 10; i++) {
-    const x0 = Math.floor(rnd() * T);
-    const y0 = Math.floor(rnd() * T);
-    const len = 4 + Math.floor(rnd() * 8);
-    const dir = rnd() > 0.5 ? 1 : -1;
-    for (let k = 0; k < len; k++) {
-      c.set(wrap(x0 + k, T), wrap(y0 + Math.round(k * dir * 0.6), T), mixHex(ART.rockLight, ART.rockHi, 0.45));
-      c.set(wrap(x0 + k, T), wrap(y0 + Math.round(k * dir * 0.6) + 1, T), mixHex(ART.rockDark, ART.rockWarm, 0.62));
+    // short vertical cracks, staggered per band
+    const cracks = 1 + Math.floor(rnd() * 2);
+    for (let j = 0; j < cracks; j++) {
+      const jx = Math.floor(rnd() * T);
+      const top = y0 + 1 + Math.floor(rnd() * Math.max(1, h - 3));
+      for (let y = top; y < y0 + h - 1; y++) {
+        c.set(jx, y, mixHex(tone, dark, 0.6));
+        if (y > top) c.set(wrap(jx + 1, T), y, mixHex(tone, hi, 0.26));
+      }
     }
-  }
-  for (let i = 0; i < 6; i++) {
-    let x = Math.floor(rnd() * T);
-    let y = Math.floor(rnd() * T);
-    for (let k = 0; k < 7; k++) {
-      c.set(wrap(x, T), wrap(y, T), mixHex(ART.rockDeep, ART.rockWarm, 0.4));
-      x += rnd() > 0.5 ? 1 : -1;
-      y += 1;
-    }
+    y0 += h;
   }
   return c;
 }
@@ -414,33 +415,43 @@ function texRuneGlow(): PixelArt {
 
 function texRuneStone(): PixelArt {
   const c = new PixelArt(T, T);
-  const base = mixHex(ART.rockLight, ART.stoneMid, 0.45);
+  const base = mixHex(ART.stoneMid, ART.stoneLight, 0.42);
   fill(c, base);
   const rnd = mulberry32(91);
-  const tones = [mixHex(ART.rockMid, ART.stoneMid, 0.5), mixHex(ART.rockLight, ART.stoneHi, 0.35), mixHex(ART.rockDark, ART.stoneMid, 0.55)];
-  for (let i = 0; i < 6; i++) {
+  const light = mixHex(ART.stoneMid, ART.stoneLight, 0.78);
+  const shade = mixHex(ART.stoneMid, ART.stoneShade, 0.28);
+  const deep = mixHex(ART.stoneShade, ART.stoneMid, 0.45);
+  for (let i = 0; i < 7; i++) {
     const cx = rnd() * T;
     const cy = rnd() * T;
-    const r = 6 + rnd() * 10;
-    const tone = tones[i % tones.length];
+    const r = 5 + rnd() * 9;
+    const tone = i % 2 === 0 ? light : shade;
     for (let y = 0; y < T; y++) {
       for (let x = 0; x < T; x++) {
         const dx = Math.min(Math.abs(x - cx), T - Math.abs(x - cx));
         const dy = Math.min(Math.abs(y - cy), T - Math.abs(y - cy));
-        if (dx * dx + dy * dy < r * r) c.set(x, y, tone);
+        const d = Math.hypot(dx, dy);
+        if (d < r && (d < r * 0.55 || rnd() < 0.35)) c.set(x, y, tone);
       }
     }
   }
-  for (let i = 0; i < 3; i++) {
-    const x0 = 8 + Math.floor(rnd() * 48);
-    const y0 = 8 + Math.floor(rnd() * 48);
-    for (let k = 0; k < 8; k++) c.set(wrap(x0 + k, T), wrap(y0 + Math.round(Math.sin(k * 0.8) * 3), T), mixHex(ART.glowCyan, ART.waterAqua, 0.35));
+  // chisel strokes: short horizontal tool marks
+  for (let i = 0; i < 26; i++) {
+    const x0 = Math.floor(rnd() * T);
+    const y0 = Math.floor(rnd() * T);
+    const len = 2 + Math.floor(rnd() * 4);
+    const tone = rnd() < 0.5 ? light : shade;
+    for (let k = 0; k < len; k++) c.set(wrap(x0 + k, T), y0, tone);
   }
-  for (let i = 0; i < 5; i++) {
-    const x = Math.floor(rnd() * T);
-    const y = Math.floor(rnd() * T);
-    c.set(x, y, ART.stoneShade);
-    c.set(wrap(x + 1, T), y, ART.stoneShade);
+  // hairline cracks
+  for (let i = 0; i < 3; i++) {
+    let x = Math.floor(rnd() * T);
+    let y = Math.floor(rnd() * T);
+    for (let k = 0; k < 9; k++) {
+      c.set(wrap(x, T), wrap(y, T), deep);
+      x += rnd() < 0.5 ? 1 : 0;
+      y += 1;
+    }
   }
   return c;
 }
@@ -448,22 +459,26 @@ function texRuneStone(): PixelArt {
 function texWaterfall(): PixelArt {
   const c = new PixelArt(64, 128);
   const rnd = mulberry32(131);
-  const deep = mixHex(ART.waterAqua, ART.roofTealDeep, 0.5);
-  const mid = mixHex(ART.waterAqua, ART.roofTealLight, 0.35);
-  const light = mixHex(ART.waterFoam, ART.waterAqua, 0.4);
+  const deep = mixHex(ART.waterAqua, ART.roofTealDeep, 0.55);
+  const mid = mixHex(ART.waterAqua, ART.roofTealLight, 0.4);
+  const light = mixHex(ART.waterFoam, ART.waterAqua, 0.45);
+  const cols: { col: number; speed: number; phase: number; bright: boolean }[] = [];
+  for (let x = 0; x < 64; x++) cols.push({ col: rnd(), speed: 0.5 + rnd() * 0.9, phase: rnd() * 6.28, bright: rnd() > 0.78 });
   for (let x = 0; x < 64; x++) {
-    const col = rnd();
-    const speed = 0.6 + rnd() * 0.8;
+    const cc = cols[x];
+    const nb = cols[(x + 63) % 64];
+    const na = cols[(x + 1) % 64];
     for (let y = 0; y < 128; y++) {
-      const n = Math.sin(x * 0.52 + Math.sin(y * 0.09 * speed + x * 0.21) * 1.6) + Math.sin(x * 0.19 + y * 0.05) * 0.55;
-      let cc = deep;
-      if (n > 0.95) cc = light;
-      else if (n > 0.4) cc = mid;
-      else if (n < -0.85) cc = mixHex(deep, ART.roofTealDeep, 0.45);
-      if (col > 0.8 && (y + Math.floor(col * 9)) % 11 < 6) cc = ART.waterFoam;
-      if (y < 5) cc = y < 2 ? ART.waterFoam : mixHex(ART.waterFoam, ART.waterAqua, 0.35);
-      if (y > 114) cc = rnd() > 0.3 ? ART.waterFoam : light;
-      c.set(x, y, cc);
+      const streak = Math.sin(y * 0.11 * cc.speed + cc.phase) + Math.sin(y * 0.27 * cc.speed + cc.phase * 1.7) * 0.5;
+      let col = deep;
+      if (streak > 0.85) col = light;
+      else if (streak > 0.25) col = mid;
+      else if (streak < -0.9) col = mixHex(deep, ART.roofTealDeep, 0.5);
+      if (cc.bright && (y + Math.floor(cc.col * 9)) % 13 < 7) col = ART.waterFoam;
+      if (cc.col < 0.14 && (cc.col < nb.col || cc.col < na.col)) col = mixHex(col, ART.roofTealDeep, 0.45);
+      if (y < 4) col = y < 2 ? ART.waterFoam : mixHex(ART.waterFoam, ART.waterAqua, 0.35);
+      if (y > 118) col = rnd() > 0.3 ? ART.waterFoam : light;
+      c.set(x, y, col);
     }
   }
   return c;

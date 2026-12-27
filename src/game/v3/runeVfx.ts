@@ -167,39 +167,48 @@ function drawMaking(ctx: Ctx, ox: number, f: number): void {
   const t = f / FRAMES;
   const cx = 24;
   const cy = 26;
-  const assemble = t < 0.5 ? Math.min(1, t * 2.4) : Math.max(0, 1 - (t - 0.5) * 2.4);
+  // assemble fast, hold the golem, then scatter
+  const assemble = t < 0.34 ? Math.min(1, t / 0.34) : t < 0.72 ? 1 : Math.max(0, 1 - (t - 0.72) / 0.28);
   const e = assemble * assemble * (3 - 2 * assemble);
-  const targets: [number, number][] = [
-    [24, 12],
-    [24, 19],
-    [24, 26],
-    [17, 20],
-    [31, 20],
-    [20, 33],
-    [28, 33],
-    [24, 22],
+  const parts: { x: number; y: number; w: number; h: number; col: string; lit: string }[] = [
+    { x: 24, y: 11.5, w: 10, h: 7, col: ART.stoneLight, lit: ART.stoneHi },
+    { x: 24, y: 21, w: 14, h: 10, col: ART.stoneLight, lit: ART.stoneHi },
+    { x: 14, y: 20.5, w: 4, h: 9, col: ART.stoneMid, lit: ART.stoneLight },
+    { x: 34, y: 20.5, w: 4, h: 9, col: ART.stoneMid, lit: ART.stoneLight },
+    { x: 20.5, y: 30.5, w: 5, h: 7, col: ART.stoneMid, lit: ART.stoneLight },
+    { x: 27.5, y: 30.5, w: 5, h: 7, col: ART.stoneMid, lit: ART.stoneLight },
   ];
-  const cols = [ART.stoneHi, ART.stoneLight, ART.stoneMid, ART.stoneHi, ART.stoneLight, ART.stoneMid, ART.stoneHi, ART.glowCyan];
-  targets.forEach(([tx, ty], i) => {
-    const a = (i / 8) * Math.PI * 2 + t * Math.PI * 2 * 0.5;
-    const sx = cx + Math.cos(a) * 16;
-    const sy = cy + Math.sin(a) * 11;
-    const x = Math.round(sx + (tx - sx) * e);
-    const y = Math.round(sy + (ty - sy) * e);
-    px(ctx, ox, x - 3, y - 3, ART.stoneShade, 7, 7);
-    px(ctx, ox, x - 2, y - 2, cols[i], 5, 5);
-    px(ctx, ox, x - 2, y - 2, ART.stoneHi, 2, 1);
-    px(ctx, ox, x + 1, y + 1, ART.stoneMid);
-  });
-  if (e > 0.85) {
-    px(ctx, ox, cx - 2, 11, ART.glowCyan, 2, 2);
-    px(ctx, ox, cx + 1, 11, ART.glowCyan, 2, 2);
-    px(ctx, ox, cx - 1, 12, ART.foam);
+  if (e > 0.8) {
+    ctx.fillStyle = 'rgba(255,217,138,0.16)';
+    ctx.beginPath();
+    ctx.arc(ox + cx, 21, 17, 0, Math.PI * 2);
+    ctx.fill();
   }
-  if (e > 0.1 && e < 0.9) {
+  parts.forEach((p, i) => {
+    const a = (i / parts.length) * Math.PI * 2 + t * Math.PI * 2 * 0.5;
+    const sx = cx + Math.cos(a) * 19;
+    const sy = cy + Math.sin(a) * 13;
+    const x = Math.round(sx + (p.x - sx) * e);
+    const y = Math.round(sy + (p.y - sy) * e);
+    const x0 = Math.round(x - p.w / 2);
+    const y0 = Math.round(y - p.h / 2);
+    px(ctx, ox, x0 - 1, y0 - 1, ART.stoneShade, p.w + 2, p.h + 2);
+    px(ctx, ox, x0, y0, p.col, p.w, p.h);
+    px(ctx, ox, x0, y0, p.lit, p.w, 1);
+    px(ctx, ox, x0, y0 + p.h - 1, ART.stoneMid, p.w, 1);
+    px(ctx, ox, x0 + p.w - 1, y0 + 1, ART.stoneMid, 1, p.h - 2);
+  });
+  if (e > 0.9) {
+    px(ctx, ox, 21, 10, ART.glowCyan, 2, 2);
+    px(ctx, ox, 26, 10, ART.glowCyan, 2, 2);
+    px(ctx, ox, 22, 19, ART.goldHi, 4, 4);
+    px(ctx, ox, 23, 20, ART.foam, 2, 2);
+    px(ctx, ox, 23, 8, ART.goldHi, 2, 1);
+  }
+  if (e > 0.1 && e < 0.95) {
     for (let i = 0; i < 4; i++) {
       const a = (i / 4) * Math.PI * 2 + t * 9;
-      px(ctx, ox, cx + Math.cos(a) * 12, cy + Math.sin(a) * 8, ART.goldHi);
+      px(ctx, ox, cx + Math.cos(a) * 13, cy + Math.sin(a) * 9, ART.goldHi);
     }
   }
 }

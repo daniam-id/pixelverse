@@ -104,15 +104,15 @@ test.describe('M2-V3: Skill Sanctuary on the Art-First HD-2D hybrid pipeline', (
     await expect(page.getByTestId('pv-dialogue')).toBeHidden();
 
     const runes: [string, number, number][] = [
-      ['rune-light', 44, -6.4],
-      ['rune-motion', 49.54, -3.2],
-      ['rune-sound', 49.54, 3.2],
-      ['rune-making', 38.46, 3.2],
-      ['rune-gravity', 38.46, -3.2],
+      ['rune-light', 45.82, -6.34],
+      ['rune-motion', 50.48, -1.26],
+      ['rune-sound', 48.5, 7.21],
+      ['rune-making', 43.32, -6.46],
+      ['rune-gravity', 40.9, -5.83],
     ];
     for (const [id, rx, rz] of runes) {
       const d = Math.hypot(rx - 44, rz);
-      await teleport(page, rx + ((rx - 44) / d) * 1.6, rz + (rz / d) * 1.6);
+      await teleport(page, rx - ((rx - 44) / d) * 1.0, rz - (rz / d) * 1.0);
       await waitForPrompt(page, `Touch the Rune of ${id.split('-')[1][0].toUpperCase()}${id.split('-')[1].slice(1)}`);
       await pressInteract(page);
       await page.waitForFunction((rid) => window.__pixelverse!.getState().runesLit.includes(rid), id, { timeout: 20_000 });
