@@ -1,0 +1,1067 @@
+"""M1-V3 handcrafted 3D set for the village green (Art-First HD-2D hybrid).
+
+Run headless:  blender -b --python tools/blender/make_v2_set.py
+Exports GLB models to public/models/v3/ (glTF binary, +Y up, metres, origin at
+ground centre, front facing -Y in Blender = +Z in glTF).
+
+Every part is UV-mapped at world scale (1 UV unit = 2 m, matching the calm 64 px
+v3 material textures at 32 px/m) so the authored textures tile on the geometry
+instead of stretching across each face.
+"""
+import bpy
+import bmesh
+import math
+import os
+import random
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+OUT = os.path.join(ROOT, "public", "models", "v3")
+os.makedirs(OUT, exist_ok=True)
+
+MAT_COLORS = {
+    "limestone": (0.78, 0.70, 0.54),
+    "weathered_stone": (0.62, 0.58, 0.52),
+    "mossy_stone": (0.45, 0.52, 0.38),
+    "cliff_rock": (0.50, 0.44, 0.48),
+    "plaster": (0.96, 0.90, 0.78),
+    "timber": (0.42, 0.30, 0.21),
+    "wood_planks": (0.54, 0.42, 0.27),
+    "roof_terracotta": (0.71, 0.33, 0.24),
+    "roof_teal": (0.18, 0.43, 0.43),
+    "roof_thatch": (0.72, 0.58, 0.34),
+    "grass": (0.42, 0.55, 0.28),
+    "dirt_path": (0.55, 0.44, 0.32),
+    "cobblestone": (0.62, 0.58, 0.52),
+    "foliage": (0.30, 0.48, 0.26),
+    "foliage_light": (0.48, 0.62, 0.30),
+    "foliage_deep": (0.18, 0.32, 0.22),
+    "bark": (0.36, 0.27, 0.20),
+    "fabric_red": (0.71, 0.33, 0.24),
+    "fabric_teal": (0.18, 0.43, 0.43),
+    "fabric_cream": (0.92, 0.86, 0.72),
+    "metal_iron": (0.29, 0.31, 0.35),
+    "gold": (0.95, 0.76, 0.31),
+    "parchment": (0.90, 0.82, 0.64),
+    "window_glow": (1.0, 0.78, 0.34),
+    "rune_stone": (0.40, 0.42, 0.50),
+    "water": (0.30, 0.52, 0.60),
+}
+
+
+def reset():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+
+
+def mat(name):
+    m = bpy.data.materials.get(name)
+    if m is None:
+        m = bpy.data.materials.new(name)
+        m.use_nodes = True
+        bsdf = m.node_tree.nodes.get("Principled BSDF")
+        if bsdf:
+            bsdf.inputs["Base Color"].default_value = (*MAT_COLORS.get(name, (0.8, 0.8, 0.8)), 1.0)
+            bsdf.inputs["Roughness"].default_value = 0.9
+    return m
+
+
+# ── UV helpers ───────────────────────────────────────────────────────────────
+
+def ensure_uv(o):
+    me = o.data
+    if not me.uv_layers:
+        me.uv_layers.new(name="UVMap")
+    return me.uv_layers.active.data
+
+
+def box_uv(o, tile=2.0):
+    me = o.data
+    uv = ensure_uv(o)
+    for poly in me.polygons:
+        n = poly.normal
+        ax = max(range(3), key=lambda i: abs(n[i]))
+        for li in poly.loop_indices:
+            co = me.vertices[me.loops[li].vertex_index].co
+            if ax == 0:
+                u, v = co.y, co.z
+            elif ax == 1:
+                u, v = co.x, co.z
+            else:
+                u, v = co.x, co.y
+            uv[li].uv = (u / tile, v / tile)
+
+
+def cyl_uv(o, tile=2.0, radius=1.0):
+    me = o.data
+    uv = ensure_uv(o)
+    for poly in me.polygons:
+        n = poly.normal
+        if abs(n.z) > 0.72:
+            for li in poly.loop_indices:
+                co = me.vertices[me.loops[li].vertex_index].co
+                uv[li].uv = (co.x / tile, co.y / tile)
+        else:
+            for li in poly.loop_indices:
+                co = me.vertices[me.loops[li].vertex_index].co
+                a = math.atan2(co.y, co.x)
+                uv[li].uv = (a * radius / tile, co.z / tile)
+
+
+def lathe_uv(o, tile=2.0, radius=1.0):
+    me = o.data
+    uv = ensure_uv(o)
+    for poly in me.polygons:
+        for li in poly.loop_indices:
+            co = me.vertices[me.loops[li].vertex_index].co
+            a = math.atan2(co.y, co.x)
+            uv[li].uv = (a * radius / tile, co.z / tile)
+
+
+def sphere_uv(o, tile=2.0, radius=1.0):
+    me = o.data
+    uv = ensure_uv(o)
+    for poly in me.polygons:
+        for li in poly.loop_indices:
+            co = me.vertices[me.loops[li].vertex_index].co
+            a = math.atan2(co.y, co.x)
+            b = math.acos(max(-1.0, min(1.0, co.z / max(1e-5, co.length))))
+            uv[li].uv = (a * radius / tile, b * radius / tile)
+
+
+# ── primitives ───────────────────────────────────────────────────────────────
+
+def apply_mods(o):
+    bpy.context.view_layer.objects.active = o
+    for m in list(o.modifiers):
+        bpy.ops.object.modifier_apply(modifier=m.name)
+
+
+def box(name, size, loc, rot=(0, 0, 0), material=None, bevel=0.035, uv=2.0):
+    bpy.ops.mesh.primitive_cube_add(size=1, location=loc, rotation=rot)
+    o = bpy.context.active_object
+    o.name = name
+    o.scale = size
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    if bevel and bevel > 0:
+        m = o.modifiers.new("bevel", "BEVEL")
+        m.width = bevel
+        m.segments = 1
+        m.limit_method = "ANGLE"
+        m.angle_limit = math.radians(40)
+        apply_mods(o)
+    if material:
+        o.data.materials.append(material)
+    box_uv(o, uv)
+    return o
+
+
+def cyl(name, r, depth, loc, rot=(0, 0, 0), verts=14, material=None, r2=None, uv=2.0):
+    if r2 is None:
+        bpy.ops.mesh.primitive_cylinder_add(vertices=verts, radius=r, depth=depth, location=loc, rotation=rot)
+    else:
+        bpy.ops.mesh.primitive_cone_add(vertices=verts, radius1=r, radius2=r2, depth=depth, location=loc, rotation=rot)
+    o = bpy.context.active_object
+    o.name = name
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    if material:
+        o.data.materials.append(material)
+    cyl_uv(o, uv, max(r, r2 or 0))
+    return o
+
+
+def sphere(name, radius, loc, material=None, scale=(1, 1, 1), subdiv=1, uv=2.0):
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=subdiv, radius=radius, location=loc)
+    o = bpy.context.active_object
+    o.name = name
+    o.scale = scale
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    if material:
+        o.data.materials.append(material)
+    sphere_uv(o, uv, radius)
+    return o
+
+
+def torus(name, major, minor, loc, rot=(0, 0, 0), material=None, uv=2.0):
+    bpy.ops.mesh.primitive_torus_add(major_radius=major, minor_radius=minor, major_segments=16, minor_segments=6, location=loc, rotation=rot)
+    o = bpy.context.active_object
+    o.name = name
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    if material:
+        o.data.materials.append(material)
+    cyl_uv(o, uv, major)
+    return o
+
+
+def lathe(name, profile, loc, segments=18, material=None, uv=2.0):
+    bm = bmesh.new()
+    rings = []
+    for (r, z) in profile:
+        ring = []
+        for i in range(segments):
+            a = 2 * math.pi * i / segments
+            ring.append(bm.verts.new((math.cos(a) * r, math.sin(a) * r, z)))
+        rings.append(ring)
+    for k in range(len(rings) - 1):
+        for i in range(segments):
+            j = (i + 1) % segments
+            bm.faces.new((rings[k][i], rings[k][j], rings[k + 1][j], rings[k + 1][i]))
+    bm.normal_update()
+    mesh = bpy.data.meshes.new(name)
+    bm.to_mesh(mesh)
+    bm.free()
+    o = bpy.data.objects.new(name, mesh)
+    bpy.context.collection.objects.link(o)
+    o.location = loc
+    if material:
+        o.data.materials.append(material)
+    lathe_uv(o, uv, max(r for r, _ in profile))
+    return o
+
+
+def grid(name, nu, nv, fn, material=None, uv_scale=(1.0, 1.0), tile=2.0, double=False):
+    """Build a (nu+1)x(nv+1) grid surface from fn(u, v) -> (x, y, z)."""
+    verts = []
+    for j in range(nv + 1):
+        v = j / nv
+        for i in range(nu + 1):
+            u = i / nu
+            verts.append(fn(u, v))
+    faces = []
+    for j in range(nv):
+        for i in range(nu):
+            a = j * (nu + 1) + i
+            b = a + 1
+            c = a + nu + 2
+            d = a + nu + 1
+            faces.append((a, b, c, d))
+    mesh = bpy.data.meshes.new(name)
+    mesh.from_pydata(verts, [], faces)
+    mesh.update()
+    o = bpy.data.objects.new(name, mesh)
+    bpy.context.collection.objects.link(o)
+    if material:
+        o.data.materials.append(material)
+    uv = ensure_uv(o)
+    for poly in mesh.polygons:
+        for li in poly.loop_indices:
+            vi = mesh.loops[li].vertex_index
+            j = vi // (nu + 1)
+            i = vi % (nu + 1)
+            uv[li].uv = (i / nu * uv_scale[0] / tile, j / nv * uv_scale[1] / tile)
+    return o
+
+
+def join(objs, name):
+    objs = [o for o in objs if o is not None]
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in objs:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = objs[0]
+    bpy.ops.object.join()
+    o = bpy.context.active_object
+    o.name = name
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    return o
+
+
+def export(obj, filename):
+    bpy.ops.object.select_all(action="DESELECT")
+    obj.select_set(True)
+    bpy.context.view_layer.objects.active = obj
+    path = os.path.join(OUT, filename)
+    bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True, export_apply=True, export_yup=True)
+    tris = sum(len(p.vertices) - 2 for p in obj.data.polygons)
+    print("exported", filename, "tris", tris)
+
+
+# ── architectural helpers ────────────────────────────────────────────────────
+
+def gable_roof(parts, w, d, eave_z, ridge_z, overhang, material, upturn=0.14, sag=0.1, nu=10, nv=6, thick=0.14, uv_tile=2.0):
+    """Gable roof with ridge along X, curved eaves and a slight sag."""
+    half_w = w / 2 + overhang
+    half_d = d / 2 + overhang
+    slope_len = math.hypot(half_d, ridge_z - eave_z)
+
+    def z_at(v):
+        return eave_z + (ridge_z - eave_z) * v + upturn * (1 - v) ** 3 - sag * math.sin(math.pi * v)
+
+    def y_at(v):
+        return half_d * (1 - v) ** 0.94
+
+    for side in (-1, 1):
+        def fn(u, v, side=side):
+            return (-half_w + 2 * half_w * u, side * y_at(v), z_at(v))
+        parts.append(grid("roof", nu, nv, fn, material, uv_scale=(2 * half_w, slope_len), tile=uv_tile))
+        # underside shell for thickness
+        def fn2(u, v, side=side):
+            return (-half_w + 2 * half_w * u, side * y_at(v), z_at(v) - thick)
+        parts.append(grid("roof_under", nu, nv, fn2, material, uv_scale=(2 * half_w, slope_len), tile=uv_tile))
+        # eave fascia
+        parts.append(box("fascia", (2 * half_w, 0.1, 0.16), (0, side * (half_d + 0.02), z_at(0) - thick * 0.5), material=material, bevel=0.02))
+    # gable end barge boards following each slope
+    for sx in (-1, 1):
+        for side in (-1, 1):
+            ang = math.atan2(ridge_z - eave_z, half_d)
+            parts.append(
+                box(
+                    "barge",
+                    (0.12, slope_len + 0.1, 0.2),
+                    (sx * (half_w - 0.02), side * half_d / 2, (eave_z + ridge_z) / 2 - 0.02),
+                    rot=(-side * ang, 0, 0),
+                    material=mat("timber"),
+                    bevel=0.02,
+                )
+            )
+    # ridge cap
+    parts.append(cyl("ridge", 0.13, 2 * half_w + 0.1, (0, 0, ridge_z + 0.02), rot=(0, math.pi / 2, 0), verts=10, material=material, uv=uv_tile))
+    for sx in (-1, 1):
+        parts.append(sphere("finial", 0.14, (sx * (half_w - 0.02), 0, ridge_z + 0.1), material=mat("gold")))
+        parts.append(cyl("finial_spike", 0.04, 0.36, (sx * (half_w - 0.02), 0, ridge_z + 0.3), verts=8, material=mat("gold")))
+
+
+def hip_roof(parts, w, d, eave_z, ridge_z, overhang, ridge_len, material, upturn=0.2, sag=0.08, nu=8, nv=6, thick=0.14, uv_tile=2.0):
+    half_w = w / 2 + overhang
+    half_d = d / 2 + overhang
+    half_r = ridge_len / 2
+
+    def z_at(v):
+        return eave_z + (ridge_z - eave_z) * v + upturn * (1 - v) ** 3 - sag * math.sin(math.pi * v)
+
+    # front and back trapezoids
+    for side in (-1, 1):
+        slope_len = math.hypot(half_d, ridge_z - eave_z)
+        def fn(u, v, side=side):
+            x = (-half_w + (half_w - half_r) * v) + 2 * (half_w - (half_w - half_r) * v) * u
+            return (x, side * half_d * (1 - v) ** 0.94, z_at(v))
+        parts.append(grid("hip", nu, nv, fn, material, uv_scale=(2 * half_w, slope_len), tile=uv_tile))
+        def fn2(u, v, side=side):
+            x = (-half_w + (half_w - half_r) * v) + 2 * (half_w - (half_w - half_r) * v) * u
+            return (x, side * half_d * (1 - v) ** 0.94, z_at(v) - thick)
+        parts.append(grid("hip_under", nu, nv, fn2, material, uv_scale=(2 * half_w, slope_len), tile=uv_tile))
+        parts.append(box("fascia", (2 * half_w, 0.1, 0.16), (0, side * (half_d + 0.02), z_at(0) - thick * 0.5), material=material, bevel=0.02))
+    # left and right hip triangles
+    for sx in (-1, 1):
+        slope_len = math.hypot(half_w - half_r, ridge_z - eave_z)
+        def fn(u, v, sx=sx):
+            x = sx * (half_w - (half_w - half_r) * v)
+            y = half_d * (1 - v) * (2 * u - 1)
+            return (x, y, z_at(v))
+        parts.append(grid("hip_side", nu, nv, fn, material, uv_scale=(2 * half_d, slope_len), tile=uv_tile))
+        def fn2(u, v, sx=sx):
+            x = sx * (half_w - (half_w - half_r) * v)
+            y = half_d * (1 - v) * (2 * u - 1)
+            return (x, y, z_at(v) - thick)
+        parts.append(grid("hip_side_under", nu, nv, fn2, material, uv_scale=(2 * half_d, slope_len), tile=uv_tile))
+        # hip ridge caps along the four hip lines
+        for side in (-1, 1):
+            dx = sx * (half_r - half_w)
+            dy = -side * half_d
+            dz = ridge_z - eave_z
+            hlen = math.hypot(dx, dy)
+            yaw = math.atan2(dy, dx)
+            pitch = math.atan2(dz, hlen)
+            parts.append(
+                box(
+                    "hip_cap",
+                    (math.hypot(hlen, dz) + 0.1, 0.16, 0.14),
+                    (sx * (half_w + half_r) / 2, side * half_d / 2, (eave_z + ridge_z) / 2 + 0.06),
+                    rot=(0, -pitch, yaw),
+                    material=material,
+                    bevel=0.03,
+                )
+            )
+    parts.append(cyl("ridge", 0.13, ridge_len + 0.2, (0, 0, ridge_z + 0.02), rot=(0, math.pi / 2, 0), verts=10, material=material, uv=uv_tile))
+    for sx in (-1, 1):
+        parts.append(sphere("finial", 0.13, (sx * (half_r + 0.02), 0, ridge_z + 0.1), material=mat("gold")))
+        parts.append(cyl("finial_spike", 0.035, 0.34, (sx * (half_r + 0.02), 0, ridge_z + 0.28), verts=8, material=mat("gold")))
+
+
+def gable_wall(parts, x, half_d, eave_z, ridge_z, material, thick=0.24, uv_tile=2.0):
+    """Triangular gable-end wall closing the space between the eave line and the ridge."""
+    h = ridge_z - eave_z
+    for sx in (-1, 1):
+        def fn(u, v, sx=sx):
+            return (x + sx * thick * 0.5, (2 * u - 1) * half_d * (1 - v), eave_z + h * v)
+        parts.append(grid("gable", 1, 1, fn, material, uv_scale=(2 * half_d, h), tile=uv_tile))
+
+
+def window(parts, x, y, z, w, h, facing="front", glow=True, frame="timber", shutters=None, sill=True, flowerbox=False):
+    """Window with glowing pane, timber frame, mullions and optional shutters/flower box."""
+    fm = mat(frame)
+    gm = mat("window_glow")
+    if facing == "front":
+        parts.append(box("win_pane", (w, 0.08, h), (x, y - 0.02, z), material=gm, bevel=0.01))
+        parts.append(box("win_top", (w + 0.24, 0.14, 0.14), (x, y - 0.04, z + h / 2 + 0.05), material=fm, bevel=0.02))
+        parts.append(box("win_bot", (w + 0.24, 0.14, 0.14), (x, y - 0.04, z - h / 2 - 0.05), material=fm, bevel=0.02))
+        parts.append(box("win_l", (0.14, 0.14, h + 0.1), (x - w / 2 - 0.05, y - 0.04, z), material=fm, bevel=0.02))
+        parts.append(box("win_r", (0.14, 0.14, h + 0.1), (x + w / 2 + 0.05, y - 0.04, z), material=fm, bevel=0.02))
+        parts.append(box("win_mv", (0.07, 0.12, h), (x, y - 0.05, z), material=fm, bevel=0.01))
+        parts.append(box("win_mh", (w, 0.12, 0.07), (x, y - 0.05, z), material=fm, bevel=0.01))
+        if sill:
+            parts.append(box("win_sill", (w + 0.4, 0.26, 0.1), (x, y - 0.12, z - h / 2 - 0.16), material=mat("limestone"), bevel=0.02))
+        if shutters:
+            sm = mat(shutters)
+            for sx in (-1, 1):
+                parts.append(box("shutter", (w * 0.42, 0.07, h + 0.06), (x + sx * (w / 2 + w * 0.26 + 0.1), y - 0.07, z), material=sm, bevel=0.02))
+        if flowerbox:
+            parts.append(box("fbox", (w + 0.2, 0.28, 0.24), (x, y - 0.2, z - h / 2 - 0.36), material=mat("wood_planks"), bevel=0.03))
+            rnd = random.Random(int(abs(x * 31 + z * 17)) + 7)
+            for i in range(5):
+                fx = x - w / 2 + 0.12 + i * (w - 0.24) / 4
+                parts.append(sphere("fleaf", 0.13, (fx, y - 0.2, z - h / 2 - 0.22), material=mat("foliage"), scale=(1, 1, 0.8)))
+                parts.append(sphere("fbloom", 0.07, (fx + rnd.uniform(-0.04, 0.04), y - 0.26, z - h / 2 - 0.14), material=mat(rnd.choice(["fabric_red", "fabric_cream", "gold"]))))
+    elif facing == "left":
+        parts.append(box("win_pane", (0.08, w, h), (x - 0.02, y, z), material=gm, bevel=0.01))
+        parts.append(box("win_top", (0.14, w + 0.24, 0.14), (x - 0.04, y, z + h / 2 + 0.05), material=fm, bevel=0.02))
+        parts.append(box("win_bot", (0.14, w + 0.24, 0.14), (x - 0.04, y, z - h / 2 - 0.05), material=fm, bevel=0.02))
+        parts.append(box("win_l", (0.14, 0.14, h + 0.1), (x - 0.04, y - w / 2 - 0.05, z), material=fm, bevel=0.02))
+        parts.append(box("win_r", (0.14, 0.14, h + 0.1), (x - 0.04, y + w / 2 + 0.05, z), material=fm, bevel=0.02))
+        parts.append(box("win_mv", (0.12, 0.07, h), (x - 0.05, y, z), material=fm, bevel=0.01))
+        parts.append(box("win_mh", (0.12, w, 0.07), (x - 0.05, y, z), material=fm, bevel=0.01))
+        if sill:
+            parts.append(box("win_sill", (0.26, w + 0.4, 0.1), (x - 0.12, y, z - h / 2 - 0.16), material=mat("limestone"), bevel=0.02))
+    elif facing == "right":
+        parts.append(box("win_pane", (0.08, w, h), (x + 0.02, y, z), material=gm, bevel=0.01))
+        parts.append(box("win_top", (0.14, w + 0.24, 0.14), (x + 0.04, y, z + h / 2 + 0.05), material=fm, bevel=0.02))
+        parts.append(box("win_bot", (0.14, w + 0.24, 0.14), (x + 0.04, y, z - h / 2 - 0.05), material=fm, bevel=0.02))
+        parts.append(box("win_l", (0.14, 0.14, h + 0.1), (x + 0.04, y - w / 2 - 0.05, z), material=fm, bevel=0.02))
+        parts.append(box("win_r", (0.14, 0.14, h + 0.1), (x + 0.04, y + w / 2 + 0.05, z), material=fm, bevel=0.02))
+        parts.append(box("win_mv", (0.12, 0.07, h), (x + 0.05, y, z), material=fm, bevel=0.01))
+        parts.append(box("win_mh", (0.12, w, 0.07), (x + 0.05, y, z), material=fm, bevel=0.01))
+        if sill:
+            parts.append(box("win_sill", (0.26, w + 0.4, 0.1), (x + 0.12, y, z - h / 2 - 0.16), material=mat("limestone"), bevel=0.02))
+
+
+def barrel(parts, x, y, z=0.0, s=1.0):
+    prof = [(0.28 * s, 0), (0.34 * s, 0.15 * s), (0.37 * s, 0.4 * s), (0.34 * s, 0.65 * s), (0.28 * s, 0.8 * s)]
+    parts.append(lathe("barrel", prof, (x, y, z), 14, mat("wood_planks")))
+    for hz in (0.14, 0.4, 0.66):
+        r = 0.345 if hz != 0.4 else 0.375
+        parts.append(torus("hoop", r * s, 0.022 * s, (x, y, z + hz * s), material=mat("metal_iron")))
+    parts.append(cyl("barrel_top", 0.27 * s, 0.04, (x, y, z + 0.8 * s), verts=14, material=mat("wood_planks")))
+
+
+def crate(parts, x, y, z, s=0.7):
+    parts.append(box("crate", (s, s, s), (x, y, z + s / 2), material=mat("wood_planks"), bevel=0.03))
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            parts.append(box("crate_post", (0.08, 0.08, s + 0.04), (x + sx * (s / 2 - 0.02), y + sy * (s / 2 - 0.02), z + s / 2), material=mat("timber"), bevel=0.015))
+    for sz in (0.06, s - 0.06):
+        parts.append(box("crate_band", (s + 0.04, 0.07, 0.08), (x, y - s / 2, z + sz), material=mat("timber"), bevel=0.015))
+
+
+def lantern(parts, x, y, z, scale=1.0):
+    s = scale
+    parts.append(box("lantern_cap", (0.3 * s, 0.3 * s, 0.06 * s), (x, y, z + 0.18 * s), material=mat("metal_iron"), bevel=0.02))
+    parts.append(box("lantern_glow", (0.2 * s, 0.2 * s, 0.28 * s), (x, y, z), material=mat("window_glow"), bevel=0.01))
+    parts.append(box("lantern_base", (0.26 * s, 0.26 * s, 0.05 * s), (x, y, z - 0.17 * s), material=mat("metal_iron"), bevel=0.02))
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            parts.append(box("lantern_bar", (0.03 * s, 0.03 * s, 0.3 * s), (x + sx * 0.11 * s, y + sy * 0.11 * s, z), material=mat("metal_iron"), bevel=0.008))
+    parts.append(cyl("lantern_finial", 0.05 * s, 0.14 * s, (x, y, z + 0.28 * s), verts=8, material=mat("metal_iron"), r2=0.01))
+
+
+# ── models ───────────────────────────────────────────────────────────────────
+
+def build_bell_pavilion():
+    reset()
+    stone, timber, teal, gold, iron, wood, red, glow = mat("limestone"), mat("timber"), mat("roof_teal"), mat("gold"), mat("metal_iron"), mat("wood_planks"), mat("fabric_red"), mat("window_glow")
+    p = []
+    # three-step stone plinth
+    p.append(box("plinth1", (4.0, 2.9, 0.18), (0, 0, 0.09), material=stone, bevel=0.05))
+    p.append(box("plinth2", (3.4, 2.4, 0.18), (0, 0, 0.27), material=stone, bevel=0.05))
+    p.append(box("plinth3", (2.8, 1.9, 0.18), (0, 0, 0.45), material=stone, bevel=0.05))
+    # corner stones on the plinth
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            p.append(box("plinth_corner", (0.42, 0.42, 0.2), (sx * 1.85, sy * 1.3, 0.1), material=mat("weathered_stone"), bevel=0.04))
+    # posts with stone bases, capitals and knee braces
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            px, py = sx * 1.15, sy * 0.65
+            p.append(box("postbase", (0.38, 0.38, 0.3), (px, py, 0.66), material=stone, bevel=0.04))
+            p.append(box("post", (0.2, 0.2, 2.9), (px, py, 2.0), material=timber, bevel=0.03))
+            p.append(box("capital", (0.34, 0.34, 0.16), (px, py, 3.42), material=timber, bevel=0.03))
+            # knee braces toward the lintels
+            p.append(box("brace_x", (0.1, 0.1, 0.72), (px - sx * 0.26, py, 3.14), rot=(0, sx * 0.78, 0), material=timber, bevel=0.02))
+            p.append(box("brace_y", (0.1, 0.1, 0.72), (px, py - sy * 0.26, 3.14), rot=(sy * 0.78, 0, 0), material=timber, bevel=0.02))
+    # lintels
+    p.append(box("beam_f", (2.9, 0.18, 0.24), (0, -0.65, 3.52), material=timber, bevel=0.03))
+    p.append(box("beam_b", (2.9, 0.18, 0.24), (0, 0.65, 3.52), material=timber, bevel=0.03))
+    p.append(box("beam_l", (0.18, 1.5, 0.24), (-1.15, 0, 3.52), material=timber, bevel=0.03))
+    p.append(box("beam_r", (0.18, 1.5, 0.24), (1.15, 0, 3.52), material=timber, bevel=0.03))
+    p.append(box("tie", (2.9, 0.14, 0.16), (0, 0, 3.76), material=timber, bevel=0.03))
+    # carved beam ends
+    for sx in (-1, 1):
+        p.append(box("beam_end", (0.16, 0.3, 0.3), (sx * 1.52, -0.65, 3.52), material=timber, bevel=0.04))
+        p.append(box("beam_end", (0.16, 0.3, 0.3), (sx * 1.52, 0.65, 3.52), material=timber, bevel=0.04))
+    # hanging beam + iron hanger + bell
+    p.append(box("hanger_beam", (0.18, 0.18, 0.5), (0, 0, 3.56), material=timber, bevel=0.03))
+    p.append(cyl("hanger_rod", 0.035, 0.36, (0, 0, 3.36), verts=8, material=iron))
+    prof = [(0.68, 0.0), (0.7, 0.05), (0.66, 0.12), (0.58, 0.24), (0.52, 0.4), (0.48, 0.58), (0.46, 0.74), (0.44, 0.88), (0.4, 0.98), (0.32, 1.08), (0.22, 1.16), (0.12, 1.22), (0.06, 1.26)]
+    bell_parts = []
+    bell_parts.append(lathe("bell", prof, (0, 0, 1.98), 24, gold))
+    bell_parts.append(torus("bell_rim", 0.69, 0.06, (0, 0, 2.0), material=iron))
+    bell_parts.append(torus("bell_band", 0.5, 0.035, (0, 0, 2.42), material=iron))
+    bell_parts.append(torus("bell_crown", 0.13, 0.045, (0, 0, 3.24), material=gold))
+    bell_parts.append(cyl("bell_cavity", 0.6, 0.06, (0, 0, 2.02), verts=24, material=iron))
+    bell_parts.append(cyl("clapper_rod", 0.04, 0.5, (0, 0, 1.9), verts=8, material=iron))
+    bell_parts.append(sphere("clapper", 0.16, (0, 0, 1.66), material=iron))
+    # rope from the bell to the front-right post
+    p.append(cyl("rope", 0.022, 1.5, (0.5, -0.42, 1.9), rot=(0.25, 0.35, 0), verts=6, material=mat("parchment")))
+    # back plank panel + carved rail
+    p.append(box("backpanel", (2.2, 0.08, 2.1), (0, 0.56, 2.1), material=wood, bevel=0.02))
+    p.append(box("backrail", (2.2, 0.1, 0.12), (0, 0.52, 3.1), material=timber, bevel=0.02))
+    # side railings: one clean rail on two posts
+    for sx in (-1, 1):
+        p.append(box("side_rail", (0.08, 1.2, 0.1), (sx * 1.15, 0, 1.62), material=timber, bevel=0.02))
+        for sy in (-1, 1):
+            p.append(box("rail_post", (0.08, 0.08, 0.98), (sx * 1.15, sy * 0.52, 1.13), material=timber, bevel=0.02))
+    # wavy banners hung from the outer ends of the front beam so the bell stays clear
+    for sx in (-1, 1):
+        bx, by, bz = sx * 1.4, -0.72, 2.76
+        bw, bh = 0.36, 1.12
+        def bfn(u, v, bx=bx, by=by, bz=bz, bw=bw, bh=bh):
+            x = bx - bw / 2 + bw * u
+            cut = 0.14 * max(0.0, (v - 0.76) / 0.24) * (1.0 - abs(2 * u - 1))
+            z = bz + bh / 2 - bh * v + cut
+            y = by + 0.06 * math.sin(u * 5.0 + v * 2.6) * (0.3 + 0.7 * v)
+            return (x, y, z)
+        p.append(grid("banner", 6, 8, bfn, red, uv_scale=(bw, bh), tile=2.0))
+        def bfn2(u, v, bfn=bfn):
+            x, y, z = bfn(u, v)
+            return (x, y + 0.025, z)
+        p.append(grid("banner_back", 6, 8, bfn2, red, uv_scale=(bw, bh), tile=2.0))
+        def btrim(u, v, bfn=bfn):
+            x, y, z = bfn(u, 0.93 + 0.07 * v)
+            return (x, y - 0.012, z)
+        p.append(grid("banner_trim", 6, 1, btrim, gold, uv_scale=(bw, 0.08), tile=2.0))
+        p.append(box("banner_emblem", (0.16, 0.05, 0.16), (bx, by - 0.07, bz + 0.06), rot=(0, 0.78, 0), material=gold, bevel=0.01))
+        p.append(box("banner_rod", (bw + 0.14, 0.06, 0.06), (bx, by, bz + bh / 2 + 0.04), material=iron, bevel=0.015))
+    # hanging lanterns
+    for sx in (-1, 1):
+        p.append(cyl("lantern_rod", 0.02, 0.34, (sx * 1.62, -0.7, 3.42), verts=6, material=iron))
+        lantern(p, sx * 1.62, -0.7, 3.08, 1.0)
+    # stone lanterns at the front corners of the plinth
+    for sx in (-1, 1):
+        p.append(box("sl_base", (0.34, 0.34, 0.62), (sx * 1.78, -1.16, 0.31), material=stone, bevel=0.04))
+        p.append(box("sl_glow", (0.22, 0.22, 0.24), (sx * 1.78, -1.16, 0.76), material=glow, bevel=0.01))
+        p.append(box("sl_cap", (0.42, 0.42, 0.1), (sx * 1.78, -1.16, 0.94), material=mat("roof_teal"), bevel=0.03))
+        p.append(sphere("sl_finial", 0.07, (sx * 1.78, -1.16, 1.04), material=gold))
+    # hip roof
+    hip_roof(p, 3.8, 2.8, 3.66, 5.05, 0.55, 1.5, teal, upturn=0.24, sag=0.1, uv_tile=2.0)
+    p.append(cyl("spire", 0.05, 0.5, (0, 0, 5.32), verts=8, material=gold))
+    p.append(sphere("spire_ball", 0.12, (0, 0, 5.16), material=gold))
+    obj = join(p, "bell_pavilion")
+    export(obj, "bell_pavilion.glb")
+    # separate swinging bell, origin at the hanging pivot (z = 3.0)
+    bell = join(bell_parts, "bell")
+    for v in bell.data.vertices:
+        v.co.z -= 3.2
+    bell.data.update()
+    export(bell, "bell.glb")
+
+
+def build_inn():
+    reset()
+    stone, plaster, timber, teal, terra, glow, wood, gold, iron = mat("limestone"), mat("plaster"), mat("timber"), mat("roof_teal"), mat("roof_terracotta"), mat("window_glow"), mat("wood_planks"), mat("gold"), mat("metal_iron")
+    p = []
+    W, D = 8.6, 5.2
+    p.append(box("base", (W + 0.4, D + 0.4, 0.35), (0, 0, 0.175), material=stone, bevel=0.06))
+    p.append(box("ground", (W, D, 2.7), (0, 0, 1.7), material=stone, bevel=0.05))
+    p.append(box("upper", (W + 0.6, D + 0.6, 2.5), (0, 0, 4.3), material=plaster, bevel=0.05))
+    # jetty brackets under the overhang
+    for x in (-4.0, -2.4, -0.8, 0.8, 2.4, 4.0):
+        p.append(box("jetty", (0.16, 0.5, 0.2), (x, -D / 2 - 0.2, 3.0), material=timber, bevel=0.03))
+    # front timber frame
+    fy = -(D + 0.6) / 2 - 0.03
+    for x in (-4.4, -2.95, -1.5, -0.05, 1.4, 2.85, 4.4):
+        p.append(box("post", (0.22, 0.14, 2.5), (x, fy, 4.3), material=timber, bevel=0.03))
+    for z in (3.1, 5.5):
+        p.append(box("rail", (W + 0.6, 0.14, 0.22), (0, fy, z), material=timber, bevel=0.03))
+    for x, ang in ((-3.68, 0.72), (3.63, -0.72)):
+        p.append(box("brace", (0.16, 0.1, 2.0), (x, fy, 4.3), rot=(0, ang, 0), material=timber, bevel=0.02))
+    # side timber frames
+    for sx in (-1, 1):
+        for z in (3.1, 5.5):
+            p.append(box("side_rail", (0.14, D + 0.6, 0.22), (sx * (W + 0.6) / 2, 0, z), material=timber, bevel=0.03))
+        for y in (-2.2, 0, 2.2):
+            p.append(box("side_post", (0.14, 0.22, 2.5), (sx * (W + 0.6) / 2, y, 4.3), material=timber, bevel=0.03))
+    # roof
+    gable_roof(p, W + 0.6, D + 0.6, 5.6, 8.3, 0.6, teal, upturn=0.18, sag=0.12, uv_tile=2.0)
+    # closed gable-end walls + timber framing + attic windows
+    for sx in (-1, 1):
+        gx = sx * (W + 0.6) / 2
+        gable_wall(p, gx, (D + 0.6) / 2, 5.6, 8.3, plaster)
+        fx = gx + sx * 0.14
+        p.append(box("gable_post", (0.14, 0.2, 2.5), (fx, 0, 6.9), material=timber, bevel=0.03))
+        p.append(box("gable_collar", (0.14, 3.4, 0.2), (fx, 0, 6.35), material=timber, bevel=0.03))
+        for sy in (-1, 1):
+            p.append(box("gable_brace", (0.14, 0.16, 1.7), (fx, sy * 1.25, 6.9), rot=(sy * 0.62, 0, 0), material=timber, bevel=0.02))
+        window(p, gx + sx * 0.12, 0, 7.15, 0.72, 0.72, "right" if sx > 0 else "left", frame="timber", sill=False)
+    # dormers
+    for dx in (-2.2, 2.2):
+        p.append(box("dormer", (1.5, 1.4, 1.2), (dx, -1.95, 6.55), material=plaster, bevel=0.04))
+        window(p, dx, -2.66, 6.6, 0.8, 0.7, "front", frame="timber", sill=False)
+        for sy in (-1, 1):
+            p.append(box("dormer_roof", (1.9, 1.15, 0.12), (dx, -1.95 + sy * 0.42, 7.22), rot=(-sy * 0.72, 0, 0), material=teal, bevel=0.03))
+        p.append(box("dormer_ridge", (1.96, 0.14, 0.14), (dx, -1.95, 7.56), material=teal, bevel=0.03))
+        p.append(sphere("dormer_finial", 0.09, (dx, -1.95, 7.66), material=gold))
+    # chimney
+    p.append(box("chimney", (0.8, 0.8, 2.8), (3.2, 0.9, 7.4), material=stone, bevel=0.05))
+    p.append(box("chimney_cap", (1.0, 1.0, 0.2), (3.2, 0.9, 8.85), material=stone, bevel=0.04))
+    for cx in (3.0, 3.4):
+        p.append(cyl("chimney_pot", 0.11, 0.36, (cx, 0.9, 9.1), verts=10, material=terra))
+    # door + stone surround + steps
+    p.append(box("door_frame", (2.1, 0.14, 2.7), (0, -D / 2 - 0.06, 1.4), material=stone, bevel=0.04))
+    p.append(box("door", (1.6, 0.16, 2.3), (0, -D / 2 - 0.12, 1.2), material=wood, bevel=0.03))
+    p.append(box("door_arch", (2.3, 0.22, 0.3), (0, -D / 2 - 0.1, 2.72), material=stone, bevel=0.05))
+    p.append(box("door_handle", (0.08, 0.1, 0.26), (0.55, -D / 2 - 0.22, 1.2), material=iron, bevel=0.02))
+    for hz in (0.7, 1.7):
+        p.append(box("hinge", (0.5, 0.06, 0.08), (-0.5, -D / 2 - 0.21, hz), material=iron, bevel=0.015))
+    p.append(box("step1", (2.6, 0.7, 0.16), (0, -D / 2 - 0.55, 0.08), material=stone, bevel=0.04))
+    p.append(box("step2", (2.2, 0.45, 0.16), (0, -D / 2 - 0.3, 0.24), material=stone, bevel=0.04))
+    # ground-floor windows with flower boxes
+    for wx in (-3.0, 3.0):
+        window(p, wx, -D / 2, 1.75, 1.2, 1.2, "front", frame="timber", flowerbox=True)
+    # upper windows
+    for wx in (-3.45, -1.75, 0.0, 1.75, 3.45):
+        window(p, wx, fy, 4.35, 0.9, 1.0, "front", frame="timber")
+    # side windows
+    window(p, -(W + 0.6) / 2, 0.0, 4.35, 0.9, 1.0, "left", frame="timber")
+    window(p, (W + 0.6) / 2, 0.0, 4.35, 0.9, 1.0, "right", frame="timber")
+    window(p, (W + 0.6) / 2, -1.4, 1.75, 1.0, 1.0, "right", frame="timber")
+    # balcony
+    p.append(box("balcony", (5.0, 1.15, 0.16), (0, -D / 2 - 0.85, 3.2), material=wood, bevel=0.03))
+    for bx in (-2.3, -1.72, -1.15, -0.57, 0.0, 0.57, 1.15, 1.72, 2.3):
+        p.append(box("baluster", (0.09, 0.09, 0.82), (bx, -D / 2 - 1.36, 3.68), material=wood, bevel=0.02))
+    p.append(box("balcony_rail", (5.0, 0.12, 0.12), (0, -D / 2 - 1.36, 4.12), material=wood, bevel=0.03))
+    for bx in (-2.2, 2.2):
+        p.append(box("balcony_bracket", (0.14, 0.9, 0.14), (bx, -D / 2 - 0.55, 2.85), rot=(0.6, 0, 0), material=timber, bevel=0.03))
+    # hanging sign
+    p.append(box("sign_arm", (1.1, 0.08, 0.08), (4.75, -D / 2 - 0.35, 3.35), material=iron, bevel=0.02))
+    p.append(box("sign_board", (0.85, 0.08, 0.85), (5.05, -D / 2 - 0.35, 2.82), material=wood, bevel=0.03))
+    p.append(box("sign_icon", (0.36, 0.1, 0.36), (5.05, -D / 2 - 0.4, 2.82), rot=(0, 0.78, 0), material=gold, bevel=0.02))
+    for cx in (4.75, 5.35):
+        p.append(cyl("sign_chain", 0.02, 0.3, (cx, -D / 2 - 0.35, 3.2), verts=6, material=iron))
+    # wall lanterns by the door
+    for sx in (-1, 1):
+        p.append(box("wl_arm", (0.06, 0.34, 0.06), (sx * 1.45, -D / 2 - 0.2, 2.55), material=iron, bevel=0.015))
+        lantern(p, sx * 1.45, -D / 2 - 0.38, 2.32, 0.9)
+    # left cross-gable wing
+    p.append(box("wing_base", (2.6, 4.6, 0.9), (-5.3, 0.4, 0.45), material=stone, bevel=0.05))
+    p.append(box("wing", (2.6, 4.6, 1.9), (-5.3, 0.4, 1.85), material=plaster, bevel=0.05))
+    for sy in (-1, 1):
+        def fn(u, v, sy=sy):
+            return (-5.3 - sy * (2 * u - 1) * 1.3 * (1 - v), 0.4 + sy * 2.3, 2.8 + 1.75 * v)
+        p.append(grid("wing_gable", 1, 1, fn, plaster, uv_scale=(2.6, 1.75), tile=2.0))
+    # wing roof: ridge along Y
+    for side in (-1, 1):
+        def fn(u, v, side=side):
+            return (-5.3 + side * (1.7) * (1 - v) ** 0.94, 0.4 - 2.9 + 5.8 * u, 2.8 + 1.75 * v + 0.14 * (1 - v) ** 3 - 0.08 * math.sin(math.pi * v))
+        p.append(grid("wing_roof", 6, 6, fn, terra, uv_scale=(5.8, 2.5), tile=2.0))
+        def fn2(u, v, side=side):
+            return (-5.3 + side * (1.7) * (1 - v) ** 0.94, 0.4 - 2.9 + 5.8 * u, 2.8 + 1.75 * v + 0.14 * (1 - v) ** 3 - 0.08 * math.sin(math.pi * v) - 0.14)
+        p.append(grid("wing_roof_under", 6, 6, fn2, terra, uv_scale=(5.8, 2.5), tile=2.0))
+    p.append(cyl("wing_ridge", 0.12, 6.0, (-5.3, 0.4, 4.57), rot=(math.pi / 2, 0, 0), verts=10, material=terra))
+    p.append(sphere("wing_finial", 0.13, (-5.3, -2.5, 4.66), material=gold))
+    window(p, -5.3, -1.94, 1.75, 0.95, 1.05, "front", frame="timber", shutters="fabric_teal")
+    window(p, -6.63, 0.4, 2.2, 0.8, 0.9, "left", frame="timber")
+    # barrels and crates by the door
+    barrel(p, 2.5, -3.35, 0.0, 1.0)
+    barrel(p, 3.15, -3.15, 0.0, 0.92)
+    crate(p, 3.85, -3.25, 0.0, 0.7)
+    crate(p, 3.85, -3.25, 0.7, 0.5)
+    obj = join(p, "inn")
+    export(obj, "inn.glb")
+
+
+def build_elders_house():
+    reset()
+    stone, timber, thatch, terra, glow, wood, gold, iron, plaster = mat("weathered_stone"), mat("timber"), mat("roof_thatch"), mat("roof_terracotta"), mat("window_glow"), mat("wood_planks"), mat("gold"), mat("metal_iron"), mat("plaster")
+    p = []
+    W, D = 6.0, 4.4
+    p.append(box("base", (W + 0.3, D + 0.3, 0.3), (0, 0, 0.15), material=mat("limestone"), bevel=0.05))
+    p.append(box("walls", (W, D, 2.6), (0, 0, 1.6), material=stone, bevel=0.06))
+    # corner quoins
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            p.append(box("quoin", (0.42, 0.42, 2.66), (sx * (W / 2 - 0.08), sy * (D / 2 - 0.08), 1.6), material=mat("limestone"), bevel=0.05))
+    # terracotta tile roof: gently sagging, big overhang, with a front dormer
+    gable_roof(p, W, D, 2.9, 4.85, 0.62, terra, upturn=0.06, sag=0.2, thick=0.24, uv_tile=2.0)
+    p.append(cyl("roof_ridge", 0.2, W + 1.4, (0, 0, 4.86), rot=(0, math.pi / 2, 0), verts=12, material=terra))
+    p.append(box("dormer", (1.3, 1.2, 1.0), (-1.2, -1.5, 3.95), material=plaster, bevel=0.04))
+    window(p, -1.2, -2.12, 4.0, 0.68, 0.6, "front", frame="timber", sill=False)
+    for sy in (-1, 1):
+        p.append(box("dormer_roof", (1.66, 1.0, 0.1), (-1.2, -1.5 + sy * 0.36, 4.56), rot=(-sy * 0.72, 0, 0), material=terra, bevel=0.03))
+    p.append(box("dormer_ridge", (1.72, 0.12, 0.12), (-1.2, -1.5, 4.86), material=terra, bevel=0.03))
+    for sx in (-1, 1):
+        gx = sx * W / 2
+        gable_wall(p, gx, D / 2, 2.9, 4.85, plaster)
+        fx = gx + sx * 0.14
+        p.append(box("gable_post", (0.14, 0.2, 1.7), (fx, 0, 3.75), material=timber, bevel=0.03))
+        p.append(box("gable_collar", (0.14, 2.6, 0.18), (fx, 0, 3.5), material=timber, bevel=0.03))
+        window(p, gx + sx * 0.12, 0, 3.95, 0.58, 0.58, "right" if sx > 0 else "left", frame="timber", sill=False)
+    # chimney
+    p.append(box("chimney", (0.75, 0.75, 2.0), (-1.7, 0.7, 4.2), material=stone, bevel=0.05))
+    p.append(box("chimney_cap", (0.95, 0.95, 0.18), (-1.7, 0.7, 5.25), material=mat("limestone"), bevel=0.04))
+    p.append(cyl("chimney_pot", 0.12, 0.34, (-1.7, 0.7, 5.5), verts=10, material=terra))
+    # door + porch
+    p.append(box("door_frame", (1.6, 0.12, 2.3), (0.9, -D / 2 - 0.04, 1.15), material=timber, bevel=0.03))
+    p.append(box("door", (1.2, 0.14, 2.0), (0.9, -D / 2 - 0.1, 1.0), material=wood, bevel=0.03))
+    p.append(box("door_handle", (0.07, 0.1, 0.22), (1.35, -D / 2 - 0.19, 1.0), material=iron, bevel=0.02))
+    p.append(box("porch_roof", (2.1, 1.1, 0.14), (0.9, -D / 2 - 0.6, 2.42), rot=(0.32, 0, 0), material=terra, bevel=0.03))
+    for px in (0.0, 1.8):
+        p.append(box("porch_post", (0.12, 0.12, 2.1), (px, -D / 2 - 1.05, 1.05), material=timber, bevel=0.03))
+    p.append(box("step", (1.8, 0.6, 0.16), (0.9, -D / 2 - 0.5, 0.08), material=mat("limestone"), bevel=0.04))
+    # windows
+    window(p, -1.6, -D / 2, 1.65, 1.05, 1.05, "front", frame="timber", shutters="fabric_teal", flowerbox=True)
+    window(p, -(W / 2), 0.0, 1.65, 0.95, 1.0, "left", frame="timber", shutters="fabric_teal")
+    window(p, (W / 2), 0.2, 1.65, 0.95, 1.0, "right", frame="timber", shutters="fabric_teal")
+    # bench under the window
+    p.append(box("bench_seat", (1.7, 0.48, 0.08), (-1.6, -D / 2 - 0.42, 0.48), material=wood, bevel=0.03))
+    p.append(box("bench_back", (1.7, 0.08, 0.42), (-1.6, -D / 2 - 0.2, 0.86), material=wood, bevel=0.03))
+    for bx in (-2.3, -0.9):
+        p.append(box("bench_leg", (0.08, 0.44, 0.48), (bx, -D / 2 - 0.42, 0.24), material=timber, bevel=0.02))
+    # flower bed in front
+    for fx in (-2.6, 2.5):
+        p.append(box("bed_border", (1.1, 0.5, 0.18), (fx, -D / 2 - 0.5, 0.09), material=mat("limestone"), bevel=0.04))
+        rnd = random.Random(int(fx * 13) + 5)
+        for i in range(4):
+            p.append(sphere("bed_leaf", 0.17, (fx - 0.36 + i * 0.24, -D / 2 - 0.5, 0.26), material=mat("foliage"), scale=(1, 1, 0.8)))
+            p.append(sphere("bed_bloom", 0.08, (fx - 0.36 + i * 0.24 + rnd.uniform(-0.04, 0.04), -D / 2 - 0.56, 0.36), material=mat(rnd.choice(["fabric_red", "fabric_cream", "gold"]))))
+    # wall lantern
+    p.append(box("wl_arm", (0.06, 0.3, 0.06), (1.75, -D / 2 - 0.18, 2.3), material=iron, bevel=0.015))
+    lantern(p, 1.75, -D / 2 - 0.34, 2.08, 0.85)
+    obj = join(p, "elders_house")
+    export(obj, "elders_house.glb")
+
+
+def build_stone_tower():
+    reset()
+    stone, teal, gold, wood, glow, iron, trim = mat("limestone"), mat("roof_teal"), mat("gold"), mat("wood_planks"), mat("window_glow"), mat("metal_iron"), mat("weathered_stone")
+    p = []
+    p.append(lathe("base", [(1.85, 0.0), (1.8, 0.5), (1.6, 1.1)], (0, 0, 0), 20, stone))
+    p.append(lathe("shaft", [(1.58, 1.1), (1.52, 4.2), (1.42, 8.6)], (0, 0, 0), 20, stone))
+    p.append(torus("band1", 1.55, 0.09, (0, 0, 4.2), material=trim))
+    p.append(torus("band2", 1.46, 0.09, (0, 0, 8.4), material=trim))
+    # wooden balcony ring at z = 6.4
+    for i in range(8):
+        a = 2 * math.pi * i / 8 + 0.2
+        p.append(box("corbel", (0.18, 0.62, 0.2), (math.cos(a) * 1.66, math.sin(a) * 1.66, 6.22), rot=(0, 0, a), material=trim, bevel=0.03))
+    p.append(lathe("deck", [(1.42, 6.36), (2.02, 6.4), (2.02, 6.56), (1.42, 6.6)], (0, 0, 0), 20, wood))
+    p.append(torus("rail_top", 1.98, 0.06, (0, 0, 7.32), material=wood))
+    p.append(torus("rail_mid", 1.98, 0.045, (0, 0, 6.9), material=wood))
+    for i in range(12):
+        a = 2 * math.pi * i / 12
+        p.append(box("baluster", (0.09, 0.09, 0.78), (math.cos(a) * 1.98, math.sin(a) * 1.98, 6.95), rot=(0, 0, a), material=wood, bevel=0.02))
+    # corbelled parapet + crenellations
+    p.append(lathe("parapet", [(1.42, 8.6), (1.72, 8.92), (1.72, 9.2), (1.46, 9.2)], (0, 0, 0), 20, stone))
+    for i in range(6):
+        a = 2 * math.pi * i / 6
+        p.append(box("crenel", (0.56, 0.34, 0.44), (math.cos(a) * 1.58, math.sin(a) * 1.58, 9.42), rot=(0, 0, a + math.pi / 2), material=stone, bevel=0.04))
+    # conical roof
+    p.append(lathe("roof", [(1.8, 9.2), (1.58, 9.62), (1.02, 10.5), (0.42, 11.3), (0.06, 11.78)], (0, 0, 0), 20, teal))
+    p.append(cyl("spire", 0.04, 0.62, (0, 0, 12.05), verts=8, material=gold))
+    p.append(sphere("spire_ball", 0.13, (0, 0, 11.88), material=gold))
+    # arrow-slit windows
+    for a, z in ((0.0, 5.2), (2.1, 5.9), (4.2, 4.8), (1.0, 3.2), (3.3, 3.7), (5.2, 7.8)):
+        r = 1.5
+        p.append(box("slit", (0.2, 0.12, 0.78), (math.sin(a) * (r - 0.02), -math.cos(a) * (r - 0.02), z), rot=(0, 0, a), material=glow, bevel=0.01))
+        p.append(box("slit_frame", (0.36, 0.1, 0.94), (math.sin(a) * (r - 0.05), -math.cos(a) * (r - 0.05), z), rot=(0, 0, a), material=trim, bevel=0.02))
+    # door
+    p.append(box("door_frame", (1.3, 0.3, 2.1), (0, -1.78, 1.05), material=trim, bevel=0.05))
+    p.append(box("door", (0.95, 0.2, 1.8), (0, -1.86, 0.95), material=wood, bevel=0.03))
+    p.append(box("door_arch", (1.5, 0.34, 0.3), (0, -1.78, 2.2), material=trim, bevel=0.05))
+    p.append(box("door_handle", (0.07, 0.1, 0.22), (0.32, -1.98, 0.95), material=iron, bevel=0.02))
+    p.append(box("step", (1.6, 0.6, 0.16), (0, -2.1, 0.08), material=stone, bevel=0.04))
+    obj = join(p, "stone_tower")
+    export(obj, "stone_tower.glb")
+
+
+def build_well():
+    reset()
+    stone, timber, teal, wood, iron, water, gold = mat("limestone"), mat("timber"), mat("roof_teal"), mat("wood_planks"), mat("metal_iron"), mat("water"), mat("gold")
+    p = []
+    p.append(lathe("ring", [(0.98, 0.0), (0.98, 0.82), (0.72, 0.82), (0.72, 0.12)], (0, 0, 0), 18, stone))
+    p.append(cyl("water", 0.73, 0.06, (0, 0, 0.4), verts=18, material=water))
+    # rim stones
+    for i in range(8):
+        a = 2 * math.pi * i / 8
+        p.append(box("rim", (0.34, 0.3, 0.14), (math.cos(a) * 0.85, math.sin(a) * 0.85, 0.88), rot=(0, 0, a + math.pi / 2), material=mat("weathered_stone"), bevel=0.04))
+    # posts, axle, roof
+    for sx in (-1, 1):
+        p.append(box("post", (0.16, 0.16, 2.3), (sx * 0.86, 0, 1.15), material=timber, bevel=0.03))
+        p.append(box("post_base", (0.3, 0.3, 0.2), (sx * 0.86, 0, 0.1), material=stone, bevel=0.04))
+    p.append(box("crossbeam", (2.1, 0.14, 0.14), (0, 0, 2.22), material=timber, bevel=0.03))
+    p.append(cyl("axle", 0.07, 1.7, (0, 0, 1.92), rot=(0, math.pi / 2, 0), verts=10, material=timber))
+    p.append(cyl("rope", 0.025, 0.72, (0, 0, 1.52), verts=6, material=mat("parchment")))
+    p.append(lathe("bucket", [(0.15, 0.0), (0.18, 0.26)], (0, 0, 1.02), 12, wood))
+    p.append(torus("bucket_hoop", 0.175, 0.02, (0, 0, 1.22), material=iron))
+    p.append(cyl("crank", 0.03, 0.3, (0.98, 0, 1.92), rot=(0, math.pi / 2, 0), verts=8, material=iron))
+    p.append(box("crank_handle", (0.06, 0.06, 0.34), (1.12, 0, 1.78), material=iron, bevel=0.02))
+    hip_roof(p, 2.1, 1.5, 2.3, 3.18, 0.36, 0.5, teal, upturn=0.24, sag=0.08, nu=8, nv=5, thick=0.12, uv_tile=2.0)
+    obj = join(p, "well")
+    export(obj, "well.glb")
+
+
+def build_lamp_post():
+    reset()
+    stone, timber, iron, glow, gold = mat("limestone"), mat("timber"), mat("metal_iron"), mat("window_glow"), mat("gold")
+    p = []
+    p.append(box("base", (0.36, 0.36, 0.3), (0, 0, 0.15), material=stone, bevel=0.05))
+    p.append(box("post", (0.15, 0.15, 2.35), (0, 0, 1.45), material=timber, bevel=0.03))
+    p.append(box("collar", (0.22, 0.22, 0.1), (0, 0, 2.62), material=iron, bevel=0.03))
+    p.append(box("arm", (0.62, 0.07, 0.07), (0.28, 0, 2.62), material=iron, bevel=0.02))
+    p.append(box("arm_brace", (0.07, 0.07, 0.5), (0.2, 0, 2.42), rot=(0, 0.7, 0), material=iron, bevel=0.02))
+    p.append(cyl("hook", 0.02, 0.2, (0.56, 0, 2.5), verts=6, material=iron))
+    lantern(p, 0.56, 0, 2.28, 1.0)
+    p.append(sphere("top_finial", 0.07, (0, 0, 2.72), material=gold))
+    obj = join(p, "lamp_post")
+    export(obj, "lamp_post.glb")
+
+
+def build_banner(variant):
+    reset()
+    timber, cloth, gold, stone, iron = mat("timber"), mat("fabric_red" if variant == "red" else "fabric_teal"), mat("gold"), mat("limestone"), mat("metal_iron")
+    p = []
+    p.append(box("base", (0.34, 0.34, 0.24), (0, 0, 0.12), material=stone, bevel=0.05))
+    p.append(cyl("pole", 0.06, 3.5, (0, 0, 1.75), verts=10, material=timber))
+    p.append(sphere("pole_finial", 0.1, (0, 0, 3.56), material=gold))
+    p.append(box("crossbar", (0.98, 0.07, 0.07), (0, 0, 3.24), material=timber, bevel=0.02))
+    for sx in (-1, 1):
+        p.append(sphere("bar_finial", 0.06, (sx * 0.5, 0, 3.24), material=gold))
+    # hanging cloth with deeper folds and a wavy swallowtail hem
+    def fn(u, v):
+        x = -0.42 + 0.84 * u
+        notch = 0.3 * max(0.0, (v - 0.74) / 0.26) * (1.0 - abs(2 * u - 1))
+        z = 3.2 - 1.6 * v + notch
+        y = 0.16 * math.sin(u * 7.0 + v * 2.2) * (0.3 + 0.7 * v) + 0.05 * math.sin(u * 13.0 - v * 3.0) * v
+        return (x, y, z)
+    p.append(grid("cloth", 10, 12, fn, cloth, uv_scale=(0.84, 1.6), tile=2.0))
+    def fn2(u, v):
+        x, y, z = fn(u, v)
+        return (x, y + 0.025, z)
+    p.append(grid("cloth_back", 10, 12, fn2, cloth, uv_scale=(0.84, 1.6), tile=2.0))
+    def fn_trim(u, v):
+        x, y, z = fn(u, 0.93 + 0.07 * v)
+        return (x, y - 0.012, z)
+    p.append(grid("trim", 10, 1, fn_trim, gold, uv_scale=(0.84, 0.1), tile=2.0))
+    ey = 0.16 * math.sin(0.5 * 7.0 + 0.375 * 2.2) * (0.3 + 0.7 * 0.375) + 0.05 * math.sin(0.5 * 13.0 - 0.375 * 3.0) * 0.375 - 0.05
+    p.append(box("emblem", (0.24, 0.06, 0.24), (0, ey, 2.6), rot=(0, 0.78, 0), material=gold, bevel=0.02))
+    for sx in (-1, 1):
+        p.append(cyl("ring", 0.03, 0.08, (sx * 0.42, 0, 3.2), rot=(0, math.pi / 2, 0), verts=8, material=iron))
+    obj = join(p, f"banner_{variant}")
+    export(obj, f"banner_{variant}.glb")
+
+
+def build_signpost():
+    reset()
+    timber, wood, parchment, stone, iron, gold = mat("timber"), mat("wood_planks"), mat("parchment"), mat("limestone"), mat("metal_iron"), mat("gold")
+    p = []
+    p.append(box("base", (0.44, 0.44, 0.24), (0, 0, 0.12), material=stone, bevel=0.05))
+    p.append(box("post", (0.14, 0.14, 2.6), (0, 0, 1.3), material=timber, bevel=0.03))
+    p.append(cyl("cap", 0.24, 0.24, (0, 0, 2.72), verts=4, material=timber, r2=0.02))
+    p.append(sphere("cap_ball", 0.07, (0, 0, 2.88), material=gold))
+    for i, (z, dirn, w) in enumerate(((2.3, 1, 0.95), (1.92, -1, 0.88), (1.54, 1, 0.8))):
+        cx = dirn * (0.09 + w / 2)
+        p.append(box("board", (w, 0.07, 0.26), (cx, -0.06, z), material=wood, bevel=0.03))
+        p.append(cyl("tip", 0.2, 0.3, (dirn * (0.09 + w + 0.14), -0.06, z), rot=(0, dirn * math.pi / 2, 0), verts=4, material=wood, r2=0.0))
+        p.append(box("label", (w * 0.62, 0.08, 0.12), (cx + dirn * 0.04, -0.1, z), material=parchment, bevel=0.01))
+        p.append(box("nail", (0.06, 0.1, 0.06), (dirn * 0.1, -0.1, z), material=iron, bevel=0.01))
+    obj = join(p, "signpost")
+    export(obj, "signpost.glb")
+
+
+def build_bench():
+    reset()
+    wood, timber = mat("wood_planks"), mat("timber")
+    p = []
+    # seat: three thick slats on a timber frame
+    for i in range(3):
+        p.append(box("slat", (1.72, 0.17, 0.08), (0, -0.19 + i * 0.19, 0.46), material=wood, bevel=0.025))
+    p.append(box("seat_frame", (1.8, 0.56, 0.07), (0, 0, 0.39), material=timber, bevel=0.02))
+    # backrest: two wide planks held by two timber stiles
+    for i in range(2):
+        p.append(box("back_slat", (1.72, 0.07, 0.2), (0, 0.3, 0.72 + i * 0.24), material=wood, bevel=0.025))
+    for sx in (-1, 1):
+        p.append(box("stile", (0.1, 0.1, 0.86), (sx * 0.8, 0.3, 0.72), material=timber, bevel=0.025))
+        p.append(box("leg", (0.1, 0.56, 0.4), (sx * 0.8, 0.02, 0.2), material=timber, bevel=0.025))
+        p.append(box("arm", (0.1, 0.6, 0.08), (sx * 0.8, 0.02, 0.66), material=timber, bevel=0.025))
+        p.append(box("arm_post", (0.09, 0.09, 0.24), (sx * 0.8, -0.24, 0.56), material=timber, bevel=0.02))
+    obj = join(p, "bench")
+    export(obj, "bench.glb")
+
+
+def build_barrels():
+    reset()
+    p = []
+    barrel(p, 0.0, 0.0, 0.0, 1.0)
+    barrel(p, 0.74, 0.12, 0.0, 0.94)
+    crate(p, 0.3, -0.72, 0.0, 0.72)
+    crate(p, 0.3, -0.72, 0.72, 0.52)
+    obj = join(p, "barrels_crates")
+    export(obj, "barrels_crates.glb")
+
+
+def build_flowerbed():
+    reset()
+    stone, soil, leaf, red, cream, gold = mat("limestone"), mat("dirt_path"), mat("foliage"), mat("fabric_red"), mat("fabric_cream"), mat("gold")
+    p = []
+    p.append(box("border_f", (1.7, 0.14, 0.2), (0, -0.42, 0.1), material=stone, bevel=0.04))
+    p.append(box("border_b", (1.7, 0.14, 0.2), (0, 0.42, 0.1), material=stone, bevel=0.04))
+    p.append(box("border_l", (0.14, 0.98, 0.2), (-0.78, 0, 0.1), material=stone, bevel=0.04))
+    p.append(box("border_r", (0.14, 0.98, 0.2), (0.78, 0, 0.1), material=stone, bevel=0.04))
+    p.append(box("soil", (1.44, 0.72, 0.14), (0, 0, 0.1), material=soil, bevel=0.02))
+    rnd = random.Random(77)
+    for i in range(5):
+        fx = -0.56 + i * 0.28
+        p.append(sphere("leaf", 0.21, (fx, rnd.uniform(-0.1, 0.1), 0.28), material=leaf, scale=(1, 1, 0.8)))
+        for k in range(2):
+            p.append(sphere("bloom", 0.08, (fx + rnd.uniform(-0.08, 0.08), rnd.uniform(-0.2, 0.2), 0.42), material=rnd.choice([red, cream, gold])))
+    obj = join(p, "flowerbed")
+    export(obj, "flowerbed.glb")
+
+
+def build_fence():
+    reset()
+    timber = mat("timber")
+    p = []
+    for sx in (-1, 1):
+        p.append(box("post", (0.14, 0.14, 1.15), (sx * 1.15, 0, 0.575), material=timber, bevel=0.03))
+        p.append(sphere("post_cap", 0.09, (sx * 1.15, 0, 1.2), material=timber))
+    for z in (0.42, 0.86):
+        p.append(box("rail", (2.5, 0.08, 0.11), (0, 0, z), material=timber, bevel=0.025))
+    for i in range(6):
+        p.append(box("picket", (0.09, 0.05, 0.95), (-0.85 + i * 0.34, -0.05, 0.52), material=timber, bevel=0.02))
+    obj = join(p, "fence")
+    export(obj, "fence.glb")
+
+
+def build_chest():
+    reset()
+    wood, iron, gold = mat("wood_planks"), mat("metal_iron"), mat("gold")
+    p = []
+    p.append(box("body", (1.0, 0.62, 0.5), (0, 0, 0.3), material=wood, bevel=0.04))
+    # curved lid: half cylinder along X
+    p.append(cyl("lid", 0.31, 1.0, (0, 0, 0.55), rot=(0, math.pi / 2, 0), verts=14, material=wood))
+    for bx in (-0.36, 0.0, 0.36):
+        p.append(box("band", (0.09, 0.66, 0.54), (bx, 0, 0.3), material=iron, bevel=0.02))
+        p.append(torus("lid_band", 0.315, 0.03, (bx, 0, 0.55), rot=(0, math.pi / 2, 0), material=iron))
+    p.append(box("lock", (0.18, 0.09, 0.2), (0, -0.33, 0.5), material=gold, bevel=0.03))
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            p.append(box("foot", (0.14, 0.14, 0.1), (sx * 0.4, sy * 0.24, 0.05), material=iron, bevel=0.02))
+    obj = join(p, "chest")
+    export(obj, "chest.glb")
+
+
+def build_runestone():
+    reset()
+    stone, gold, rock = mat("rune_stone"), mat("gold"), mat("cliff_rock")
+    p = []
+    p.append(box("slab", (0.72, 0.3, 1.9), (0, 0, 0.95), rot=(0, 0.06, 0.04), material=stone, bevel=0.09))
+    p.append(box("cap", (0.5, 0.26, 0.22), (0.02, 0, 1.95), rot=(0, 0.06, 0.04), material=stone, bevel=0.07))
+    # glowing runes on the front face
+    for i, (rx, rz, rot) in enumerate(((-0.14, 1.5, 0.3), (0.12, 1.28, -0.4), (-0.1, 1.02, 0.5), (0.14, 0.78, -0.2), (0.0, 1.72, 0.0))):
+        p.append(box("rune", (0.07, 0.05, 0.2), (rx, -0.17, rz), rot=(0, rot, 0), material=gold, bevel=0.01))
+    for i, (rx, ry, rz, s) in enumerate(((-0.42, -0.1, 0.12, 0.3), (0.44, 0.06, 0.1, 0.26), (0.1, -0.34, 0.08, 0.22))):
+        p.append(sphere("base_rock", s, (rx, ry, rz), material=rock, scale=(1.2, 1, 0.7)))
+    obj = join(p, "runestone")
+    export(obj, "runestone.glb")
+
+
+def build_tree_broad():
+    reset()
+    bark, leaf, leaf_l, leaf_d = mat("bark"), mat("foliage"), mat("foliage_light"), mat("foliage_deep")
+    p = []
+    p.append(lathe("trunk", [(0.36, 0.0), (0.28, 0.5), (0.23, 1.6), (0.19, 2.5), (0.13, 3.2)], (0, 0, 0), 12, bark))
+    for i in range(4):
+        a = 2 * math.pi * i / 4 + 0.4
+        p.append(cyl("root", 0.14, 0.7, (math.cos(a) * 0.32, math.sin(a) * 0.32, 0.16), rot=(math.sin(a) * 1.1, -math.cos(a) * 1.1, 0), verts=8, material=bark, r2=0.04))
+    for i in range(3):
+        a = 2 * math.pi * i / 3 + 0.2
+        p.append(cyl("branch", 0.11, 1.5, (math.cos(a) * 0.5, math.sin(a) * 0.5, 3.1), rot=(math.sin(a) * 0.7, -math.cos(a) * 0.7, 0), verts=8, material=bark, r2=0.05))
+    clusters = [
+        (0.0, 0.0, 4.5, 1.8, leaf),
+        (-1.25, 0.25, 3.95, 1.4, leaf),
+        (1.3, -0.2, 4.05, 1.45, leaf),
+        (0.25, 1.25, 4.15, 1.35, leaf_l),
+        (-0.2, -1.3, 4.0, 1.3, leaf_d),
+        (0.6, 0.4, 5.45, 1.3, leaf_l),
+        (-0.8, -0.45, 5.15, 1.25, leaf_l),
+        (0.1, 0.1, 3.6, 1.35, leaf_d),
+    ]
+    for (x, y, z, r, m) in clusters:
+        p.append(sphere("canopy", r, (x, y, z), material=m, scale=(1.05, 1.05, 0.82), subdiv=2))
+    obj = join(p, "tree_broad")
+    export(obj, "tree_broad.glb")
+
+
+def build_tree_pine():
+    reset()
+    bark, leaf, leaf_d = mat("bark"), mat("foliage"), mat("foliage_deep")
+    p = []
+    p.append(lathe("trunk", [(0.3, 0.0), (0.22, 1.0), (0.15, 2.2)], (0, 0, 0), 10, bark))
+    tiers = [(1.55, 1.9, 2.3, leaf_d), (1.3, 1.8, 3.35, leaf), (1.05, 1.7, 4.35, leaf_d), (0.8, 1.55, 5.3, leaf), (0.5, 1.4, 6.15, leaf)]
+    for (r, h, z, m) in tiers:
+        p.append(cyl("tier", r, h, (0, 0, z), verts=16, material=m, r2=0.04))
+    obj = join(p, "tree_pine")
+    export(obj, "tree_pine.glb")
+
+
+def build_rock():
+    reset()
+    rock = mat("cliff_rock")
+    p = []
+    rnd = random.Random(11)
+    for (x, y, z, r, sx, sy, sz) in ((0, 0, 0.3, 0.7, 1.25, 0.95, 0.75), (0.55, 0.2, 0.16, 0.38, 1.1, 0.9, 0.7), (-0.5, -0.15, 0.14, 0.32, 1.0, 1.1, 0.75)):
+        o = sphere("rock", r, (x, y, z), material=rock, scale=(sx, sy, sz), subdiv=2)
+        for v in o.data.vertices:
+            v.co.x += rnd.uniform(-0.05, 0.05)
+            v.co.y += rnd.uniform(-0.05, 0.05)
+            v.co.z += rnd.uniform(-0.04, 0.04)
+        p.append(o)
+    obj = join(p, "rock")
+    export(obj, "rock.glb")
+
+
+def build_cart():
+    reset()
+    wood, timber, iron, gold = mat("wood_planks"), mat("timber"), mat("metal_iron"), mat("gold")
+    p = []
+    p.append(box("bed", (2.0, 1.1, 0.14), (0, 0, 0.72), material=wood, bevel=0.03))
+    for sy in (-1, 1):
+        p.append(box("side", (2.0, 0.08, 0.42), (0, sy * 0.55, 0.98), material=wood, bevel=0.03))
+    p.append(box("front", (0.08, 1.1, 0.42), (-1.0, 0, 0.98), material=wood, bevel=0.03))
+    for sx in (-0.55, 0.55):
+        p.append(cyl("wheel", 0.46, 0.12, (sx, -0.62, 0.46), rot=(math.pi / 2, 0, 0), verts=14, material=timber))
+        p.append(cyl("hub", 0.12, 0.16, (sx, -0.62, 0.46), rot=(math.pi / 2, 0, 0), verts=10, material=iron))
+        p.append(torus("tyre", 0.46, 0.04, (sx, -0.62, 0.46), rot=(math.pi / 2, 0, 0), material=iron))
+    p.append(box("axle", (1.5, 0.08, 0.08), (0, -0.62, 0.46), material=timber, bevel=0.02))
+    for sx in (-1, 1):
+        p.append(box("shaft", (1.3, 0.08, 0.08), (sx * 1.55, -0.3, 0.62), rot=(0, 0, sx * 0.12), material=timber, bevel=0.02))
+    crate(p, 0.2, 0.0, 0.79, 0.62)
+    barrel(p, -0.55, 0.05, 0.79, 0.62)
+    obj = join(p, "cart")
+    export(obj, "cart.glb")
+
+
+if __name__ == "__main__":
+    build_bell_pavilion()
+    build_inn()
+    build_elders_house()
+    build_stone_tower()
+    build_well()
+    build_lamp_post()
+    build_banner("red")
+    build_banner("teal")
+    build_signpost()
+    build_bench()
+    build_barrels()
+    build_flowerbed()
+    build_fence()
+    build_chest()
+    build_runestone()
+    build_rock()
+    build_cart()
+    print("done")

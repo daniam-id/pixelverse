@@ -1,0 +1,111 @@
+export type V2Variant = 'a' | 'b' | 'c';
+
+export interface V2Dialogue {
+  title: string;
+  body: string;
+}
+
+export interface V2Runtime {
+  x: number;
+  z: number;
+  vx: number;
+  vz: number;
+  facing: number;
+  moving: boolean;
+  animTime: number;
+  interacting: boolean;
+  bellRung: boolean;
+  bellAt: number;
+  prompt: string | null;
+  toast: string | null;
+  toastAt: number;
+  dialogue: V2Dialogue | null;
+  quality: 'high' | 'medium' | 'low';
+  hud: boolean;
+  muted: boolean;
+  hero: boolean;
+  ready: boolean;
+  loadMs: number;
+  frameMs: number;
+  fps: number;
+  calls: number;
+  mainCalls: number;
+  triangles: number;
+  textures: number;
+  geometries: number;
+  camX: number;
+  camYaw: number;
+  camPitch: number;
+  camDist: number;
+  targetYaw: number;
+  targetPitch: number;
+  targetDist: number;
+  frameTimes: number[];
+}
+
+export const v2Runtime: V2Runtime = {
+  x: 0,
+  z: 0,
+  vx: 0,
+  vz: 0,
+  facing: 0,
+  moving: false,
+  animTime: 0,
+  interacting: false,
+  bellRung: false,
+  bellAt: -10,
+  prompt: null,
+  toast: null,
+  toastAt: -10,
+  dialogue: null,
+  quality: 'high',
+  hud: true,
+  muted: false,
+  hero: false,
+  ready: false,
+  loadMs: 0,
+  frameMs: 16,
+  fps: 60,
+  calls: 0,
+  mainCalls: 0,
+  triangles: 0,
+  textures: 0,
+  geometries: 0,
+  camX: 160,
+  camYaw: Math.PI / 4,
+  camPitch: (38 * Math.PI) / 180,
+  camDist: 19,
+  targetYaw: Math.PI / 4,
+  targetPitch: (38 * Math.PI) / 180,
+  targetDist: 19,
+  frameTimes: [],
+};
+
+type Listener = () => void;
+const listeners = new Set<Listener>();
+
+export function v2Subscribe(fn: Listener): () => void {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+
+export function v2Emit(): void {
+  for (const l of listeners) l();
+}
+
+export function v2Toast(text: string): void {
+  v2Runtime.toast = text;
+  v2Runtime.toastAt = performance.now() / 1000;
+  v2Emit();
+}
+
+export function v2Dialogue(d: V2Dialogue | null): void {
+  v2Runtime.dialogue = d;
+  v2Emit();
+}
+
+export function v2SetPrompt(p: string | null): void {
+  if (v2Runtime.prompt === p) return;
+  v2Runtime.prompt = p;
+  v2Emit();
+}

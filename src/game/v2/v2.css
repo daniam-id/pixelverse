@@ -1,0 +1,224 @@
+.v2-top-left {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.v2-badge {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 5px 12px 5px 8px;
+  background: rgba(27, 31, 59, 0.86);
+  border: 2px solid var(--pv-ink);
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px rgba(242, 193, 78, 0.55), 3px 3px 0 rgba(16, 12, 32, 0.5);
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.v2-badge-code {
+  font-family: var(--pv-wordmark);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  padding: 2px 7px;
+  border-radius: 3px;
+  color: var(--pv-ink);
+  background: var(--pv-gold);
+}
+
+.v2-badge-b .v2-badge-code {
+  background: #f0a35e;
+}
+
+.v2-badge-c .v2-badge-code {
+  background: #8fd3c7;
+}
+
+.v2-badge-name {
+  font-weight: 700;
+  color: var(--pv-parchment);
+}
+
+.v2-badge-sub {
+  color: rgba(246, 234, 208, 0.72);
+  font-size: 11px;
+}
+
+.v2-text-btn {
+  width: auto !important;
+  min-width: 40px;
+  padding: 0 12px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 720px) {
+  .v2-badge-sub {
+    display: none;
+  }
+  .v2-actions a.v2-text-btn {
+    display: none;
+  }
+  .v2-badge {
+    font-size: 11px;
+  }
+  .v2-text-btn {
+    padding: 0 8px;
+    font-size: 11px;
+  }
+}
+
+/* ── stage ─────────────────────────────────────────────────────────────── */
+.v2-root {
+  background: #1b1f3b;
+}
+
+.v2-stage-wrap {
+  position: fixed;
+  inset: 0;
+}
+
+.v2-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.v2-stage-a {
+  background: #1b1f3b;
+}
+
+.v2-canvas-a {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  display: block;
+}
+
+.v2-stage canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+
+.v2-plate {
+  position: absolute;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.v2-plate img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+
+.v2-plate-sky {
+  left: -6%;
+  right: -6%;
+  top: -8%;
+  height: 68%;
+}
+
+.v2-plate-sky img {
+  object-fit: cover;
+  object-position: center bottom;
+}
+
+.v2-plate-clouds {
+  left: -8%;
+  right: -8%;
+  top: 22%;
+  height: 64%;
+}
+
+.v2-plate-clouds img {
+  object-fit: cover;
+  object-position: center top;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 12%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 12%);
+}
+
+.v2-plate-fore {
+  left: -8%;
+  right: -8%;
+  bottom: -3%;
+  height: 34%;
+}
+
+.v2-plate-fore img {
+  object-fit: cover;
+  object-position: center bottom;
+}
+
+.v2-grade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.v2-grade-a {
+  background:
+    radial-gradient(ellipse at 50% 46%, rgba(0, 0, 0, 0) 52%, rgba(18, 14, 40, 0.42) 100%),
+    linear-gradient(100deg, rgba(255, 196, 110, 0.16) 0%, rgba(255, 196, 110, 0) 42%, rgba(96, 84, 170, 0.16) 100%);
+  mix-blend-mode: normal;
+}
+
+.v2-grade-b {
+  background: radial-gradient(ellipse at 50% 46%, rgba(0, 0, 0, 0) 58%, rgba(18, 14, 40, 0.3) 100%);
+}
+
+.v2-grade-c {
+  background:
+    radial-gradient(ellipse at 50% 46%, rgba(0, 0, 0, 0) 58%, rgba(18, 14, 40, 0.32) 100%),
+    linear-gradient(180deg, rgba(255, 214, 160, 0) 30%, rgba(244, 181, 130, 0.12) 46%, rgba(244, 181, 130, 0) 62%);
+}
+
+.v2-hidden-state {
+  display: none;
+}
+
+/* A on portrait: blend the letterbox bands into the scene's sky and ground */
+.v2-stage-a {
+  background: linear-gradient(180deg, #241f4a 0%, #4a3a72 18%, #b06a8a 34%, #f2b482 44%, #d8b48a 52%, #a89478 70%, #6e6258 100%);
+}
+
+@media (max-width: 520px) {
+  .v2-ui .pv-hud-top {
+    gap: 6px;
+  }
+  .v2-ui .pv-loc {
+    padding: 6px 10px 6px 6px;
+    gap: 8px;
+  }
+  .v2-ui .pv-loc-mark {
+    width: 28px;
+    height: 28px;
+  }
+  .v2-ui .pv-loc-title {
+    font-size: 15px;
+  }
+  .v2-ui .pv-loc-sub {
+    font-size: 9px;
+  }
+  .v2-ui .pv-actions {
+    gap: 6px;
+  }
+  .v2-ui .v2-text-btn {
+    padding: 0 6px;
+    font-size: 10px;
+    min-width: 0;
+  }
+}

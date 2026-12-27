@@ -1,0 +1,323 @@
+{
+  "worldW": 960,
+  "worldH": 360,
+  "viewW": 640,
+  "viewH": 360,
+  "foreW": 1100,
+  "props": [
+    {
+      "id": "tower",
+      "file": "props/tower.png",
+      "x": 356,
+      "y": 252,
+      "sortY": 252,
+      "ax": 50,
+      "ay": 168,
+      "w": 100,
+      "h": 180,
+      "kind": "building"
+    },
+    {
+      "id": "elders-house",
+      "file": "props/elders-house.png",
+      "x": 264,
+      "y": 276,
+      "sortY": 276,
+      "ax": 94,
+      "ay": 146,
+      "w": 188,
+      "h": 156,
+      "kind": "building"
+    },
+    {
+      "id": "inn",
+      "file": "props/inn.png",
+      "x": 634,
+      "y": 280,
+      "sortY": 280,
+      "ax": 126,
+      "ay": 166,
+      "w": 252,
+      "h": 180,
+      "kind": "building"
+    },
+    {
+      "id": "bell-pavilion",
+      "file": "props/bell-pavilion.png",
+      "x": 482,
+      "y": 292,
+      "sortY": 292,
+      "ax": 68,
+      "ay": 140,
+      "w": 136,
+      "h": 156,
+      "kind": "building"
+    },
+    {
+      "id": "rune",
+      "file": "props/rune.png",
+      "x": 422,
+      "y": 272,
+      "sortY": 272,
+      "ax": 20,
+      "ay": 60,
+      "w": 40,
+      "h": 64,
+      "kind": "prop"
+    },
+    {
+      "id": "well",
+      "file": "props/well.png",
+      "x": 356,
+      "y": 306,
+      "sortY": 306,
+      "ax": 32,
+      "ay": 68,
+      "w": 64,
+      "h": 76,
+      "kind": "prop"
+    },
+    {
+      "id": "banner-red",
+      "file": "props/banner-red.png",
+      "x": 428,
+      "y": 300,
+      "sortY": 300,
+      "ax": 16,
+      "ay": 86,
+      "w": 32,
+      "h": 88,
+      "kind": "prop"
+    },
+    {
+      "id": "banner-teal",
+      "file": "props/banner-teal.png",
+      "x": 552,
+      "y": 298,
+      "sortY": 298,
+      "ax": 16,
+      "ay": 86,
+      "w": 32,
+      "h": 88,
+      "kind": "prop"
+    },
+    {
+      "id": "lamp-a",
+      "file": "props/lamp-a.png",
+      "x": 404,
+      "y": 314,
+      "sortY": 314,
+      "ax": 16,
+      "ay": 86,
+      "w": 32,
+      "h": 88,
+      "kind": "prop"
+    },
+    {
+      "id": "lamp-b",
+      "file": "props/lamp-b.png",
+      "x": 590,
+      "y": 308,
+      "sortY": 308,
+      "ax": 16,
+      "ay": 86,
+      "w": 32,
+      "h": 88,
+      "kind": "prop"
+    },
+    {
+      "id": "lamp-c",
+      "file": "props/lamp-c.png",
+      "x": 708,
+      "y": 296,
+      "sortY": 296,
+      "ax": 16,
+      "ay": 86,
+      "w": 32,
+      "h": 88,
+      "kind": "prop"
+    },
+    {
+      "id": "signpost",
+      "file": "props/signpost.png",
+      "x": 528,
+      "y": 320,
+      "sortY": 320,
+      "ax": 24,
+      "ay": 62,
+      "w": 48,
+      "h": 64,
+      "kind": "prop"
+    },
+    {
+      "id": "flower-a",
+      "file": "props/flower-a.png",
+      "x": 320,
+      "y": 306,
+      "sortY": 306,
+      "ax": 32,
+      "ay": 26,
+      "w": 64,
+      "h": 32,
+      "kind": "prop"
+    },
+    {
+      "id": "flower-b",
+      "file": "props/flower-b.png",
+      "x": 622,
+      "y": 304,
+      "sortY": 304,
+      "ax": 32,
+      "ay": 26,
+      "w": 64,
+      "h": 32,
+      "kind": "prop"
+    },
+    {
+      "id": "barrels",
+      "file": "props/barrels.png",
+      "x": 566,
+      "y": 292,
+      "sortY": 292,
+      "ax": 28,
+      "ay": 46,
+      "w": 56,
+      "h": 48,
+      "kind": "prop"
+    },
+    {
+      "id": "bench",
+      "file": "props/bench.png",
+      "x": 656,
+      "y": 318,
+      "sortY": 318,
+      "ax": 24,
+      "ay": 30,
+      "w": 48,
+      "h": 32,
+      "kind": "prop"
+    },
+    {
+      "id": "chest",
+      "file": "props/chest.png",
+      "x": 750,
+      "y": 322,
+      "sortY": 322,
+      "ax": 20,
+      "ay": 32,
+      "w": 40,
+      "h": 36,
+      "kind": "prop"
+    },
+    {
+      "id": "tree-broad-a",
+      "file": "props/tree-broad-a.png",
+      "x": 198,
+      "y": 338,
+      "sortY": 338,
+      "ax": 64,
+      "ay": 188,
+      "w": 128,
+      "h": 192,
+      "kind": "tree"
+    },
+    {
+      "id": "tree-willow",
+      "file": "props/tree-willow.png",
+      "x": 212,
+      "y": 331,
+      "sortY": 331,
+      "ax": 46,
+      "ay": 135,
+      "w": 92,
+      "h": 138,
+      "kind": "tree"
+    },
+    {
+      "id": "tree-autumn",
+      "file": "props/tree-autumn.png",
+      "x": 781,
+      "y": 376,
+      "sortY": 376,
+      "ax": 55,
+      "ay": 162,
+      "w": 110,
+      "h": 165,
+      "kind": "tree"
+    },
+    {
+      "id": "tree-pine-b",
+      "file": "props/tree-pine-b.png",
+      "x": 801,
+      "y": 300,
+      "sortY": 300,
+      "ax": 51,
+      "ay": 150,
+      "w": 102,
+      "h": 154,
+      "kind": "tree"
+    },
+    {
+      "id": "tree-broad-b",
+      "file": "props/tree-broad-b.png",
+      "x": 722,
+      "y": 320,
+      "sortY": 320,
+      "ax": 42,
+      "ay": 124,
+      "w": 84,
+      "h": 127,
+      "kind": "tree"
+    }
+  ],
+  "glows": [
+    {
+      "x": 410,
+      "y": 300,
+      "r": 26,
+      "color": "#FFC857",
+      "strength": 0.5,
+      "flicker": 0.08
+    },
+    {
+      "x": 596,
+      "y": 294,
+      "r": 26,
+      "color": "#FFC857",
+      "strength": 0.5,
+      "flicker": 0.08
+    },
+    {
+      "x": 714,
+      "y": 282,
+      "r": 24,
+      "color": "#FFC857",
+      "strength": 0.45,
+      "flicker": 0.08
+    },
+    {
+      "x": 482,
+      "y": 236,
+      "r": 44,
+      "color": "#FFC857",
+      "strength": 0.28,
+      "flicker": 0.05
+    },
+    {
+      "x": 634,
+      "y": 240,
+      "r": 90,
+      "color": "#FFB45A",
+      "strength": 0.16,
+      "flicker": 0.03
+    },
+    {
+      "x": 264,
+      "y": 240,
+      "r": 70,
+      "color": "#FFB45A",
+      "strength": 0.14,
+      "flicker": 0.03
+    }
+  ]
+}
