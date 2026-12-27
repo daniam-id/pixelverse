@@ -70,5 +70,6 @@ jobs:
             .pqf/visual/
             test-results/
             playwright-report/
+          include-hidden-files: true # Explicit .pqf evidence paths only; never upload baseline source or credentials.
           if-no-files-found: warn
           retention-days: 30
