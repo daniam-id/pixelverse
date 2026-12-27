@@ -154,7 +154,7 @@ test.describe('gameplay — desktop', () => {
 
   test('Skill Sanctuary: runes wake the constellation and the Keeper speaks', async ({ page }) => {
     const errors = await boot(page, 'quality=low');
-    await teleport(page, 44, 4.2);
+    await teleport(page, 44, 5.2);
     await waitForPrompt(page, 'rune-weather');
     await expect(page.locator('.pv-loc-title')).toHaveText('Skill Sanctuary');
     await expect(page.locator('.pv-loc-sub')).toHaveText('Where the Runes Wake');
@@ -175,15 +175,15 @@ test.describe('gameplay — desktop', () => {
     await expect(page.getByTestId('pv-dialogue')).toBeHidden();
 
     const runes: [string, number, number][] = [
-      ['rune-light', 44, -6.4],
-      ['rune-motion', 49.54, -3.2],
-      ['rune-sound', 49.54, 3.2],
-      ['rune-making', 38.46, 3.2],
-      ['rune-gravity', 38.46, -3.2],
+      ['rune-light', 45.82, -6.34],
+      ['rune-motion', 50.48, -1.26],
+      ['rune-sound', 48.5, 7.21],
+      ['rune-making', 43.32, -6.46],
+      ['rune-gravity', 40.9, -5.83],
     ];
     for (const [id, rx, rz] of runes) {
       const d = Math.hypot(rx - 44, rz);
-      await teleport(page, rx + ((rx - 44) / d) * 1.8, rz + (rz / d) * 1.8);
+      await teleport(page, rx - ((rx - 44) / d) * 1.0, rz - (rz / d) * 1.0);
       await waitForPrompt(page, id);
       await page.waitForTimeout(300);
       await page.keyboard.press('e');

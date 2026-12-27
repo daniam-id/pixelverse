@@ -1,4 +1,19 @@
-import { nearestStream, terrainHeight } from '@/game/world/terrain';
+import { terrainHeight } from '@/game/world/terrain';
+import { BRIDGE, walkHeight } from '@/game/world/village/layout';
+import {
+  SANCTUARY,
+  SANCTUARY_ALTAR,
+  SANCTUARY_ARCH,
+  SANCTUARY_HERO_SHOT,
+  SANCTUARY_HUT,
+  SANCTUARY_INTERACTABLES,
+  SANCTUARY_KEEPER,
+  SANCTUARY_RUNES,
+  SANCTUARY_SPRING,
+  inSanctuary,
+} from '@/game/world/sanctuary/layout';
+import { buildNavGrid, findPath, isWalkablePoint, type NavGrid } from '@/game/systems/nav';
+import type { Collider } from '@/game/world/kit/types';
 
 export interface V3Placement {
   id: string;
@@ -7,6 +22,8 @@ export interface V3Placement {
   z: number;
   rotY: number;
   scale?: number;
+  /** Explicit world Y (used by the sanctuary stair, which is authored relative to the plateau). */
+  y?: number;
 }
 
 export interface V3Collider {
@@ -17,7 +34,7 @@ export interface V3Collider {
 
 export interface V3Interactable {
   id: string;
-  kind: 'bell' | 'well' | 'sign' | 'npc' | 'chest';
+  kind: 'bell' | 'well' | 'sign' | 'npc' | 'chest' | 'rune' | 'plaque';
   label: string;
   x: number;
   z: number;
@@ -47,13 +64,52 @@ export interface V3Tree {
 
 /** Benchmark framing for the Art-First HD-2D hybrid (same village, tuned composition). */
 export const V3_HERO = {
-  position: [11.4, 10.8, 16.8] as [number, number, number],
-  target: [-1.7, 4.5, -2.7] as [number, number, number],
+  position: [13.2, 11.8, 23.6] as [number, number, number],
+  target: [-1.7, 3.2, -1.6] as [number, number, number],
   fov: 38,
 };
 
 export const V3_PLAYER_START = { x: 1.4, z: 0.6, facing: 0 };
-export const V3_BRIDGE = { x: 4.6, z: 4.4 };
+export const V3_BRIDGE = { x: BRIDGE.x, z: BRIDGE.z };
+
+/** Skill Sanctuary hero framing (east-cliff plateau, blue hour). */
+/** M2's sanctuary hero framing, lowered for the V3 plates so the cloud sea stays in frame above the plateau. */
+export const V3_HERO_SANCTUARY = {
+  position: [30.5, 20.6, 20.5] as [number, number, number],
+  target: [44.5, 16.4, -0.5] as [number, number, number],
+  fov: SANCTUARY_HERO_SHOT.fov,
+};
+
+/** Constellation "The Sanctuary Wakes" — an arc over the northern cloud sea, tuned to stay in frame from the V3 cameras. */
+export const V3_CONSTELLATION: [number, number, number][] = [
+  [35.5, 21.0, -12.5],
+  [39.5, 22.6, -17.5],
+  [44.5, 23.6, -19.5],
+  [49.5, 23.0, -17.5],
+  [53.0, 21.6, -12.5],
+  [44.5, 20.8, -8.5],
+];
+
+export interface V3Occluder {
+  x: number;
+  z: number;
+  r: number;
+  h: number;
+}
+
+/** Tall volumes the play camera must not look through (pulled in front of them instead). */
+export const V3_OCCLUDERS: V3Occluder[] = [
+  { x: -2.2, z: -0.9, r: 2.7, h: 5.6 },
+  { x: 5.6, z: -9.2, r: 3.3, h: 8.6 },
+  { x: 7.59, z: -7.55, r: 2.5, h: 8.6 },
+  { x: 3.61, z: -10.85, r: 2.5, h: 8.6 },
+  { x: -11.8, z: -4.2, r: 3.4, h: 6.4 },
+  { x: -11.0, z: -5.0, r: 2.2, h: 6.4 },
+  { x: -12.6, z: -3.4, r: 2.2, h: 6.4 },
+  { x: -10.6, z: -8.4, r: 2.2, h: 12.4 },
+  { x: SANCTUARY_HUT.x, z: SANCTUARY_HUT.z, r: 3.3, h: SANCTUARY.y + 5.6 },
+  { x: SANCTUARY_ALTAR.x, z: SANCTUARY_ALTAR.z, r: 2.6, h: SANCTUARY.y + 3.0 },
+];
 
 /** Handcrafted 3D set placements (trees are painted billboards, see V3_TREES). */
 export const V3_PLACEMENTS: V3Placement[] = [
@@ -69,7 +125,7 @@ export const V3_PLACEMENTS: V3Placement[] = [
   { id: 'lamp-bridge', model: 'lamp_post', x: 9.0, z: 5.0, rotY: 2.4 },
   { id: 'lamp-overlook', model: 'lamp_post', x: 1.6, z: 12.0, rotY: 0.2 },
   { id: 'banner-green', model: 'banner_red', x: 3.6, z: 1.4, rotY: 0.5 },
-  { id: 'banner-inn', model: 'banner_teal', x: 8.8, z: -1.8, rotY: -0.4 },
+  { id: 'banner-inn', model: 'banner_teal', x: 10.6, z: -0.4, rotY: -0.4 },
   { id: 'banner-bridge', model: 'banner_red', x: 13.8, z: 13.0, rotY: 1.0 },
   { id: 'banner-overlook', model: 'banner_teal', x: -12.8, z: 15.8, rotY: 0.2 },
   { id: 'flowerbed-2', model: 'flowerbed', x: -10.8, z: 3.8, rotY: 1.5 },
@@ -95,6 +151,36 @@ export const V3_PLACEMENTS: V3Placement[] = [
   { id: 'rock-3', model: 'rock', x: -13.2, z: 1.8, rotY: 2.1, scale: 1.0 },
   { id: 'rock-4', model: 'rock', x: 16.2, z: 11.4, rotY: 0.7, scale: 1.2 },
   { id: 'rock-5', model: 'rock', x: -13.8, z: 12.4, rotY: 1.9, scale: 0.8 },
+  { id: 'bridge', model: 'bridge', x: BRIDGE.x, z: BRIDGE.z, rotY: BRIDGE.rotY, y: 0 },
+  // ── Skill Sanctuary (east-cliff plateau) ──
+  { id: 'sanctuary-altar', model: 'sanctuary_altar', x: SANCTUARY_ALTAR.x, z: SANCTUARY_ALTAR.z, rotY: 0 },
+  { id: 'sanctuary-arch', model: 'sanctuary_arch', x: SANCTUARY_ARCH.x, z: SANCTUARY_ARCH.z, rotY: SANCTUARY_ARCH.rotY },
+  { id: 'sanctuary-hut', model: 'sanctuary_hut', x: SANCTUARY_HUT.x, z: SANCTUARY_HUT.z, rotY: SANCTUARY_HUT.rotY },
+  { id: 'sanctuary-spring', model: 'sanctuary_spring', x: SANCTUARY_SPRING.x, z: SANCTUARY_SPRING.z, rotY: 0.4 },
+  { id: 'sanctuary-stair', model: 'sanctuary_stair', x: SANCTUARY.x, z: SANCTUARY.z, rotY: 0, y: SANCTUARY.y },
+  ...SANCTUARY_RUNES.map((r, i) => ({
+    id: r.id,
+    model: ['sanctuary_rune_stone', 'sanctuary_rune_stone_b', 'sanctuary_rune_stone_c'][i % 3],
+    x: r.x,
+    z: r.z,
+    rotY: -r.angle + Math.PI / 2,
+    scale: [1.0, 0.96, 1.06][i % 3],
+  })),
+  ...[45, 135, 225, 315].map((deg, i) => {
+    const a = (deg * Math.PI) / 180;
+    return { id: `sanctuary-lantern-${i}`, model: 'sanctuary_lantern', x: SANCTUARY.x + Math.cos(a) * 8.7, z: SANCTUARY.z + Math.sin(a) * 8.7, rotY: -a };
+  }),
+  ...[-1, 1].map((side) => ({ id: `sanctuary-banner-${side}`, model: 'banner_teal', x: SANCTUARY_ARCH.x - 0.6, z: SANCTUARY_ARCH.z + side * 3.6, rotY: SANCTUARY_ARCH.rotY })),
+  ...Array.from({ length: 12 }, (_, i) => i)
+    .filter((i) => {
+      const a = (i / 12) * Math.PI * 2 + 0.26;
+      return !(Math.abs(Math.sin(a)) < 0.2 && Math.cos(a) < 0);
+    })
+    .map((i) => {
+      const a = (i / 12) * Math.PI * 2 + 0.26;
+      const r = SANCTUARY.terraceR + 0.5;
+      return { id: `sanctuary-rim-${i}`, model: 'sanctuary_rim_stone', x: SANCTUARY.x + Math.cos(a) * r, z: SANCTUARY.z + Math.sin(a) * r, rotY: -a };
+    }),
 ];
 
 /** Painted pixel-art tree billboards (public/art/trees.png, 4x2 cells of 128x192). */
@@ -143,6 +229,18 @@ export const V3_TREES: V3Tree[] = [
   { id: 'b-5', cell: [3, 1], x: 2.6, z: -8.6, scale: 0.56, flip: true },
   { id: 'b-6', cell: [3, 1], x: -4.8, z: -11.2, scale: 0.62 },
   { id: 'b-7', cell: [3, 1], x: 13.8, z: 4.6, scale: 0.6 },
+  // ── Skill Sanctuary plateau ──
+  { id: 'san-t1', cell: [1, 1], x: 33.0, z: -13.0, scale: 1.15 },
+  { id: 'san-t2', cell: [2, 1], x: 40.0, z: -13.5, scale: 1.05 },
+  { id: 'san-t3', cell: [1, 1], x: 57.2, z: 4.8, scale: 1.2 },
+  { id: 'san-t4', cell: [1, 1], x: 54.7, z: 9.0, scale: 0.9, flip: true },
+  { id: 'san-t5', cell: [2, 1], x: 56.1, z: 7.0, scale: 0.95 },
+  { id: 'san-t6', cell: [2, 1], x: 53.6, z: -11.8, scale: 0.9 },
+  { id: 'san-t7', cell: [1, 1], x: 54.0, z: -13.0, scale: 0.9, flip: true },
+  { id: 'san-t8', cell: [2, 0], x: 55.0, z: -10.5, scale: 0.95 },
+  { id: 'san-b1', cell: [3, 1], x: 36.4, z: 8.6, scale: 0.62 },
+  { id: 'san-b2', cell: [3, 1], x: 36.2, z: -6.2, scale: 0.6, flip: true },
+  { id: 'san-b3', cell: [3, 1], x: 47.0, z: -11.4, scale: 0.64 },
 ];
 
 export const V3_COLLIDERS: V3Collider[] = [
@@ -182,6 +280,27 @@ export const V3_COLLIDERS: V3Collider[] = [
   { x: 16.2, z: 11.4, r: 1.0 },
   { x: -13.8, z: 12.4, r: 0.7 },
   ...V3_TREES.map((t) => ({ x: t.x, z: t.z, r: (t.cell[0] === 3 && t.cell[1] === 1 ? 0.42 : 0.5) * t.scale })),
+  // ── Skill Sanctuary ──
+  { x: SANCTUARY_ALTAR.x, z: SANCTUARY_ALTAR.z, r: 2.7 },
+  { x: SANCTUARY_ARCH.x + 0.18, z: SANCTUARY_ARCH.z + 2.29, r: 0.85 },
+  { x: SANCTUARY_ARCH.x - 0.18, z: SANCTUARY_ARCH.z - 2.29, r: 0.85 },
+  { x: SANCTUARY_HUT.x, z: SANCTUARY_HUT.z, r: 2.95 },
+  { x: SANCTUARY_SPRING.x, z: SANCTUARY_SPRING.z, r: 1.75 },
+  ...SANCTUARY_RUNES.map((r) => ({ x: r.x, z: r.z, r: 0.78 })),
+  ...[45, 135, 225, 315].map((deg) => {
+    const a = (deg * Math.PI) / 180;
+    return { x: SANCTUARY.x + Math.cos(a) * 8.7, z: SANCTUARY.z + Math.sin(a) * 8.7, r: 0.34 };
+  }),
+  ...Array.from({ length: 12 }, (_, i) => i)
+    .filter((i) => {
+      const a = (i / 12) * Math.PI * 2 + 0.26;
+      return !(Math.abs(Math.sin(a)) < 0.2 && Math.cos(a) < 0);
+    })
+    .map((i) => {
+      const a = (i / 12) * Math.PI * 2 + 0.26;
+      const r = SANCTUARY.terraceR + 0.5;
+      return { x: SANCTUARY.x + Math.cos(a) * r, z: SANCTUARY.z + Math.sin(a) * r, r: 0.72 };
+    }),
 ];
 
 export const V3_NPCS: V3Npc[] = [
@@ -189,6 +308,7 @@ export const V3_NPCS: V3Npc[] = [
   { id: 'child', character: 'child', name: 'Village Child', x: -5.6, z: 2.8, facing: Math.PI / 2 },
   { id: 'keeper', character: 'keeper', name: 'Innkeeper', x: 3.4, z: -6.0, facing: 0 },
   { id: 'herald', character: 'herald', name: 'Bridge Herald', x: 7.8, z: 4.0, facing: -Math.PI / 2 },
+  { id: 'keeper-sanctuary', character: 'keeper', name: SANCTUARY_KEEPER.name, x: SANCTUARY_KEEPER.x, z: SANCTUARY_KEEPER.z, facing: -2.4 },
 ];
 
 export const V3_INTERACTABLES: V3Interactable[] = [
@@ -237,28 +357,42 @@ export const V3_INTERACTABLES: V3Interactable[] = [
     body: 'I can hear the bell all the way from the well! One day I’ll climb the tower and ring it myself.',
     npc: 'child',
   },
+  ...SANCTUARY_INTERACTABLES.map((it) => {
+    const base = { id: it.id, label: it.label, x: it.x, z: it.z, r: it.radius, title: it.title, body: it.body };
+    if (it.kind === 'rune') return { ...base, kind: 'rune' as const };
+    if (it.kind === 'npc') return { ...base, kind: 'npc' as const, npc: 'keeper-sanctuary' };
+    return { ...base, kind: 'plaque' as const };
+  }),
 ];
 
 export function v3GroundY(x: number, z: number): number {
   return terrainHeight(x, z);
 }
 
-/** True when a point is inside the playable green (bounds, colliders, stream). */
-export function v3Walkable(x: number, z: number, radius = 0.34): boolean {
-  if (x < -16.5 || x > 14.5 || z < -13.5 || z > 16.8) return false;
-  for (const c of V3_COLLIDERS) {
-    const dx = x - c.x;
-    const dz = z - c.z;
-    if (dx * dx + dz * dz < (c.r + radius) * (c.r + radius)) return false;
-  }
-  const stream = nearestStream(x, z);
-  if (stream.dist < 1.05 + radius * 0.5) {
-    const bx = x - V3_BRIDGE.x;
-    const bz = z - V3_BRIDGE.z;
-    if (bx * bx + bz * bz > 1.9 * 1.9) return false;
-  }
-  return true;
+const NAV_COLLIDERS: Collider[] = V3_COLLIDERS.map((c) => ({ type: 'circle' as const, x: c.x, z: c.z, r: c.r }));
+let navGrid: NavGrid | null = null;
+
+/** Height-aware nav grid (M2 system) built from the V3 colliders. */
+export function v3NavGrid(): NavGrid {
+  if (!navGrid) navGrid = buildNavGrid(NAV_COLLIDERS);
+  return navGrid;
 }
+
+/** True when a point is walkable on the island (terrain slope, cliffs, stream, structures, colliders). */
+export function v3Walkable(x: number, z: number): boolean {
+  return isWalkablePoint(x, z, NAV_COLLIDERS);
+}
+
+/** Walk height including the village bridge, overlook deck and the sanctuary stair. */
+export function v3WalkHeight(x: number, z: number): number {
+  return walkHeight(x, z);
+}
+
+export function v3FindPath(from: { x: number; z: number }, to: { x: number; z: number }): { x: number; z: number }[] {
+  return findPath(from, to, v3NavGrid());
+}
+
+export { inSanctuary };
 
 export function v3NearestInteractable(x: number, z: number): V3Interactable | null {
   let best: V3Interactable | null = null;

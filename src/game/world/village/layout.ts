@@ -416,9 +416,9 @@ export function structureHeight(x: number, z: number): number | null {
   const dz = z - BRIDGE.z;
   const lx = dx * Math.cos(BRIDGE.rotY) - dz * Math.sin(BRIDGE.rotY);
   const lz = dx * Math.sin(BRIDGE.rotY) + dz * Math.cos(BRIDGE.rotY);
-  if (Math.abs(lx) <= 1.45 && Math.abs(lz) <= 3.35) {
+  if (Math.abs(lx) <= 1.2 && Math.abs(lz) <= 3.35) {
     const t = Math.min(1, Math.abs(lz) / 3.3);
-    return BRIDGE.y + 0.95 - 0.87 * t * t;
+    return BRIDGE.y + 0.74 - 0.66 * t * t;
   }
   // overlook deck
   const ox = x - OVERLOOK.x;

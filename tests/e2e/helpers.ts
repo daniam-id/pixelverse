@@ -43,6 +43,7 @@ export interface PixelverseApi {
   interact(): void;
   stats(): PixelverseStats;
   getState(): PixelverseState;
+  treeOcclusion?(): { blocked: string[]; minHide: number; camDist: number } | null;
   audioState(): { unlocked: boolean; muted: boolean; volume: number; theme: string } | null;
   frameTimes: number[];
 }

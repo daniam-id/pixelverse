@@ -24,6 +24,8 @@ export const V3_SET_MATERIALS = [
   'roof_teal',
   'roof_terracotta',
   'roof_thatch',
+  'rune_glow',
+  'rune_plate',
   'rune_stone',
   'timber',
   'water',
@@ -33,11 +35,13 @@ export const V3_SET_MATERIALS = [
 ];
 
 const DOUBLE_SIDED = new Set(['roof_teal', 'roof_terracotta', 'roof_thatch', 'fabric_red', 'fabric_teal']);
+const UNLIT_GLOW = new Set(['rune_glow']);
 const EMISSIVE: Record<string, { color: string; intensity: number }> = {
-  window_glow: { color: '#FFB040', intensity: 0.72 },
+  window_glow: { color: '#FFB040', intensity: 0.55 },
+  rune_glow: { color: '#7FE3E0', intensity: 0.95 },
 };
 
-function makeGradientMap(): THREE.DataTexture {
+export function makeGradientMap(): THREE.DataTexture {
   const steps = [0.38, 0.58, 0.8, 0.94, 1.0];
   const data = new Uint8Array(steps.length * 4);
   steps.forEach((v, i) => {
@@ -56,7 +60,7 @@ function makeGradientMap(): THREE.DataTexture {
 }
 
 export function loadV3Texture(loader: THREE.TextureLoader, name: string): Promise<THREE.Texture> {
-  return loader.loadAsync(`/v3/textures/${name}.png?v=31`).then((tex) => {
+  return loader.loadAsync(`/v3/textures/${name}.png?v=33`).then((tex) => {
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.wrapS = THREE.RepeatWrapping;
     tex.wrapT = THREE.RepeatWrapping;
@@ -74,13 +78,19 @@ function useToonMaterials(names: string[]): Map<string, THREE.MeshToonMaterial> 
     let cancelled = false;
     const loader = new THREE.TextureLoader();
     const grad = makeGradientMap();
-    Promise.all(names.map((n) => loadV3Texture(loader, n).then((t) => [n, t] as const)))
+    Promise.all(names.map((n) => loadV3Texture(loader, n === 'rune_plate' ? 'rune_stone' : n).then((t) => [n, t] as const)))
       .then((entries) => {
         if (cancelled) return;
         const out = new Map<string, THREE.MeshToonMaterial>();
         for (const [name, tex] of entries) {
           const m = new THREE.MeshToonMaterial({ map: tex, gradientMap: grad, fog: true });
           m.name = name;
+          if (UNLIT_GLOW.has(name)) {
+            m.emissive = new THREE.Color('#7FE3E0');
+            m.emissiveIntensity = 1.0;
+            m.emissiveMap = tex;
+            m.color = new THREE.Color('#1B3A44');
+          }
           if (DOUBLE_SIDED.has(name)) m.side = THREE.DoubleSide;
           const em = EMISSIVE[name];
           if (em) {
@@ -115,7 +125,7 @@ export function V3Set({ bellRef }: V3SetProps) {
   useEffect(() => {
     let cancelled = false;
     const loader = new GLTFLoader();
-    Promise.all(V3_MODEL_FILES.map((f) => loader.loadAsync(`/models/v3/${f}.glb?v=31`).then((g) => [f, g.scene] as const)))
+    Promise.all(V3_MODEL_FILES.map((f) => loader.loadAsync(`/models/v3/${f}.glb?v=33`).then((g) => [f, g.scene] as const)))
       .then((entries) => {
         if (!cancelled) setTemplates(new Map(entries));
       })
@@ -137,7 +147,7 @@ export function V3Set({ bellRef }: V3SetProps) {
       const tpl = templates.get(p.model);
       if (!tpl) continue;
       tpl.updateMatrixWorld(true);
-      pos.set(p.x, v3GroundY(p.x, p.z), p.z);
+      pos.set(p.x, p.y ?? v3GroundY(p.x, p.z), p.z);
       q.setFromAxisAngle(up, p.rotY);
       const s = p.scale ?? 1;
       scl.set(s, s, s);
@@ -189,7 +199,7 @@ export function V3Set({ bellRef }: V3SetProps) {
   return (
     <group name="v3-set">
       {merged.map(({ name, geo }) => (
-        <mesh key={name} geometry={geo} material={mats.get(name)!} castShadow={name !== 'window_glow'} receiveShadow />
+        <mesh key={name} geometry={geo} material={mats.get(name)!} castShadow={name !== 'window_glow' && name !== 'rune_glow' && name !== 'rune_plate'} receiveShadow />
       ))}
       {bell}
     </group>
