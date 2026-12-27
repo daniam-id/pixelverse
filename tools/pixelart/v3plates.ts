@@ -709,6 +709,72 @@ function texCobblestone(): PixelArt {
   return c;
 }
 
+function texCourtyard(): PixelArt {
+  const c = new PixelArt(G, G);
+  const rnd = mulberry32(171);
+  const joint = mixHex(ART.stoneMid, ART.stoneShade, 0.42);
+  fill(c, joint);
+  const tones = [
+    mixHex(ART.stoneHi, ART.plasterHi, 0.25),
+    ART.stoneHi,
+    mixHex(ART.stoneLight, ART.stoneHi, 0.55),
+    mixHex(ART.stoneHi, ART.goldLight, 0.14),
+    mixHex(ART.stoneLight, ART.plasterShade, 0.22),
+  ];
+  const rows = 4;
+  const cols = 3;
+  const rh = G / rows;
+  const cw = G / cols;
+  for (let r = 0; r < rows; r++) {
+    const y0 = Math.round(r * rh);
+    const y1 = Math.round((r + 1) * rh);
+    const off = (r % 2) * (cw / 2);
+    for (let k = -1; k <= cols; k++) {
+      const xa = off + k * cw;
+      const xb = xa + cw;
+      const jx0 = Math.round(xa) + 2;
+      const jx1 = Math.round(xb) - 2;
+      const jy0 = y0 + 2;
+      const jy1 = y1 - 2;
+      const base = tones[Math.floor(rnd() * tones.length)];
+      const hi = mixHex(base, ART.stoneHi, 0.55);
+      const lo = mixHex(base, ART.stoneMid, 0.42);
+      for (let y = jy0; y < jy1; y++) {
+        for (let x = jx0; x < jx1; x++) {
+          const lx = x - jx0;
+          const rx = jx1 - 1 - x;
+          const ly = y - jy0;
+          const ry = jy1 - 1 - y;
+          let cc = base;
+          if (ly === 0 || lx === 0) cc = hi;
+          else if (ry === 0 || rx === 0) cc = lo;
+          else if (ly === 1 && lx > 1 && lx < 10) cc = mixHex(base, ART.stoneHi, 0.3);
+          else if (ry === 1) cc = mixHex(base, ART.stoneMid, 0.24);
+          else if (rnd() < 0.03) cc = lo;
+          else if (rnd() < 0.03) cc = hi;
+          c.set(wrap(x, G), wrap(y, G), cc);
+        }
+      }
+      // a small gold inlay diamond in the middle of some slabs
+      if (rnd() < 0.3) {
+        const mx = Math.round((jx0 + jx1) / 2);
+        const my = Math.round((jy0 + jy1) / 2);
+        c.set(wrap(mx, G), wrap(my, G), ART.goldLight);
+        c.set(wrap(mx - 1, G), wrap(my, G), ART.goldShade);
+        c.set(wrap(mx + 1, G), wrap(my, G), ART.goldShade);
+        c.set(wrap(mx, G), wrap(my - 1, G), ART.goldHi);
+        c.set(wrap(mx, G), wrap(my + 1, G), ART.goldShade);
+      }
+    }
+  }
+  for (let i = 0; i < 26; i++) {
+    const x = Math.floor(rnd() * G);
+    const y = Math.floor(rnd() * G);
+    if (c.get(x, y) === joint) c.set(x, y, rnd() > 0.5 ? ART.leafMoss : ART.leafDeep);
+  }
+  return c;
+}
+
 function texBank(): PixelArt {
   const c = new PixelArt(G, G);
   const base = '#7A7A4E';
@@ -1119,6 +1185,7 @@ function main(): void {
     grass: texGrass(),
     dirt_path: texDirtPath(),
     cobblestone: texCobblestone(),
+    courtyard: texCourtyard(),
     bank: texBank(),
     grass_tuft: texGrassTuft(),
     flower_tuft: texFlowerTuft(),

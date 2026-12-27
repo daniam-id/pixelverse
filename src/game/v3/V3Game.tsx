@@ -31,7 +31,8 @@ function readBoot(): Boot {
   const tRaw = q.get('t');
   const t = tRaw !== null && tRaw !== '' && Number.isFinite(Number(tRaw)) ? Number(tRaw) : null;
   const shot = q.get('shot');
-  const heroShot: V2HeroShot | null = shot === 'sanctuary' ? 'sanctuary' : shot === 'green' || shot === 'benchmark' || q.get('hero') === '1' ? 'green' : null;
+  const heroShot: V2HeroShot | null =
+    shot === 'sanctuary' ? 'sanctuary' : shot === 'kingdom' ? 'kingdom' : shot === 'green' || shot === 'benchmark' || q.get('hero') === '1' ? 'green' : null;
   return { heroShot, hud: q.get('hud') !== '0', mute: q.get('mute') === '1', quality, frozenTime: t };
 }
 
@@ -107,7 +108,7 @@ export function V3Game() {
 
   const onToggleHero = useCallback(() => {
     setHeroShot((h) => {
-      const next: V2HeroShot | null = h === null ? 'green' : h === 'green' ? 'sanctuary' : null;
+      const next: V2HeroShot | null = h === null ? 'green' : h === 'green' ? 'sanctuary' : h === 'sanctuary' ? 'kingdom' : null;
       v2SetHeroShot(next);
       return next;
     });
@@ -133,6 +134,7 @@ export function V3Game() {
       onEscape: () => {
         if (v2Runtime.dialogue) {
           v2Runtime.dialogue = null;
+          v2Runtime.focus = null;
           v2Emit();
         }
       },
@@ -163,7 +165,7 @@ export function V3Game() {
       ready: false,
       variant: 'v3',
       setShot(id: string | null) {
-        const next: V2HeroShot | null = id === 'sanctuary' ? 'sanctuary' : id === 'green' || id === 'benchmark' ? 'green' : null;
+        const next: V2HeroShot | null = id === 'sanctuary' ? 'sanctuary' : id === 'kingdom' ? 'kingdom' : id === 'green' || id === 'benchmark' ? 'green' : null;
         v2SetHeroShot(next);
         setHeroShot(next);
       },
@@ -188,6 +190,7 @@ export function V3Game() {
           player: { x: rt.x, y: 0, z: rt.z, moving: rt.moving },
           camera: { x: rt.camX, yaw: rt.camYaw, pitch: rt.camPitch, distance: rt.camDist },
           heroShot: rt.heroShot,
+          district: rt.district,
           loadMs: Math.round(rt.loadMs),
         };
       },
@@ -205,6 +208,9 @@ export function V3Game() {
           runesLit: rt.runesLit,
           sanctuaryWoken: rt.sanctuaryWoken,
           district: rt.district,
+          bannerGustCount: rt.bannerGustCount,
+          kingdomEntered: rt.kingdomEntered,
+          focus: rt.focus !== null,
           ready: rt.ready,
           audioUnlocked: audioUnlocked.current,
         };

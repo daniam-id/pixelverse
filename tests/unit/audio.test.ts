@@ -750,6 +750,7 @@ describe('audio sfx — recipes and envelopes', () => {
       'plaque',
       'prompt',
       'rune',
+      'gust',
     ]);
     expect(Object.keys(SFX_RECIPES).sort()).toEqual([...SFX_IDS].sort());
     for (const id of SFX_IDS) {

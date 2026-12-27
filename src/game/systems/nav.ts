@@ -19,7 +19,7 @@ export interface NavGrid {
 /** Largest height change allowed between neighbouring cells (ramp slope is ~0.47 per 0.5 m cell). */
 const MAX_STEP = 0.8;
 
-export const NAV_BOUNDS = { minX: -24, maxX: 60, minZ: -19, maxZ: 16.4 };
+export const NAV_BOUNDS = { minX: -24, maxX: 60, minZ: -60, maxZ: 16.4 };
 export const PLAYER_RADIUS = 0.38;
 
 function terrainWalkable(x: number, z: number): boolean {

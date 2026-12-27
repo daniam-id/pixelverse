@@ -131,6 +131,8 @@
 .v3-plate-sky img {
   object-fit: cover;
   object-position: 42% bottom;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 76%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 76%, transparent 100%);
 }
 
 .v3-plate-clouds {
@@ -144,6 +146,8 @@
 .v3-plate-clouds img {
   object-fit: cover;
   object-position: 42% top;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 62%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 62%, transparent 100%);
 }
 
 .v3-plate-haze {
@@ -403,5 +407,114 @@
     right: auto;
     bottom: 96px;
     font-size: 10px;
+  }
+}
+
+/* Project Kingdom — rose-gold sunset mood over the same V3 plates */
+.v3-stage.v3-kingdom {
+  background: linear-gradient(180deg, #2b1f4e 0%, #6d3f7a 12%, #c96a78 22%, #f09a78 32%, #f6b98a 44%, #e88a6e 58%, #9a5a86 78%, #3a2452 100%);
+}
+
+.v3-stage.v3-kingdom .v3-plate-sky {
+  top: -10%;
+  height: 48%;
+}
+
+.v3-stage.v3-kingdom .v3-plate-clouds {
+  top: 14%;
+  height: 24%;
+}
+
+.v3-stage.v3-kingdom .v3-plate-haze {
+  top: 18%;
+  height: 16%;
+}
+
+.v3-stage.v3-kingdom .v3-plate-sky img {
+  filter: sepia(0.45) hue-rotate(-18deg) saturate(1.25) brightness(0.94) contrast(1.05);
+}
+
+.v3-stage.v3-kingdom .v3-plate-clouds img {
+  filter: sepia(0.5) hue-rotate(-14deg) saturate(1.2) brightness(0.92) contrast(1.05);
+}
+
+.v3-stage.v3-kingdom .v3-plate-haze {
+  background: linear-gradient(
+    180deg,
+    rgba(240, 140, 120, 0) 0%,
+    rgba(244, 150, 120, 0.5) 36%,
+    rgba(255, 214, 170, 0.36) 56%,
+    rgba(240, 140, 120, 0) 100%
+  );
+}
+
+.v3-stage.v3-kingdom .v3-grade {
+  background:
+    linear-gradient(180deg, rgba(120, 50, 90, 0.16) 0%, rgba(110, 40, 80, 0.06) 46%, rgba(60, 24, 70, 0.26) 100%),
+    radial-gradient(ellipse at 50% 46%, rgba(60, 20, 60, 0) 50%, rgba(40, 14, 50, 0.42) 100%);
+}
+
+/* Mobile: compact the top HUD so the scene keeps most of the screen */
+@media (max-width: 520px) {
+  .v3-ui .pv-hud-top {
+    top: max(8px, env(safe-area-inset-top));
+    gap: 6px;
+  }
+  .v3-ui .v3-top-left {
+    gap: 4px;
+  }
+  .v3-ui .pv-loc {
+    padding: 4px 8px 4px 4px;
+    gap: 6px;
+  }
+  .v3-ui .pv-loc-mark {
+    width: 24px;
+    height: 24px;
+  }
+  .v3-ui .pv-loc-mark img {
+    width: 18px;
+    height: 18px;
+  }
+  .v3-ui .pv-loc-title {
+    font-size: 14px;
+  }
+  .v3-ui .pv-loc-sub {
+    font-size: 8px;
+    margin-top: 1px;
+  }
+  .v3-ui .v3-badge {
+    padding: 3px 7px 3px 5px;
+    gap: 5px;
+    font-size: 10px;
+    row-gap: 0;
+  }
+  .v3-ui .v3-badge-code {
+    font-size: 11px;
+    padding: 1px 5px;
+  }
+  .v3-ui .v3-badge-sub {
+    display: none;
+  }
+  .v3-ui .v3-runes {
+    padding: 2px 8px;
+    font-size: 11px;
+  }
+  .v3-ui .pv-actions {
+    gap: 4px;
+  }
+  .v3-ui .v3-text-btn {
+    height: 34px;
+    min-height: 34px;
+    padding: 0 7px;
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 720px) {
+  .v3-ui .pv-toast {
+    top: max(108px, calc(env(safe-area-inset-top) + 100px));
+  }
+  .v3-ui[data-sanctuary='true'] .pv-toast {
+    top: max(136px, calc(env(safe-area-inset-top) + 128px));
   }
 }

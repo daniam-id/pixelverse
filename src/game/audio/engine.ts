@@ -1,4 +1,4 @@
-import { AmbientPlayer, MUSIC_MIX, MusicPlayer, buildOriginVillageScore, buildSanctuaryScore } from './music';
+import { AmbientPlayer, MUSIC_MIX, MusicPlayer, buildOriginVillageScore, buildKingdomScore, buildSanctuaryScore } from './music';
 import { getSfxRecipe, scheduleSfxRecipe } from './sfx';
 import {
   allocateVoice,
@@ -139,7 +139,7 @@ export class AudioEngine {
 
   playMusic(theme: ThemeId): void {
     if (this.disposed) return;
-    if (theme !== 'origin-village' && theme !== 'sanctuary' && theme !== 'silence') return;
+    if (theme !== 'origin-village' && theme !== 'sanctuary' && theme !== 'kingdom' && theme !== 'silence') return;
     if (this.theme === theme) return;
     this.theme = theme;
     if (!this.unlocked || !this.ctx) return;
@@ -397,14 +397,9 @@ export class AudioEngine {
     const delayNode = this.delayNode;
     if (!ctx || !musicBus || !noiseBuffer || !convolver || !delayNode) return;
     if (this.musicPlayer) this.stopMusic();
-    const player = new MusicPlayer(
-      ctx,
-      musicBus,
-      this.theme === 'sanctuary' ? buildSanctuaryScore(1) : buildOriginVillageScore(1),
-      noiseBuffer,
-      convolver,
-      delayNode,
-    );
+    const score =
+      this.theme === 'sanctuary' ? buildSanctuaryScore(1) : this.theme === 'kingdom' ? buildKingdomScore(1) : buildOriginVillageScore(1);
+    const player = new MusicPlayer(ctx, musicBus, score, noiseBuffer, convolver, delayNode);
     player.start();
     this.musicPlayer = player;
   }

@@ -8,7 +8,7 @@ import { makeBlobShadowTexture } from '@/game/scene/proceduralTextures';
 import { v2Runtime } from '@/game/v2/state';
 import { V3_TREES, v3GroundY } from './layout';
 import { treeHalfWidth } from './treeFade';
-import { V3_FOG_COLOR, V3_FOG_DENSITY } from './V3Terrain';
+import { V3_FOG, V3_FOG_COLOR, V3_FOG_DENSITY } from './V3Terrain';
 
 const ATLAS_COLS = 4;
 const ATLAS_ROWS = 2;
@@ -33,11 +33,21 @@ export function V3Trees({ quality }: { quality: 'high' | 'medium' | 'low' }) {
   const [tex, setTex] = useState<THREE.Texture | null>(null);
   const mood = useRef({ value: 0 });
   const player = useRef({ value: new THREE.Vector3() });
+  const matRef = useRef<THREE.ShaderMaterial | null>(null);
+  const warmTint = useMemo(() => new THREE.Color('#FFF4E2'), []);
+  const roseTint = useMemo(() => new THREE.Color('#FFE4CC'), []);
   useFrame((_, delta) => {
     const rt = v2Runtime;
-    const target = rt.heroShot === 'sanctuary' || (rt.heroShot === null && rt.district === 'sanctuary') ? 1 : 0;
-    mood.current.value += (target - mood.current.value) * (1 - Math.exp(-Math.min(delta, 0.1) * 2.2));
+    const k = 1 - Math.exp(-Math.min(delta, 0.1) * 2.2);
+    const target = rt.heroShot === 'sanctuary' || (rt.heroShot === null && (rt.district === 'sanctuary' || rt.district === 'stair')) ? 1 : 0;
+    mood.current.value += (target - mood.current.value) * k;
     player.current.value.set(rt.x, 0, rt.z);
+    const mat = matRef.current;
+    if (mat) {
+      (mat.uniforms.uFogColor.value as THREE.Color).copy(V3_FOG.color);
+      const rose = rt.heroShot === 'kingdom' || (rt.heroShot === null && (rt.district === 'kingdom' || rt.district === 'bridge'));
+      (mat.uniforms.uTint.value as THREE.Color).lerp(rose ? roseTint : warmTint, k);
+    }
   });
   useEffect(() => {
     let cancelled = false;
@@ -151,6 +161,7 @@ export function V3Trees({ quality }: { quality: 'high' | 'medium' | 'low' }) {
       `,
       side: THREE.DoubleSide,
     });
+    matRef.current = mat;
     const mesh = new THREE.InstancedMesh(geo, mat, count);
     const dummy = new THREE.Object3D();
     const shadowGeo = new THREE.PlaneGeometry(1, 1);

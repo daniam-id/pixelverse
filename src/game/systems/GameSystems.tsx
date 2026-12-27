@@ -24,13 +24,14 @@ export type SfxId =
   | 'bell'
   | 'plaque'
   | 'prompt'
-  | 'rune';
+  | 'rune'
+  | 'gust';
 
 export interface AudioLike {
   unlock(): Promise<void>;
   setMuted(muted: boolean): void;
   setVolume(v: number): void;
-  playMusic(theme: 'origin-village' | 'sanctuary' | 'silence'): void;
+  playMusic(theme: 'origin-village' | 'sanctuary' | 'kingdom' | 'silence'): void;
   playSfx(id: SfxId): void;
   setAmbient?(id: 'village' | 'none'): void;
   getState?(): { unlocked: boolean; muted: boolean; volume: number; theme: string };

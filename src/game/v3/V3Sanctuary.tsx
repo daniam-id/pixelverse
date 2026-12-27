@@ -499,29 +499,30 @@ function makeBeamMaterial(color: string, opacity: number): THREE.ShaderMaterial 
 }
 
 const V3_EXTRA_STARS: [number, number, number][] = [
-  [33.5, 22.4, -15.5],
-  [36.8, 24.2, -19.0],
-  [41.0, 21.6, -14.5],
-  [43.2, 25.0, -21.0],
-  [47.5, 24.4, -20.5],
-  [51.5, 22.2, -15.0],
-  [55.0, 23.4, -11.0],
-  [52.0, 20.6, -8.0],
-  [38.0, 20.4, -10.0],
-  [46.0, 21.4, -12.0],
-  [49.0, 25.2, -16.0],
-  [35.0, 24.8, -12.0],
-  [42.0, 22.8, -17.0],
-  [54.0, 24.6, -14.0],
+  [30.5, 23.4, -12.5],
+  [33.0, 25.6, -17.0],
+  [35.5, 27.2, -20.5],
+  [38.5, 26.6, -22.0],
+  [41.5, 24.8, -18.5],
+  [44.0, 22.8, -13.0],
+  [39.0, 23.2, -11.0],
+  [31.5, 25.0, -8.5],
+  [36.0, 24.2, -6.5],
+  [42.0, 26.2, -15.5],
+  [29.5, 24.4, -15.5],
+  [34.5, 22.4, -10.5],
+  [45.0, 25.0, -17.0],
+  [37.5, 28.0, -16.0],
 ];
-const STAR_DORMANT = new THREE.Color('#BFD2FF');
-const STAR_FAINT = new THREE.Color('#9FB6E8');
+const STAR_DORMANT = new THREE.Color('#D2E0FF');
+const STAR_FAINT = new THREE.Color('#B4C8F2');
 
 function Constellation() {
   const stars = useRef<THREE.InstancedMesh>(null);
   const lines = useRef<THREE.Mesh>(null);
   const beam = useRef<THREE.Group>(null);
   const motes = useRef<THREE.InstancedMesh>(null);
+  const vis = useRef(1);
   const built = useMemo(() => {
     const geos: THREE.BufferGeometry[] = [];
     const up = new THREE.Vector3(0, 1, 0);
@@ -551,54 +552,62 @@ function Constellation() {
     return new THREE.Mesh(geo, mat);
   }, []);
   const starMat = useMemo(() => basic('#ffffff', { transparent: true, opacity: 0.95, fog: false }), []);
-  const starGeo = useMemo(() => new THREE.OctahedronGeometry(0.26, 0), []);
+  const starGeo = useMemo(() => new THREE.OctahedronGeometry(0.17, 0), []);
   const starCount = V3_CONSTELLATION.length + V3_EXTRA_STARS.length;
   const beamCore = useMemo(() => makeBeamMaterial(ART.foam, 0.72), []);
   const beamHalo = useMemo(() => makeBeamMaterial(ART.glowCyan, 0.5), []);
   const moteGeo = useMemo(() => new THREE.BoxGeometry(0.13, 0.13, 0.13), []);
   const moteMat = useMemo(() => basic('#ffffff', { transparent: true, opacity: 0.9, fog: false, blending: THREE.AdditiveBlending, depthWrite: false }), []);
-  useFrame(() => {
+  useFrame((_, delta) => {
     const t = sharedUniforms.uTime.value;
     const lit = v2Runtime.runesLit;
     const woken = v2Runtime.sanctuaryWoken;
+    // the constellation belongs to the sanctuary sky: fade it out over the Project Kingdom
+    const rt = v2Runtime;
+    const hide = rt.heroShot === 'kingdom' || (rt.heroShot === null && (rt.district === 'kingdom' || rt.district === 'bridge'));
+    vis.current += ((hide ? 0 : 1) - vis.current) * (1 - Math.exp(-Math.min(delta, 0.1) * 3));
+    const v = vis.current;
     const sm = stars.current;
     if (sm) {
+      sm.visible = v > 0.02;
       const c = new THREE.Color();
       for (let i = 0; i < V3_CONSTELLATION.length; i++) {
         const on = lit.includes(SANCTUARY_RUNES[i].id);
         const [x, y, z] = V3_CONSTELLATION[i];
         const twinkle = 0.82 + 0.18 * Math.sin(t * 1.7 + i * 1.9);
-        const s = on ? 1.25 + Math.sin(t * 2.4 + i) * 0.14 : 0.82 * twinkle;
+        const s = (on ? 1.55 + Math.sin(t * 2.4 + i) * 0.16 : 0.92 * twinkle) * v;
         setInstance(sm, i, x, y, z, 0, t * 0.5 + i, 0, s);
-        sm.setColorAt(i, c.copy(on ? new THREE.Color(ART.goldHi) : STAR_DORMANT).multiplyScalar(on ? 1 : 0.72 + 0.2 * twinkle));
+        sm.setColorAt(i, c.copy(on ? new THREE.Color(ART.goldHi) : STAR_DORMANT).multiplyScalar(on ? 1 : 0.86 + 0.2 * twinkle));
       }
       for (let j = 0; j < V3_EXTRA_STARS.length; j++) {
         const i = V3_CONSTELLATION.length + j;
         const [x, y, z] = V3_EXTRA_STARS[j];
         const tw = 0.55 + 0.45 * Math.sin(t * 1.1 + j * 2.3);
-        setInstance(sm, i, x, y, z, 0, t * 0.3 + j, 0, 0.42 + 0.3 * tw);
-        sm.setColorAt(i, c.copy(STAR_FAINT).multiplyScalar(0.45 + 0.4 * tw));
+        setInstance(sm, i, x, y, z, 0, t * 0.3 + j, 0, (0.5 + 0.3 * tw) * v);
+        sm.setColorAt(i, c.copy(STAR_FAINT).multiplyScalar(0.58 + 0.42 * tw));
       }
       sm.instanceMatrix.needsUpdate = true;
       if (sm.instanceColor) sm.instanceColor.needsUpdate = true;
     }
     const ln = lines.current;
     if (ln) {
+      ln.visible = v > 0.02;
+      (ln.material as THREE.MeshBasicMaterial).opacity = 0.95 * v;
       const col = ln.geometry.getAttribute('color') as THREE.BufferAttribute;
       const c = new THREE.Color();
       const per = col.count / V3_CONSTELLATION.length;
       for (let i = 0; i < V3_CONSTELLATION.length; i++) {
         const on = lit.includes(SANCTUARY_RUNES[i].id);
         const nextOn = lit.includes(SANCTUARY_RUNES[(i + 1) % SANCTUARY_RUNES.length].id);
-        c.set(ART.glowCyan).multiplyScalar(on && nextOn ? 0.9 : 0.06);
+        c.set(ART.glowCyan).multiplyScalar(on && nextOn ? 0.9 : 0.16);
         for (let k = 0; k < per; k++) col.setXYZ(i * per + k, c.r, c.g, c.b);
       }
       col.needsUpdate = true;
     }
-    if (beam.current) beam.current.visible = woken;
+    if (beam.current) beam.current.visible = woken && v > 0.02;
     const mm = motes.current;
     if (mm) {
-      mm.visible = woken;
+      mm.visible = woken && v > 0.02;
       if (woken) {
         const c = new THREE.Color();
         for (let i = 0; i < 16; i++) {
@@ -631,34 +640,34 @@ function Constellation() {
 }
 
 function SpringAndWaterfall({ lowDetail }: { lowDetail: boolean }) {
-  const fallTex = useMemo(() => {
-    const t = new THREE.TextureLoader().load('/v3/textures/waterfall.png?v=34');
-    t.colorSpace = THREE.SRGBColorSpace;
-    t.wrapS = THREE.RepeatWrapping;
-    t.wrapT = THREE.RepeatWrapping;
-    t.repeat.set(1, 3);
-    t.magFilter = THREE.NearestFilter;
-    t.minFilter = THREE.LinearMipmapLinearFilter;
-    t.needsUpdate = true;
-    return t;
-  }, []);
-  const fallTex2 = useMemo(() => {
-    const t = fallTex.clone();
-    t.needsUpdate = true;
-    t.repeat.set(1.4, 3.6);
-    t.offset.set(0.3, 0.4);
-    return t;
-  }, [fallTex]);
-  const poolTex = useMemo(() => {
-    const t = new THREE.TextureLoader().load('/v3/textures/water.png?v=34');
-    t.colorSpace = THREE.SRGBColorSpace;
-    t.wrapS = THREE.RepeatWrapping;
-    t.wrapT = THREE.RepeatWrapping;
-    t.repeat.set(1.4, 1.4);
-    t.magFilter = THREE.NearestFilter;
-    t.minFilter = THREE.LinearMipmapLinearFilter;
-    t.needsUpdate = true;
-    return t;
+  const [flowTex, setFlowTex] = useState<{ fall: THREE.Texture; fall2: THREE.Texture; pool: THREE.Texture } | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    const loader = new THREE.TextureLoader();
+    const prep = (t: THREE.Texture, rx: number, ry: number) => {
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.wrapS = THREE.RepeatWrapping;
+      t.wrapT = THREE.RepeatWrapping;
+      t.repeat.set(rx, ry);
+      t.magFilter = THREE.NearestFilter;
+      t.minFilter = THREE.LinearMipmapLinearFilter;
+      t.needsUpdate = true;
+      return t;
+    };
+    Promise.all([loader.loadAsync('/v3/textures/waterfall.png?v=35'), loader.loadAsync('/v3/textures/water.png?v=35')])
+      .then(([fall, water]) => {
+        if (cancelled) return;
+        const fallTex = prep(fall, 1, 3);
+        const fall2 = fall.clone();
+        fall2.repeat.set(1.4, 3.6);
+        fall2.offset.set(0.3, 0.4);
+        fall2.needsUpdate = true;
+        setFlowTex({ fall: fallTex, fall2, pool: prep(water, 1.4, 1.4) });
+      })
+      .catch((err) => console.error('[v3] waterfall texture load failed', err));
+    return () => {
+      cancelled = true;
+    };
   }, []);
   const [lipMat, setLipMat] = useState<THREE.MeshToonMaterial | null>(null);
   useEffect(() => {
@@ -687,11 +696,12 @@ function SpringAndWaterfall({ lowDetail }: { lowDetail: boolean }) {
     return { top, mid, len, quat, lipQuat, out, side };
   }, []);
   useFrame((_, dt) => {
+    if (!flowTex) return;
     const step = Math.min(dt, 0.05) * (1 - sharedUniforms.uReduced.value * 0.8);
-    fallTex.offset.y -= step * 1.1;
-    fallTex2.offset.y -= step * 1.6;
-    poolTex.offset.x += step * 0.12;
-    poolTex.offset.y -= step * 0.08;
+    flowTex.fall.offset.y -= step * 1.1;
+    flowTex.fall2.offset.y -= step * 1.6;
+    flowTex.pool.offset.x += step * 0.12;
+    flowTex.pool.offset.y -= step * 0.08;
   });
   const foam = useMemo(() => {
     const b = new ColorBatch();
@@ -708,41 +718,62 @@ function SpringAndWaterfall({ lowDetail }: { lowDetail: boolean }) {
     const dz = b.z - a.z;
     return { mid, len: Math.hypot(dx, dz) + 0.3, yaw: Math.atan2(-dx, -dz) };
   }, []);
-  const lip = useMemo(() => new THREE.BoxGeometry(1, 1, 1), []);
   const lx = fall.top.x + fall.out.x * 0.15;
   const lz = fall.top.z + fall.out.z * 0.15;
   const ly = fall.top.y - 0.05;
+  const pools = useMemo(() => {
+    const geos: THREE.BufferGeometry[] = [];
+    const g1 = new THREE.CircleGeometry(1.3, 16);
+    g1.rotateX(-Math.PI / 2);
+    g1.translate(SANCTUARY_SPRING.x, SANCTUARY.y + 0.3, SANCTUARY_SPRING.z);
+    geos.push(g1);
+    const g2 = new THREE.PlaneGeometry(0.7, rill.len);
+    g2.rotateX(-Math.PI / 2);
+    g2.rotateY(rill.yaw);
+    g2.translate(rill.mid.x, rill.mid.y, rill.mid.z);
+    geos.push(g2);
+    const g3 = new THREE.CircleGeometry(1.7, 16);
+    g3.rotateX(-Math.PI / 2);
+    g3.translate(SANCTUARY_WATERFALL.bottomX, SANCTUARY_WATERFALL.bottomY + 0.04, SANCTUARY_WATERFALL.bottomZ);
+    geos.push(g3);
+    const merged = mergeGeometries(geos, false) as THREE.BufferGeometry;
+    for (const g of geos) g.dispose();
+    return merged;
+  }, [rill]);
+  const lipGeo = useMemo(() => {
+    const geos: THREE.BufferGeometry[] = [];
+    const parts: [number, number, number, number, number, number][] = [
+      [0, 0, 0, 2.3, 0.5, 0.6],
+      [-1.05, -0.12, 0.05, 0.5, 0.62, 0.72],
+      [1.05, -0.12, 0.05, 0.5, 0.62, 0.72],
+    ];
+    for (const [px, py, pz, sx, sy, sz] of parts) {
+      const g = new THREE.BoxGeometry(1, 1, 1);
+      g.scale(sx, sy, sz);
+      g.translate(px, py, pz);
+      geos.push(g);
+    }
+    const merged = mergeGeometries(geos, false) as THREE.BufferGeometry;
+    for (const g of geos) g.dispose();
+    return merged;
+  }, []);
+  if (!flowTex) return null;
   return (
     <group>
-      <mesh position={[SANCTUARY_SPRING.x, SANCTUARY.y + 0.3, SANCTUARY_SPRING.z]} rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[1.3, 16]} />
-        <meshBasicMaterial map={poolTex} color="#BFE8E4" transparent opacity={0.95} />
+      <mesh geometry={pools}>
+        <meshBasicMaterial map={flowTex.pool} color="#BFE8E4" transparent opacity={0.92} />
       </mesh>
       <mesh position={[fall.mid.x, fall.mid.y, fall.mid.z]} quaternion={fall.quat}>
         <planeGeometry args={[2.0, fall.len]} />
-        <meshBasicMaterial map={fallTex} transparent opacity={0.95} side={THREE.DoubleSide} color="#E8F7F4" />
+        <meshBasicMaterial map={flowTex.fall} transparent opacity={0.95} side={THREE.DoubleSide} color="#E8F7F4" />
       </mesh>
       {!lowDetail && (
         <mesh position={[fall.mid.x + fall.out.x * 0.12, fall.mid.y, fall.mid.z + fall.out.z * 0.12]} quaternion={fall.quat}>
           <planeGeometry args={[2.4, fall.len]} />
-          <meshBasicMaterial map={fallTex2} transparent opacity={0.4} side={THREE.DoubleSide} color="#BFE8E4" depthWrite={false} />
+          <meshBasicMaterial map={flowTex.fall2} transparent opacity={0.4} side={THREE.DoubleSide} color="#BFE8E4" depthWrite={false} />
         </mesh>
       )}
-      <mesh position={[rill.mid.x, rill.mid.y, rill.mid.z]} rotation={[-Math.PI / 2, 0, rill.yaw]}>
-        <planeGeometry args={[0.7, rill.len]} />
-        <meshBasicMaterial map={poolTex} color="#BFE8E4" transparent opacity={0.9} />
-      </mesh>
-      <mesh position={[SANCTUARY_WATERFALL.bottomX, SANCTUARY_WATERFALL.bottomY + 0.04, SANCTUARY_WATERFALL.bottomZ]} rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[1.7, 16]} />
-        <meshBasicMaterial map={poolTex} color="#BFE8E4" transparent opacity={0.9} />
-      </mesh>
-      {lipMat ? (
-        <group position={[lx, ly, lz]} quaternion={fall.lipQuat}>
-          <mesh geometry={lip} material={lipMat} position={[0, 0, 0]} scale={[2.3, 0.5, 0.6]} />
-          <mesh geometry={lip} material={lipMat} position={[-1.05, -0.12, 0.05]} scale={[0.5, 0.62, 0.72]} />
-          <mesh geometry={lip} material={lipMat} position={[1.05, -0.12, 0.05]} scale={[0.5, 0.62, 0.72]} />
-        </group>
-      ) : null}
+      {lipMat ? <mesh geometry={lipGeo} material={lipMat} position={[lx, ly, lz]} quaternion={fall.lipQuat} /> : null}
       {foam && !lowDetail ? (
         <mesh geometry={foam}>
           <meshBasicMaterial vertexColors transparent opacity={0.6} depthWrite={false} />
@@ -781,6 +812,7 @@ function CliffRocks() {
       const a = (i / 18) * Math.PI * 2 + 0.12;
       const deg = ((a * 180) / Math.PI + 360) % 360;
       if (deg > 112 && deg < 190) continue;
+      if (deg > 220 && deg < 251) continue;
       const r = 15.6 + rnd() * 0.9;
       const x = SANCTUARY.x + Math.cos(a) * r;
       const z = SANCTUARY.z + Math.sin(a) * r;
@@ -794,6 +826,7 @@ function CliffRocks() {
       const a = (i / 8) * Math.PI * 2 + 0.5;
       const deg = ((a * 180) / Math.PI + 360) % 360;
       if (deg > 112 && deg < 190) continue;
+      if (deg > 220 && deg < 251) continue;
       const r = 13.9 + rnd() * 0.6;
       const x = SANCTUARY.x + Math.cos(a) * r;
       const z = SANCTUARY.z + Math.sin(a) * r;
@@ -809,22 +842,68 @@ function CliffRocks() {
   return <mesh geometry={geo} material={mat} castShadow receiveShadow />;
 }
 
+function makeCrystalMaterial(): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    uniforms: { uTime: sharedUniforms.uTime, uWoken: { value: 0 } },
+    vertexShader: /* glsl */ `
+      varying vec3 vWPos;
+      void main() {
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vWPos = wp.xyz;
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform float uTime;
+      uniform float uWoken;
+      varying vec3 vWPos;
+      void main() {
+        vec3 n = normalize(cross(dFdx(vWPos), dFdy(vWPos)));
+        vec3 v = normalize(cameraPosition - vWPos);
+        if (dot(n, v) < 0.0) n = -n;
+        float diff = clamp(dot(n, normalize(vec3(0.42, 0.82, 0.4))), 0.0, 1.0);
+        float rim = pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 2.0);
+        float pulse = 0.88 + 0.12 * sin(uTime * 2.2);
+        vec3 deep = vec3(0.14, 0.46, 0.6);
+        vec3 mid = vec3(0.42, 0.86, 0.9);
+        vec3 hi = vec3(0.9, 0.99, 0.98);
+        vec3 col = mix(deep, mid, diff);
+        col = mix(col, hi, smoothstep(0.7, 0.98, diff) * 0.85);
+        col += vec3(0.5, 0.9, 0.95) * rim * 0.6;
+        col *= pulse * (0.92 + 0.3 * uWoken);
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `,
+    fog: false,
+  });
+}
+
 export function V3Sanctuary({ quality }: { quality: 'high' | 'medium' | 'low' }) {
   const lowDetail = quality === 'low';
   const crystal = useRef<THREE.Mesh>(null);
-  const crystalCore = useRef<THREE.Mesh>(null);
+  const crystalSpark = useRef<THREE.Mesh>(null);
   const crystalHalo = useRef<THREE.Mesh>(null);
   const glow = useMemo(() => glowTexture(), []);
+  const crystalGeo = useMemo(() => {
+    const g = new THREE.OctahedronGeometry(0.5, 0);
+    g.scale(1, 1.75, 1);
+    return g;
+  }, []);
+  const crystalMat = useMemo(() => makeCrystalMaterial(), []);
   useFrame(({ camera }) => {
     const t = sharedUniforms.uTime.value * (1 - sharedUniforms.uReduced.value * 0.85);
     const woken = v2Runtime.sanctuaryWoken;
+    crystalMat.uniforms.uWoken.value = woken ? 1 : 0;
     if (crystal.current) {
       crystal.current.rotation.y = t * 0.6;
-      crystal.current.scale.setScalar(1 + Math.sin(t * 1.8) * 0.08 + (woken ? 0.25 : 0));
+      crystal.current.scale.setScalar(1 + Math.sin(t * 1.8) * 0.06 + (woken ? 0.22 : 0));
     }
-    if (crystalCore.current) {
-      crystalCore.current.rotation.y = -t * 0.9;
-      crystalCore.current.scale.setScalar(1 + Math.sin(t * 2.6) * 0.1);
+    if (crystalSpark.current) {
+      crystalSpark.current.quaternion.copy(camera.quaternion);
+      const tw = Math.pow(Math.max(0, Math.sin(t * 1.9 + 0.6)), 6);
+      const s = 0.5 + tw * 1.1 + (woken ? 0.3 : 0);
+      crystalSpark.current.scale.set(s, s, 1);
+      (crystalSpark.current.material as THREE.MeshBasicMaterial).opacity = 0.35 + tw * 0.65;
     }
     if (crystalHalo.current) {
       crystalHalo.current.rotation.y = Math.atan2(camera.position.x - SANCTUARY_ALTAR.x, camera.position.z - SANCTUARY_ALTAR.z);
@@ -838,18 +917,15 @@ export function V3Sanctuary({ quality }: { quality: 'high' | 'medium' | 'low' })
       <SpringAndWaterfall lowDetail={lowDetail} />
       <Constellation />
       <CliffRocks />
-      <mesh ref={crystal} position={[SANCTUARY_ALTAR.x, y + 2.35, SANCTUARY_ALTAR.z]}>
-        <octahedronGeometry args={[0.52, 0]} />
-        <meshBasicMaterial color={ART.glowCyan} fog={false} />
-      </mesh>
+      <mesh ref={crystal} geometry={crystalGeo} material={crystalMat} position={[SANCTUARY_ALTAR.x, y + 2.42, SANCTUARY_ALTAR.z]} />
       {!lowDetail ? (
-        <mesh ref={crystalCore} position={[SANCTUARY_ALTAR.x, y + 2.35, SANCTUARY_ALTAR.z]}>
-          <octahedronGeometry args={[0.26, 0]} />
-          <meshBasicMaterial color={ART.foam} fog={false} />
+        <mesh ref={crystalSpark} position={[SANCTUARY_ALTAR.x + 0.42, y + 3.42, SANCTUARY_ALTAR.z + 0.1]} renderOrder={6}>
+          <planeGeometry args={[1.5, 1.5]} />
+          <meshBasicMaterial map={glow} color="#EAFBFA" transparent opacity={0.8} depthWrite={false} blending={THREE.AdditiveBlending} side={THREE.DoubleSide} fog={false} toneMapped={false} />
         </mesh>
       ) : null}
       {!lowDetail ? (
-        <mesh ref={crystalHalo} position={[SANCTUARY_ALTAR.x, y + 2.35, SANCTUARY_ALTAR.z]} renderOrder={5}>
+        <mesh ref={crystalHalo} position={[SANCTUARY_ALTAR.x, y + 2.42, SANCTUARY_ALTAR.z]} renderOrder={5}>
           <planeGeometry args={[3.4, 3.4]} />
           <meshBasicMaterial map={glow} color={ART.glowCyan} transparent opacity={0.42} depthWrite={false} blending={THREE.AdditiveBlending} side={THREE.DoubleSide} fog={false} toneMapped={false} />
         </mesh>

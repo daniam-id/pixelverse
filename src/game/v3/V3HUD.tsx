@@ -1,9 +1,19 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { v2Runtime, v2Subscribe, v2Dialogue } from '@/game/v2/state';
+import { v2Runtime, v2Subscribe, v2CloseDialogue } from '@/game/v2/state';
 import '@/game/ui/ui.css';
 import './v3.css';
+
+type V3District = 'village' | 'sanctuary' | 'stair' | 'bridge' | 'kingdom';
+
+const PLACES: Record<V3District, { title: string; sub: string; badge: string }> = {
+  village: { title: 'Origin Village', sub: 'A Village Above the Clouds', badge: 'Art-first hybrid · bell · bridge' },
+  sanctuary: { title: 'Skill Sanctuary', sub: 'Where the Runes Wake', badge: 'Art-first hybrid · runes · constellation' },
+  stair: { title: 'The Cliff Stair', sub: 'The Way to the Sanctuary', badge: 'Art-first hybrid · cliff stair' },
+  bridge: { title: 'The Gorge Bridge', sub: 'The Road to the Project Kingdom', badge: 'Art-first hybrid · gorge bridge' },
+  kingdom: { title: 'Project Kingdom', sub: 'Where Projects Take Shape', badge: 'Art-first hybrid · banner wind · pavilions' },
+};
 
 export interface V3HUDProps {
   onInteract: () => void;
@@ -30,7 +40,7 @@ function V3PerfOverlay() {
   const res = cv ? `${cv.width}×${cv.height}` : '—';
   return (
     <div className="v3-perf" data-testid="v3-perf" role="status">
-      <div className="v3-perf-title">M2-V3.3 perf · {rt.quality} tier · {rt.heroShot ?? 'play'}</div>
+      <div className="v3-perf-title">M3-V3 perf · {rt.quality} tier · {rt.heroShot ?? 'play'}</div>
       <div className="v3-perf-row"><b>{fps.toFixed(1)}</b> fps · avg {avg.toFixed(1)} ms · p95 {p95.toFixed(1)} ms</div>
       <div className="v3-perf-row">calls {rt.calls} · tris {rt.triangles.toLocaleString()} · tex {rt.textures} · geo {rt.geometries}</div>
       <div className="v3-perf-row">{vw}×{vh} @{dpr}x · render {res}</div>
@@ -56,8 +66,10 @@ export function V3HUD({ onInteract, onToggleHero, onToggleMute }: V3HUDProps) {
   const rt = v2Runtime;
   const toastVisible = rt.toast && now - rt.toastAt < 3.4;
   const dialogue = rt.dialogue;
-  const sanctuary = rt.heroShot === 'sanctuary' || (rt.heroShot === null && rt.district === 'sanctuary');
-  const viewLabel = rt.heroShot === null ? 'View: Play' : rt.heroShot === 'green' ? 'View: Benchmark' : 'View: Sanctuary';
+  const view: V3District = rt.heroShot === 'sanctuary' ? 'sanctuary' : rt.heroShot === 'kingdom' ? 'kingdom' : rt.heroShot === 'green' ? 'village' : rt.district;
+  const sanctuary = view === 'sanctuary';
+  const place = PLACES[view];
+  const viewLabel = rt.heroShot === null ? 'View: Play' : rt.heroShot === 'green' ? 'View: Benchmark' : rt.heroShot === 'sanctuary' ? 'View: Sanctuary' : 'View: Kingdom';
   const openedAt = useRef(0);
   useEffect(() => {
     if (dialogue) openedAt.current = performance.now();
@@ -65,7 +77,7 @@ export function V3HUD({ onInteract, onToggleHero, onToggleMute }: V3HUDProps) {
   if (!rt.hud) return perf ? <V3PerfOverlay /> : null;
 
   return (
-    <div className="pv-ui v3-ui" data-testid="pixelverse-ui" data-sanctuary={sanctuary ? 'true' : 'false'}>
+    <div className="pv-ui v3-ui" data-testid="pixelverse-ui" data-sanctuary={sanctuary ? 'true' : 'false'} data-district={view}>
       <div className="pv-hud-top">
         <div className="v3-top-left">
           <div className="pv-loc">
@@ -73,14 +85,14 @@ export function V3HUD({ onInteract, onToggleHero, onToggleMute }: V3HUDProps) {
               <img src="/assets/ui/mark.svg" alt="" width={26} height={26} />
             </div>
             <div>
-              <div className="pv-loc-title">{sanctuary ? 'Skill Sanctuary' : 'Origin Village'}</div>
-              <div className="pv-loc-sub">{sanctuary ? 'Where the Runes Wake' : 'A Village Above the Clouds'}</div>
+              <div className="pv-loc-title">{place.title}</div>
+              <div className="pv-loc-sub">{place.sub}</div>
             </div>
           </div>
           <div className="v3-badge" data-testid="v3-badge">
-            <span className="v3-badge-code">M2-V3.3</span>
-            <span className="v3-badge-name">{sanctuary ? 'Skill Sanctuary · HD-2D Hybrid' : 'Origin Village · HD-2D Hybrid'}</span>
-            <span className="v3-badge-sub">{sanctuary ? 'Art-first hybrid · runes · constellation' : 'Art-first hybrid · bell · bridge'}</span>
+            <span className="v3-badge-code">M3-V3</span>
+            <span className="v3-badge-name">{place.title} · HD-2D Hybrid</span>
+            <span className="v3-badge-sub">{place.badge}</span>
           </div>
           {sanctuary && (
             <div className="v3-runes" data-testid="v3-runes">
@@ -93,7 +105,7 @@ export function V3HUD({ onInteract, onToggleHero, onToggleMute }: V3HUDProps) {
             type="button"
             className="pv-icon-btn v3-text-btn"
             aria-pressed={rt.heroShot !== null}
-            title="Cycle view: play · benchmark · sanctuary"
+            title="Cycle view: play · benchmark · sanctuary · kingdom"
             onClick={onToggleHero}
           >
             {viewLabel}
@@ -150,7 +162,7 @@ export function V3HUD({ onInteract, onToggleHero, onToggleMute }: V3HUDProps) {
               onPointerDown={(e) => e.stopPropagation()}
               onClick={() => {
                 if (performance.now() - openedAt.current < 350) return;
-                v2Dialogue(null);
+                v2CloseDialogue();
               }}
             >
               Close <kbd>E</kbd>

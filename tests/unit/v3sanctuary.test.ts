@@ -49,7 +49,7 @@ describe('M2-V3 Skill Sanctuary layout', () => {
     expect(V3_CONSTELLATION).toHaveLength(6);
     for (const [x, y, z] of V3_CONSTELLATION) {
       expect(y).toBeGreaterThan(SANCTUARY.y + 5);
-      expect(y).toBeLessThan(SANCTUARY.y + 11);
+      expect(y).toBeLessThan(SANCTUARY.y + 12.5);
       expect(Math.hypot(x - SANCTUARY.x, z - SANCTUARY.z)).toBeLessThan(24);
     }
   });

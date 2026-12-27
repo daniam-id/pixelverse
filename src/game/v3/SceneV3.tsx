@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { SpriteLibrary } from '@/game/characters/spriteData';
@@ -12,8 +12,10 @@ import type { PointLightDef } from '@/game/scene/Lighting';
 import { sharedUniforms, SUN_DIRECTION } from '@/game/scene/shared';
 import { cameraOffset } from '@/game/systems/camera';
 import { SANCTUARY } from '@/game/world/sanctuary/layout';
+import { KINGDOM, KINGDOM_GATE, KINGDOM_PAVILIONS } from '@/game/world/kingdom/layout';
 import { terrainHeight } from '@/game/world/terrain';
 import { V3Set } from './V3Set';
+import { V3Kingdom } from './V3Kingdom';
 import { V3Terrain, V3_FOG, V3_FOG_COLOR, V3_FOG_DENSITY } from './V3Terrain';
 import { V3Trees } from './V3Trees';
 import { V3Foliage } from './V3Foliage';
@@ -23,38 +25,78 @@ import { V3PostFX } from './V3PostFX';
 import {
   V3_COLLIDERS,
   V3_HERO,
+  V3_HERO_KINGDOM,
   V3_HERO_SANCTUARY,
   V3_NPCS,
   V3_OCCLUDERS,
   V3_PLAYER_START,
   inSanctuary,
+  v3District,
   v3FindPath,
   v3NearestInteractable,
   v3WalkHeight,
   v3Walkable,
 } from './layout';
 import { v2Input, readMoveVector } from '@/game/v2/input';
-import { v2Dialogue, v2LightRune, v2Runtime, v2SetDistrict, v2SetPrompt, v2SetSanctuaryWoken, v2Toast } from '@/game/v2/state';
+import {
+  v2CloseDialogue,
+  v2Dialogue,
+  v2LightRune,
+  v2Runtime,
+  v2SetDistrict,
+  v2SetFocus,
+  v2SetPrompt,
+  v2SetSanctuaryWoken,
+  v2Toast,
+  v2TriggerBannerGust,
+} from '@/game/v2/state';
 
-const LIGHTS: PointLightDef[] = [
+const VILLAGE_LIGHTS: PointLightDef[] = [
   { x: -0.2, y: 2.0, z: -1.6, color: '#FFB45A', intensity: 6, distance: 8.5 },
   { x: 5.1, y: 2.0, z: -4.2, color: '#FFB45A', intensity: 6, distance: 8.5 },
-  { x: 9.0, y: 2.0, z: 5.0, color: '#FFB45A', intensity: 5, distance: 8 },
+  { x: 11.6, y: 2.0, z: 5.6, color: '#FFB45A', intensity: 5, distance: 8 },
   { x: 1.6, y: 2.0, z: 12.0, color: '#FFB45A', intensity: 6, distance: 8.5 },
   { x: -2.2, y: 1.6, z: 2.2, color: '#FFD08A', intensity: 5, distance: 10 },
   { x: 5.6, y: 2.2, z: -6.4, color: '#FFB45A', intensity: 8, distance: 10 },
   { x: -11.8, y: 2.2, z: -2.6, color: '#FFB45A', intensity: 6, distance: 9 },
   { x: -6.4, y: 1.6, z: 3.6, color: '#FFD08A', intensity: 4, distance: 7 },
-  // Skill Sanctuary: altar crystal, hut window, spring
+];
+const SANCTUARY_LIGHTS: PointLightDef[] = [
+  // altar crystal, hut window, spring
   { x: SANCTUARY.x, y: SANCTUARY.y + 2.5, z: SANCTUARY.z, color: '#7FE3E0', intensity: 11, distance: 15 },
   { x: 50.45, y: SANCTUARY.y + 2.2, z: -6.5, color: '#FFC070', intensity: 6, distance: 9 },
-  { x: 37.2, y: SANCTUARY.y + 1.0, z: -9.4, color: '#4FB3BF', intensity: 4, distance: 7 },
+  { x: 37.4, y: SANCTUARY.y + 1.0, z: -9.6, color: '#4FB3BF', intensity: 4, distance: 7 },
 ];
+const KINGDOM_LIGHTS: PointLightDef[] = [
+  // gate torches, courtyard standard, great hall doors, lookout brazier, atlas pavilion
+  { x: KINGDOM_GATE.x, y: KINGDOM.y + 2.6, z: KINGDOM_GATE.z + 1.6, color: '#FFB45A', intensity: 8, distance: 11 },
+  { x: KINGDOM.x, y: KINGDOM.y + 3.0, z: -38.0, color: '#FFC070', intensity: 8, distance: 12 },
+  { x: KINGDOM.x, y: KINGDOM.y + 2.6, z: -42.6, color: '#FFB45A', intensity: 7, distance: 10 },
+  { x: 28.6, y: KINGDOM.y + 2.2, z: -51.1, color: '#FFB45A', intensity: 7, distance: 10 },
+  { x: 28.6, y: KINGDOM.y + 2.0, z: -31.0, color: '#FFD08A', intensity: 3.5, distance: 7 },
+];
+const LIGHTS: PointLightDef[] = [...VILLAGE_LIGHTS, ...SANCTUARY_LIGHTS, ...KINGDOM_LIGHTS];
+type Mood = 'village' | 'sanctuary' | 'kingdom';
+
+function currentMood(rt: typeof v2Runtime): Mood {
+  if (rt.heroShot === 'sanctuary') return 'sanctuary';
+  if (rt.heroShot === 'kingdom') return 'kingdom';
+  if (rt.heroShot === 'green') return 'village';
+  if (rt.district === 'sanctuary' || rt.district === 'stair') return 'sanctuary';
+  if (rt.district === 'kingdom' || rt.district === 'bridge') return 'kingdom';
+  return 'village';
+}
 
 const COLLIDERS: Collider[] = V3_COLLIDERS.map((c) => ({ type: 'circle' as const, x: c.x, z: c.z, r: c.r }));
-const SMOKE: THREE.Vector3[] = [new THREE.Vector3(8.6, 9.1, -7.9), new THREE.Vector3(-13.45, 5.9, -3.38), new THREE.Vector3(52.34, SANCTUARY.y + 5.72, -7.67)];
+const SMOKE: THREE.Vector3[] = [
+  new THREE.Vector3(8.6, 9.1, -7.9),
+  new THREE.Vector3(-13.45, 5.9, -3.38),
+  new THREE.Vector3(52.34, SANCTUARY.y + 5.72, -7.67),
+  new THREE.Vector3(33.8, 33.3, -57.8),
+];
 const WARM_FOG = new THREE.Color(V3_FOG_COLOR);
 const COOL_FOG = new THREE.Color('#9AA6DC');
+const ROSE_FOG = new THREE.Color('#E9A98E');
 
 const PLAY_PITCH = 0.2;
 const MAX_STEP_UP = 0.9;
@@ -151,6 +193,7 @@ function V3Rig({ sprites, audio, frozenTime, bellRef, onReady, onStats }: RigPro
   const plane = useRef(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0));
   const hit = useRef(new THREE.Vector3());
   const pathRef = useRef<{ x: number; z: number }[]>([]);
+  const prevDistrict = useRef<string>(v2Runtime.district);
   const pathIdx = useRef(0);
   const lastPrompt = useRef<string | null>(null);
   const frames = useRef(0);
@@ -164,13 +207,26 @@ function V3Rig({ sprites, audio, frozenTime, bellRef, onReady, onStats }: RigPro
   useEffect(() => {
     (window as unknown as { __v3Interact?: () => void }).__v3Interact = () => {
       if (v2Runtime.dialogue) {
-        v2Dialogue(null);
+        v2CloseDialogue();
         return;
       }
       const p = player.current;
       const it = v3NearestInteractable(p.x, p.z);
       if (!it) return;
-      if (it.kind === 'bell') {
+      if (it.kind === 'pavilion') {
+        const pav = KINGDOM_PAVILIONS.find((q) => q.id === it.id);
+        if (pav) {
+          const dx = pav.x - 0.75 * Math.sin(pav.rotY);
+          const dz = pav.z - 0.75 * Math.cos(pav.rotY);
+          v2SetFocus({ x: dx, y: KINGDOM.y + 1.95, z: dz, yaw: pav.focusYaw - 0.42, dist: 4.9, pitch: 0.14 });
+          v2Dialogue({ title: pav.title, body: pav.body });
+          audio?.playSfx('ui-open');
+        }
+      } else if (it.id === 'kingdom-lookout') {
+        v2SetFocus({ x: 42, y: 40, z: -74, yaw: -0.635, pitch: 0.169, dist: 47.7 });
+        v2Dialogue({ title: it.title ?? 'The Lookout', body: it.body ?? '' });
+        audio?.playSfx('ui-open');
+      } else if (it.kind === 'bell') {
         v2Runtime.bellRung = true;
         v2Runtime.bellAt = performance.now() / 1000;
         v2Toast('The bell rings out across the valley.');
@@ -224,6 +280,7 @@ function V3Rig({ sprites, audio, frozenTime, bellRef, onReady, onStats }: RigPro
     const p = player.current;
     const cam = camera as THREE.PerspectiveCamera;
     (window as unknown as { __v3cam?: THREE.PerspectiveCamera }).__v3cam = cam;
+    (window as unknown as { __v3scene?: THREE.Scene }).__v3scene = scene;
     const now = performance.now();
     const rawFrame = now - lastAt.current;
     lastAt.current = now;
@@ -363,24 +420,43 @@ function V3Rig({ sprites, audio, frozenTime, bellRef, onReady, onStats }: RigPro
     rt.animTime = p.animTime;
 
     // ── district + music theme ──
-    const district = inSanctuary(p.x, p.z) ? 'sanctuary' : 'village';
+    const district = v3District(p.x, p.z);
     if (district !== rt.district) {
+      const prev = rt.district;
       v2SetDistrict(district);
-      audio?.playMusic(district === 'sanctuary' ? 'sanctuary' : 'origin-village');
+      const theme = district === 'sanctuary' || district === 'stair' ? 'sanctuary' : district === 'kingdom' || district === 'bridge' ? 'kingdom' : 'origin-village';
+      audio?.playMusic(theme);
+      if (district === 'kingdom' && prev !== 'kingdom') {
+        v2TriggerBannerGust(sharedUniforms.uTime.value);
+        audio?.playSfx('gust');
+        if (!rt.kingdomEntered) {
+          rt.kingdomEntered = true;
+          v2Toast('The Banner Wind sweeps the courtyard — every banner answers.');
+        }
+      }
     }
 
     // ── camera: benchmark / sanctuary framing or constrained cinematic orbit ──
     const shot = rt.heroShot;
     if (shot) {
-      const hero = shot === 'sanctuary' ? V3_HERO_SANCTUARY : V3_HERO;
+      const hero = shot === 'sanctuary' ? V3_HERO_SANCTUARY : shot === 'kingdom' ? V3_HERO_KINGDOM : V3_HERO;
       const portrait = size.width < size.height;
-      const k = portrait ? 1.5 : 1;
+      const k = portrait ? (shot === 'sanctuary' ? 1.62 : shot === 'kingdom' ? 1.42 : 1.5) : 1;
+      let tx = hero.target[0];
+      let ty = hero.target[1];
+      let tz = hero.target[2];
+      if (portrait && shot === 'sanctuary') {
+        // portrait sanctuary: lean the framing toward the arch so it stays whole in the narrow frame
+        tx += (35.4 - tx) * 0.22;
+        ty += (SANCTUARY.y + 3.6 - ty) * 0.2;
+        tz += (0.2 - tz) * 0.22;
+      }
       cam.position.set(
-        hero.target[0] + (hero.position[0] - hero.target[0]) * k,
-        hero.target[1] + (hero.position[1] - hero.target[1]) * k,
-        hero.target[2] + (hero.position[2] - hero.target[2]) * k,
+        tx + (hero.position[0] - tx) * k,
+        ty + (hero.position[1] - ty) * k,
+        tz + (hero.position[2] - tz) * k,
       );
-      camLook.current.set(hero.target[0], hero.target[1], hero.target[2]);
+      camLook.current.set(tx, ty, tz);
       cam.lookAt(camLook.current);
       const heroFov = portrait ? 44 : hero.fov;
       if (Math.abs(cam.fov - heroFov) > 0.01) {
@@ -388,10 +464,45 @@ function V3Rig({ sprites, audio, frozenTime, bellRef, onReady, onStats }: RigPro
         cam.updateProjectionMatrix();
       }
       camPos.current.copy(cam.position);
+    } else if (rt.focus) {
+      const f = rt.focus;
+      const [ox, oy, oz] = cameraOffset(f.yaw, f.pitch, f.dist);
+      desired.current.set(f.x + ox, f.y + oy, f.z + oz);
+      target.current.set(f.x, f.y, f.z);
+      camPos.current.lerp(desired.current, 1 - Math.exp(-dt * 12));
+      camLook.current.lerp(target.current, 1 - Math.exp(-dt * 14));
+      cam.position.copy(camPos.current);
+      cam.lookAt(camLook.current);
+      if (Math.abs(cam.fov - 38) > 0.01) {
+        cam.fov = 38;
+        cam.updateProjectionMatrix();
+      }
+      if (Math.hypot(mv.x, mv.y) > 0.05) v2CloseDialogue();
     } else {
-      rt.targetYaw = clamp(rt.targetYaw + v2Input.dragDX * 0.005, Math.PI / 4 - 0.36, Math.PI / 4 + 0.36);
-      rt.targetPitch = clamp(rt.targetPitch + v2Input.dragDY * 0.004, 0.16, 0.72);
-      rt.targetDist = clamp(rt.targetDist + v2Input.wheel * 2, 13, 24);
+      // The walled Project Kingdom uses a high three-quarter diorama camera that frames the whole
+      // courtyard and follows the traveler loosely; everywhere else keeps the constrained orbit.
+      const kingdomView = district === 'kingdom';
+      if (district !== prevDistrict.current) {
+        if (kingdomView) {
+          rt.targetYaw = -0.12;
+          rt.targetPitch = 0.62;
+          rt.targetDist = 19;
+        } else if (prevDistrict.current === 'kingdom') {
+          rt.targetYaw = Math.PI / 4;
+          rt.targetPitch = 0.2;
+          rt.targetDist = 17;
+        }
+        prevDistrict.current = district;
+      }
+      if (kingdomView) {
+        rt.targetYaw = clamp(rt.targetYaw + v2Input.dragDX * 0.005, -0.42, 0.18);
+        rt.targetPitch = clamp(rt.targetPitch + v2Input.dragDY * 0.004, 0.5, 0.74);
+        rt.targetDist = clamp(rt.targetDist + v2Input.wheel * 2, 16, 23);
+      } else {
+        rt.targetYaw = clamp(rt.targetYaw + v2Input.dragDX * 0.005, Math.PI / 4 - 0.36, Math.PI / 4 + 0.36);
+        rt.targetPitch = clamp(rt.targetPitch + v2Input.dragDY * 0.004, 0.16, 0.72);
+        rt.targetDist = clamp(rt.targetDist + v2Input.wheel * 2, 13, 24);
+      }
       const k = 1 - Math.exp(-dt * 10);
       rt.camYaw += (rt.targetYaw - rt.camYaw) * k;
       rt.camPitch += (rt.targetPitch - rt.camPitch) * k;
@@ -400,19 +511,24 @@ function V3Rig({ sprites, audio, frozenTime, bellRef, onReady, onStats }: RigPro
       const sanct = inSanctuary(p.x, p.z);
       let tx = p.x + p.vx * 0.16;
       let tz = p.z + p.vz * 0.16;
-      if (portrait && sanct) {
+      let ty = p.y + 1.25;
+      if (kingdomView) {
+        const kk = 0.55;
+        tx = 38 + (tx - 38) * kk;
+        tz = -34.5 + (tz + 34.5) * kk;
+        ty = 23.4 + (ty - 23.4) * kk;
+      } else if (portrait && sanct) {
         // portrait sanctuary: bias the frame toward the altar so the arch, altar and hut stay in view
         tx += (SANCTUARY.x - tx) * 0.34;
         tz += (SANCTUARY.z - tz) * 0.34;
       }
-      const ty = p.y + 1.25;
       target.current.set(tx, ty, tz);
-      const dist = rt.camDist * (portrait ? (sanct ? 1.46 : 1.12) : 1);
+      const dist = rt.camDist * (portrait ? (sanct ? 1.46 : kingdomView ? 1.22 : 1.12) : 1);
       const pitchEff = rt.camPitch;
       // Keep the camera out of the sanctuary plateau and cliff: when the default orbit would put
       // it below the rock surface, swing it round to the outward side of the plateau (stair climb).
       let yawEff = rt.camYaw;
-      {
+      if (!kingdomView) {
         const [ox0, oy0, oz0] = cameraOffset(rt.camYaw, pitchEff, dist);
         const cx = tx + ox0;
         const cy = ty + oy0;
@@ -426,14 +542,18 @@ function V3Rig({ sprites, audio, frozenTime, bellRef, onReady, onStats }: RigPro
       }
       yawEff = avoidOccluders(tx, tz, yawEff, dist);
       const [ox, oy, oz] = cameraOffset(yawEff, pitchEff, dist);
-      const safe = occludeDistance(tx, ty, tz, ox, oy, oz, dist);
+      const safe = kingdomView ? dist : occludeDistance(tx, ty, tz, ox, oy, oz, dist);
       const f = safe / dist;
       desired.current.set(tx + ox * f, ty + oy * f, tz + oz * f);
+      if (kingdomView) {
+        // keep the diorama camera near the courtyard axis so the side walls never cut across the view
+        desired.current.x = clamp(desired.current.x, 33.5, 42.5);
+      }
       camPos.current.lerp(desired.current, 1 - Math.exp(-dt * 7));
       camLook.current.lerp(target.current, 1 - Math.exp(-dt * 9));
       cam.position.copy(camPos.current);
       cam.lookAt(camLook.current);
-      const fov = portrait ? (sanct ? 56 : 46) : 40;
+      const fov = portrait ? (sanct ? 56 : kingdomView ? 50 : 46) : 40;
       if (Math.abs(cam.fov - fov) > 0.01) {
         cam.fov = fov;
         cam.updateProjectionMatrix();
@@ -504,17 +624,33 @@ function V3Lights({ quality }: { quality: QualityTier }) {
   const lightRef = useRef<THREE.DirectionalLight>(null);
   const fillRef = useRef<THREE.DirectionalLight>(null);
   const hemiRef = useRef<THREE.HemisphereLight>(null);
-  const { scene, camera } = useThree();
+  const { scene } = useThree();
+  const [mood, setMood] = useState<Mood>(() => currentMood(v2Runtime));
   const warmSun = useMemo(() => new THREE.Color('#FFF2E0'), []);
   const coolSun = useMemo(() => new THREE.Color('#D6E0FF'), []);
+  const roseSun = useMemo(() => new THREE.Color('#FFD6B0'), []);
   const warmFill = useMemo(() => new THREE.Color('#9A88E0'), []);
   const coolFill = useMemo(() => new THREE.Color('#7E8EE6'), []);
+  const roseFill = useMemo(() => new THREE.Color('#E08AA8'), []);
   const warmHemiSky = useMemo(() => new THREE.Color('#FFF2E4'), []);
   const coolHemiSky = useMemo(() => new THREE.Color('#C8D4FF'), []);
+  const roseHemiSky = useMemo(() => new THREE.Color('#FFE0C8'), []);
   const warmHemiGround = useMemo(() => new THREE.Color('#8474C0'), []);
   const coolHemiGround = useMemo(() => new THREE.Color('#5A62A8'), []);
+  const roseHemiGround = useMemo(() => new THREE.Color('#9A6A8E'), []);
   const shadowSize = quality === 'high' ? 2048 : 1024;
-  const lights = quality === 'low' ? LIGHTS.slice(0, 5) : LIGHTS;
+  const lights =
+    quality === 'low'
+      ? mood === 'sanctuary'
+        ? SANCTUARY_LIGHTS.slice(0, 2)
+        : mood === 'kingdom'
+          ? KINGDOM_LIGHTS.slice(0, 2)
+          : VILLAGE_LIGHTS.slice(0, 5)
+      : mood === 'sanctuary'
+        ? SANCTUARY_LIGHTS
+        : mood === 'kingdom'
+          ? KINGDOM_LIGHTS
+          : VILLAGE_LIGHTS;
   useEffect(() => {
     const l = lightRef.current;
     if (!l) return;
@@ -526,25 +662,24 @@ function V3Lights({ quality }: { quality: QualityTier }) {
   useFrame((_, delta) => {
     const l = lightRef.current;
     if (!l) return;
-    const inSanctuaryView = camera.position.x > 22;
-    const tx = inSanctuaryView ? SANCTUARY.x : 0;
-    const ty = inSanctuaryView ? SANCTUARY.y : 0;
-    const tz = inSanctuaryView ? SANCTUARY.z : 0;
+    const m = currentMood(v2Runtime);
+    if (m !== mood) setMood(m);
+    const tx = m === 'sanctuary' ? SANCTUARY.x : m === 'kingdom' ? KINGDOM.x : 0;
+    const ty = m === 'sanctuary' ? SANCTUARY.y : m === 'kingdom' ? KINGDOM.y : 0;
+    const tz = m === 'sanctuary' ? SANCTUARY.z : m === 'kingdom' ? KINGDOM.z : 0;
     l.target.position.set(tx, ty, tz);
     l.position.set(tx + sun.x, ty + sun.y, tz + sun.z);
     l.target.updateMatrixWorld();
-    // blue-hour mood: cool the sun, fill, hemisphere and fog in the sanctuary
-    const rt = v2Runtime;
-    const mood = rt.heroShot === 'sanctuary' || (rt.heroShot === null && rt.district === 'sanctuary');
+    // moods: golden hour in the village, blue hour in the sanctuary, rose-gold sunset in the kingdom
     const k = 1 - Math.exp(-Math.min(delta, 0.1) * 2.2);
-    l.color.lerp(mood ? coolSun : warmSun, k);
-    l.intensity += ((mood ? 1.85 : 2.15) - l.intensity) * k;
-    if (fillRef.current) fillRef.current.color.lerp(mood ? coolFill : warmFill, k);
+    l.color.lerp(m === 'sanctuary' ? coolSun : m === 'kingdom' ? roseSun : warmSun, k);
+    l.intensity += ((m === 'sanctuary' ? 1.85 : m === 'kingdom' ? 2.05 : 2.15) - l.intensity) * k;
+    if (fillRef.current) fillRef.current.color.lerp(m === 'sanctuary' ? coolFill : m === 'kingdom' ? roseFill : warmFill, k);
     if (hemiRef.current) {
-      hemiRef.current.color.lerp(mood ? coolHemiSky : warmHemiSky, k);
-      hemiRef.current.groundColor.lerp(mood ? coolHemiGround : warmHemiGround, k);
+      hemiRef.current.color.lerp(m === 'sanctuary' ? coolHemiSky : m === 'kingdom' ? roseHemiSky : warmHemiSky, k);
+      hemiRef.current.groundColor.lerp(m === 'sanctuary' ? coolHemiGround : m === 'kingdom' ? roseHemiGround : warmHemiGround, k);
     }
-    V3_FOG.color.lerp(mood ? COOL_FOG : WARM_FOG, k);
+    V3_FOG.color.lerp(m === 'sanctuary' ? COOL_FOG : m === 'kingdom' ? ROSE_FOG : WARM_FOG, k);
     const fog = scene.fog as THREE.FogExp2 | null;
     if (fog) fog.color.copy(V3_FOG.color);
   });
@@ -600,6 +735,7 @@ function heroHorizon(hero: { position: [number, number, number]; target: [number
 
 const HERO_VILLAGE = heroHorizon(V3_HERO);
 const HERO_SANCTUARY = heroHorizon(V3_HERO_SANCTUARY);
+const HERO_KINGDOM = heroHorizon(V3_HERO_KINGDOM);
 
 function PlateDriver({ plateRefs, stageRef }: { plateRefs: SceneV3Props['plateRefs']; stageRef: React.RefObject<HTMLDivElement | null> }) {
   const { camera, size } = useThree();
@@ -607,16 +743,17 @@ function PlateDriver({ plateRefs, stageRef }: { plateRefs: SceneV3Props['plateRe
     const rt = v2Runtime;
     const cam = camera as THREE.PerspectiveCamera;
     const yawN = (rt.camYaw - Math.PI / 4) / 0.36;
-    const hero = rt.heroShot === 'sanctuary' ? HERO_SANCTUARY : rt.heroShot === 'green' ? HERO_VILLAGE : null;
+    const hero = rt.heroShot === 'sanctuary' ? HERO_SANCTUARY : rt.heroShot === 'kingdom' ? HERO_KINGDOM : rt.heroShot === 'green' ? HERO_VILLAGE : null;
     const pitch = hero ? hero.pitch : rt.camPitch;
     const horizon = 0.5 - 0.5 * Math.tan(pitch) / Math.tan((cam.fov * Math.PI) / 360);
     const baseHorizon = hero ? hero.horizon : HERO_VILLAGE.horizon;
     const shift = Math.max(-0.04, Math.min(0.12, horizon - baseHorizon)) * size.height;
     const pitchN = hero ? 0 : (rt.camPitch - PLAY_PITCH) / 0.25;
-    const sanctuaryMood = rt.heroShot === 'sanctuary' || (rt.heroShot === null && rt.district === 'sanctuary');
+    const m = currentMood(rt);
     if (stageRef.current) {
       stageRef.current.classList.toggle('v3-play', rt.heroShot === null);
-      stageRef.current.classList.toggle('v3-sanctuary', sanctuaryMood);
+      stageRef.current.classList.toggle('v3-sanctuary', m === 'sanctuary');
+      stageRef.current.classList.toggle('v3-kingdom', m === 'kingdom');
     }
     if (plateRefs.sky.current) plateRefs.sky.current.style.transform = `translate3d(${(-yawN * 40).toFixed(1)}px, ${(shift * 0.6 + pitchN * 6).toFixed(1)}px, 0) scale(1.08)`;
     if (plateRefs.clouds.current) plateRefs.clouds.current.style.transform = `translate3d(${(-yawN * 84).toFixed(1)}px, ${(shift + pitchN * 10).toFixed(1)}px, 0) scale(1.06)`;
@@ -628,6 +765,7 @@ function PlateDriver({ plateRefs, stageRef }: { plateRefs: SceneV3Props['plateRe
 
 export function SceneV3({ sprites, quality, audio, frozenTime, onReady, onStats, plateRefs }: SceneV3Props) {
   const bellRef = useRef<THREE.Group | null>(null);
+  const doorRefs = useMemo(() => ({ left: { current: null } as React.RefObject<THREE.Group | null>, right: { current: null } as React.RefObject<THREE.Group | null> }), []);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const dpr = useMemo(() => {
     if (typeof window === 'undefined') return 0.5;
@@ -663,7 +801,8 @@ export function SceneV3({ sprites, quality, audio, frozenTime, onReady, onStats,
         <V3Terrain lights={LIGHTS} />
         <V3Trees quality={quality} />
         <V3Foliage quality={quality} colliders={COLLIDERS} smokeSources={SMOKE} />
-        <V3Set bellRef={bellRef} />
+        <V3Set bellRef={bellRef} doorRefs={doorRefs} quality={quality} />
+        <V3Kingdom quality={quality} doorRefs={doorRefs} />
         <V3Sanctuary quality={quality} />
         <V3Rig sprites={sprites} audio={audio} frozenTime={frozenTime} bellRef={bellRef} onReady={onReady} onStats={onStats} />
         <PlateDriver plateRefs={plateRefs} stageRef={stageRef} />
