@@ -2,7 +2,7 @@
 
 **Directive:** Adam, 2026-12-27 — M1-V3 "Art-First HD-2D Hybrid": build the representative Origin Village benchmark on the C + A hybrid pipeline — C's interactive 3D environment and handcrafted geometry as the technical foundation, with A's artistic quality as the visual standard. Fix every defect named by the M1-V2 blind review (Subagent 21), hit the performance budgets, publish a public playable preview, run an independent blind review, deliver side-by-sides vs A and C, desktop/mobile screenshots, gameplay recordings, performance/optimization report and remaining limitations. Keep M2 frozen; do not merge PR #1/#2, start M3 or begin full-world work; request Adam's explicit approval of M1-V3 before proceeding.
 **Branch:** `m1-v3-art-first-hybrid` (off `m1-v2-pipeline-experiments` at `5a9be78`; no PR opened, nothing merged).
-**Status:** V3 build reviewed by Subagent 22 (blind): **8.4 overall (A 8.4, C 7.1)** — overall ≥ 8.5 target missed by 0.1. Adam authorized the **V3.1 art pass**, which was built, verified and re-reviewed by a fresh blind reviewer (Subagent 23): **V3.1 8.56 overall (A 8.4, C 7.1) — all three acceptance targets met (overall ≥ 8.5, no category below 8, premium feel ≥ 8.5); verdict: continue the C + A hybrid.** Adam then approved M1-V3.1 and authorized a small **V3.2 polish pass** for the reviewer's defects 1–7 plus a hardware verification path. **V3.2 is built, verified, pushed and served in place at the same public URL — see §10 for the V3.2 changes, final performance numbers, the hardware verification protocol (`docs/m1-v3-hardware-verification.md`) and the re-review status (Subagent 24).** M1-R and M2 are untouched; PR #1 and PR #2 stay open and unmerged; no PR for M1-V3; awaiting Adam's approval after seeing the V3.2 re-review score.
+**Status:** V3 build reviewed by Subagent 22 (blind): **8.4 overall (A 8.4, C 7.1)** — overall ≥ 8.5 target missed by 0.1. Adam authorized the **V3.1 art pass**, which was built, verified and re-reviewed by a fresh blind reviewer (Subagent 23): **V3.1 8.56 overall (A 8.4, C 7.1) — all three acceptance targets met; verdict: continue the C + A hybrid.** Adam then approved M1-V3.1 and authorized a small **V3.2 polish pass** for the reviewer's defects 1–7 plus a hardware verification path. **V3.2 is built, verified, pushed and served in place at the same public URL; a fresh blind reviewer (Subagent 24) scored it 8.68 overall (A 8.4, C 7.1) — all three acceptance targets met (overall ≥ 8.5, no category below 8, premium feel ≥ 8.5); verdict: continue the C + A hybrid.** See §10 for the V3.2 changes, final performance numbers, the hardware verification protocol (`docs/m1-v3-hardware-verification.md`) and the full V3.2 scorecard. M1-R and M2 are untouched; PR #1 and PR #2 stay open and unmerged; no PR for M1-V3; awaiting Adam's approval of M1-V3.2 before proceeding.
 
 ---
 
@@ -407,7 +407,50 @@ Per tier (final run, `renders/m1-v3/v3-perf.json`): high 1920×1080 ready 2560 m
 
 ### 10.4 Independent blind re-review (Subagent 24)
 
-REVIEW2_PLACEHOLDER
+**Reviewer:** Subagent 24 — fresh independent blind reviewer (did not build the benchmark, did not read the V3 or V3.1 reviews; scored on the same nine criteria as the M1-V2 rubric against A = 8.4 and C = 7.1). Full rubric: `renders/m1-v3/reviewer-rubric.md` (V3.1 rubric preserved as `reviewer-rubric-v31.md`, V3 rubric as `reviewer-rubric-v3.md`).
+
+| Criterion | A — 2D layered | C — hybrid 2.5D | V3 (Subagent 22) | V3.1 (Subagent 23) | **V3.2 (Subagent 24)** |
+|---|---:|---:|---:|---:|---:|
+| Material craftsmanship | 8.0 | 6.5 | 8.1 | 8.3 | **8.3** |
+| Architectural detail | 8.5 | 7.5 | 8.4 | 8.5 | **8.5** |
+| Composition | 9.0 | 7.5 | 8.3 | 8.6 | **8.7** |
+| Character integration | 8.5 | 5.5 | 8.4 | 8.5 | **8.8** |
+| Atmospheric depth | 8.0 | 7.5 | 8.5 | 8.7 | **8.8** |
+| Original artistic identity | 8.5 | 8.0 | 8.6 | 8.7 | **9.0** |
+| Gameplay appearance / cohesion | 8.0 | 6.5 | 8.3 | 8.5 | **8.5** |
+| Overall premium feel | 8.5 | 7.0 | 8.4 | 8.5 | **8.6** |
+| Would a player stop and admire the world | 8.5 | 7.5 | 8.5 | 8.7 | **8.9** |
+| **Average** | **8.4** | **7.1** | **8.4** | **8.56** | **8.68** |
+
+| Acceptance target | Required | V3.2 | Result |
+|---|---|---:|---|
+| Overall average | ≥ 8.5 | **8.68** | **PASS** |
+| No individual category below 8 | min ≥ 8.0 | **8.3** (Material craftsmanship) | **PASS** |
+| Overall premium feel | ≥ 8.5 | **8.6** | **PASS** |
+
+**Verdict (Subagent 24):**
+- **(a) Match or exceed A with real depth?** **Yes.** V3.2 matches or exceeds A on seven of nine criteria, ties architectural detail (8.5) and trails only composition (8.7 vs 9.0). Orbit drag (±20.6° yaw, pitch 0.22–0.72), wheel zoom (13–24), real shadows/occlusion, 4-direction walk animation, WASD + click-to-walk, six interactables and four NPCs were all verified live. A remains slightly more uniformly crisp in building ornament and far faster on this GPU-less device.
+- **(b) Cohesive in ordinary gameplay?** **Yes, largely** — live play view, 14 teleport spots and the 17.8 s recording match the captures. Remaining gameplay-only weaknesses: soft/blotchy grass and dense repetitive tufts in the outer areas, camera occlusion behind the pavilion, foreground herald/banner/lamp post clipped at the frame edge, dry stream channel, thin sky strip in the play view.
+- **(c) Desktop composition excellent?** **Very good to excellent (8.7)** — balanced postcard benchmark framing, well-composed play view; not quite A's 9.0 panorama (elder's house partly behind the pavilion, inn near the right edge, play-view bottom third mostly ground).
+- **(d) Mobile composition excellent?** **Good, not excellent** — no horizontal overflow (390 = 390), badge/subtitle not truncated, header wraps cleanly, USE 72×72, toast at y 136–182 below the badge (overlap 0 px), Compare hidden; bottom third sparse ground, header ~13% of height, traveler small. Much better than A's broken letterbox and C's clipped HUD.
+- **(e) Hybrid viable?** **Viable — continue the hybrid.** V3.2 matches A's visual quality (8.68 vs 8.4) while keeping 3D depth, orbit/zoom, directional animation and a fixed mobile layout, and cuts C's draw calls 80% (403 → 79), textures 42% (107 → 62), geometries 67% (130 → 43), bundle 568.5 → 554.5 KB gzip. Fall back to fixed-camera 2D only if real-GPU performance on target hardware cannot hold 60 fps or the product does not need camera freedom.
+
+**Live verification (Subagent 24):** HTTP 200; zero console/page errors on benchmark, play, low, medium, perf and mobile; WASD moved 1.475 (W) / 1.393 (D) units; click-to-walk 0.78 units; bell prompt + E → `bellRung: true`, toast "The bell rings out across the valley."; Elder prompt + E → dialogue "Village Elder", E closes; orbit drag yaw 0.785 → 1.145, pitch 0.27 → 0.389; wheel zoom 17 → 15.1; benchmark toggle → `heroShot: "green"`; `?quality=low`/`medium` render; `?perf=1` overlay appears with stats; live 1920×1080 `?shot=benchmark` matches `v3-bench.png` (mean abs diff 1.80, p95 7.0) — live build matches the captures. All fps numbers are SwiftShader on this GPU-less device; real-GPU frame rate unverified.
+
+**Top remaining defects (ranked by Subagent 24, with evidence):**
+1. **Camera occlusion & foreground clipping** — live teleport (-8, -10) behind the pavilion: roof fills the foreground, traveler completely hidden; herald/banner/lamp post cut in half at the frame edge in `v3-prompt.png`, `v3-bell.png`, live `prompt_live.png`, `bell_live.png`, `spot_inn_front.png`, `spot_bridge.png`.
+2. **Grass texture soft/blotchy + dense repetitive tufts** — `v3-play.png` bottom-left; live `spot_east_edge.png`, `spot_south_edge.png`, `spot_west_edge.png`; `public/v3/textures/grass.png` (128×128) soft next to crisp flagstone/roofs.
+3. **Elder's house roof is a flat orange shingle slab** — `v3-bench.png` (x≈370–760, y≈400–560), `v3-play.png`, live `spot_well.png`.
+4. **Stream/bridge has no water** — live teleports to bridge (4.6, 4.4), stream (0.2, 8.4), (-4.4, 11.8) with pitched-down camera show a dry mossy bank texture, no water ribbon or bridge mesh (`V3Terrain.tsx` only blends `bank`; `V3Set.tsx` has no bridge model).
+5. **Tower brick soft/painterly + conical roof band/seam** — `v3-bench.png` (x≈600–860, y≈30–520).
+6. **Pavilion roof hip seam + blue banner overlapping the inn's ground-floor window** — `v3-bench.png` pavilion (x≈640–1120, y≈480–900); blue banner (x≈1580–1700, y≈680–980).
+7. **Herald's lantern pole very bright/tall** — `v3-play.png` (x≈1180–1370, y≈690–1000), live `play_live.png`.
+8. **Play-view sky reduced to a thin strip** — `v3-play.png` top y≈0–110.
+9. **Mobile bottom third mostly empty ground** — `v3-mobile.png` (y≈560–844), live `mobile_live.png`.
+10. **"Compare" glyph reads like "0ompare"** — pixel font C; DOM shows no clipping (scrollW 79 = clientW 79).
+11. **SwiftShader performance / real-GPU unverified** — high-1080 2.7 fps (370 ms avg, 745 ms p95), medium-720 6.8 fps, low-1080 4.7 fps, low-720 11 fps, mobile-low 21.7 fps, mobile-high 10.3 fps; 79 calls / 124,711 tris / 62 tex / 43 geo; load 1.4 s high-1080, 0.7 s medium-720.
+
+**Recommendation:** V3.2 clears all three acceptance targets (8.68 overall, lowest category 8.3, premium feel 8.6) and the reviewer's verdict is to continue the C + A hybrid. The remaining defects are polish-level (camera occlusion handling, grass texture/tufts, elder's house roof, stream water, tower brick, banner overlap, lantern pole, play-view sky, mobile bottom) plus the open real-GPU performance question. Recommended next step: Adam's approval of M1-V3.2, then hardware verification with `?perf=1` on a mid-range laptop and a phone (`docs/m1-v3-hardware-verification.md`) before production work; the remaining polish items can be folded into the next milestone's art pass rather than another benchmark loop.
 
 ### 10.5 Remaining limitations after V3.2
 

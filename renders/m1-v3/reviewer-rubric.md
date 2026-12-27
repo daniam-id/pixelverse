@@ -1,141 +1,147 @@
-# PIXELVERSE — M1-V3.1 "Art-First HD-2D Hybrid" Independent Blind Visual Review
+# PIXELVERSE — M1-V3.2 Independent Blind Visual Review ("Art-First HD-2D Hybrid")
 
-**Reviewer:** Independent blind art director / visual reviewer — did not build this, no stake in the approach, did not read the previous V3 review (`reviewer-rubric-v3.md`).
+**Reviewer:** Independent blind art director / visual reviewer — did not build this, no stake in the approach, no access to the previous V3 / V3.1 reviews.
 **Date:** 2026-12-27 (Asia/Jakarta).
-**Scope:** M1-V3.1 hybrid (handcrafted 3D set + painted sky/cloud plates + painted pixel-art trees/foreground + 2D characters), scored on the same nine criteria and against the same baselines as the M1-V2 rubric: **A (hand-painted 2D) = 8.4**, **C (earlier hybrid) = 7.1**.
+**Scope:** M1-V3.2 hybrid build of the Origin Village (`/v3/`), scored on the same nine criteria as the M1-V2 rubric against **A** (hand-painted 2D layered, baseline 8.4) and **C** (earlier hybrid 2.5D, baseline 7.1). Live URL: https://lid-grows-extension-sofa.trycloudflare.com/v3/
 
 ---
 
 ## 0. Materials inspected and method
 
-- **M1-V2 rubric and baselines:** `renders/PIXE-2/m1-v2/reviewer-rubric.md` (nine criteria, A = 8.4 / B = 6.3 / C = 7.1), `clean-a.png`, `clean-c.png`, `final-a.png`, `final-c.png`.
-- **V3.1 captures (1920×1080 unless noted):** `v3-bench.png` (benchmark framing, HUD on), `v3-play.png` (ordinary play view), `v3-prompt.png`, `v3-bell.png`, `v3-dialogue.png`, `v3-low.png` (low tier, benchmark framing), `v3-med.png` (1280×720 medium tier, benchmark framing), `v3-mobile-bench.png` / `v3-mobile.png` (390×844), `compare-a-c-v3.jpg`, `compare-a-v3-play.jpg`, `v3-crops.jpg`.
-- **Detail crops at 2–4×** (PIL/LANCZOS, saved in `~/.capy/work/review-v3/crops/`): sky/islands/cloud sea left and right, windmill island, cloud-sea horizon, pavilion + bell, signpost + bench, well, inn (full + right gable/roof edge), elder's house roof, tower, left tree/house, purple rocks, foreground corners, HUD, play-view ground left/right, play-view traveler/herald, play-view top left/right, prompt/bell/dialogue traveler + elder area, mobile header/bottom, live mobile bottom, sprite sheets (`herald`, `traveler`, `elder`), v3 plates (`sky.png`, `clouds.png`, `fore.png`), textures (`flower_tuft`, `grass_tuft`).
-- **Recording:** `v3-gameplay.mp4` (17.7 s, 1280×720, 25 fps, medium tier, SwiftShader) — 1 fps contact sheet + full-res frames at 2.5, 5, 8, 9, 11, 12, 14, 16, 17.5 s.
-- **Performance/bundle:** `v3-perf.json`, `v3-bundle.json`.
-- **Live build (headless Chromium, Playwright, SwiftShader):** `https://lid-grows-extension-sofa.trycloudflare.com/v3/` at 1280×720 and 1920×1080 (high), 390×844 (mobile, DPR 2), `?quality=low`, `?quality=medium`, `?shot=benchmark`. Verified: HTTP 200, canvas renders, console errors, WASD, click-to-walk, E at bell (prompt + toast), E at Elder (dialogue + close), orbit drag, wheel zoom, benchmark toggle, mobile layout/overflow/USE, quality tiers, and pixel-diff against the captures. Also teleported around the Elder and orbited to both yaw clamps to check visibility.
-- **Source read for context only (not for scoring):** `src/game/v3/layout.ts`, `SceneV3.tsx`, `V3Game.tsx`, `V3HUD.tsx`, `V3Sprite.tsx`, `V3Foliage.tsx`, `v3.css`, `src/game/v2/input.ts`, `src/game/characters/spriteData.ts`, `public/assets/sprites/manifest.json`.
-
-**Caveats:**
-1. **No GPU on this device.** All live runs and the recording are SwiftShader software rendering. Real-GPU frame rate and image quality are unverified.
-2. **Live build matches the captures.** Pixel diff at 1920×1080: `v3-bench.png` vs live benchmark mean abs diff 0.93 (1.7% pixels >24), `v3-play.png` vs live play 1.79 (3.1% >24), `v3-low.png` vs live low 0.08 (0.1% >24). Differences are animation/time-dependent (fireflies, smoke, bell, idle frames). The captures are current and faithful.
-3. **Shared assets:** the HUD, prompts, dialogue box, toast, and character sprite library are shared with M1-V2; differences scored below are V3.1 pipeline/art differences.
+- **Rubric / baselines:** M1-V2 `reviewer-rubric.md` (nine criteria, A = 8.4, C = 7.1), `clean-a.png`, `clean-c.png`, `final-a.png`, `final-c.png`.
+- **V3.2 captures (1920×1080 unless noted):** `v3-bench.png` (benchmark framing, HUD on), `v3-play.png` (ordinary play view), `v3-prompt.png`, `v3-bell.png`, `v3-dialogue.png`, `v3-low.png` (low tier), `v3-med.png` (1280×720 medium tier), `v3-perf-overlay.png`; mobile 390×844: `v3-mobile.png`, `v3-mobile-bench.png`, `v3-mobile-toast.png`, `v3-mobile-perf-overlay.png`; comparisons `compare-a-c-v3.jpg`, `compare-a-v3-play.jpg`, `v3-crops.jpg`.
+- **Recording:** `v3-gameplay.mp4` (17.8 s, 1280×720, 25 fps, medium tier, SwiftShader) — inspected as a 1 fps contact sheet plus full-resolution frames at 0, 2.4, 4.8, 7.2, 9.6, 12.0, 14.4, 16.8 s.
+- **Performance / bundle:** `v3-perf.json`, `v3-bundle.json`.
+- **Detail crops (1.5–4×, PIL):** sky/islands/cloud sea (left/right), tower, elder's house, pavilion + bell, well, bench/signpost, inn, red/blue banners, rocks, foreground corners, HUD (top-left/top-right), NPCs (elder/child/purple villager/traveler), play-view quadrants, traveler at the bell, herald foreground, mobile header/mid/bottom/toast, low/medium pavilion, "Compare" button, bottom-edge artifact check.
+- **Sprite sheets:** `public/assets/sprites/traveler.png` + `manifest.json` (4-direction idle/walk/interact frames), `herald.png`, `keeper.png`, `elder.png`, `child.png`.
+- **Live verification (headless Chromium, Playwright 1.66.1, Chromium 1260, SwiftShader args):** desktop 1600×900 and 1920×1080; 1280×720 for quality/perf/exploration; mobile 390×844 (DPR 2, touch). Checks: HTTP 200, canvas render, console/page errors, WASD, click-to-walk, E at bell (prompt + toast), E at Elder (dialogue), orbit drag, wheel zoom, benchmark toggle, `?quality=low`, `?quality=medium`, `?perf=1`, mobile overflow/USE/badge/toast overlap, plus teleports to 14 world spots (bridge, stream, south/west/north/east edges, well, inn front, behind the pavilion) and a 1920×1080 benchmark capture diffed against `v3-bench.png`.
+- **Caveat:** this device has no GPU; all live runs, the recording and the perf JSON are SwiftShader software rendering. Real-GPU frame rate is **unverified**.
 
 ---
 
 ## 1. Scorecard (0–10)
 
-| Criterion | V3.1 | A (2D baseline) | C (hybrid baseline) |
+| Criterion | A — 2D layered | C — hybrid 2.5D | **V3.2 — HD-2D hybrid** |
 |---|---:|---:|---:|
-| Material craftsmanship | **8.3** | 8.0 | 6.5 |
-| Architectural detail | **8.5** | 8.5 | 7.5 |
-| Composition | **8.6** | 9.0 | 7.5 |
-| Character integration | **8.5** | 8.5 | 5.5 |
-| Atmospheric depth | **8.7** | 8.0 | 7.5 |
-| Original artistic identity | **8.7** | 8.5 | 8.0 |
-| Gameplay appearance / cohesion | **8.5** | 8.0 | 6.5 |
-| Overall premium feel | **8.5** | 8.5 | 7.0 |
-| Would a player stop and admire the world | **8.7** | 8.5 | 7.5 |
-| **Average** | **8.56** | **8.4** | **7.1** |
+| Material craftsmanship | 8.0 | 6.5 | **8.3** |
+| Architectural detail | 8.5 | 7.5 | **8.5** |
+| Composition | 9.0 | 7.5 | **8.7** |
+| Character integration | 8.5 | 5.5 | **8.8** |
+| Atmospheric depth | 8.0 | 7.5 | **8.8** |
+| Original artistic identity | 8.5 | 8.0 | **9.0** |
+| Gameplay appearance / cohesion | 8.0 | 6.5 | **8.5** |
+| Overall premium feel | 8.5 | 7.0 | **8.6** |
+| Would a player stop and admire the world | 8.5 | 7.5 | **8.9** |
+| **Average** | **8.4** | **7.1** | **8.68** |
 
-**One-line rationale per criterion:**
+**One-line rationale per criterion (V3.2):**
 
-- **Material craftsmanship (8.3).** Clean, cohesive textures across the 3D set (flagstone plaza, dirt paths, grass, teal/orange roof tiles, timber, plaster, stone, lit windows, wavy banners) plus A-quality painted pixel-art trees, foreground grass/flowers/lamp, and a much richer cloud sea; held back by flat saturated purple rocks, soft dark-green moss/shadow blotches on the play-view ground, a flat/blocky big left tree canopy, and repetitive scalloped cloud ovals.
-- **Architectural detail (8.5).** Rich 3D set that now holds up from other angles: inn (dormers, timber, lit windows, balcony, flower boxes, chimney, stone base, barrels/crates, flowerbed, textured right gable), bell pavilion (hipped teal roof, finials, posts, flared golden bell with dark rim/clapper, banners, lanterns, steps, chest), elder's house (shingle roof, dormer, shuttered lit window, flower box, chimney), tower (conical roof, corbels, railing, clean bricks), hipped-roof well, arrow-board signpost, backrest bench, rune stone, lamps, fences, cart; tower still squat/plain, elder's roof a large flat orange area, well simpler than A's.
-- **Composition (8.6).** Benchmark framing is a balanced, deep 3/4 diorama postcard — sky/clouds/islands top third, village middle, plaza/foreground bottom; bell pavilion center, inn right, elder's house + tower left, well left, trees framing; play view is well framed (player center, village framed, sky visible). Below A's 9.0 because the Elder is hidden behind the pavilion in the hero shot, the inn is cut at the right edge, the herald dominates the bottom center of the play view, and the traveler is occluded by the signpost at the bell spot.
-- **Character integration (8.5).** C's washed-out traveler halo is fixed: the traveler is crisp, saturated, warm-rimmed, with a contact shadow and 4-direction walk animations (verified in the recording); NPCs (child, keeper, herald, elder) are crisp and pick up warm lantern light; y-sorting/occlusion works. Held back by the Elder being hidden behind the pavilion in the hero shot and from the default camera/dialogue angle, the herald's odd/dominant red-cape + white-axe + banner design in the play-view foreground, and the traveler being hidden behind the signpost at the bell spot.
-- **Atmospheric depth (8.7).** Big step up from both baselines: smooth purple-to-orange dusk sky with soft bokeh dots, rich cream/peach cloud sea with a hazy mountain ridge and no hard seam, painted floating islands (windmill island, cottage island, right islands, jagged undersides, waterfalls), painted tree billboards, foreground grass/lamp plate, fog/haze, warm lantern pools, bloom, fireflies/pollen, chimney smoke. Minor: repetitive cloud scallops and thin rope-like waterfalls.
-- **Original artistic identity (8.7).** "A village above the clouds" is fully expressed in a unified HD-2D image — dusk sky, windmill island, cloud sea, teal roofs, warm windows, rune banners, golden bell, painted trees/foreground, 3D handcrafted set — and the identity now holds in the play view and from other camera angles, not only the hero shot.
-- **Gameplay appearance / cohesion (8.5).** Ordinary gameplay (17.7 s recording + live) is cohesive and immersive: follow camera shows the sky/clouds, clean ground, painted trees, crisp characters, warm lighting, matching HUD/prompts/toast/dialogue; bell swing, toast, dialogue, orbit/zoom, click-to-walk, and benchmark toggle all work; mobile fills the screen with no overflow. Held back by the herald foreground at the start, traveler behind the signpost at the bell, Elder hidden when talking, ground blotches, mobile autumn-tree blob and toast/badge overlap, and low SwiftShader fps (unverified on GPU).
-- **Overall premium feel (8.5).** Reads as a polished HD-2D indie game: the benchmark shot is a genuine postcard, the play view is cohesive, the HUD/prompts/dialogue are clean, the characters are crisp, and the lighting/atmosphere are warm and rich. The remaining defects are noticeable on inspection but do not break the premium impression; meets the 8.5 threshold at the line.
-- **Would a player stop and admire the world (8.7).** Yes — the benchmark shot (sky, cloud sea, windmill island, village, bell pavilion, inn, tower, warm windows, painted trees, foreground grass) is a genuine postcard, and the play view is attractive in motion; the hidden Elder, purple rocks, and ground blotches are minor at first glance.
+- **Material craftsmanship — 8.3.** Crisp pixel-art textures now cover the whole set: varied flagstone plaza, clean dirt path, teal roof tiles, half-timbered plaster, stone base, timber, terracotta shingles, wavy fabric banners, gold bell, hipped well roof, painted tree canopies, flowers, grass tufts, rich cloud sea. Held back by the soft/blotchy grass texture in wide areas, soft tower brick, and the flat orange shingle slab on the elder's house roof.
+- **Architectural detail — 8.5.** Matches A's ornament in 3D: inn (dormers, half-timbering, stone base, balcony, lit windows, flower boxes, chimney, barrels/crates), elder's house (dormer, blue shutters, flower box, timber, stone base), tower (railing, conical roof, lit window, stone bricks), bell pavilion (hip roof, posts, bell with rim/clapper/rope, lanterns, banners), well (hipped roof, stone ring, posts, water), arrow-board signpost, bench, rune stone, fence, flower beds, chest, cart, lamp posts. Elder's house roof and simpler inn gable keep it from 8.6+.
+- **Composition — 8.7.** Benchmark is a balanced 3/4 postcard: tower center-left, elder's house left, pavilion center, inn right, well left, foreground grass/rocks, cloud sea + floating islands above. Play view puts the traveler at the bell steps center and the herald foreground right with the village filling the upper two-thirds. Slightly below A's 9.0 side-on panorama: elder's house is tucked behind the pavilion, inn sits near the right edge, play-view bottom third is ground, mobile bottom third is sparse.
+- **Character integration — 8.8.** Crisp pixel-art sprites with 4-direction idle/walk/interact animations (a real upgrade over A's single front-facing pose), contact shadows, warm rim light, no lantern halo; traveler, elder, child, keeper and herald all read clearly and sit on the flagstone. Deductions: herald's tall bright lantern pole and frequent frame-edge clipping; NPCs are idle-only.
+- **Atmospheric depth — 8.8.** Painted dusk sky with stars, layered cloud sea with light rays and soft irregular top edge, floating islands (plaster/timber cottage, windmill, crystals, trees, waterfalls), hazy hills, 3D fog/shadows, warm lantern pools, foreground grass/flowers/rocks. Deduction: in the play view the sky is only a thin strip at the top, so the "above the clouds" depth is mostly visible in benchmark framing.
+- **Original artistic identity — 9.0.** "A village above the clouds" is fully expressed and now unified: the hybrid reads as a single HD-2D pixel-art diorama rather than a 3D set in front of plates. The striped placeholder box, blurry orbs, cloud seam and pasted foreground plate are gone.
+- **Gameplay appearance / cohesion — 8.5.** Ordinary play is cohesive: same crisp village, painted sky/trees, crisp characters with walk animation, clean HUD/prompt/dialogue/toast, working orbit/zoom, fixed mobile layout. Deductions: soft grass and repetitive tufts in outer areas, camera occlusion behind the pavilion (traveler hidden), dry stream channel, foreground herald/banner clipping, low SwiftShader fps (real GPU unverified).
+- **Overall premium feel — 8.6.** Reads as a polished, cohesive indie HD-2D adventure: postcard benchmark, cohesive gameplay, crisp characters, clean HUD, fixed mobile, 79 draw calls / 554.5 KB gzip. A is still slightly more uniformly hand-painted and far faster (122 fps vs 2.7–6.8 fps on SwiftShader).
+- **Would a player stop and admire the world — 8.9.** The benchmark shot is a genuine postcard (rich cloud sea, floating islands with windmill/cottage, warm windows, golden bell, foreground grass); the play view is immersive with the traveler at the bell and the herald in the foreground. At least as impressive as A's postcard, with more depth.
 
 ---
 
 ## 2. Acceptance targets
 
-| Target | Requirement | V3.1 | Status |
-|---|---|---|---|
-| Overall average | ≥ 8.5 | **8.56** | **Met (narrowly, +0.06)** |
-| No individual category below 8 | all nine ≥ 8.0 | lowest **8.3** (Material craftsmanship) | **Met** |
-| Overall premium feel | ≥ 8.5 | **8.5** | **Met (at threshold)** |
+| Target | Required | V3.2 | Result |
+|---|---|---:|---|
+| Overall average | ≥ 8.5 | **8.68** | **PASS** |
+| No individual category below 8 | min ≥ 8.0 | **8.3** (Material craftsmanship) | **PASS** |
+| Overall premium feel | ≥ 8.5 | **8.6** | **PASS** |
 
-The target is met, but only narrowly: Material craftsmanship (8.3) and Overall premium feel (8.5) are the binding scores. The defects in §4 (especially the hidden Elder, the herald foreground, the purple rocks/ground blotches, and the mobile autumn-tree blob/toast overlap) are the ones that would pull the average back below 8.5 if not fixed.
+All three acceptance targets are met.
 
 ---
 
 ## 3. Verdict answers
 
-**(a) Does V3.1 match or exceed A's artistic quality while retaining meaningful spatial depth and interactive exploration?**
-**Yes, broadly.** V3.1 matches A's artistic quality (8.56 vs 8.4) and exceeds it in atmospheric depth (8.7 vs 8.0), cloud sea/sky, character animation/lighting (4-direction walk, warm pickup, no halo), and gameplay cohesion (8.5 vs 8.0), while retaining real 3D depth, orbit drag (yaw 0.425–1.145 rad, pitch 0.22–0.72), wheel zoom (distance 13–24), WASD, click-to-walk, y-sorted occlusion, and interactive bell/well/sign/NPC prompts. It is slightly behind A in dense hand-painted building ornament and has placement/composition issues (Elder hidden, herald foreground, purple rocks, ground blotches), but the overall artistic level matches A.
+**(a) Does V3.2 match or exceed A's artistic quality while retaining meaningful spatial depth and interactive exploration?**
+**Yes.** V3.2 matches or exceeds A on seven of nine criteria (character integration 8.8 vs 8.5, atmospheric depth 8.8 vs 8.0, identity 9.0 vs 8.5, gameplay cohesion 8.5 vs 8.0, premium feel 8.6 vs 8.5, stop-and-admire 8.9 vs 8.5, material craftsmanship 8.3 vs 8.0; ties architectural detail 8.5), and trails slightly on composition (8.7 vs 9.0). It keeps real 3D depth and exploration: orbit drag (±20.6° yaw, pitch 0.22–0.72) and wheel zoom (13–24) verified live, real shadows/occlusion, 4-direction walk animation, WASD + click-to-walk, six interactables (bell, well, signpost, elder, keeper, child), four NPCs, bridge/stream area and cliff-edge overlook. A remains slightly more uniformly crisp in building ornament (elder's house roof, tower brick) and is far faster (122 fps vs 2.7–6.8 fps on SwiftShader; real GPU unverified).
 
 **(b) Is it cohesive during ordinary gameplay, not only staged screenshots?**
-**Yes.** The 17.7 s gameplay recording and live play show a cohesive follow-camera view: sky/clouds/islands visible at the top, clean flagstone/dirt/grass ground, painted trees, crisp characters, warm lantern pools, and matching HUD/prompts/toast/dialogue. The bell swings and toasts, the Elder dialogue opens/closes, the benchmark toggle works, and the camera orbit/zoom holds the plates together. The gameplay cohesion issues are localized: the herald stands large at the bottom center at the start, the traveler is hidden behind the signpost at the bell spot, the Elder is occluded by the pavilion when talking from the south, the ground has soft dark-green blotches, and on mobile the autumn tree clips into the bottom-left and the toast overlaps the badge.
+**Yes, largely.** Live play view, 14 teleport spots and the 17.8 s recording show the same crisp pixel-art village, painted sky/trees, crisp characters, clean HUD/prompt/dialogue/toast. Remaining gameplay-only weaknesses: soft/blotchy grass and dense repetitive tufts in the outer areas (east/south/west), camera occlusion when walking behind the pavilion (traveler completely hidden), foreground herald/banner/lamp post clipped at the frame edge, dry stream channel (no water ribbon or bridge mesh), and the sky reduced to a thin strip in the play view.
 
 **(c) Is desktop composition excellent?**
-**Yes.** The benchmark framing is excellent: a balanced 3/4 diorama with a clear focal hierarchy (bell pavilion center, inn right, elder's house + tower left, well left, trees framing, windmill island and cloud sea above, foreground grass/lamp below) and real depth. The play view is very good (player centered, village framed, sky visible, clean ground) with minor foreground issues (herald at bottom center, signpost occlusion at the bell, ground blotches).
+**Very good to excellent (8.7).** The benchmark framing is a balanced postcard with clear focal hierarchy and a rich sky; the play view is well composed (traveler at the bell steps, herald foreground right, village upper two-thirds). It is not quite A's 9.0 side-on panorama: the elder's house is partly hidden behind the pavilion, the inn sits close to the right edge, and the play view's bottom third is mostly ground.
 
 **(d) Is mobile composition excellent?**
-**Good but not excellent.** The portrait layout fills the screen, has no horizontal overflow (scrollWidth 390 = innerWidth), wraps the badge/subtitle cleanly without truncation, fits "Benchmark view" + "Sound on" in the header (Compare hidden intentionally at ≤720 px), shows a 72×72 USE button, and the mobile benchmark framing is strong. But the mobile play view has the foreground autumn tree clipping into the bottom-left as a large yellow blob (portrait camera distance 1.32× puts the camera next to the autumn tree at (13.8, 13.4)), the herald dominates the bottom center, the toast overlaps the badge, and the traveler is occluded by the signpost at the bell.
+**Good, not excellent.** Portrait 390×844 fills the screen with no horizontal overflow (scrollWidth 390 = clientWidth 390), the badge/subtitle are not truncated (badge 237×47, scrollW 233 = clientW 233), the header wraps cleanly (370×99.6), "Compare" is hidden, the USE button is 72×72 at (302, 750), and the toast sits at y = 136–182 below the badge (bottom 109.6, overlap 0 px). The village occupies the upper half with the traveler at the bell and the herald foreground right, but the bottom third is sparse ground (tufts + path + cobble corner), the header takes ~13% of the height, and the traveler is small. Much better than A's broken letterbox and C's clipped HUD.
 
 **(e) Is the C + A hybrid direction viable, or should the project fall back to fixed-camera 2D?**
-**Viable — continue the C + A hybrid; do not fall back to fixed-camera 2D.** V3.1 demonstrates that A's painted art (sky, clouds, islands, trees, foreground, characters) integrates with the 3D set and camera freedom: the halo is fixed, the bell/signpost/well/inn gable are fixed, the ground is calmed, the cloud sea is rich, the trees/foreground are A-quality, and draw calls dropped from C's 403 to 79 (124.7k triangles, 62 textures, 554 KB gzip JS+assets). It matches A's artistic quality while retaining spatial depth and interactive exploration. Fix the remaining defects in §4 and verify real-GPU performance before full production; fall back to fixed-camera 2D only if the product explicitly wants a fixed-camera 2D adventure.
+**Viable — continue the hybrid.** V3.2 demonstrates that the C architecture + A's art direction can match A's visual quality (8.68 vs 8.4) while keeping 3D depth, orbit/zoom, directional character animation and a fixed mobile layout, and it cuts C's draw calls by 80% (403 → 79), textures by 42% (107 → 62) and geometries by 67% (130 → 43), with a slightly smaller bundle than C (554.5 KB vs 568.5 KB gzip). Remaining risks: real-GPU performance unverified (SwiftShader 2.7 fps high-1080, 6.8 fps medium-720, 11 fps low-720, 21.7 fps mobile-low), camera occlusion/foreground clipping, dry stream, grass texture/tufts, elder's house roof. Fall back to fixed-camera 2D only if real-GPU performance on target hardware cannot hold 60 fps or if the product does not need orbit/zoom/camera freedom.
 
 ---
 
-## 4. Remaining defects ranked by visual impact
+## 4. Detailed review
 
-1. **Village Elder is hidden behind the bell pavilion (highest impact).** In `v3-bench.png` the Elder is not visible at all (area left of the pavilion, x≈620–800, y≈520–760: only rune stone, bench, pavilion post); in `v3-dialogue.png` (x≈780–1120, y≈380–720) only a sliver of blue robe shows behind the pavilion post; in the recording (t≈11–14 s) and live (`desktop-elder-dialogue.png`, `t_14.png`) the "Talk to the Village Elder" prompt triggers while the Elder is occluded. The Elder is only visible from the west/north-west (live `elder-west.png`, `elder-yawmin.png`). The Elder is at (-3.4, -2.2), inside the pavilion's footprint (pavilion at (-2.2, -0.9), collider r=2.35), and the default camera is always south-east. Impact: a main NPC is missing from the hero shot and from the dialogue moment.
-2. **Mobile play view: foreground autumn tree clips into the camera as a large yellow blob.** `v3-mobile.png` and live `mobile-play.png` bottom-left (x≈0–180, y≈770–844 CSS): a huge yellow/cream pixelated shape with white edges. Caused by the portrait camera distance (17 × 1.32 = 22.4) placing the camera at ≈(16.7, 15.9), right next to the autumn foreground tree at (13.8, 13.4). Impact: mobile play composition.
-3. **Herald (red-caped NPC with white axe + red banner) dominates the bottom center of the play view.** `v3-play.png` (x≈820–1100, y≈760–1080), live `desktop-play-1920.png`, `mobile-play.png` (x≈160–230, y≈520–660 CSS), recording 2–6 s. The herald at (7.4, 6.6) stands between the camera and the player start (1.4, 0.6), cut off at the legs, with a large white axe blade and red banner; it competes with the player character and is the most prominent thing in the lower half of the play view. Impact: play-view composition/cohesion.
-4. **Traveler occluded by the signpost at the bell interaction spot.** `v3-prompt.png`, `v3-bell.png`, `v3-dialogue.png` (traveler at x≈880–1000, y≈480–660 mostly hidden behind the signpost), live `desktop-bell-toast.png`, `mobile-bell-prompt.png`. The bell interactable center (-2.2, 0.4) is right behind the signpost (-0.6, 3.6) from the default camera. Impact: the prompt/bell/dialogue evidence captures and the bell interaction moment.
-5. **Dark green moss/shadow blotches on the ground in the play view.** `v3-play.png` bottom-left (x≈0–500, y≈850–1080) and bottom-right (x≈1450–1920, y≈850–1080), live `desktop-play-1920.png`, recording frames. Soft, muddy dark-green patches on the dirt/grass that read as stains next to the crisp tufts. Impact: material/cohesion in ordinary gameplay.
-6. **Purple rocks are flat, saturated purple blobs.** `v3-bench.png` (x≈180–460, y≈620–820, left of the well), `v3-play.png` bottom-left (x≈0–160, y≈780–880), live `desktop-play-1920.png`. Inconsistent with the warm stone palette; read as flat placeholder blobs. Impact: material craftsmanship.
-7. **Mobile toast overlaps the badge.** Live `mobile-bell-toast.png`: the toast "The bell rings out across the valley." sits at top center (x≈100–290, y≈65–110 CSS) and covers the badge text "Art-First HD-2D Hybrid / Handcrafted 3D · painted plates · pixel art". Impact: mobile HUD.
-8. **Big left tree canopy is flat/blocky.** `v3-bench.png` (x≈0–350, y≈380–760), `v3-play.png` top-left. Large flat green areas with dark blue-green shadow shapes; less detailed than A's canopy. Impact: material craftsmanship.
-9. **Cloud sea is repetitive scalloped ovals; waterfalls are thin rope-like lines.** `v3-bench.png` sky (y≈180–360), `sky_horizon_L.png`, `windmill_isle.png`. Minor atmospheric polish.
-10. **Inn right roof backside is a flat dark-blue triangle.** `v3-bench.png` far right edge (x≈1840–1920, y≈330–460), `inn_right_edge.png`. Mostly cut off; minor.
-11. **Tower still squat/plain; elder's house roof is a large flat orange shingle area.** `v3-bench.png` (tower x≈600–900, y≈40–420; elder's roof x≈380–860, y≈380–680), `tower_zoom.png`, `elders_roof.png`. Minor architectural polish.
-12. **HUD badge says "M1-V3" rather than "M1-V3.1".** `v3-bench.png` top-left badge, live. Minor labeling inconsistency.
-13. **Performance on SwiftShader (not a visual defect, but a risk).** 2.6 fps at 1920×1080 high (79 calls, 124.7k triangles, 62 textures, 43 geometries, 2.4 s ready); 4.4–6.2 fps low/medium at 720p–1080p; 10 fps mobile high; 21.3 fps mobile low. Draw calls are far lower than C's 403, but real-GPU frame rate is unverified.
+### 4.1 What works (verified in captures and live)
 
-**Not a defect:** the "Compare" link is intentionally hidden on ≤720 px (`display: none` in `v3.css`), which declutters the mobile header; the badge/subtitle wrap cleanly and are not truncated.
+- **Benchmark postcard (`v3-bench.png`, live `bench_1080.png`):** balanced 3/4 diorama; tower center-left, elder's house left, bell pavilion center, inn right, well left, foreground grass/flowers/rocks/lamp post; sky with smooth dusk gradient + stars, layered cream/peach cloud sea with light rays and soft top edge, floating islands (left plaster/timber cottage with teal roof, center windmill island with sails/trees/crystals/waterfall, right islands with trees/crystals/waterfall), hazy hills at the horizon. Live 1920×1080 capture matches `v3-bench.png` (mean abs diff 1.80, p95 7.0).
+- **Buildings:** inn (teal tiled roof with dormers, half-timbered gable and right wall, stone base, lit windows, flower boxes, balcony, chimney, barrels/crates, blue banner); elder's house (terracotta shingle roof with dormer, blue shutters, flower box, timber wall, stone base); tower (stone bricks, conical teal roof, wooden railing, lit window); bell pavilion (teal hip roof with tile lines and finial, timber posts, golden bell with rim/clapper/rope and highlight, lanterns, red banners); well (hipped teal roof, stone ring, timber posts, glowing water, arrow-board signpost in front); bench, rune stone, fence, flower beds, chest, cart, lamp posts, purple rocks.
+- **Characters:** traveler (blue hood, orange scarf, satchel, lantern), elder (white beard, green robe, staff), child (green hat, yellow shirt), keeper (purple robe, cyan orb), herald (red cloak, cream hood, lantern pole) — crisp, grounded with contact shadows, warm rim light, no halo; 4-direction idle/walk/interact frames in `traveler.png` and used by `V3Sprite.tsx` (`walk_${dir}`), verified moving in live play.
+- **Ground:** varied flagstone plaza (irregular stone sizes, warm/cool tones), clean tan dirt path, calmer grass with 3D tufts and flower tufts, cliff-edge rock at the south/west edges.
+- **Fixes vs C (all verified):** inn right gable textured; inn roof backside textured; bell reads as a bell; signpost has arrow boards; banners are wavy with gold emblems/finials; well has a hipped roof; left-island striped box replaced with a cottage; cloud sea has a soft top edge and richer clouds; top-right blurry orbs removed; foreground plate replaced with integrated grass/flowers/rocks/lamp post; traveler halo removed; trees replaced with painted pixel-art canopies; mobile HUD overflow fixed.
+- **HUD:** "Origin Village / A Village Above the Clouds", "M1-V3.2 Art-First HD-2D Hybrid / Handcrafted 3D · painted plates · pixel art", "Benchmark view / Sound on / Compare", hint box, prompt, dialogue box, toast — all clean and consistent.
+- **Performance architecture:** 79 calls (39 main), 124,711 triangles, 62 textures, 43 geometries at high-1080; 42 calls / 68,361 tris at low; 554.5 KB gzip (15 files) vs C 568.5 KB (17 files); load 1.4 s high-1080, 0.7 s medium-720.
+
+### 4.2 Remaining defects ranked by visual impact
+
+1. **Camera occlusion & foreground clipping in ordinary play.** Live teleport to (-8, -10) behind the pavilion: the pavilion roof fills the left foreground and the traveler is completely hidden (`/tmp/v3rev/live/spot_north_edge.png`). The foreground herald/banner/lamp post are cut in half at the frame edge in `v3-prompt.png` (herald x≈1670–1920, y≈790–1080), `v3-bell.png` (herald clipped at right edge), live `prompt_live.png`, `bell_live.png`, `spot_inn_front.png`, `spot_bridge.png`. No camera collision/occlusion handling.
+2. **Grass texture soft/blotchy + dense repetitive tufts in outer areas.** `v3-play.png` bottom-left (x≈0–500, y≈700–1080) shows soft dark-green blotches; live `spot_east_edge.png`, `spot_south_edge.png`, `spot_west_edge.png`, `spot_stream_a.png` show a uniform carpet of dark-green tufts across wide grass areas; `public/v3/textures/grass.png` (128×128) is soft/blotchy next to the crisp flagstone/roofs.
+3. **Elder's house roof is a flat orange shingle slab.** `v3-bench.png` (x≈370–760, y≈400–560), `v3-play.png` (x≈300–660, y≈300–480), live `spot_well.png`: large diagonal shadow reads as a flat gradient; least refined building surface vs A's red tile roof with chimney/porch/shutters.
+4. **Stream/bridge has no water in V3.2.** Live teleports to the bridge (4.6, 4.4), stream (0.2, 8.4) and south-west stream (-4.4, 11.8) with pitched-down camera show a dry mossy bank texture, no water ribbon or bridge mesh (`V3Terrain.tsx` only blends a `bank` texture; `V3Set.tsx` has no bridge model). Out of frame in the default camera, but the "bridge south leads to the overlook and the cloud sea" is dry in exploration.
+5. **Tower brick texture soft/painterly + conical roof band/seam.** `v3-bench.png` (x≈600–860, y≈30–520), `bench_tower.jpg` crop: low-frequency soft bricks vs crisp flagstone; lighter teal band at the cone base; slightly odd seam.
+6. **Pavilion roof hip seam + blue banner overlapping the inn's ground-floor window.** `v3-bench.png` pavilion (x≈640–1120, y≈480–900): bright diagonal line along the right hip; blue banner (x≈1580–1700, y≈680–980) mounted directly in front of the inn's lower window (also live `spot_inn_front.png`, `spot_stream_c.png`).
+7. **Herald's lantern pole very bright/tall.** `v3-play.png` (x≈1180–1370, y≈690–1000), live `play_live.png`, `spot_bridge.png`: vertical yellow pole is the brightest foreground element and competes with the village.
+8. **Play view sky reduced to a thin strip.** `v3-play.png` top y≈0–110: cloud sea/windmill island mostly out of frame during gameplay (benchmark view shows them fully); the "village above the clouds" identity is less visible in ordinary play.
+9. **Mobile portrait bottom third mostly empty ground.** `v3-mobile.png` (y≈560–844), live `mobile_live.png`: village in upper half, bottom third is grass tufts/path/cobble corner; header takes ~110 px (13%); traveler is small.
+10. **"Compare" glyph reads like "0ompare".** `v3-bench.png` top-right (x≈1770–1860, y≈20–60), live `compare_zoom.jpg`: pixel font's C has a tiny opening; DOM measurement shows no clipping (scrollW 79 = clientW 79).
+11. **SwiftShader performance / real-GPU unverified.** `v3-perf.json`: high-1080 2.7 fps (370.2 ms avg, 744.5 ms p95), medium-720 6.8 fps, low-1080 4.7 fps, low-720 11 fps, mobile-low 21.7 fps, mobile-high 10.3 fps; 79 calls (39 main), 124,711 tris, 62 textures, 43 geometries; 554.5 KB gzip; load 1.4 s high-1080 / 0.7 s medium-720.
+
+### 4.3 Placeholder vs limitation vs choice
+
+- **Unfinished / missing content:** dry stream channel (no water ribbon/bridge mesh); camera occlusion behind the pavilion; foreground herald/banner clipping.
+- **Texture/art-pass limitations:** soft grass texture and repetitive tufts; soft tower brick; flat elder's house roof; pavilion hip seam; blue banner placement over the inn window; herald lantern pole brightness.
+- **Layout limitations:** mobile bottom-third sparseness; "Compare" glyph quirk.
+- **Measurement caveat (not a defect):** all fps numbers are SwiftShader software rendering on a GPU-less device; real-GPU frame rate is unverified.
 
 ---
 
 ## 5. Live verification notes
 
-- **Load:** `GET /v3/` → HTTP 200; `?shot=benchmark` → HTTP 200. Canvas renders (640×360 internal at 1280×720, DPR 0.5; 195×422 internal at 390×844). **Zero console errors**, zero page errors, zero failed requests; one benign `THREE.Clock` deprecation warning.
-- **WASD:** holding D for 1.6 s moved the traveler from (1.4, 0.6) to (3.54, -1.54) — +2.14 x, -2.14 z (camera-relative right at yaw 45°); holding W for 1.2 s moved to (2.68, -2.41) — -0.86 x, -0.86 z (camera-relative forward). Works.
-- **Click-to-walk:** clicking the ground at (520, 430) moved the traveler 2.31 units toward the clicked point. Works.
-- **Bell (E):** teleported to (-2.2, 1.7) → prompt "Ring the village bell" (`E` on desktop, `Tap USE` on mobile); pressing E → toast "The bell rings out across the valley.", `bellRung: true`, bell swings. Works.
-- **Elder (E):** teleported to (-5.2, -2.2) → prompt "Talk to the Village Elder"; pressing E → dialogue "Village Elder" with body "The bell remembers every hand that rings it. Ring it once for the village, and once for whoever is still walking home."; pressing E again closes. Works (but the Elder is occluded from this angle — see defect 1).
-- **Orbit drag:** drag +200 px → yaw 0.785 → 1.145 (clamped at +0.36), pitch 0.27 → 0.22 (clamped at min). **Wheel zoom:** wheel -400 → distance 17 → 15.03 (clamped 13–24). Works.
-- **Benchmark toggle:** clicking "Benchmark view" → `heroShot: 'green'`; clicking "Play view" → `heroShot: null`. Works.
-- **Mobile 390×844:** `scrollWidth` 390 = `innerWidth` (no horizontal overflow); loc card 10–211 px; badge 10–247 px, subtitle 213 px wide (not truncated, wraps to two lines); actions 253–380 px ("Benchmark view" 73 px + "Sound on" 48 px, 44 px tall; Compare `display: none`); USE button 302–374 px (72×72); hint hidden; tapping USE at the bell → toast. Works.
-- **Quality tiers:** `?quality=low` renders (42 calls, 68,361 triangles, 43 textures, 6.2 fps at 1280×720 SwiftShader); `?quality=medium` renders (79 calls, 120,331 triangles, 62 textures, 4.5 fps at 1280×720 SwiftShader); zero errors. `v3-low.png` matches live low at 1920×1080 (mean abs diff 0.08).
-- **Live vs captures:** matches (see §0 caveat 2).
+- **URL / HTTP:** `https://lid-grows-extension-sofa.trycloudflare.com/v3/` → HTTP 200; `?shot=benchmark` → HTTP 200.
+- **Console / page errors:** zero on benchmark, play, low, medium, perf and mobile pages.
+- **Canvas:** renders at 800×450 internal for 1600×900 CSS (res 0.5), 640×360 for 1280×720, full 390×844 on mobile.
+- **WASD:** W moved 1.475 units, D moved 1.393 units; **click-to-walk** moved 0.78 units.
+- **Bell:** prompt "Ring the village bell" at (-2.2, 1.5); E → `bellRung: true`, toast "The bell rings out across the valley." (toast element 276×38 at y=84, opacity 0→1 by 400 ms, gone by ~3 s).
+- **Elder:** prompt "Talk to the Village Elder" at (-3.6, 2.7); E → dialogue `{title: "Village Elder", body: "The bell remembers every hand that rings it. Ring it once for the village, and once for whoever is still walking home."}`; E closes.
+- **Orbit / zoom:** drag → yaw 0.785 → 1.145 rad, pitch 0.27 → 0.389; wheel → distance 17 → 15.1 (limits yaw ±0.36 rad, pitch 0.22–0.72, dist 13–24).
+- **Benchmark toggle:** button "Benchmark view" → `heroShot: "green"`; screenshot matches benchmark.
+- **Quality tiers:** `?quality=low` → state quality "low", 42 calls / 68,361 tris; `?quality=medium` → "medium", 79 calls / 120,331 tris; both render with zero errors.
+- **Perf overlay:** `?perf=1` → `.v3-perf` panel: "M1-V3.2 perf · high tier · play / 4.5 fps · avg 222.0 ms · p95 620.0 ms / calls 79 · tris 124,711 · tex 62 · geo 43 / 1280×720 @1x · render 640×360 / Screenshot this panel and send it with your device name."
+- **Mobile 390×844:** scrollWidth 390 = clientWidth 390 (no horizontal overflow); USE button 72×72 at (302, 750); badge 237×47, scrollW 233 = clientW 233 (no truncation); header 370×99.6; toast y = 136–182 vs badge bottom 109.6 → overlap 0 px; "Compare" hidden; USE tap → bell rung + toast.
+- **Live vs captures:** live 1920×1080 `?shot=benchmark` matches `v3-bench.png` (mean abs diff 1.80, p95 7.0); live play view, prompt, bell, dialogue, low/medium, perf and mobile screenshots match the corresponding captures.
 
 ---
 
 ## 6. Evidence list
 
-**Provided captures (`~/.capy/artifacts/captain-capy-pixelverse/renders/PIXE-2/m1-v3/`):**
-`v3-bench.png`, `v3-play.png`, `v3-prompt.png`, `v3-bell.png`, `v3-dialogue.png`, `v3-low.png`, `v3-med.png`, `v3-mobile-bench.png`, `v3-mobile.png`, `compare-a-c-v3.jpg`, `compare-a-v3-play.jpg`, `v3-crops.jpg`, `v3-gameplay.mp4`, `v3-perf.json`, `v3-bundle.json`.
-
-**Baselines (`~/.capy/artifacts/captain-capy-pixelverse/renders/PIXE-2/m1-v2/`):**
-`reviewer-rubric.md`, `clean-a.png`, `clean-c.png`, `final-a.png`, `final-c.png`.
-
-**Reviewer-generated crops and live captures (`~/.capy/work/review-v3/`):**
-- `crops/`: `v3-bench_sky_L/R.png`, `v3-bench_pavilion.png`, `v3-bench_well.png`, `v3-bench_inn.png`, `v3-bench_elders.png`, `v3-bench_tower.png`, `v3-bench_fg_L/R.png`, `v3-bench_hud.png`, `v3-bench_signpost.png`, `v3-bench_left_house.png`, `v3-bench_center_low.png`, `v3-play_traveler.png`, `v3-play_ground_L/R.png`, `v3-play_top_L/R.png`, `v3-prompt_br_blob.png`, `v3-prompt_traveler_sign.png`, `v3-bell_bell.png`, `v3-dialogue_traveler_dlg.png`, `v3-mobile_header.png`, `v3-mobile_bottom.png`, `v3-mobile-bench_header.png`, `v3-mobile-bench_bottom.png`, `v3-mobile-bench_br_npc.png`, `v3-mobile_lower.png`, `v3-mobile_mid.png`, `purple_rocks_bench.png`, `purple_rocks_play.png`, `ground_bl.png`, `ground_br.png`, `sky_horizon_L/R.png`, `windmill_isle.png`, `inn_right_edge.png`, `elders_roof.png`, `tower_zoom.png`, `bench_elder_area.png`, `dialogue_elder_area.png`, `sprite_herald.png`, `sprite_traveler.png`, `sprite_elder.png`, `plate_sky.png`, `plate_clouds.png`, `plate_fore.png`, `tex_flower_tuft.png`, `tex_grass_tuft.png`, `live_mobile-play_bottom.png`, `live_mobile-bench_bottom.png`.
-- `live/`: `desktop-play-1280.png`, `desktop-bell-prompt.png`, `desktop-bell-toast.png`, `desktop-elder-prompt.png`, `desktop-elder-dialogue.png`, `desktop-orbit-zoom.png`, `desktop-benchmark-1280.png`, `desktop-play-1920.png`, `desktop-bench-1920.png`, `desktop-low-bench-1920.png`, `desktop-low-1280.png`, `desktop-medium-1280.png`, `mobile-play.png`, `mobile-bench.png`, `mobile-bell-prompt.png`, `mobile-bell-toast.png`, `elder-north.png`, `elder-west.png`, `elder-on.png`, `elder-nw.png`, `elder-yawmin.png`, `elder-yawmax.png`, `results.json`.
-- `vframes/`: `t_2.5.png`, `t_5.png`, `t_8.png`, `t_9.png`, `t_11.png`, `t_12.png`, `t_14.png`, `t_16.png`, `t_17.5.png`; `frames/contact.png`.
-- Scripts: `verify.mjs`, `elder.mjs`.
+- Rubric/baselines: `~/.capy/artifacts/captain-capy-pixelverse/renders/PIXE-2/m1-v2/reviewer-rubric.md`, `clean-a.png`, `clean-c.png`, `final-a.png`, `final-c.png`.
+- V3.2 captures: `~/.capy/artifacts/captain-capy-pixelverse/renders/PIXE-2/m1-v3/` — `v3-bench.png`, `v3-play.png`, `v3-prompt.png`, `v3-bell.png`, `v3-dialogue.png`, `v3-low.png`, `v3-med.png`, `v3-perf-overlay.png`, `v3-mobile.png`, `v3-mobile-bench.png`, `v3-mobile-toast.png`, `v3-mobile-perf-overlay.png`, `compare-a-c-v3.jpg`, `compare-a-v3-play.jpg`, `v3-crops.jpg`, `v3-gameplay.mp4`, `v3-perf.json`, `v3-bundle.json`.
+- Live verification artifacts (scratch, this machine): `/tmp/v3rev/live/results.json`, `bench_1080.png`, `bench_live.png`, `play_live.png`, `prompt_live.png`, `bell_live.png`, `dialogue_live.png`, `orbit_live.png`, `toggled_live.png`, `quality_low_live.png`, `quality_medium_live.png`, `perf_live.png`, `mobile_live.png`, `mobile_prompt_live.png`, `mobile_toast_live.png`, `toast_400.png`, `spot_*.png`, `walk_mid.png`, `walk_end.png`; `/tmp/v3rev/livejpg/` (JPEG conversions and crops).
+- Source inspected for verification: `src/game/v3/V3Sprite.tsx`, `V3HUD.tsx`, `SceneV3.tsx`, `V3Game.tsx`, `layout.ts`, `V3Terrain.tsx`, `V3Set.tsx`, `src/game/v2/state.ts`, `src/game/world/terrain.ts`, `public/assets/sprites/manifest.json`, `public/v3/textures/`.
 
 ---
 
 ## 7. Bottom line
 
-- **V3.1 scores 8.56, meeting the acceptance targets narrowly** (average ≥ 8.5: 8.56; no category below 8: lowest 8.3; premium feel ≥ 8.5: 8.5). It is a clear step up from C (7.1) and edges past A (8.4) on the strength of atmospheric depth, identity, character animation/lighting, and gameplay cohesion, while matching A on material/architectural quality and retaining real 3D depth and camera freedom.
-- **The C + A hybrid is viable and is the right direction.** Do not fall back to fixed-camera 2D. The remaining work is targeted polish, not a rethink: move the Elder out from behind the pavilion (or move the pavilion/interaction spot), move the herald out of the play-view foreground, fix the portrait camera/autumn-tree clip and the mobile toast/badge overlap, calm the ground blotches and repaint the purple rocks, and verify real-GPU performance.
-- **Biggest remaining risks:** the hidden Elder (hero shot + dialogue moment), the mobile play-view autumn-tree blob, the herald foreground, the traveler-behind-signpost bell moment, and the thin 0.06 margin on the average — fixing the top four defects should move the score comfortably into 8.7–8.8 territory.
+- **V3.2 scores 8.68 average (A 8.4, C 7.1), with no category below 8.3 and premium feel 8.6 — all acceptance targets met.**
+- It is the first build in this line that matches or exceeds A's artistic quality while keeping real 3D depth, orbit/zoom, directional character animation and a fixed mobile layout; the C + A hybrid direction is viable and should continue.
+- Remaining work, in priority order: camera occlusion/foreground clipping, grass texture/tuft repetition, elder's house roof, dry stream/bridge, tower brick, pavilion hip seam + blue banner placement, herald lantern pole, play-view sky strip, mobile bottom-third framing, and real-GPU performance verification.
