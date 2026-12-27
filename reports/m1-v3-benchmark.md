@@ -165,7 +165,13 @@ Gameplay verification (headless Chromium, `/v3/`, zero console errors): keyboard
 
 ## 6. Independent blind review (Subagent 22)
 
-STATUS_PLACEHOLDER
+**Status as of 2026-12-27T00:52Z: Subagent 22 (M1-V3 blind reviewer) is QUEUED — no score exists yet.**
+
+Subagent 22 was spawned at 2026-12-27T00:31Z on the ad-supported model pool (the same pool where Subagent 21, the M1-V2 reviewer, waited ~4 h before starting). Its brief gives it the public URLs (V3, `/v2/a/`, `/v2/c/`), the lossless screenshots, the gameplay recording and the perf JSON in `renders/PIXE-2/m1-v3/`, the M1-V2 rubric, and the 9-criteria scorecard (overall ≥ 8.5, no category < 8, premium ≥ 8.5 as diagnostic targets). It is asked to write its rubric to `renders/PIXE-2/m1-v3/reviewer-rubric.md` and reply with the scorecard and verdict.
+
+Nothing in this report claims an independent score for M1-V3. The public preview stays live for the reviewer, and when Subagent 22 returns its scorecard will be recorded here and the rubric copied to `renders/m1-v3/reviewer-rubric.md`.
+
+Prior independent reviews (for reference, not M1-V3 scores): Subagent 21 — M1-V2 blind review, A 8.4 / C 7.1 / B 6.3, recommended the C + A hybrid (`renders/PIXE-2/m1-v2/reviewer-rubric.md`); Subagent 20 — M1-R post-fix 56/100, gate not met (`renders/PIXE-2/m1r/reviewer-rubric.md`).
 
 ---
 
