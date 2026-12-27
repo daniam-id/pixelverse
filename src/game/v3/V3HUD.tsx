@@ -119,7 +119,7 @@ export function V3HUD({ onInteract, onToggleHero, onToggleMute }: V3HUDProps) {
         </div>
       )}
 
-      {rt.prompt && !dialogue && (
+      {rt.prompt && !dialogue && !rt.hero && (
         <div className="pv-prompt" data-testid="pv-prompt">
           <kbd className="pv-prompt-key">E</kbd>
           <span className="pv-prompt-touch" aria-hidden="true">

@@ -73,11 +73,14 @@ test.describe('M2-V3: Skill Sanctuary on the Art-First HD-2D hybrid pipeline', (
 
     await page.getByRole('button', { name: 'View: Play' }).click();
     await page.waitForFunction(() => window.__pixelverse!.stats().heroShot === 'green', null, { timeout: 20_000 });
+    await expect(page.getByTestId('pv-prompt')).toBeHidden();
     await page.getByRole('button', { name: 'View: Benchmark' }).click();
     await page.waitForFunction(() => window.__pixelverse!.stats().heroShot === 'sanctuary', null, { timeout: 20_000 });
     await expect(page.locator('.pv-loc-title')).toHaveText('Skill Sanctuary');
+    await expect(page.getByTestId('pv-prompt')).toBeHidden();
     await page.getByRole('button', { name: 'View: Sanctuary' }).click();
     await page.waitForFunction(() => window.__pixelverse!.stats().heroShot === null, null, { timeout: 20_000 });
+    await expect(page.getByTestId('pv-prompt')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Compare' })).toHaveAttribute('href', '/v2/');
     expect(errors).toEqual([]);
   });
