@@ -2,7 +2,7 @@
 
 **Directive:** Adam, 2026-12-27 (via Captain) — after approving M1-V3.2 (blind review 8.68, all targets met): open a PR for the approved benchmark (`m1-v3-art-first-hybrid` → `main`), then rebuild/re-skin **M2 Skill Sanctuary** on the approved V3 pipeline — V3 plates (sky/clouds/fore), toon-shaded Blender set with 64×64 albedo textures, painted tree billboards, V3 ground, V3 characters, constrained orbit camera, V3 HUD — keeping the M2 systems (height-aware nav, six runes + living effects, constellation, Keeper, blue-hour score, rune SFX, hero shot) and folding the remaining V3.2 polish items into this milestone's art pass. Branch `m2-v3-skill-sanctuary` off `m1-v3-art-first-hybrid` so the benchmark PR stays at `e63c3b9`; stacked PR for M2 based on `m1-v3-art-first-hybrid`; keep the V3 preview live; no merging.
 
-**Status:** built, tested, rendered, pushed; stacked PR open (base `m1-v3-art-first-hybrid`); preview updated in place at the same public URL. No fresh blind review yet (not requested for this milestone; the M1-V3.2 review at 8.68 stands for the pipeline).
+**Status:** built, tested, rendered, pushed; PR #4 open (retargeted to `main` after PR #3 merged); preview updated in place at the same public URL. **Fresh independent blind review (Subagent 25): M2-V3 8.61 overall (A 8.4, C 7.1, M1-V3.2 8.68) — overall ≥ 8.5 met, no category below 8 met, premium feel 8.3 (target ≥ 8.5) NOT met; recommendation: another focused art pass needed.** See §2.
 
 ---
 
@@ -37,7 +37,43 @@
 
 ---
 
-## 2. Verification
+## 2. Independent blind review (Subagent 25, fresh, blind)
+
+A fresh independent blind reviewer (Subagent 25, on-device, $0.00, 106 turns) scored the live build and the captures without access to this report, the decisions log or any previous review. Full rubric: `renders/m2-v3/reviewer-rubric.md` (copy in `~/.capy/artifacts/captain-capy-pixelverse/renders/PIXE-2/m2-v3/reviewer-rubric.md`).
+
+| # | Criterion | A (2D) | C (hybrid) | M1-V3.2 | **M2-V3** |
+|---|---|---:|---:|---:|---:|
+| 1 | Material craftsmanship | — | — | 8.3 | **8.2** |
+| 2 | Architectural detail | — | — | 8.5 | **8.4** |
+| 3 | Composition | — | — | 8.7 | **8.4** |
+| 4 | Character integration | — | — | 8.8 | **8.7** |
+| 5 | Atmospheric depth | — | — | 8.8 | **8.7** |
+| 6 | Original artistic identity | — | — | 9.0 | **8.9** |
+| 7 | Gameplay appearance / cohesion | — | — | 8.5 | **8.2** |
+| 8 | Overall premium feel | — | — | 8.6 | **8.3** |
+| 9 | Would a player stop and admire it? | — | — | 8.9 | **8.7** |
+| | **Overall** | **8.4** | **7.1** | **8.68** | **8.61** |
+
+**Acceptance targets:** overall ≥ 8.5 **met** (8.61, +0.11); no category below 8 **met** (lowest 8.2); overall premium feel ≥ 8.5 **not met** (8.3, −0.2). M2-V3 sits 0.07 below the M1-V3.2 pipeline benchmark: the village holds it (8.62), the new sanctuary is weaker (8.34).
+
+**Sanctuary-only:** 8.34 average (material 8.0, architecture 8.2, composition 8.3, character 8.6, atmosphere 8.6, identity 8.8, gameplay/readability 8.0, premium 8.1, stop-and-admire 8.5). Arch 8.8, hut 8.2, grass 8.3, lanterns/banners 8.4, altar 7.8, rune stones 7.8, paving 7.4, waterfall 7.0, rune effects 6.5, beam 6.5, stair/cliff 6.5.
+
+**Village polish check (11 folded-in items):** fixed 3 (pavilion hip seam + banner off inn window, play-view sky strip, purple rock patches); partly fixed 8 (camera occlusion, grass tufts, elder's roof, stream + bridge, tower seam, herald's lantern pole, mobile bottom third, Compare glyph); not fixed 0; regressed 0.
+
+**Ranked defects:**
+1. **Major — rune effects read as flat geometric placeholders** (white diamond + lines, beige dots, white squares, white triangles, black circle + purple ring) — the centrepiece of the sanctuary.
+2. **Major — stair/cliff:** narrow ramp with painted steps, one-sided parapet, huge flat green cliff face with stretched grass texture, player clips into the stair edge; weakest view.
+3. **Major — woken beam:** flat translucent cyan rectangle with hard vertical edges over the hut/clouds.
+4. **Major — mobile dialogue tap bug:** tapping USE opens the dialogue on pointerdown and the tap-up lands on the Close button (Close 299–364 × 778–822 overlaps USE 302–374 × 750–822), closing it immediately; dialogue never stays open on touch.
+5. **Major — village bridge + stream:** heavy black gaps, blocky parapets, oversized in play view; stream is a flat hard-edged blue ribbon.
+6. Minor — pavilion occlusion still fails (camera pulls in to 5.39 m but ends inside the pavilion footprint; bell fills frame, player hidden; elder/tower/hut occlusion works).
+7. Minor — sanctuary paving monotonous tile grid; 8. Minor — big right-hand tree dominates ~30–35 % of the sanctuary hero; 9. Minor — 1280×720 rune toast overlaps the M2-V3 badge by 40.6×30.7 px, mobile toast overlaps the runes chip by 4.3×25.8 px; 10. Minor — "M1-V2" link glyph reads "M1-V8"/"M1-V3"; 11. Minor — woken prompt still says "Touch the Rune of …"; 12. Minor — low tier drops the rune effects; 13. Minor — repetitive purple rune stones; 14. Minor — blue-hour reads as pink dusk; 15. Minor — flat waterfall; 16. Polish — hut roof polka dots/door, flat altar crystal, button label, mobile capture cut, tower top clipped, elder roof light wedge.
+
+**Live verification by the reviewer:** HTTP 200, `ready === true`, 0 console/page errors, 0 failed requests on every load; WASD, click-to-walk, bell → toast, Elder dialogue, mute, view cycle, all six runes → `sanctuaryWoken === true` + woken toast, Keeper + arch dialogues, stair climb bottom→top→bridge→terrace (`district` → sanctuary), cliff blocked at radius 13.41, occlusion, `?shot=sanctuary`/`benchmark`, low/medium, `?perf=1`, mobile 390×844 DPR 2 (no horizontal overflow). Live `?shot=sanctuary` vs `sanctuary-hero.png`: MAD 2.78, p95 33, 7.49 % > 16; village-bench MAD 1.04; village-play MAD 0.74 — served build matches the evidence.
+
+**Reviewer's recommendation:** **another art pass needed (focused, not a rebuild)** — would flip to "approve with minor fixes" once the rune effects, stair/cliff, beam, mobile dialogue tap bug, and the 1280×720 toast/badge overlap + "M1-V2" glyph are fixed.
+
+## 3. Verification
 
 | Check | Result | Evidence |
 |---|---|---|
@@ -51,7 +87,7 @@
 
 ---
 
-## 3. Performance (SwiftShader software rasterizer — proxies only; real-GPU FPS unverified)
+## 4. Performance (SwiftShader software rasterizer — proxies only; real-GPU FPS unverified)
 
 Measured on the shared device under moderate external CPU load (load average ≈ 6); treat frame times as ±20%.
 
@@ -80,7 +116,7 @@ Village high-tier frame time rose from 370 ms (V3.2) to 492 ms: +3 point lights 
 
 ---
 
-## 4. Renders (`renders/m2-v3/`; lossless PNGs in `~/.capy/artifacts/captain-capy-pixelverse/renders/PIXE-2/m2-v3/`)
+## 5. Renders (`renders/m2-v3/`; lossless PNGs in `~/.capy/artifacts/captain-capy-pixelverse/renders/PIXE-2/m2-v3/`)
 
 | File | What it shows |
 |---|---|
@@ -103,9 +139,9 @@ Village high-tier frame time rose from 370 ms (V3.2) to 492 ms: +3 point lights 
 
 ---
 
-## 5. Known limitations and open items
+## 6. Known limitations and open items
 
-- **No fresh blind review of M2-V3.** The M1-V3.2 blind review (Subagent 24, 8.68) covers the pipeline; the sanctuary and the polish pass have not been scored. A fresh review is the natural next step if Adam wants a score for M2-V3.
+- **Blind review (Subagent 25): 8.61 overall, premium feel 8.3 — below the 8.5 premium target.** The reviewer's five major defects (rune effects read as flat geometric placeholders, stair/cliff, flat woken beam, mobile dialogue tap bug, village bridge/stream) and the minor ones (pavilion occlusion, paving, right-hand tree, 1280×720 toast/badge overlap, mobile toast/runes-chip overlap, "M1-V2" glyph, woken prompt, low-tier effects, rune stone repetition, blue-hour, waterfall) are listed in §2 and in `renders/m2-v3/reviewer-rubric.md`.
 - **Real-GPU frame rate unverified** on this GPU-less device; `?perf=1` overlay and `docs/m1-v3-hardware-verification.md` remain the hardware path. High-tier ready time is at the 3 s budget under shared-machine load.
 - **Sanctuary hero framing differs from M2's** (camera lowered from y 23.5 to 20.6) so the cloud sea stays in frame with the V3 plates; the M2 `SANCTUARY_HERO_SHOT` constant is untouched for the old pipeline.
 - **Constellation height lowered** from y 27.5–31 to y 20.8–23.6 and moved over the northern cloud sea so it is visible from the V3 play and hero cameras (the M2 heights were above the top of the frame).
@@ -119,8 +155,8 @@ Village high-tier frame time rose from 370 ms (V3.2) to 492 ms: +3 point lights 
 
 ---
 
-## 6. Next steps
+## 7. Next steps
 
-1. Fresh independent blind review of M2-V3 (village polish + sanctuary) if Adam wants a score before production.
+1. Focused M2-V3.1 art pass on the reviewer's five major defects (pixel-art rune effects, stair/cliff rework, volumetric woken beam, mobile dialogue tap fix, village bridge/stream) plus the visible minors (pavilion occlusion, 1280×720 toast/badge overlap, mobile toast/runes-chip overlap, "M1-V2" glyph, woken prompt, low-tier effects), then a fresh blind re-review.
 2. Hardware verification with `?perf=1` on a mid-range laptop and a phone (`docs/m1-v3-hardware-verification.md`).
-3. Fold any review findings into the next art pass; keep M2's old pipeline branch (`m2-skill-sanctuary`, PR #2) untouched.
+3. Keep M2's old pipeline branch (`m2-skill-sanctuary`, PR #2) untouched; PR #4 stays open until Adam approves after the re-review.
