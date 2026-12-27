@@ -45,6 +45,7 @@ MAT_COLORS = {
     "window_glow": (1.0, 0.78, 0.34),
     "rune_stone": (0.40, 0.42, 0.50),
     "water": (0.30, 0.52, 0.60),
+    "rune_glow": (0.50, 0.89, 0.88),
 }
 
 
@@ -93,6 +94,7 @@ def box_uv(o, tile=2.0):
 def cyl_uv(o, tile=2.0, radius=1.0):
     me = o.data
     uv = ensure_uv(o)
+    reps = max(1, round(2 * math.pi * radius / tile))
     for poly in me.polygons:
         n = poly.normal
         if abs(n.z) > 0.72:
@@ -103,17 +105,18 @@ def cyl_uv(o, tile=2.0, radius=1.0):
             for li in poly.loop_indices:
                 co = me.vertices[me.loops[li].vertex_index].co
                 a = math.atan2(co.y, co.x)
-                uv[li].uv = (a * radius / tile, co.z / tile)
+                uv[li].uv = ((a / (2 * math.pi) + 0.5) * reps, co.z / tile)
 
 
 def lathe_uv(o, tile=2.0, radius=1.0):
     me = o.data
     uv = ensure_uv(o)
+    reps = max(1, round(2 * math.pi * radius / tile))
     for poly in me.polygons:
         for li in poly.loop_indices:
             co = me.vertices[me.loops[li].vertex_index].co
             a = math.atan2(co.y, co.x)
-            uv[li].uv = (a * radius / tile, co.z / tile)
+            uv[li].uv = ((a / (2 * math.pi) + 0.5) * reps, co.z / tile)
 
 
 def sphere_uv(o, tile=2.0, radius=1.0):
@@ -809,13 +812,13 @@ def build_lamp_post():
     stone, timber, iron, glow, gold = mat("limestone"), mat("timber"), mat("metal_iron"), mat("window_glow"), mat("gold")
     p = []
     p.append(box("base", (0.36, 0.36, 0.3), (0, 0, 0.15), material=stone, bevel=0.05))
-    p.append(box("post", (0.15, 0.15, 2.35), (0, 0, 1.45), material=timber, bevel=0.03))
-    p.append(box("collar", (0.22, 0.22, 0.1), (0, 0, 2.62), material=iron, bevel=0.03))
-    p.append(box("arm", (0.62, 0.07, 0.07), (0.28, 0, 2.62), material=iron, bevel=0.02))
-    p.append(box("arm_brace", (0.07, 0.07, 0.5), (0.2, 0, 2.42), rot=(0, 0.7, 0), material=iron, bevel=0.02))
-    p.append(cyl("hook", 0.02, 0.2, (0.56, 0, 2.5), verts=6, material=iron))
-    lantern(p, 0.56, 0, 2.28, 1.0)
-    p.append(sphere("top_finial", 0.07, (0, 0, 2.72), material=gold))
+    p.append(box("post", (0.14, 0.14, 1.95), (0, 0, 1.25), material=timber, bevel=0.03))
+    p.append(box("collar", (0.2, 0.2, 0.09), (0, 0, 2.2), material=iron, bevel=0.03))
+    p.append(box("arm", (0.5, 0.06, 0.06), (0.22, 0, 2.2), material=iron, bevel=0.02))
+    p.append(box("arm_brace", (0.06, 0.06, 0.42), (0.16, 0, 2.03), rot=(0, 0.7, 0), material=iron, bevel=0.02))
+    p.append(cyl("hook", 0.02, 0.16, (0.44, 0, 2.1), verts=6, material=iron))
+    lantern(p, 0.44, 0, 1.9, 0.82)
+    p.append(sphere("top_finial", 0.06, (0, 0, 2.28), material=gold))
     obj = join(p, "lamp_post")
     export(obj, "lamp_post.glb")
 
@@ -1046,6 +1049,235 @@ def build_cart():
     export(obj, "cart.glb")
 
 
+
+def build_bridge():
+    """Low stone footbridge over the stream: gentle arch deck, low kerbs, no tall posts."""
+    reset()
+    stone, trim, moss = mat("limestone"), mat("weathered_stone"), mat("mossy_stone")
+    p = []
+    half = 3.3
+    segs = 6
+
+    def deck_z(y):
+        t = min(1.0, abs(y) / half)
+        return 1.07 - 0.87 * t * t
+
+    for i in range(segs):
+        y0 = -half + (2 * half) * i / segs
+        y1 = -half + (2 * half) * (i + 1) / segs
+        yc = (y0 + y1) / 2
+        z0, z1 = deck_z(y0), deck_z(y1)
+        zc = (z0 + z1) / 2
+        ang = math.atan2(z1 - z0, y1 - y0)
+        ln = math.hypot(y1 - y0, z1 - z0) + 0.06
+        p.append(box("deck", (2.7, ln, 0.2), (0, yc, zc - 0.1), rot=(ang, 0, 0), material=stone, bevel=0.02))
+        for sx in (-1, 1):
+            p.append(box("kerb", (0.24, ln, 0.22), (sx * 1.28, yc, zc + 0.1), rot=(ang, 0, 0), material=trim, bevel=0.03))
+    for sy in (-1, 1):
+        for sx in (-1, 1):
+            p.append(box("end_post", (0.34, 0.34, 0.5), (sx * 1.28, sy * 3.2, deck_z(sy * 3.2) + 0.2), material=stone, bevel=0.04))
+            p.append(sphere("bank_rock", 0.3, (sx * 1.7, sy * 3.3, 0.1), material=moss, scale=(1.2, 1.0, 0.7)))
+    for sx in (-1, 1):
+        p.append(box("rib", (0.36, 5.4, 0.8), (sx * 0.9, 0, 0.42), material=trim, bevel=0.03))
+    obj = join(p, "bridge")
+    export(obj, "bridge.glb")
+
+
+def build_sanctuary_altar():
+    reset()
+    stone, trim, rune = mat("limestone"), mat("weathered_stone"), mat("rune_glow")
+    p = []
+    p.append(lathe("dais1", [(2.7, 0.0), (2.7, 0.3), (2.5, 0.3)], (0, 0, 0), 20, trim))
+    p.append(lathe("dais2", [(1.9, 0.3), (1.9, 0.6), (1.75, 0.6)], (0, 0, 0), 20, stone))
+    p.append(box("pedestal", (0.95, 0.95, 1.0), (0, 0, 1.1), material=stone, bevel=0.06))
+    p.append(box("pedestal_band", (1.08, 1.08, 0.16), (0, 0, 1.36), material=trim, bevel=0.04))
+    p.append(box("top", (1.3, 1.3, 0.18), (0, 0, 1.68), material=stone, bevel=0.05))
+    p.append(box("top_inlay", (0.7, 0.7, 0.05), (0, 0, 1.78), material=rune, bevel=0.01))
+    for sx, sy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        size = (0.06, 0.34, 0.34) if sx != 0 else (0.34, 0.06, 0.34)
+        p.append(box("glyph", size, (sx * 0.49, sy * 0.49, 1.1), material=rune, bevel=0.01))
+    for i in range(4):
+        a = math.pi / 4 + i * math.pi / 2
+        p.append(box("corner", (0.34, 0.34, 0.5), (math.cos(a) * 2.2, math.sin(a) * 2.2, 0.55), rot=(0, 0, a), material=trim, bevel=0.05))
+    obj = join(p, "sanctuary_altar")
+    export(obj, "sanctuary_altar.glb")
+
+
+def build_sanctuary_arch():
+    reset()
+    stone, trim, rune, moss = mat("limestone"), mat("weathered_stone"), mat("rune_glow"), mat("mossy_stone")
+    p = []
+    for sy in (-2.3, 2.3):
+        p.append(box("pillar", (1.1, 1.1, 4.4), (0, sy, 2.2), material=stone, bevel=0.07))
+        p.append(box("pillar_trim", (1.24, 0.16, 4.3), (0, sy, 2.2), material=trim, bevel=0.03))
+        p.append(box("base", (1.5, 1.5, 0.3), (0, sy, 0.15), material=trim, bevel=0.06))
+        p.append(box("cap", (1.36, 1.36, 0.26), (0, sy, 4.5), material=trim, bevel=0.05))
+        gy = sy - 0.58 if sy < 0 else sy + 0.58
+        p.append(box("glyph", (0.5, 0.06, 0.5), (0, gy, 2.6), material=rune, bevel=0.01))
+    R = 2.3
+    n = 9
+    for i in range(n):
+        a0 = math.pi * i / n
+        a1 = math.pi * (i + 1) / n
+        am = (a0 + a1) / 2
+        y = math.cos(am) * R
+        z = 4.5 + math.sin(am) * R
+        ln = R * (a1 - a0) + 0.14
+        p.append(box("arch", (0.84, ln, 0.84), (0, y, z), rot=(am + math.pi / 2, 0, 0), material=stone, bevel=0.05))
+    p.append(box("keystone", (0.94, 0.62, 0.94), (0, 0, 4.5 + R + 0.12), material=trim, bevel=0.06))
+    p.append(box("keystone_rune", (0.5, 0.06, 0.5), (0, -0.34, 4.5 + R + 0.12), material=rune, bevel=0.01))
+    for (x, y, z, ry, s) in ((0.9, -3.1, 0.22, 0.4, 0.5), (-0.7, 3.2, 0.18, 1.1, 0.42), (0.5, 3.4, 0.14, 2.0, 0.34)):
+        p.append(box("rubble", (s * 1.3, s, s * 0.8), (x, y, z), rot=(0, 0, ry), material=moss, bevel=0.05))
+    obj = join(p, "sanctuary_arch")
+    export(obj, "sanctuary_arch.glb")
+
+
+def build_sanctuary_hut():
+    reset()
+    stone, trim, plaster, teal, timber, wood, glow, iron = mat("limestone"), mat("weathered_stone"), mat("plaster"), mat("roof_teal"), mat("timber"), mat("wood_planks"), mat("window_glow"), mat("metal_iron")
+    p = []
+    p.append(lathe("base", [(2.7, 0.0), (2.7, 0.5), (2.4, 0.5)], (0, 0, 0), 16, trim))
+    p.append(lathe("wall", [(2.36, 0.5), (2.3, 3.3)], (0, 0, 0), 16, plaster))
+    p.append(lathe("eave", [(3.2, 3.3), (3.15, 3.52), (2.3, 3.52)], (0, 0, 0), 16, teal))
+    p.append(lathe("roof", [(3.15, 3.52), (2.6, 4.1), (1.5, 4.85), (0.5, 5.35), (0.08, 5.55)], (0, 0, 0), 16, teal))
+    p.append(cyl("chimney", 0.16, 0.9, (0.9, 0.7, 5.0), verts=8, material=trim))
+    p.append(cyl("chimney_cap", 0.24, 0.12, (0.9, 0.7, 5.5), verts=8, material=iron))
+    p.append(box("door_frame", (1.16, 0.2, 2.1), (0, -2.32, 1.5), material=timber, bevel=0.04))
+    p.append(box("door", (0.9, 0.16, 1.86), (0, -2.4, 1.43), material=wood, bevel=0.03))
+    p.append(box("door_step", (1.4, 0.6, 0.16), (0, -2.7, 0.08), material=stone, bevel=0.04))
+    for a in (-0.95, 0.95):
+        wx, wy = math.sin(a) * 2.3, -math.cos(a) * 2.3
+        p.append(box("win_frame", (0.86, 0.16, 0.86), (wx, wy, 2.1), rot=(0, 0, a), material=timber, bevel=0.03))
+        p.append(box("win_glow", (0.66, 0.1, 0.66), (wx * 1.03, wy * 1.03, 2.1), rot=(0, 0, a), material=glow, bevel=0.01))
+    obj = join(p, "sanctuary_hut")
+    export(obj, "sanctuary_hut.glb")
+
+
+def build_sanctuary_rune_stone():
+    reset()
+    stone, trim, rock = mat("rune_stone"), mat("weathered_stone"), mat("cliff_rock")
+    p = []
+    p.append(box("slab", (1.0, 0.5, 2.3), (0, 0, 1.15), material=stone, bevel=0.08))
+    p.append(box("cap", (0.8, 0.44, 0.24), (0, 0, 2.4), material=trim, bevel=0.06))
+    p.append(box("base", (1.24, 0.72, 0.22), (0, 0, 0.11), material=trim, bevel=0.05))
+    for sx in (-1, 1):
+        p.append(box("edge", (0.1, 0.54, 2.1), (sx * 0.47, 0, 1.15), material=trim, bevel=0.03))
+    p.append(box("glyph_frame", (0.74, 0.06, 0.74), (0, -0.27, 1.45), material=trim, bevel=0.02))
+    for (x, y, z, s) in ((-0.62, -0.1, 0.16, 0.26), (0.64, 0.08, 0.14, 0.22), (0.1, 0.42, 0.12, 0.2)):
+        p.append(sphere("base_rock", s, (x, y, z), material=rock, scale=(1.2, 1, 0.7)))
+    obj = join(p, "sanctuary_rune_stone")
+    export(obj, "sanctuary_rune_stone.glb")
+
+
+def build_sanctuary_lantern():
+    reset()
+    stone, timber, iron, rune = mat("limestone"), mat("timber"), mat("metal_iron"), mat("rune_glow")
+    p = []
+    p.append(box("base", (0.44, 0.44, 0.3), (0, 0, 0.15), material=stone, bevel=0.05))
+    p.append(box("post", (0.18, 0.18, 2.1), (0, 0, 1.35), material=timber, bevel=0.03))
+    p.append(box("collar", (0.3, 0.3, 0.1), (0, 0, 2.42), material=iron, bevel=0.03))
+    p.append(box("lamp", (0.34, 0.34, 0.4), (0, 0, 2.68), material=rune, bevel=0.02))
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            p.append(box("bar", (0.05, 0.05, 0.44), (sx * 0.19, sy * 0.19, 2.68), material=iron, bevel=0.01))
+    p.append(box("lamp_cap", (0.46, 0.46, 0.1), (0, 0, 2.93), material=iron, bevel=0.03))
+    p.append(cyl("finial", 0.06, 0.2, (0, 0, 3.08), verts=8, material=iron, r2=0.01))
+    obj = join(p, "sanctuary_lantern")
+    export(obj, "sanctuary_lantern.glb")
+
+
+def build_sanctuary_spring():
+    reset()
+    stone, trim, moss = mat("limestone"), mat("weathered_stone"), mat("mossy_stone")
+    p = []
+    p.append(lathe("basin", [(1.5, 0.0), (1.56, 0.5), (1.34, 0.56), (1.26, 0.2), (1.1, 0.2)], (0, 0, 0), 18, trim))
+    p.append(torus("rim", 1.42, 0.12, (0, 0, 0.56), material=stone))
+    p.append(box("spout", (0.5, 0.5, 0.9), (0.9, -0.9, 0.45), rot=(0, 0, 0.78), material=stone, bevel=0.06))
+    p.append(box("spout_top", (0.62, 0.62, 0.14), (0.9, -0.9, 0.95), rot=(0, 0, 0.78), material=trim, bevel=0.04))
+    for (x, y, s) in ((-1.3, 0.6, 0.3), (1.2, 0.9, 0.26), (-0.4, -1.4, 0.24)):
+        p.append(sphere("rock", s, (x, y, 0.14), material=moss, scale=(1.2, 1, 0.7)))
+    obj = join(p, "sanctuary_spring")
+    export(obj, "sanctuary_spring.glb")
+
+
+def build_sanctuary_rim_stone():
+    reset()
+    stone, trim = mat("limestone"), mat("weathered_stone")
+    p = []
+    p.append(box("stone", (0.56, 1.5, 0.5), (0, 0, 0.25), material=stone, bevel=0.08))
+    p.append(box("cap", (0.62, 1.56, 0.12), (0, 0, 0.52), material=trim, bevel=0.04))
+    obj = join(p, "sanctuary_rim_stone")
+    export(obj, "sanctuary_rim_stone.glb")
+
+
+def build_sanctuary_stair():
+    """Spiral stone stair + bridge onto the terrace, in sanctuary-local coords (origin = plateau centre, z = height - 14.5)."""
+    reset()
+    stone, trim, moss = mat("limestone"), mat("weathered_stone"), mat("mossy_stone")
+    p = []
+    r = 17.0
+    a0 = math.radians(125)
+    a1 = math.radians(175)
+    h0, h1 = 1.95, 14.45
+    flat = math.radians(8)
+    n = 8
+
+    def arc_h(a):
+        t = max(0.0, min(1.0, (a - a0 - flat) / (a1 - a0 - flat)))
+        return h0 + (h1 - h0) * t
+
+    pts = []
+    for i in range(n + 1):
+        a = a0 + (a1 - a0) * i / n
+        # Blender +Y maps to glTF -Z, so negate the world-Z component here.
+        pts.append((math.cos(a) * r, -math.sin(a) * r, arc_h(a) - 14.5))
+    pts.append((-12.4, -1.0, 0.02))
+    pts.append((-9.2, -0.6, 0.06))
+    terrain = [1.92, 1.85, 1.91, 2.06, 2.16, 2.08, 1.89, 1.69, 1.63, 14.5, 14.5]
+    half = 1.5
+
+    def seg_box(center, yaw, pitch, along, lat, up, size, material, bevel=0.04):
+        ex = (math.cos(yaw) * math.cos(pitch), math.sin(yaw) * math.cos(pitch), math.sin(pitch))
+        ey = (-math.sin(yaw), math.cos(yaw), 0.0)
+        ez = (-math.cos(yaw) * math.sin(pitch), -math.sin(yaw) * math.sin(pitch), math.cos(pitch))
+        pos = tuple(center[k] + ex[k] * along + ey[k] * lat + ez[k] * up for k in range(3))
+        return box("stair", size, pos, rot=(0, -pitch, yaw), material=material, bevel=bevel)
+
+    for i in range(len(pts) - 1):
+        ax, ay, az = pts[i]
+        bx, by, bz = pts[i + 1]
+        dx, dy, dz = bx - ax, by - ay, bz - az
+        hlen = math.hypot(dx, dy)
+        ln = math.hypot(hlen, dz) + 0.2
+        yaw = math.atan2(dy, dx)
+        pitch = math.atan2(dz, hlen)
+        c = ((ax + bx) / 2, (ay + by) / 2, (az + bz) / 2)
+        p.append(seg_box(c, yaw, pitch, 0, 0, -0.17, (ln, half * 2, 0.34), stone, 0.04))
+        p.append(seg_box(c, yaw, pitch, 0, 0, -0.42, (ln, half * 2 + 0.16, 0.16), trim, 0.03))
+        for side in (-1, 1):
+            p.append(seg_box(c, yaw, pitch, 0, side * 1.44, 0.26, (ln, 0.22, 0.52), trim, 0.0))
+            p.append(seg_box(c, yaw, pitch, 0, side * 1.44, 0.62, (ln, 0.16, 0.12), stone, 0.0))
+        # rail posts at the segment start
+        for side in (-1, 1):
+            p.append(seg_box((ax, ay, az), yaw, pitch, 0, side * 1.44, 0.5, (0.24, 0.24, 1.0), stone, 0.0))
+        # piers down to the terrain (arc segments only)
+        if i < n:
+            th = terrain[i]
+            top = az - 0.34
+            bot = th - 0.5
+            if top - bot > 0.6:
+                for side in (-1, 1):
+                    px = ax + (-math.sin(yaw)) * side * 1.0
+                    py = ay + (math.cos(yaw)) * side * 1.0
+                    p.append(box("pier", (0.8, 0.8, top - bot), (px, py, (top + bot) / 2), rot=(0, 0, yaw), material=trim, bevel=0.0))
+                    p.append(box("pier_cap", (0.98, 0.98, 0.2), (px, py, top - 0.1), rot=(0, 0, yaw), material=stone, bevel=0.03))
+    # landing at the stair foot
+    fx, fy, fz = pts[0]
+    p.append(box("foot", (2.4, 3.4, 0.3), (fx + 0.6, fy + 0.5, fz - 0.15), rot=(0, 0, math.radians(125)), material=stone, bevel=0.05))
+    obj = join(p, "sanctuary_stair")
+    export(obj, "sanctuary_stair.glb")
+
+
 if __name__ == "__main__":
     build_bell_pavilion()
     build_inn()
@@ -1064,4 +1296,13 @@ if __name__ == "__main__":
     build_runestone()
     build_rock()
     build_cart()
+    build_bridge()
+    build_sanctuary_altar()
+    build_sanctuary_arch()
+    build_sanctuary_hut()
+    build_sanctuary_rune_stone()
+    build_sanctuary_lantern()
+    build_sanctuary_spring()
+    build_sanctuary_rim_stone()
+    build_sanctuary_stair()
     print("done")

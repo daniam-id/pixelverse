@@ -1,4 +1,6 @@
 export type V2Variant = 'a' | 'b' | 'c';
+export type V2HeroShot = 'green' | 'sanctuary';
+export type V2District = 'village' | 'sanctuary';
 
 export interface V2Dialogue {
   title: string;
@@ -24,6 +26,10 @@ export interface V2Runtime {
   hud: boolean;
   muted: boolean;
   hero: boolean;
+  heroShot: V2HeroShot | null;
+  runesLit: string[];
+  sanctuaryWoken: boolean;
+  district: V2District;
   ready: boolean;
   loadMs: number;
   frameMs: number;
@@ -62,6 +68,10 @@ export const v2Runtime: V2Runtime = {
   hud: true,
   muted: false,
   hero: false,
+  heroShot: null,
+  runesLit: [],
+  sanctuaryWoken: false,
+  district: 'village',
   ready: false,
   loadMs: 0,
   frameMs: 16,
@@ -107,5 +117,29 @@ export function v2Dialogue(d: V2Dialogue | null): void {
 export function v2SetPrompt(p: string | null): void {
   if (v2Runtime.prompt === p) return;
   v2Runtime.prompt = p;
+  v2Emit();
+}
+
+export function v2SetHeroShot(shot: V2HeroShot | null): void {
+  v2Runtime.heroShot = shot;
+  v2Runtime.hero = shot !== null;
+  v2Emit();
+}
+
+export function v2LightRune(id: string): boolean {
+  if (v2Runtime.runesLit.includes(id)) return false;
+  v2Runtime.runesLit = [...v2Runtime.runesLit, id];
+  v2Emit();
+  return true;
+}
+
+export function v2SetSanctuaryWoken(woken: boolean): void {
+  v2Runtime.sanctuaryWoken = woken;
+  v2Emit();
+}
+
+export function v2SetDistrict(d: V2District): void {
+  if (v2Runtime.district === d) return;
+  v2Runtime.district = d;
   v2Emit();
 }

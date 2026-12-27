@@ -30,7 +30,7 @@ function V3PerfOverlay() {
   const res = cv ? `${cv.width}×${cv.height}` : '—';
   return (
     <div className="v3-perf" data-testid="v3-perf" role="status">
-      <div className="v3-perf-title">M1-V3.2 perf · {rt.quality} tier · {rt.hero ? 'benchmark' : 'play'}</div>
+      <div className="v3-perf-title">M2-V3 perf · {rt.quality} tier · {rt.heroShot ?? 'play'}</div>
       <div className="v3-perf-row"><b>{fps.toFixed(1)}</b> fps · avg {avg.toFixed(1)} ms · p95 {p95.toFixed(1)} ms</div>
       <div className="v3-perf-row">calls {rt.calls} · tris {rt.triangles.toLocaleString()} · tex {rt.textures} · geo {rt.geometries}</div>
       <div className="v3-perf-row">{vw}×{vh} @{dpr}x · render {res}</div>
@@ -56,6 +56,8 @@ export function V3HUD({ onInteract, onToggleHero, onToggleMute }: V3HUDProps) {
   const rt = v2Runtime;
   const toastVisible = rt.toast && now - rt.toastAt < 3.4;
   const dialogue = rt.dialogue;
+  const sanctuary = rt.heroShot === 'sanctuary' || (rt.heroShot === null && rt.district === 'sanctuary');
+  const viewLabel = rt.heroShot === null ? 'Benchmark view' : rt.heroShot === 'green' ? 'Sanctuary view' : 'Play view';
   if (!rt.hud) return perf ? <V3PerfOverlay /> : null;
 
   return (
@@ -67,25 +69,30 @@ export function V3HUD({ onInteract, onToggleHero, onToggleMute }: V3HUDProps) {
               <img src="/assets/ui/mark.svg" alt="" width={26} height={26} />
             </div>
             <div>
-              <div className="pv-loc-title">Origin Village</div>
-              <div className="pv-loc-sub">A Village Above the Clouds</div>
+              <div className="pv-loc-title">{sanctuary ? 'Skill Sanctuary' : 'Origin Village'}</div>
+              <div className="pv-loc-sub">{sanctuary ? 'Where the Runes Wake' : 'A Village Above the Clouds'}</div>
             </div>
           </div>
           <div className="v3-badge" data-testid="v3-badge">
-            <span className="v3-badge-code">M1-V3.2</span>
-            <span className="v3-badge-name">Art-First HD-2D Hybrid</span>
-            <span className="v3-badge-sub">Handcrafted 3D · painted plates · pixel art</span>
+            <span className="v3-badge-code">M2-V3</span>
+            <span className="v3-badge-name">Skill Sanctuary · HD-2D Hybrid</span>
+            <span className="v3-badge-sub">Art-first hybrid · runes · constellation</span>
           </div>
+          {sanctuary && (
+            <div className="v3-runes" data-testid="v3-runes">
+              Runes <b>{rt.runesLit.length}</b> / 6{rt.sanctuaryWoken ? ' · Woken' : ''}
+            </div>
+          )}
         </div>
         <div className="pv-actions">
           <button
             type="button"
             className="pv-icon-btn v3-text-btn"
-            aria-pressed={rt.hero}
-            title="Toggle benchmark framing"
+            aria-pressed={rt.heroShot !== null}
+            title="Cycle view: play · benchmark · sanctuary"
             onClick={onToggleHero}
           >
-            {rt.hero ? 'Play view' : 'Benchmark view'}
+            {viewLabel}
           </button>
           <button
             type="button"
@@ -97,7 +104,7 @@ export function V3HUD({ onInteract, onToggleHero, onToggleMute }: V3HUDProps) {
             {rt.muted ? 'Sound off' : 'Sound on'}
           </button>
           <a className="pv-icon-btn v3-text-btn" href="/v2/" title="Compare with the M1-V2 experiments">
-            Compare
+            M1-V2
           </a>
         </div>
       </div>

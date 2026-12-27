@@ -6,7 +6,7 @@ import { COLORS, sharedUniforms } from '@/game/scene/shared';
 import { makeGlowTexture, makeSmokeTexture } from '@/game/scene/proceduralTextures';
 import { createGrassTuftGeometry } from '@/game/world/kit';
 import type { Collider } from '@/game/world/kit';
-import { GREEN_CENTER, nearestPath, nearestStream, terrainHeight, terrainNormal } from '@/game/world/terrain';
+import { GREEN_CENTER, SANCTUARY_CENTER, SANCTUARY_RADIUS, nearestPath, nearestStream, terrainHeight, terrainNormal } from '@/game/world/terrain';
 import { V3_FOG_COLOR, V3_FOG_DENSITY } from './V3Terrain';
 
 function rng(seed: number): () => number {
@@ -37,14 +37,14 @@ function insideCollider(x: number, z: number, colliders: Collider[], pad = 0.3):
   return false;
 }
 
-function scatter(count: number, seed: number, colliders: Collider[], minStream: number): { x: number; z: number; y: number }[] {
+function scatter(count: number, seed: number, colliders: Collider[], minStream: number, region: 'village' | 'sanctuary' = 'village'): { x: number; z: number; y: number }[] {
   const rnd = rng(seed);
   const out: { x: number; z: number; y: number }[] = [];
   let guard = 0;
-  while (out.length < count && guard < count * 30) {
+  while (out.length < count && guard < count * 40) {
     guard++;
-    const x = -25 + rnd() * 51;
-    const z = -20 + rnd() * 37;
+    const x = region === 'village' ? -25 + rnd() * 51 : SANCTUARY_CENTER.x - 14 + rnd() * 28;
+    const z = region === 'village' ? -20 + rnd() * 37 : -14 + rnd() * 28;
     const y = terrainHeight(x, z);
     if (y < -0.8) continue;
     const n = terrainNormal(x, z, 0.5);
@@ -53,8 +53,13 @@ function scatter(count: number, seed: number, colliders: Collider[], minStream: 
     if (s.dist < minStream) continue;
     const p = nearestPath(x, z);
     if (p.dist < p.width / 2 + 0.35) continue;
-    const gd = Math.hypot(x - GREEN_CENTER.x, z - GREEN_CENTER.z);
-    if (gd < GREEN_CENTER.r + 0.2) continue;
+    if (region === 'village') {
+      const gd = Math.hypot(x - GREEN_CENTER.x, z - GREEN_CENTER.z);
+      if (gd < GREEN_CENTER.r + 0.2) continue;
+    } else {
+      const sd = Math.hypot(x - SANCTUARY_CENTER.x, z - SANCTUARY_CENTER.z);
+      if (sd < 9.9 || sd > SANCTUARY_RADIUS - 0.6) continue;
+    }
     if (insideCollider(x, z, colliders, 0.25)) continue;
     out.push({ x, z, y });
   }
@@ -131,8 +136,8 @@ export function V3Foliage({
   colliders: Collider[];
   smokeSources: THREE.Vector3[];
 }) {
-  const grassCount = quality === 'high' ? 1500 : quality === 'medium' ? 800 : 320;
-  const flowerCount = quality === 'high' ? 70 : quality === 'medium' ? 40 : 16;
+  const grassCount = quality === 'high' ? 760 : quality === 'medium' ? 420 : 180;
+  const flowerCount = quality === 'high' ? 64 : quality === 'medium' ? 36 : 14;
   const fireflyCount = quality === 'high' ? 36 : quality === 'medium' ? 20 : 8;
   const pollenCount = quality === 'high' ? 70 : quality === 'medium' ? 40 : 16;
   const [tex, setTex] = useState<{ grass: THREE.Texture; flower: THREE.Texture } | null>(null);
@@ -140,7 +145,7 @@ export function V3Foliage({
   useEffect(() => {
     let cancelled = false;
     const loader = new THREE.TextureLoader();
-    Promise.all([loader.loadAsync('/v3/textures/grass_tuft.png?v=31'), loader.loadAsync('/v3/textures/flower_tuft.png?v=31')])
+    Promise.all([loader.loadAsync('/v3/textures/grass_tuft.png?v=32'), loader.loadAsync('/v3/textures/flower_tuft.png?v=32')])
       .then(([g, f]) => {
         if (cancelled) return;
         for (const t of [g, f]) {
@@ -161,7 +166,8 @@ export function V3Foliage({
     if (!tex) return null;
     const geo = createGrassTuftGeometry();
     const mesh = new THREE.InstancedMesh(geo, makeTuftMaterial(tex.grass), grassCount);
-    const pts = scatter(grassCount, 1337, colliders, 2.1);
+    const sanCount = Math.round(grassCount * 0.22);
+    const pts = [...scatter(grassCount - sanCount, 1337, colliders, 2.1), ...scatter(sanCount, 7331, colliders, 2.1, 'sanctuary')];
     const phases = new Float32Array(grassCount);
     const tints = new Float32Array(grassCount);
     const dummy = new THREE.Object3D();
@@ -170,12 +176,12 @@ export function V3Foliage({
       const p = pts[i] ?? { x: 0, z: 0, y: 0 };
       dummy.position.set(p.x, p.y - 0.02, p.z);
       dummy.rotation.set(0, rnd() * Math.PI, 0);
-      const s = 0.7 + rnd() * 0.7;
-      dummy.scale.set(s, s * (0.8 + rnd() * 0.5), s);
+      const s = 0.55 + rnd() * rnd() * 1.05;
+      dummy.scale.set(s, s * (0.75 + rnd() * 0.6), s);
       dummy.updateMatrix();
       mesh.setMatrixAt(i, dummy.matrix);
       phases[i] = rnd() * 6.28;
-      tints[i] = 0.86 + rnd() * 0.24;
+      tints[i] = 0.9 + rnd() * 0.2;
     }
     geo.setAttribute('aPhase', new THREE.InstancedBufferAttribute(phases, 1));
     geo.setAttribute('aTint', new THREE.InstancedBufferAttribute(tints, 1));
@@ -188,7 +194,8 @@ export function V3Foliage({
     if (!tex) return null;
     const geo = createGrassTuftGeometry();
     const mesh = new THREE.InstancedMesh(geo, makeTuftMaterial(tex.flower), flowerCount);
-    const pts = scatter(flowerCount, 4242, colliders, 2.6);
+    const sanFlowers = Math.round(flowerCount * 0.2);
+    const pts = [...scatter(flowerCount - sanFlowers, 4242, colliders, 2.6), ...scatter(sanFlowers, 6242, colliders, 2.6, 'sanctuary')];
     const phases = new Float32Array(flowerCount);
     const tints = new Float32Array(flowerCount);
     const dummy = new THREE.Object3D();

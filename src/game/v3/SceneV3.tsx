@@ -11,37 +11,50 @@ import type { AudioLike } from '@/game/systems/GameSystems';
 import type { PointLightDef } from '@/game/scene/Lighting';
 import { sharedUniforms, SUN_DIRECTION } from '@/game/scene/shared';
 import { cameraOffset } from '@/game/systems/camera';
+import { SANCTUARY } from '@/game/world/sanctuary/layout';
 import { V3Set } from './V3Set';
 import { V3Terrain, V3_FOG_COLOR, V3_FOG_DENSITY } from './V3Terrain';
 import { V3Trees } from './V3Trees';
 import { V3Foliage } from './V3Foliage';
 import { V3Sprite } from './V3Sprite';
+import { V3Sanctuary } from './V3Sanctuary';
 import { V3PostFX } from './V3PostFX';
 import {
   V3_COLLIDERS,
   V3_HERO,
+  V3_HERO_SANCTUARY,
   V3_NPCS,
+  V3_OCCLUDERS,
   V3_PLAYER_START,
-  v3GroundY,
+  inSanctuary,
+  v3FindPath,
   v3NearestInteractable,
+  v3WalkHeight,
   v3Walkable,
 } from './layout';
 import { v2Input, readMoveVector } from '@/game/v2/input';
-import { v2Dialogue, v2Runtime, v2SetPrompt, v2Toast } from '@/game/v2/state';
+import { v2Dialogue, v2LightRune, v2Runtime, v2SetDistrict, v2SetPrompt, v2SetSanctuaryWoken, v2Toast } from '@/game/v2/state';
 
 const LIGHTS: PointLightDef[] = [
-  { x: -0.2, y: 2.3, z: -1.6, color: '#FFB45A', intensity: 7, distance: 9 },
-  { x: 5.1, y: 2.3, z: -4.2, color: '#FFB45A', intensity: 7, distance: 9 },
-  { x: 9.0, y: 2.3, z: 5.0, color: '#FFB45A', intensity: 7, distance: 9 },
-  { x: 1.6, y: 2.3, z: 12.0, color: '#FFB45A', intensity: 7, distance: 9 },
+  { x: -0.2, y: 2.0, z: -1.6, color: '#FFB45A', intensity: 6, distance: 8.5 },
+  { x: 5.1, y: 2.0, z: -4.2, color: '#FFB45A', intensity: 6, distance: 8.5 },
+  { x: 9.0, y: 2.0, z: 5.0, color: '#FFB45A', intensity: 5, distance: 8 },
+  { x: 1.6, y: 2.0, z: 12.0, color: '#FFB45A', intensity: 6, distance: 8.5 },
   { x: -2.2, y: 1.6, z: 2.2, color: '#FFD08A', intensity: 5, distance: 10 },
   { x: 5.6, y: 2.2, z: -6.4, color: '#FFB45A', intensity: 8, distance: 10 },
   { x: -11.8, y: 2.2, z: -2.6, color: '#FFB45A', intensity: 6, distance: 9 },
   { x: -6.4, y: 1.6, z: 3.6, color: '#FFD08A', intensity: 4, distance: 7 },
+  // Skill Sanctuary: altar crystal, hut window, spring
+  { x: SANCTUARY.x, y: SANCTUARY.y + 2.5, z: SANCTUARY.z, color: '#7FE3E0', intensity: 11, distance: 15 },
+  { x: 51.4, y: SANCTUARY.y + 2.2, z: -5.0, color: '#FFC070', intensity: 6, distance: 9 },
+  { x: 37.2, y: SANCTUARY.y + 1.0, z: -9.4, color: '#4FB3BF', intensity: 4, distance: 7 },
 ];
 
 const COLLIDERS: Collider[] = V3_COLLIDERS.map((c) => ({ type: 'circle' as const, x: c.x, z: c.z, r: c.r }));
-const SMOKE: THREE.Vector3[] = [new THREE.Vector3(8.6, 9.1, -7.9), new THREE.Vector3(-13.45, 5.9, -3.38)];
+const SMOKE: THREE.Vector3[] = [new THREE.Vector3(8.6, 9.1, -7.9), new THREE.Vector3(-13.45, 5.9, -3.38), new THREE.Vector3(52.3, SANCTUARY.y + 5.6, -6.5)];
+
+const PLAY_PITCH = 0.2;
+const MAX_STEP_UP = 0.9;
 
 function clamp(v: number, a: number, b: number): number {
   return Math.max(a, Math.min(b, v));
@@ -52,6 +65,30 @@ function angleDelta(a: number, b: number): number {
   while (d > Math.PI) d -= Math.PI * 2;
   while (d < -Math.PI) d += Math.PI * 2;
   return d;
+}
+
+/** Pulls the play camera in front of any tall volume between it and the traveler. */
+function occludeDistance(tx: number, ty: number, tz: number, ox: number, oy: number, oz: number, dist: number): number {
+  let best = dist;
+  const len = Math.hypot(ox, oz);
+  if (len < 0.001) return dist;
+  for (const o of V3_OCCLUDERS) {
+    const dx = o.x - tx;
+    const dz = o.z - tz;
+    let t = (dx * ox + dz * oz) / (len * len);
+    t = clamp(t, 0, 1);
+    const px = tx + ox * t;
+    const pz = tz + oz * t;
+    const d = Math.hypot(o.x - px, o.z - pz);
+    if (d < o.r + 0.5) {
+      const rayY = ty + oy * t;
+      if (rayY < o.h + 0.6 && t > 0.08) {
+        const pull = Math.max(5.5, dist * t - 1.6);
+        if (pull < best) best = pull;
+      }
+    }
+  }
+  return best;
 }
 
 interface RigProps {
@@ -65,13 +102,13 @@ interface RigProps {
 
 function V3Rig({ sprites, audio, frozenTime, bellRef, onReady, onStats }: RigProps) {
   const { camera, gl, scene, size } = useThree();
-  const player = useRef({ x: V3_PLAYER_START.x, y: v3GroundY(V3_PLAYER_START.x, V3_PLAYER_START.z), z: V3_PLAYER_START.z, vx: 0, vz: 0, facing: 0, animTime: 0, moving: false });
+  const player = useRef({ x: V3_PLAYER_START.x, y: v3WalkHeight(V3_PLAYER_START.x, V3_PLAYER_START.z), z: V3_PLAYER_START.z, vx: 0, vz: 0, facing: 0, animTime: 0, moving: false });
   const playerRt = useRef<SpriteRuntime>({ x: V3_PLAYER_START.x, y: 0, z: V3_PLAYER_START.z, facing: 0, anim: 'idle_down', animTime: 0, moving: false, interacting: false, visible: true });
   const npcs = useMemo(
     () =>
       V3_NPCS.map((n) => ({
         ...n,
-        rt: { x: n.x, y: v3GroundY(n.x, n.z), z: n.z, facing: n.facing, anim: 'idle_down', animTime: Math.random() * 3, moving: false, interacting: false, visible: true } as SpriteRuntime,
+        rt: { x: n.x, y: v3WalkHeight(n.x, n.z), z: n.z, facing: n.facing, anim: 'idle_down', animTime: Math.random() * 3, moving: false, interacting: false, visible: true } as SpriteRuntime,
       })),
     [],
   );
@@ -82,7 +119,8 @@ function V3Rig({ sprites, audio, frozenTime, bellRef, onReady, onStats }: RigPro
   const raycaster = useRef(new THREE.Raycaster());
   const plane = useRef(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0));
   const hit = useRef(new THREE.Vector3());
-  const clickTarget = useRef<{ x: number; z: number } | null>(null);
+  const pathRef = useRef<{ x: number; z: number }[]>([]);
+  const pathIdx = useRef(0);
   const lastPrompt = useRef<string | null>(null);
   const frames = useRef(0);
   const readyFired = useRef(false);
@@ -109,6 +147,23 @@ function V3Rig({ sprites, audio, frozenTime, bellRef, onReady, onStats }: RigPro
       } else if (it.kind === 'well') {
         v2Toast('The water is cold and clear.');
         audio?.playSfx('ui-click');
+      } else if (it.kind === 'rune') {
+        const already = v2Runtime.runesLit.includes(it.id);
+        v2LightRune(it.id);
+        audio?.playSfx('rune');
+        const litCount = v2Runtime.runesLit.length;
+        if (litCount >= 6 && !v2Runtime.sanctuaryWoken) {
+          v2SetSanctuaryWoken(true);
+          v2Toast('The Sanctuary wakes — the constellation is complete.');
+        } else if (!already) {
+          v2Toast(`${it.title ?? 'The rune'} wakes — look up at the constellation.`);
+        }
+        v2Dialogue({ title: it.title ?? 'Rune', body: it.body ?? '' });
+      } else if (it.kind === 'npc') {
+        const npc = npcs.find((n) => n.id === it.npc);
+        if (npc) npc.rt.facing = Math.atan2(p.x - npc.x, p.z - npc.z);
+        v2Dialogue({ title: it.title ?? 'Villager', body: it.body ?? '' });
+        audio?.playSfx('ui-open');
       } else {
         v2Dialogue({ title: it.title ?? 'Signpost', body: it.body ?? '' });
         audio?.playSfx('ui-open');
@@ -117,15 +172,17 @@ function V3Rig({ sprites, audio, frozenTime, bellRef, onReady, onStats }: RigPro
     (window as unknown as { __v3Teleport?: (x: number, z: number) => void }).__v3Teleport = (x: number, z: number) => {
       player.current.x = x;
       player.current.z = z;
+      player.current.y = v3WalkHeight(x, z);
       player.current.vx = 0;
       player.current.vz = 0;
-      clickTarget.current = null;
+      pathRef.current = [];
+      pathIdx.current = 0;
     };
     return () => {
       delete (window as unknown as { __v3Interact?: () => void }).__v3Interact;
       delete (window as unknown as { __v3Teleport?: (x: number, z: number) => void }).__v3Teleport;
     };
-  }, [audio]);
+  }, [audio, npcs]);
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.1);
@@ -151,19 +208,30 @@ function V3Rig({ sprites, audio, frozenTime, bellRef, onReady, onStats }: RigPro
       const nx = ((v2Input.click.x - rect.left) / rect.width) * 2 - 1;
       const ny = -((v2Input.click.y - rect.top) / rect.height) * 2 + 1;
       raycaster.current.setFromCamera(new THREE.Vector2(nx, ny), cam);
-      plane.current.constant = 0;
+      plane.current.constant = -p.y;
       if (raycaster.current.ray.intersectPlane(plane.current, hit.current)) {
         const wx = hit.current.x;
         const wz = hit.current.z;
-        if (v3Walkable(wx, wz)) clickTarget.current = { x: wx, z: wz };
+        let goal: { x: number; z: number } | null = null;
+        if (v3Walkable(wx, wz)) goal = { x: wx, z: wz };
         else {
           for (let t = 0.9; t >= 0.2; t -= 0.1) {
             const cx = p.x + (wx - p.x) * t;
             const cz = p.z + (wz - p.z) * t;
             if (v3Walkable(cx, cz)) {
-              clickTarget.current = { x: cx, z: cz };
+              goal = { x: cx, z: cz };
               break;
             }
+          }
+        }
+        if (goal) {
+          const path = v3FindPath({ x: p.x, z: p.z }, goal);
+          if (path.length > 0) {
+            pathRef.current = path;
+            pathIdx.current = 0;
+          } else {
+            pathRef.current = [goal];
+            pathIdx.current = 0;
           }
         }
       }
@@ -179,13 +247,20 @@ function V3Rig({ sprites, audio, frozenTime, bellRef, onReady, onStats }: RigPro
     let ix = rx * mv.x + fx * -mv.y;
     let iz = rz * mv.x + fz * -mv.y;
     if (Math.hypot(mv.x, mv.y) > 0.05) {
-      clickTarget.current = null;
-    } else if (clickTarget.current) {
-      const dx = clickTarget.current.x - p.x;
-      const dz = clickTarget.current.z - p.z;
-      const d = Math.hypot(dx, dz);
-      if (d < 0.3) clickTarget.current = null;
-      else {
+      pathRef.current = [];
+    } else if (pathRef.current.length > 0) {
+      let wp = pathRef.current[pathIdx.current];
+      while (wp && Math.hypot(wp.x - p.x, wp.z - p.z) < 0.4) {
+        pathIdx.current++;
+        wp = pathRef.current[pathIdx.current];
+      }
+      if (!wp) {
+        pathRef.current = [];
+        pathIdx.current = 0;
+      } else {
+        const dx = wp.x - p.x;
+        const dz = wp.z - p.z;
+        const d = Math.hypot(dx, dz);
         ix = dx / d;
         iz = dz / d;
       }
@@ -216,22 +291,24 @@ function V3Rig({ sprites, audio, frozenTime, bellRef, onReady, onStats }: RigPro
         p.vz -= (p.vz / sp) * decel;
       }
     }
+    const h0 = v3WalkHeight(p.x, p.z);
+    const canStep = (px: number, pz: number) => v3Walkable(px, pz) && Math.abs(v3WalkHeight(px, pz) - h0) <= MAX_STEP_UP;
     const nx = p.x + p.vx * dt;
     const nz = p.z + p.vz * dt;
-    if (v3Walkable(nx, nz)) {
+    if (canStep(nx, nz)) {
       p.x = nx;
       p.z = nz;
-    } else if (v3Walkable(nx, p.z)) {
+    } else if (canStep(nx, p.z)) {
       p.x = nx;
       p.vz = 0;
-    } else if (v3Walkable(p.x, nz)) {
+    } else if (canStep(p.x, nz)) {
       p.z = nz;
       p.vx = 0;
     } else {
       p.vx = 0;
       p.vz = 0;
     }
-    p.y = v3GroundY(p.x, p.z);
+    p.y = v3WalkHeight(p.x, p.z);
     const speed = Math.hypot(p.vx, p.vz);
     p.moving = speed > 0.35;
     if (p.moving) {
@@ -254,18 +331,27 @@ function V3Rig({ sprites, audio, frozenTime, bellRef, onReady, onStats }: RigPro
     rt.moving = p.moving;
     rt.animTime = p.animTime;
 
-    // ── camera: benchmark framing or constrained cinematic orbit ──
-    if (rt.hero) {
+    // ── district + music theme ──
+    const district = inSanctuary(p.x, p.z) ? 'sanctuary' : 'village';
+    if (district !== rt.district) {
+      v2SetDistrict(district);
+      audio?.playMusic(district === 'sanctuary' ? 'sanctuary' : 'origin-village');
+    }
+
+    // ── camera: benchmark / sanctuary framing or constrained cinematic orbit ──
+    const shot = rt.heroShot;
+    if (shot) {
+      const hero = shot === 'sanctuary' ? V3_HERO_SANCTUARY : V3_HERO;
       const portrait = size.width < size.height;
       const k = portrait ? 1.5 : 1;
       cam.position.set(
-        V3_HERO.target[0] + (V3_HERO.position[0] - V3_HERO.target[0]) * k,
-        V3_HERO.target[1] + (V3_HERO.position[1] - V3_HERO.target[1]) * k,
-        V3_HERO.target[2] + (V3_HERO.position[2] - V3_HERO.target[2]) * k,
+        hero.target[0] + (hero.position[0] - hero.target[0]) * k,
+        hero.target[1] + (hero.position[1] - hero.target[1]) * k,
+        hero.target[2] + (hero.position[2] - hero.target[2]) * k,
       );
-      camLook.current.set(V3_HERO.target[0], V3_HERO.target[1], V3_HERO.target[2]);
+      camLook.current.set(hero.target[0], hero.target[1], hero.target[2]);
       cam.lookAt(camLook.current);
-      const heroFov = portrait ? 44 : V3_HERO.fov;
+      const heroFov = portrait ? 44 : hero.fov;
       if (Math.abs(cam.fov - heroFov) > 0.01) {
         cam.fov = heroFov;
         cam.updateProjectionMatrix();
@@ -273,7 +359,7 @@ function V3Rig({ sprites, audio, frozenTime, bellRef, onReady, onStats }: RigPro
       camPos.current.copy(cam.position);
     } else {
       rt.targetYaw = clamp(rt.targetYaw + v2Input.dragDX * 0.005, Math.PI / 4 - 0.36, Math.PI / 4 + 0.36);
-      rt.targetPitch = clamp(rt.targetPitch + v2Input.dragDY * 0.004, 0.22, 0.72);
+      rt.targetPitch = clamp(rt.targetPitch + v2Input.dragDY * 0.004, 0.16, 0.72);
       rt.targetDist = clamp(rt.targetDist + v2Input.wheel * 2, 13, 24);
       const k = 1 - Math.exp(-dt * 10);
       rt.camYaw += (rt.targetYaw - rt.camYaw) * k;
@@ -281,16 +367,32 @@ function V3Rig({ sprites, audio, frozenTime, bellRef, onReady, onStats }: RigPro
       rt.camDist += (rt.targetDist - rt.camDist) * k;
       const tx = p.x + p.vx * 0.16;
       const tz = p.z + p.vz * 0.16;
-      const ty = p.y + 1.15;
+      const ty = p.y + 1.25;
       target.current.set(tx, ty, tz);
-      const dist = rt.camDist * (size.width < size.height ? 1.32 : 1);
-      const [ox, oy, oz] = cameraOffset(rt.camYaw, rt.camPitch, dist);
-      desired.current.set(tx + ox, ty + oy, tz + oz);
+      const portrait = size.width < size.height;
+      const dist = rt.camDist * (portrait ? 1.12 : 1);
+      const pitchEff = rt.camPitch;
+      // Keep the camera out of the sanctuary plateau: when the default orbit would put it
+      // inside the cliff, swing it round to the outward side of the plateau (stair climb).
+      let yawEff = rt.camYaw;
+      if (p.y < SANCTUARY.y - 1.0) {
+        const [ox0, oy0, oz0] = cameraOffset(rt.camYaw, pitchEff, dist);
+        const cr = Math.hypot(tx + ox0 - SANCTUARY.x, tz + oz0 - SANCTUARY.z);
+        if (cr < 16.4 && ty + oy0 < SANCTUARY.y + 0.8) {
+          const a = Math.atan2(p.z - SANCTUARY.z, p.x - SANCTUARY.x);
+          const outYaw = Math.PI / 2 - a;
+          yawEff = rt.camYaw + angleDelta(outYaw, rt.camYaw);
+        }
+      }
+      const [ox, oy, oz] = cameraOffset(yawEff, pitchEff, dist);
+      const safe = occludeDistance(tx, ty, tz, ox, oy, oz, dist);
+      const f = safe / dist;
+      desired.current.set(tx + ox * f, ty + oy * f, tz + oz * f);
       camPos.current.lerp(desired.current, 1 - Math.exp(-dt * 7));
       camLook.current.lerp(target.current, 1 - Math.exp(-dt * 9));
       cam.position.copy(camPos.current);
       cam.lookAt(camLook.current);
-      const fov = size.width < size.height ? 46 : 40;
+      const fov = portrait ? 46 : 40;
       if (Math.abs(cam.fov - fov) > 0.01) {
         cam.fov = fov;
         cam.updateProjectionMatrix();
@@ -358,11 +460,33 @@ function V3Rig({ sprites, audio, frozenTime, bellRef, onReady, onStats }: RigPro
 
 function V3Lights({ quality }: { quality: QualityTier }) {
   const sun = useMemo(() => SUN_DIRECTION.clone().multiplyScalar(40), []);
+  const lightRef = useRef<THREE.DirectionalLight>(null);
+  const { scene, camera } = useThree();
   const shadowSize = quality === 'high' ? 2048 : 1024;
   const lights = quality === 'low' ? LIGHTS.slice(0, 5) : LIGHTS;
+  useEffect(() => {
+    const l = lightRef.current;
+    if (!l) return;
+    scene.add(l.target);
+    return () => {
+      scene.remove(l.target);
+    };
+  }, [scene]);
+  useFrame(() => {
+    const l = lightRef.current;
+    if (!l) return;
+    const inSanctuaryView = camera.position.x > 22;
+    const tx = inSanctuaryView ? SANCTUARY.x : 0;
+    const ty = inSanctuaryView ? SANCTUARY.y : 0;
+    const tz = inSanctuaryView ? SANCTUARY.z : 0;
+    l.target.position.set(tx, ty, tz);
+    l.position.set(tx + sun.x, ty + sun.y, tz + sun.z);
+    l.target.updateMatrixWorld();
+  });
   return (
     <>
       <directionalLight
+        ref={lightRef}
         color="#FFF2E0"
         intensity={2.15}
         position={[sun.x, sun.y, sun.z]}
@@ -403,11 +527,14 @@ export interface SceneV3Props {
   };
 }
 
-const HERO_PITCH = Math.atan2(
-  V3_HERO.position[1] - V3_HERO.target[1],
-  Math.hypot(V3_HERO.position[0] - V3_HERO.target[0], V3_HERO.position[2] - V3_HERO.target[2]),
-);
-const HERO_HORIZON = 0.5 - 0.5 * Math.tan(HERO_PITCH) / Math.tan((V3_HERO.fov * Math.PI) / 360);
+function heroHorizon(hero: { position: [number, number, number]; target: [number, number, number]; fov: number }): { pitch: number; horizon: number } {
+  const pitch = Math.atan2(hero.position[1] - hero.target[1], Math.hypot(hero.position[0] - hero.target[0], hero.position[2] - hero.target[2]));
+  const horizon = 0.5 - 0.5 * Math.tan(pitch) / Math.tan((hero.fov * Math.PI) / 360);
+  return { pitch, horizon };
+}
+
+const HERO_VILLAGE = heroHorizon(V3_HERO);
+const HERO_SANCTUARY = heroHorizon(V3_HERO_SANCTUARY);
 
 function PlateDriver({ plateRefs, stageRef }: { plateRefs: SceneV3Props['plateRefs']; stageRef: React.RefObject<HTMLDivElement | null> }) {
   const { camera, size } = useThree();
@@ -415,11 +542,17 @@ function PlateDriver({ plateRefs, stageRef }: { plateRefs: SceneV3Props['plateRe
     const rt = v2Runtime;
     const cam = camera as THREE.PerspectiveCamera;
     const yawN = (rt.camYaw - Math.PI / 4) / 0.36;
-    const pitch = rt.hero ? HERO_PITCH : rt.camPitch;
+    const hero = rt.heroShot === 'sanctuary' ? HERO_SANCTUARY : rt.heroShot === 'green' ? HERO_VILLAGE : null;
+    const pitch = hero ? hero.pitch : rt.camPitch;
     const horizon = 0.5 - 0.5 * Math.tan(pitch) / Math.tan((cam.fov * Math.PI) / 360);
-    const shift = Math.max(-0.04, Math.min(0.12, horizon - HERO_HORIZON)) * size.height;
-    const pitchN = rt.hero ? 0 : (rt.camPitch - 0.27) / 0.25;
-    if (stageRef.current) stageRef.current.classList.toggle('v3-play', !rt.hero);
+    const baseHorizon = hero ? hero.horizon : HERO_VILLAGE.horizon;
+    const shift = Math.max(-0.04, Math.min(0.12, horizon - baseHorizon)) * size.height;
+    const pitchN = hero ? 0 : (rt.camPitch - PLAY_PITCH) / 0.25;
+    const sanctuaryMood = rt.heroShot === 'sanctuary' || (rt.heroShot === null && rt.district === 'sanctuary');
+    if (stageRef.current) {
+      stageRef.current.classList.toggle('v3-play', rt.heroShot === null);
+      stageRef.current.classList.toggle('v3-sanctuary', sanctuaryMood);
+    }
     if (plateRefs.sky.current) plateRefs.sky.current.style.transform = `translate3d(${(-yawN * 40).toFixed(1)}px, ${(shift * 0.6 + pitchN * 6).toFixed(1)}px, 0) scale(1.08)`;
     if (plateRefs.clouds.current) plateRefs.clouds.current.style.transform = `translate3d(${(-yawN * 84).toFixed(1)}px, ${(shift + pitchN * 10).toFixed(1)}px, 0) scale(1.06)`;
     if (plateRefs.haze.current) plateRefs.haze.current.style.transform = `translate3d(${(-yawN * 60).toFixed(1)}px, ${(shift * 0.9 + pitchN * 8).toFixed(1)}px, 0) scale(1.06)`;
@@ -441,10 +574,10 @@ export function SceneV3({ sprites, quality, audio, frozenTime, onReady, onStats,
   return (
     <div ref={stageRef} className="v3-stage">
       <div ref={plateRefs.sky} className="v3-plate v3-plate-sky" aria-hidden="true">
-        <img src="/v3/sky.png?v=31" alt="" draggable={false} />
+        <img src="/v3/sky.png?v=32" alt="" draggable={false} />
       </div>
       <div ref={plateRefs.clouds} className="v3-plate v3-plate-clouds" aria-hidden="true">
-        <img src="/v3/clouds.png?v=31" alt="" draggable={false} />
+        <img src="/v3/clouds.png?v=32" alt="" draggable={false} />
       </div>
       <div ref={plateRefs.haze} className="v3-plate v3-plate-haze" aria-hidden="true" />
       <Canvas
@@ -466,12 +599,13 @@ export function SceneV3({ sprites, quality, audio, frozenTime, onReady, onStats,
         <V3Trees quality={quality} />
         <V3Foliage quality={quality} colliders={COLLIDERS} smokeSources={SMOKE} />
         <V3Set bellRef={bellRef} />
+        <V3Sanctuary quality={quality} />
         <V3Rig sprites={sprites} audio={audio} frozenTime={frozenTime} bellRef={bellRef} onReady={onReady} onStats={onStats} />
         <PlateDriver plateRefs={plateRefs} stageRef={stageRef} />
         <V3PostFX quality={quality} />
       </Canvas>
       <div ref={plateRefs.fore} className="v3-plate v3-plate-fore" aria-hidden="true">
-        <img src="/v3/fore.png?v=31" alt="" draggable={false} />
+        <img src="/v3/fore.png?v=32" alt="" draggable={false} />
       </div>
       <div className="v3-grade" aria-hidden="true" />
     </div>

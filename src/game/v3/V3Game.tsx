@@ -10,12 +10,12 @@ import { V3HUD, V3Loading } from './V3HUD';
 
 const SceneV3 = dynamic(() => import('./SceneV3').then((m) => m.SceneV3), { ssr: false });
 import { attachV2Input, v2Input } from '@/game/v2/input';
-import { v2Emit, v2Runtime } from '@/game/v2/state';
+import { v2Emit, v2Runtime, v2SetHeroShot, type V2HeroShot } from '@/game/v2/state';
 import { V3_PLAYER_START } from './layout';
 import './v3.css';
 
 interface Boot {
-  hero: boolean;
+  heroShot: V2HeroShot | null;
   hud: boolean;
   mute: boolean;
   quality: QualityTier;
@@ -23,15 +23,15 @@ interface Boot {
 }
 
 function readBoot(): Boot {
-  if (typeof window === 'undefined') return { hero: false, hud: true, mute: false, quality: 'high', frozenTime: null };
+  if (typeof window === 'undefined') return { heroShot: null, hud: true, mute: false, quality: 'high', frozenTime: null };
   const q = new URLSearchParams(window.location.search);
   const qualityRaw = q.get('quality');
   const quality: QualityTier = qualityRaw === 'low' || qualityRaw === 'medium' ? qualityRaw : 'high';
   const tRaw = q.get('t');
   const t = tRaw !== null && tRaw !== '' && Number.isFinite(Number(tRaw)) ? Number(tRaw) : null;
   const shot = q.get('shot');
-  const hero = shot === 'green' || shot === 'benchmark' || q.get('hero') === '1';
-  return { hero, hud: q.get('hud') !== '0', mute: q.get('mute') === '1', quality, frozenTime: t };
+  const heroShot: V2HeroShot | null = shot === 'sanctuary' ? 'sanctuary' : shot === 'green' || shot === 'benchmark' || q.get('hero') === '1' ? 'green' : null;
+  return { heroShot, hud: q.get('hud') !== '0', mute: q.get('mute') === '1', quality, frozenTime: t };
 }
 
 export function V3Game() {
@@ -40,7 +40,7 @@ export function V3Game() {
   const [ready, setReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [muted, setMuted] = useState(boot.mute);
-  const [hero, setHero] = useState(boot.hero);
+  const [heroShot, setHeroShot] = useState<V2HeroShot | null>(boot.heroShot);
   const audioRef = useRef<AudioLike | null>(null);
   const audioUnlocked = useRef(false);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -53,14 +53,15 @@ export function V3Game() {
 
   useEffect(() => {
     bootAt.current = performance.now();
-    v2Runtime.hero = boot.hero;
+    v2Runtime.heroShot = boot.heroShot;
+    v2Runtime.hero = boot.heroShot !== null;
     v2Runtime.hud = boot.hud;
     v2Runtime.muted = boot.mute;
     v2Runtime.quality = boot.quality;
     v2Runtime.x = V3_PLAYER_START.x;
     v2Runtime.z = V3_PLAYER_START.z;
-    v2Runtime.targetPitch = 0.27;
-    v2Runtime.camPitch = 0.27;
+    v2Runtime.targetPitch = 0.2;
+    v2Runtime.camPitch = 0.2;
     v2Runtime.targetDist = 17;
     v2Runtime.camDist = 17;
     let cancelled = false;
@@ -104,10 +105,9 @@ export function V3Game() {
   }, [unlockAudio]);
 
   const onToggleHero = useCallback(() => {
-    setHero((h) => {
-      const next = !h;
-      v2Runtime.hero = next;
-      v2Emit();
+    setHeroShot((h) => {
+      const next: V2HeroShot | null = h === null ? 'green' : h === 'green' ? 'sanctuary' : null;
+      v2SetHeroShot(next);
       return next;
     });
   }, []);
@@ -162,9 +162,9 @@ export function V3Game() {
       ready: false,
       variant: 'v3',
       setShot(id: string | null) {
-        v2Runtime.hero = id === 'green' || id === 'benchmark';
-        setHero(v2Runtime.hero);
-        v2Emit();
+        const next: V2HeroShot | null = id === 'sanctuary' ? 'sanctuary' : id === 'green' || id === 'benchmark' ? 'green' : null;
+        v2SetHeroShot(next);
+        setHeroShot(next);
       },
       teleport(x: number, z: number) {
         (window as unknown as { __v3Teleport?: (x: number, z: number) => void }).__v3Teleport?.(x, z);
@@ -186,7 +186,7 @@ export function V3Game() {
           quality: rt.quality,
           player: { x: rt.x, y: 0, z: rt.z, moving: rt.moving },
           camera: { x: rt.camX, yaw: rt.camYaw, pitch: rt.camPitch, distance: rt.camDist },
-          heroShot: rt.hero ? 'green' : null,
+          heroShot: rt.heroShot,
           loadMs: Math.round(rt.loadMs),
         };
       },
@@ -200,7 +200,10 @@ export function V3Game() {
           toast: rt.toast,
           quality: rt.quality,
           muted: rt.muted,
-          heroShot: rt.hero ? 'green' : null,
+          heroShot: rt.heroShot,
+          runesLit: rt.runesLit,
+          sanctuaryWoken: rt.sanctuaryWoken,
+          district: rt.district,
           ready: rt.ready,
           audioUnlocked: audioUnlocked.current,
         };
@@ -252,7 +255,7 @@ export function V3Game() {
         </div>
       )}
       {sprites && <V3HUD onInteract={onInteract} onToggleHero={onToggleHero} onToggleMute={onToggleMute} />}
-      {sprites && <span className="v3-hidden-state" data-muted={muted} data-hero={hero} />}
+      {sprites && <span className="v3-hidden-state" data-muted={muted} data-hero={heroShot !== null} data-shot={heroShot ?? 'play'} />}
     </main>
   );
 }

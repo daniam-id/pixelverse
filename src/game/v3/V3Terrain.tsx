@@ -10,11 +10,13 @@ import {
   PATHS,
   PATH_SAMPLES,
   SANCTUARY_CENTER,
+  SANCTUARY_RADIUS,
   SANCTUARY_Y,
   buildRibbonGeometry,
   buildTerrainGeometry,
   nearestStream,
 } from '@/game/world/terrain';
+import { sharedUniforms } from '@/game/scene/shared';
 import { loadV3Texture } from './V3Set';
 
 const MAX_GROUND_LIGHTS = 12;
@@ -29,6 +31,7 @@ uniform vec3 uLightPos[${MAX_GROUND_LIGHTS}];
 uniform vec3 uLightCol[${MAX_GROUND_LIGHTS}];
 uniform float uLightRad[${MAX_GROUND_LIGHTS}];
 uniform int uLightCount;
+uniform float uTime;
 varying vec3 vWPos;
 varying vec3 vWNormal;
 varying vec3 vCol;
@@ -55,8 +58,8 @@ vec3 pvGroundLight(vec3 base) {
   vec3 n = normalize(vWNormal);
   float ndl = dot(n, uSunDir);
   vec2 sunAz = normalize(uSunDir.xz);
-  float side = dot(vWPos.xz, sunAz);
-  float lit = clamp(0.56 + (ndl - 0.374) * 1.45 + side * 0.045, 0.0, 1.0);
+  float side = clamp(dot(vWPos.xz, sunAz) * 0.045, -0.14, 0.14);
+  float lit = clamp(0.56 + (ndl - 0.374) * 1.45 + side, 0.0, 1.0);
   vec3 shade = lit < 0.5
     ? mix(vec3(0.44, 0.44, 0.7), vec3(0.78, 0.76, 0.8), lit * 2.0)
     : mix(vec3(0.78, 0.76, 0.8), vec3(0.96, 0.95, 0.9), (lit - 0.5) * 2.0);
@@ -90,6 +93,7 @@ function groundUniforms(lights: PointLightDef[]) {
     uLightCol: { value: col },
     uLightRad: { value: rad },
     uLightCount: { value: Math.min(lights.length, MAX_GROUND_LIGHTS) },
+    uTime: sharedUniforms.uTime,
   };
 }
 
@@ -104,7 +108,7 @@ export function V3Terrain({ lights }: { lights: PointLightDef[] }) {
   useEffect(() => {
     let cancelled = false;
     const loader = new THREE.TextureLoader();
-    const names = ['grass', 'dirt_path', 'cobblestone', 'cliff_rock', 'bank'];
+    const names = ['grass', 'dirt_path', 'cobblestone', 'cliff_rock', 'bank', 'water'];
     Promise.all(names.map((n) => loadV3Texture(loader, n).then((t) => [n, t] as const)))
       .then((entries) => {
         if (!cancelled) setTex(Object.fromEntries(entries));
@@ -119,11 +123,29 @@ export function V3Terrain({ lights }: { lights: PointLightDef[] }) {
     const geo = buildTerrainGeometry(1).geometry;
     const pos = geo.getAttribute('position');
     const bank = new Float32Array(pos.count);
+    const stream = new Float32Array(pos.count);
     for (let i = 0; i < pos.count; i++) {
       const d = nearestStream(pos.getX(i), pos.getZ(i)).dist;
       bank[i] = 1 - Math.min(1, Math.max(0, (d - 0.9) / 1.5));
+      stream[i] = 1 - Math.min(1, Math.max(0, (d - 0.3) / 0.6));
     }
     geo.setAttribute('aBank', new THREE.BufferAttribute(bank, 1));
+    geo.setAttribute('aStream', new THREE.BufferAttribute(stream, 1));
+    // The shared terrain masks mark everything east of x = 35 as cliff rock; the sanctuary
+    // plateau top is grass with a cobblestone terrace, so restore its mask here.
+    const mask = geo.getAttribute('aMask') as THREE.BufferAttribute;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i);
+      const y = pos.getY(i);
+      const z = pos.getZ(i);
+      const sd = Math.hypot(x - SANCTUARY_CENTER.x, z - SANCTUARY_CENTER.z);
+      if (sd < SANCTUARY_RADIUS - 0.6 && y > SANCTUARY_Y - 1.4) {
+        const t = Math.max(0, Math.min(1, (sd - 9.2) / 1.0));
+        const cob = 1 - t * t * (3 - 2 * t);
+        mask.setXYZW(i, 1 - cob, 0, cob, 0);
+      }
+    }
+    mask.needsUpdate = true;
     return geo;
   }, []);
 
@@ -138,18 +160,22 @@ export function V3Terrain({ lights }: { lights: PointLightDef[] }) {
         uCobble: { value: tex.cobblestone },
         uRock: { value: tex.cliff_rock },
         uBank: { value: tex.bank },
+        uWater: { value: tex.water },
       },
       vertexShader: /* glsl */ `
         attribute vec4 aMask;
         attribute float aBank;
+        attribute float aStream;
         varying vec4 vMask;
         varying float vBank;
+        varying float vStream;
         varying vec3 vWPos;
         varying vec3 vWNormal;
         varying vec3 vCol;
         void main() {
           vMask = aMask;
           vBank = aBank;
+          vStream = aStream;
           vCol = color;
           vec4 wp = modelMatrix * vec4(position, 1.0);
           vWPos = wp.xyz;
@@ -163,8 +189,10 @@ export function V3Terrain({ lights }: { lights: PointLightDef[] }) {
         uniform sampler2D uCobble;
         uniform sampler2D uRock;
         uniform sampler2D uBank;
+        uniform sampler2D uWater;
         varying vec4 vMask;
         varying float vBank;
+        varying float vStream;
         ${GROUND_FRAG_COMMON}
         void main() {
           vec2 pvPix = (floor(vWPos.xz * 32.0) + 0.5) / 64.0;
@@ -180,6 +208,14 @@ export function V3Terrain({ lights }: { lights: PointLightDef[] }) {
           vec3 tBank = texture2D(uBank, pvPix4).rgb;
           vec3 base = tGrass * vMask.x + tDirt * vMask.y + tCobble * vMask.z + tRock * vMask.w;
           base = mix(base, tBank, vBank);
+          vec2 flow = normalize(vec2(-0.55, 0.83));
+          vec2 wpos = vWPos.xz - flow * uTime * 1.1;
+          vec2 wuv = (floor(wpos * 16.0) + 0.5) / 32.0;
+          vec3 tWater = texture2D(uWater, wuv).rgb;
+          float foam = smoothstep(0.3, 0.55, vStream) * (1.0 - smoothstep(0.55, 0.78, vStream));
+          tWater = mix(tWater, vec3(0.82, 0.93, 0.92), foam * 0.5);
+          float wm = smoothstep(0.5, 0.74, vStream);
+          base = mix(base, mix(tWater, tBank, 0.12), wm);
           gl_FragColor = vec4(pvGroundLight(pvGroundVar(base)), 1.0);
         }
       `,

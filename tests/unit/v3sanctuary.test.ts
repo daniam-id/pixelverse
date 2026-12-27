@@ -1,0 +1,109 @@
+import { describe, expect, it } from 'vitest';
+import {
+  V3_COLLIDERS,
+  V3_CONSTELLATION,
+  V3_HERO_SANCTUARY,
+  V3_INTERACTABLES,
+  V3_NPCS,
+  V3_OCCLUDERS,
+  V3_PLACEMENTS,
+  V3_PLAYER_START,
+  v3FindPath,
+  v3NearestInteractable,
+  v3WalkHeight,
+  v3Walkable,
+} from '@/game/v3/layout';
+import { SANCTUARY, SANCTUARY_RAMP, SANCTUARY_RUNES } from '@/game/world/sanctuary/layout';
+import { BRIDGE } from '@/game/world/village/layout';
+
+describe('M2-V3 Skill Sanctuary layout', () => {
+  it('places the sanctuary set, bridge and rune ring on the V3 pipeline', () => {
+    const ids = V3_PLACEMENTS.map((p) => p.id);
+    for (const id of ['sanctuary-altar', 'sanctuary-arch', 'sanctuary-hut', 'sanctuary-spring', 'sanctuary-stair', 'bridge']) {
+      expect(ids).toContain(id);
+    }
+    expect(V3_PLACEMENTS.filter((p) => p.model === 'sanctuary_rune_stone')).toHaveLength(6);
+    expect(V3_PLACEMENTS.filter((p) => p.model === 'sanctuary_lantern')).toHaveLength(4);
+    expect(V3_PLACEMENTS.filter((p) => p.model === 'sanctuary_rim_stone').length).toBeGreaterThanOrEqual(9);
+    const bridge = V3_PLACEMENTS.find((p) => p.id === 'bridge')!;
+    expect(bridge.x).toBe(BRIDGE.x);
+    expect(bridge.z).toBe(BRIDGE.z);
+    const stair = V3_PLACEMENTS.find((p) => p.id === 'sanctuary-stair')!;
+    expect(stair.y).toBe(SANCTUARY.y);
+  });
+
+  it('exposes six rune interactions, the Keeper and the arch plaque', () => {
+    const runes = V3_INTERACTABLES.filter((i) => i.kind === 'rune');
+    expect(runes).toHaveLength(6);
+    expect(runes.map((r) => r.id).sort()).toEqual(SANCTUARY_RUNES.map((r) => r.id).sort());
+    for (const r of runes) expect(r.body!.length).toBeGreaterThan(20);
+    const keeper = V3_INTERACTABLES.find((i) => i.id === 'npc-keeper-sanctuary')!;
+    expect(keeper.kind).toBe('npc');
+    expect(keeper.title).toBe('Sanctuary Keeper');
+    expect(V3_NPCS.map((n) => n.id)).toContain('keeper-sanctuary');
+    expect(V3_INTERACTABLES.find((i) => i.id === 'sanctuary-arch')!.kind).toBe('plaque');
+  });
+
+  it('keeps the constellation in frame above the plateau', () => {
+    expect(V3_CONSTELLATION).toHaveLength(6);
+    for (const [x, y, z] of V3_CONSTELLATION) {
+      expect(y).toBeGreaterThan(SANCTUARY.y + 5);
+      expect(y).toBeLessThan(SANCTUARY.y + 11);
+      expect(Math.hypot(x - SANCTUARY.x, z - SANCTUARY.z)).toBeLessThan(24);
+    }
+  });
+
+  it('frames the sanctuary hero shot from the south-west above the plateau', () => {
+    expect(V3_HERO_SANCTUARY.fov).toBe(38);
+    expect(V3_HERO_SANCTUARY.position[1]).toBeGreaterThan(V3_HERO_SANCTUARY.target[1]);
+    expect(V3_HERO_SANCTUARY.position[0]).toBeLessThan(SANCTUARY.x);
+    expect(V3_HERO_SANCTUARY.position[2]).toBeGreaterThan(SANCTUARY.z);
+  });
+
+  it('lists the pavilion and sanctuary hut as camera occluders', () => {
+    expect(V3_OCCLUDERS.some((o) => Math.abs(o.x + 2.2) < 0.01 && Math.abs(o.z + 0.9) < 0.01)).toBe(true);
+    expect(V3_OCCLUDERS.some((o) => Math.abs(o.x - 51.4) < 0.01 && Math.abs(o.z + 7.2) < 0.01)).toBe(true);
+  });
+});
+
+describe('M2-V3 navigation on the height-aware grid', () => {
+  it('walks the village green, the plateau and the stair, and blocks the cliff', () => {
+    expect(v3Walkable(V3_PLAYER_START.x, V3_PLAYER_START.z)).toBe(true);
+    expect(v3Walkable(44, 4.5)).toBe(true);
+    expect(v3Walkable(47.4, 3.6)).toBe(true);
+    expect(v3Walkable(SANCTUARY.x, SANCTUARY.z)).toBe(false);
+    expect(v3Walkable(44, 14.5)).toBe(false);
+    const mid = SANCTUARY_RAMP[4];
+    expect(v3Walkable(mid.x, mid.z)).toBe(true);
+    expect(v3WalkHeight(mid.x, mid.z)).toBeCloseTo(mid.h + 0.04, 1);
+  });
+
+  it('routes from the village green up the stair to the sanctuary without a cliff jump', () => {
+    const path = v3FindPath({ x: V3_PLAYER_START.x, z: V3_PLAYER_START.z }, { x: 44, z: 4.5 });
+    expect(path.length).toBeGreaterThan(2);
+    let prev = { x: V3_PLAYER_START.x, z: V3_PLAYER_START.z };
+    let prevH = v3WalkHeight(prev.x, prev.z);
+    let nearRamp = false;
+    for (const p of path) {
+      const dist = Math.hypot(p.x - prev.x, p.z - prev.z);
+      const steps = Math.max(1, Math.ceil(dist / 0.25));
+      for (let i = 1; i <= steps; i++) {
+        const t = i / steps;
+        const h = v3WalkHeight(prev.x + (p.x - prev.x) * t, prev.z + (p.z - prev.z) * t);
+        expect(Math.abs(h - prevH), `height jump near ${p.x.toFixed(1)},${p.z.toFixed(1)}`).toBeLessThanOrEqual(0.9);
+        prevH = h;
+      }
+      prev = p;
+      if (SANCTUARY_RAMP.some((r) => Math.hypot(r.x - p.x, r.z - p.z) < 2.6)) nearRamp = true;
+    }
+    expect(nearRamp).toBe(true);
+    expect(Math.hypot(prev.x - 44, prev.z - 4.5)).toBeLessThan(1.2);
+  });
+
+  it('finds the nearest interactable at the rune ring and the Keeper', () => {
+    expect(v3NearestInteractable(44, 5.2)?.id).toBe('rune-weather');
+    expect(v3NearestInteractable(46.2, 3.2)?.id).toBe('npc-keeper-sanctuary');
+    expect(v3NearestInteractable(1.4, 0.6)).toBeNull();
+    expect(V3_COLLIDERS.some((c) => Math.abs(c.x - 44) < 0.01 && Math.abs(c.z) < 0.01)).toBe(true);
+  });
+});
