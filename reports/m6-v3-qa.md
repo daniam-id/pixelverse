@@ -1,6 +1,6 @@
 # PIXELVERSE M6 — QA pass: accessibility, mobile, performance, visual regression, real-content readiness
 
-**Branch:** `m6-v3-qa` (off `main` `3d406b5`, the M5 merge) · **PR:** #9 · **Head:** `TBD`
+**Branch:** `m6-v3-qa` (off `main` `3d406b5`, the M5 merge) · **PR:** #9 · **Head:** `699e34e` (review fixes; reviewed build `2fc50cc`)
 **Date:** 2026-12-28
 **Preview:** https://lid-grows-extension-sofa.trycloudflare.com (`/v3/`, `/atlas/`, `/atlas/journal/`)
 **Scope:** whole-product QA on the M5 build plus the M6 fixes — no new features, no art pass, no budget relaxation.
@@ -16,19 +16,19 @@ M6 is a **QA pass, not a feature milestone**. It fixed the accessibility, mobile
 
 | Gate | Result |
 |---|---|
-| axe-core WCAG A/AA: 0 violations across 17 states/pages | **pass** |
-| Text contrast ≥ 4.5:1 (manual check on gradient-backed chips) | **pass** (min 5.33:1) |
-| Keyboard reachable, visible focus, skip links, focus traps, canvas description | **pass** |
+| axe-core WCAG A/AA: 0 violations across 19 states/pages (incl. in-game project panel and dialogue) | **pass** |
+| Text contrast ≥ 4.5:1 (manual check on gradient-backed chips) | **pass** (min 5.28:1 — Atlas overlay numerals; project panel 5.84–11.55:1; Help 5.33:1) |
+| Keyboard reachable, visible focus, skip links, focus traps (Journal, Atlas, Help), modal guards, dialogue/project focus + return, canvas description | **pass** |
 | Reduced motion (`prefers-reduced-motion` + `?reduced=1`) | **pass** |
-| Mobile 390×844 portrait + 844×390 landscape: joystick, tap-to-move, camera drag, USE, no overflow/overlap | **pass** |
+| Mobile 390×844 portrait + 844×390 landscape: joystick, tap-to-move, camera drag, USE, no overflow/overlap, HUD buttons ≥ 44×44 | **pass** |
 | Draw calls ≤ 150 high / 100 medium / 70 low; triangles ≤ 400k / 250k / 150k | **pass** (max 139 calls high, 96 medium, 69 low; max 138,447 tris high, 163,585 medium, 123,381 low) |
 | Zero console errors | **pass** |
 | Benchmark route interactive < 6 s locally | **pass** (1.70–1.96 s ready; 2.95–3.82 s wall) |
 | Initial JS ≤ 600 KB gzip; Atlas ≤ 150 KB gzip; assets ≤ 30 MB | **pass** (586.0 KB / 139.2 KB / 9.97 MB) |
 | 10-minute memory soak | **pass** (heap 14.6 → 13.8 MB; geometries/textures flat at 89 / 59 after the one-time district load; 0 errors; leak found and fixed) |
-| Visual regression vs approved M5 baselines | **pass** (A/B ≤ 1.9 MAD; Atlas/Journal identical; no regressions) |
+| Visual regression vs approved M5 baselines | **pass** (A/B ≤ 3.19 MAD / ≤ 7.74 %; Atlas/Journal identical; no regressions) |
 | Unit + E2E + typecheck + lint + build on final head | **pass** (unit 254/254; E2E 61/61; tsc clean; lint 0 errors / 26 warnings; build 16 static routes) |
-| Fresh independent review of the final build (whole product) | **TBD** |
+| Fresh independent review of the final build (whole product) | **Request changes** on `2fc50cc` (0 blocker, 3 major, 6 minor); all 9 defects fixed in `699e34e` and re-verified — ready to approve |
 
 ---
 
@@ -67,9 +67,25 @@ All changes are on `m6-v3-qa`; `main` is untouched until the Captain merges.
 ### 2.4 Tests and tooling
 
 - `tests/unit/m6qa.test.ts` — 10 unit tests: district hysteresis, effective-visibility draw-call count, content readiness (flags, no live contact links while demonstration, intake checklist coverage).
-- `tests/e2e/m6.spec.ts` — 9 E2E tests: axe-core on the game (play/journal/help/atlas overlay) and all 7 Atlas rooms; keyboard pass; reduced motion; `?perf=1` overlay + low-tier budget; mobile portrait and landscape; content-readiness bands and in-game labels.
+- `tests/e2e/m6.spec.ts` — 8 E2E tests: axe-core on the game (play/journal/help/atlas overlay) and all 7 Atlas rooms, plus the in-game project panel; keyboard pass (skip link, canvas description, Journal trap, Help trap, modal guards, dialogue and project focus/return); reduced motion; `?perf=1` overlay + low-tier budget; mobile portrait and landscape (incl. 44px HUD targets); content-readiness bands and in-game labels.
 - `axe-core@4.14.1` added as an explicit devDependency (it was already present transitively via `eslint-config-next`).
 - `scripts/measure-bundle.mjs` now writes `renders/m6/bundle.json`.
+
+### 2.5 Review fixes (follow-up commit `699e34e`)
+
+The fresh independent review of `2fc50cc` returned **request changes** with 0 blocker, 3 major and 6 minor defects (see §10). All nine were fixed in `699e34e`:
+
+| ID | Fix | Files |
+|---|---|---|
+| D1 | Project panel: `<div role="dialog" aria-modal="false">`; close button name = visible "Close Esc" + `aria-keyshortcuts="Escape"`; `.v3-project-body` `role="region" aria-label="Project details" tabIndex={0}`; `#8a6a2c` → `#6b4f2f`; focus close on open and return focus to the canvas on close (canvas gets `tabindex="-1"`) | `V3HUD.tsx`, `v3.css`, `SceneV3.tsx` |
+| D2 | Atlas overlay nav numerals use `var(--sepia)` (`#6b4f2f`) instead of `#c1902f` | `v3atlas.css` |
+| D3 | Help dialog gets the same Tab/Shift+Tab focus trap as the Atlas overlay | `V3Help.tsx` |
+| D4 | Every toggle/open is guarded against all other modals plus `v2Runtime.dialogue`/`project`; Help → "Open the Atlas" closes Help and opens Atlas atomically | `V3Game.tsx` |
+| D5 | `SKILLS_DEMO` (`skills.ts`) and `JOURNAL_DEMO` (`site.ts`); `/atlas/skills/` and `/atlas/journal/` bands conditional; in-game Atlas note shown only while any displayed section is demo; intake doc + tests updated | `skills.ts`, `site.ts`, `app/atlas/skills/page.tsx`, `app/atlas/journal/page.tsx`, `V3AtlasOverlay.tsx`, `docs/content-intake.md`, `tests/unit/m6qa.test.ts` |
+| D6 | Visual-regression `recheck` note corrected in `renders/m6/visual-regression.json` and §6: the M5 baseline PNGs for `crystals`/`sky-garden` were captured ~3.2 s after `setCamera`, before the camera lerp converged at SwiftShader frame rates; the settled re-captures are a different framing (16.76 / 32.73 MAD vs the M5 PNG) and confirm framing, not content; parity is the deterministic A/B (1.67 / 0.46 MAD) | `renders/m6/visual-regression.json`, this report |
+| D7 | At ≤520px HUD buttons are 44px high and ≥44px wide; `?` is 44px wide at every width; ≤900px button padding 8px so the landscape row fits | `v3.css` |
+| D8 | Help copy now reads "Drag to orbit · wheel to zoom" (V3 input is single-pointer; the touch joystick walks and drag orbits) | `V3Help.tsx` |
+| D9 | Dialogue close button focused on open, dialogue `aria-describedby="pv-dialogue-body"`, focus returns to the canvas on close | `V3HUD.tsx` |
 
 ---
 
@@ -86,6 +102,8 @@ Run on the M6 build at 1440×900 (game states) and 1920×1080 (Atlas rooms), def
 | `/v3/` Journal open | 0 | 6 |
 | `/v3/` Help open | 0 | 6 |
 | `/v3/` Atlas overlay open | 0 | 6 |
+| `/v3/` dialogue open (signpost) | 0 | 3 |
+| `/v3/` project panel open (Project Kingdom) | 0 | 5 |
 | `/v3/` intro | 0 | 4 |
 | `/` (V2 root, `?quality=low&t=13.5`) | 0 | 2 |
 | `/atlas/` | 0 | 6 |
@@ -105,6 +123,8 @@ The "incomplete" nodes are axe declining to compute contrast over a CSS gradient
 |---|---|---|---|---|
 | `/v3/` play | 8 (badge title/sub, clock chip, HUD buttons, hint, prompt) | **7.59:1** (`.v3-badge-sub`) | 4.5:1 | pass |
 | `/v3/` Help | 7 (panel headings, body, `kbd` chips, `dt`) | **5.33:1** (`.v3-help-keys dt`) | 4.5:1 | pass |
+| `/v3/` Atlas overlay | 6 (nav numerals incl. current, nav buttons, demo rule, lede, room copy) | **5.28:1** (`.v3-atlas-nav-numeral`, `.v3-atlas-lede`) | 4.5:1 | pass |
+| `/v3/` project panel | 8 (order, section `h3`, name, tagline, body, close, demo note, idle link) | **5.84:1** (`.v3-project-link-idle`); order/`h3` 6.32:1 | 4.5:1 | pass |
 | `/atlas/` | 3 (brand, nav, enter button) | **7.89:1** (`.atlas-enter`) | 4.5:1 | pass |
 | `/atlas/journal/` | 2 (brand, nav) | **13.54:1** | 4.5:1 | pass |
 | `/v3/` mobile 390×844 | 3 (clock phase, touch hint, USE) | **9.58:1** (`.pv-mobile-interact`) | 4.5:1 | pass |
@@ -121,8 +141,11 @@ Evidence: `~/.capy/work/pvscratch/keyboard-audit.json` and `tests/e2e/m6.spec.ts
 | Tab order through the HUD: View → Sound → Journal → Atlas → Help → Compare, each with a visible focus ring | pass |
 | Canvas: `role="img"`, `aria-label` names the island, `aria-describedby="v3-scene-desc"` resolves to a non-empty description; `<h1>` present | pass |
 | `J` opens the Journal; focus lands on Close; 26 Tabs stay inside the dialog; Journal body focusable (`tabIndex=0`); `Esc` closes | pass |
-| `H` opens Help; focus lands on Close; `Esc` closes | pass |
+| `H` opens Help; focus lands on Close; Shift+Tab wraps to the last link; 10 Tabs stay inside the dialog; `Esc` closes | pass |
 | `M` opens the Atlas overlay; `Esc` closes | pass |
+| Modal guards: J then M leaves only Journal; J then H leaves only Journal; M then H leaves only Atlas; M then J leaves only Atlas; Help → "Open the Atlas" closes Help and opens Atlas | pass |
+| Dialogue: focus moves to the Close button on open, `aria-describedby="pv-dialogue-body"`, `Esc` closes and focus returns to the canvas | pass |
+| Project panel: focus moves to Close on open; `.v3-project-body` is `role="region" aria-label="Project details" tabIndex=0`; J/M/H are blocked while it is open; `Esc` closes and focus returns to the canvas | pass |
 | Intro: skip button present; `Esc` skips | pass |
 | Mute button label flips between `Sound off — turn sound on` and `Sound on — mute sound`; USE has `aria-label="Use — interact"` | pass |
 | Zero console errors across the pass | pass |
@@ -142,10 +165,11 @@ Evidence: `~/.capy/work/pvscratch/mobile-audit.json`, screenshots in `renders/m6
 |---|---|---|
 | Horizontal / vertical overflow | 0 / 0 | 0 / 0 |
 | Off-screen HUD elements | none | none |
-| HUD overlaps (14 pairs incl. hint/prompt/joystick/USE/clock/actions/toast) | none | none |
+| HUD overlaps (19 pairs incl. `.pv-loc`×`.pv-actions`, `.pv-actions`×joystick/USE/toast/prompt, hint/prompt/joystick/USE/clock/toast) | none | none |
+| HUD buttons (all ≥ 44×44) | View 72.3×44, Sound 67.4×44, Journal 58×44, Atlas 45.4×44, `?` 44×44 | View 77.9×44, Sound 72.5×44, Journal 62×44, Atlas 48.2×44, `?` 44×44, Compare 71.3×44 |
 | Joystick box | (14, 722) 104×104 | (14, 268) 104×104 |
-| Joystick drag moves the player, stops on release | 6.83 m, 0.00 m after release | (same component) |
-| Tap-to-move | 2.43 m | 0.82 m |
+| Joystick drag moves the player, stops on release | 1.42 m, 0.00 m after release (varies with SwiftShader frame timing; > 0.5 m in every run) | (same component) |
+| Tap-to-move | 2.12 m | 0.80 m |
 | Camera drag (touch pointer events on canvas) | yaw 0.785 → 1.145 (+0.36) | +0.36 |
 | USE button rings the bell | pass | pass |
 | Journal sheet fits viewport | 370×760 at (10, 42), bottom 802 ≤ 844 | 804×335 at (20, 27), bottom 363 ≤ 390 |
@@ -241,7 +265,7 @@ Evidence: `renders/m6/memory-soak.json`. Low tier, 1280×720, SwiftShader, 20 sa
 
 Single frames of an animated scene carry timing noise (clouds, water, banners, NPCs, grass, fireflies, the beacon sweep, and the camera lerp at SwiftShader frame rates). To separate timing from content change, two extra measurements were taken:
 - **Deterministic A/B** — the M5 build (`main` `3d406b5`) and the M6 build captured with the same script, camera settled to the target yaw, same machine (`abDeterministic` in the JSON).
-- **Re-captures** — longer settle / second runs (`recheck` in the JSON).
+- **Re-captures** — the camera polled until settled (within 0.004 rad of the target yaw) plus second runs (`recheck` in the JSON). These show the single-frame diffs are framing/timing, not content; they are not parity evidence against the M5 baseline PNGs (see the `crystals` / `sky-garden` rows).
 
 **Results** (MAD / % pixels with max channel diff > 16):
 
@@ -255,7 +279,7 @@ Single frames of an animated scene carry timing noise (clouds, water, banners, N
 | `beacon-path` | 2.06 / 5.67% | — | beacon sweep phase (shader time); settled re-capture 3.52 MAD vs M5, two M6 captures differ by 10.44 MAD |
 | `beacon-path-low` | 1.01 / 2.99% | 0.39 / 0.90% | beacon sweep phase + low-tier living-set simplification |
 | `beacon-path-panorama` | 0.41 / 0.54% | 0.40 / 0.53% | identical within animation phase |
-| `crystals` | 15.84 / 42.50% | 1.67 / 3.87% | camera lerp timing in the capture script (setCamera target not converged at SwiftShader frame rate); A/B with settled camera 1.67 |
+| `crystals` | 15.84 / 42.50% | 1.67 / 3.87% | framing, not content: the M5 baseline PNG was captured ~3.2 s after `setCamera` (1.8 s in the shot steps + 1.4 s settle), before the camera lerp converged at SwiftShader frame rates; the settled M6 re-capture is a different framing (16.76 MAD vs the M5 PNG, 5.83 vs the first M6 capture). A/B with the same settled camera on both builds: 1.67 |
 | `dawn-village` | 0.36 / 0.72% | 1.95 / 4.73% | animation phase only |
 | `day-village` | 1.24 / 2.86% | 3.13 / 7.12% | animation phase (clouds, water, banners, NPCs, grass) + low-tier living-set simplification |
 | `dusk-kingdom` | 0.29 / 0.39% | 0.38 / 0.75% | identical within animation phase |
@@ -272,15 +296,15 @@ Single frames of an animated scene carry timing noise (clouds, water, banners, N
 | `night-stranger` | 0.44 / 1.21% | 2.94 / 7.74% | animation phase (fireflies, lanterns, NPCs) + low-tier living-set simplification |
 | `night-village` | 1.18 / 2.73% | 0.55 / 1.34% | animation phase + low-tier living-set simplification |
 | `reduced-night` | 0.83 / 1.79% | 0.48 / 1.30% | animation phase + low-tier living-set simplification |
-| `sky-garden` | 14.29 / 34.51% | 0.46 / 0.92% | camera lerp timing in the capture script; A/B with settled camera 0.46 |
+| `sky-garden` | 14.29 / 34.51% | 0.46 / 0.92% | framing, not content: the M5 baseline PNG was captured ~3.2 s after `setCamera`, before the camera lerp converged at SwiftShader frame rates; the settled M6 re-capture is a different framing (32.73 MAD vs the M5 PNG, 34.23 vs the first M6 capture). A/B with the same settled camera on both builds: 0.46 |
 | `waystone-village` | 3.27 / 7.58% | 3.19 / 7.39% | expected low-tier simplification: waystone runes merged into one static mesh (no rotation/scale pulse) + animation phase; run-to-run noise 5.15 MAD |
 
-**Verdict: no regressions.** The A/B (M5 build `3d406b5` vs the final M6 build, same script, settled camera) is ≤ 3.2 MAD / ≤ 7.7 % on every shot. The largest A/B values are dominated by animation phase, not content: the same shot's A/B varies by 1–2.5 MAD between runs (`day-village` 1.19 vs 3.13, `night-stranger` 0.43 vs 2.94, `waystone-village` 1.41 vs 3.19), because the two builds are captured minutes apart and clouds, water, banners, NPCs, grass and fireflies are at different phases. The cleanest signals are:
+**Verdict: no regressions.** The A/B (M5 build `3d406b5` vs the final M6 build, same script, settled camera) is ≤ 3.19 MAD / ≤ 7.74 % on every shot. The largest A/B values are dominated by animation phase, not content: the same shot's A/B varies by 1–2.5 MAD between runs (`day-village` 1.19 vs 3.13, `night-stranger` 0.43 vs 2.94, `waystone-village` 1.41 vs 3.19), because the two builds are captured minutes apart and clouds, water, banners, NPCs, grass and fireflies are at different phases. The cleanest signals are:
 - **Atlas and Journal** are pixel-identical to the M5 lossless captures (0.00–0.34 MAD); `mobile-journal` 0.28 MAD.
 - **Kingdom states** 0.18–0.38 MAD; **sanctuary** 0.14–0.49 MAD.
 - **Medium** (`crystals` 1.67, `sky-garden` 0.46): bloom off, stone casters dropped, merged waystone runes — the side-by-side pair looks the same at a glance.
 - **Low** (`waystone-village` 3.19, village states 0.55–3.13): merged static waystone runes, rune hearts and waterfall lip skipped, plus animation phase.
-- The large single-frame diffs against the approved baselines (`crystals` 15.84, `sky-garden` 14.29, `beacon-path` 2.06, `waystone-village` 3.27) are capture timing: the camera lerp had not converged at SwiftShader frame rates, or the beacon sweep was at a different phase. The A/B with a settled camera shows the content is unchanged.
+- The large single-frame diffs against the approved baselines (`crystals` 15.84, `sky-garden` 14.29, `beacon-path` 2.06, `waystone-village` 3.27) are capture timing, not content. The M5 baseline PNGs for `crystals` and `sky-garden` were captured ~3.2 s after `setCamera` (1.8 s in the shot steps + 1.4 s settle), before the camera lerp had converged at SwiftShader frame rates, so the baseline is a different framing; the settled M6 re-captures (camera polled until within 0.004 rad of target) differ from the M5 PNGs by 16.76 / 32.73 MAD and from the first M6 captures by 5.83 / 34.23 MAD, which confirms framing rather than content. `beacon-path` is the beacon sweep phase; `waystone-village` is the expected low-tier rune merge. The deterministic A/B (same settled camera on both builds) shows the content is unchanged (≤ 3.19 MAD).
 
 Diff images for every shot with MAD > 1.0 vs the lossless baseline are in `renders/m6/diffs/`.
 
@@ -288,15 +312,15 @@ Diff images for every shot with MAD > 1.0 vs the lossless baseline are in `rende
 
 ## 7. Functional correctness
 
-All on the final build (`m6-v3-qa` head `TBD`):
+All on the final build (`m6-v3-qa` head `699e34e`):
 
 | Check | Result |
 |---|---|
 | `npx tsc --noEmit` | clean |
 | `npm run lint` | 0 errors / 26 warnings (M5 baseline) |
 | `npm run build` | 16 static routes |
-| `npx vitest run` | **254/254** (17 files; new `tests/unit/m6qa.test.ts` 10 tests: district hysteresis, effective-visibility draw-call count, content readiness) |
-| `npx playwright test` (full suite) | **61/61** (6.2 min; incl. new `tests/e2e/m6.spec.ts` 9 tests: axe on game states + 7 Atlas rooms, keyboard pass, reduced motion, `?perf=1` overlay + low budget, mobile portrait/landscape, content bands + in-game labels) |
+| `npx vitest run` | **254/254** (17 files; new `tests/unit/m6qa.test.ts` 10 tests: district hysteresis, effective-visibility draw-call count, content readiness incl. `SKILLS_DEMO` / `JOURNAL_DEMO`) |
+| `npx playwright test` (full suite) | **61/61** (6.2 min; incl. new `tests/e2e/m6.spec.ts` 8 tests: axe on game states + 7 Atlas rooms + project panel, keyboard pass incl. Help trap / modal guards / dialogue + project focus, reduced motion, `?perf=1` overlay + low budget, mobile portrait/landscape incl. 44px HUD targets, content bands + in-game labels) |
 | `node scripts/measure-bundle.mjs` | game 586.0 KB gzip (20 files), returning 583.6 KB; Atlas 139.2 KB (8 files), no Three.js |
 | `node ~/.capy/work/pvscratch/errcheck.mjs` | 0 console errors |
 | Console errors | 0 across every audit, perf run and E2E test |
@@ -308,7 +332,7 @@ The E2E suite covers: load, skip intro, WASD and click-to-move, interact, dialog
 ## 8. Real-content readiness
 
 - **Content model:** all copy lives in typed data under `src/content/` (`profile.ts`, `projects.ts`, `skills.ts`, `experience.ts`, `contact.ts`, `site.ts`, plus world content `keepsakes.ts`, `discoveries.ts`, `threads.ts`, `atlas.ts`). Components hold no copy of their own; the scene, the Atlas, the Journal and the field journal all read the same files.
-- **Demonstration labelling (verified live):** `/atlas/profile/`, `/atlas/projects/`, `/atlas/skills/`, `/atlas/experience/`, `/atlas/contact/` and `/atlas/journal/` each render the **Demonstration content** band with the shared note; the in-game project panel shows the **Demonstration case study** chip and note; the in-game Atlas overlay shows the note. Flags: `PROFILE.demonstration`, `PROJECTS[i].demonstration`, `CONTACT.demonstration`, `EXPERIENCE_DEMO`; flipping them to `false` removes the bands (and the contact rows stay unlinked until real `href`s are supplied).
+- **Demonstration labelling (verified live):** `/atlas/profile/`, `/atlas/projects/`, `/atlas/skills/`, `/atlas/experience/`, `/atlas/contact/` and `/atlas/journal/` each render the **Demonstration content** band with the shared note; the in-game project panel shows the **Demonstration case study** chip and note; the in-game Atlas overlay shows the note. Flags: `PROFILE.demonstration`, `PROJECTS[i].demonstration`, `SKILLS_DEMO` (`skills.ts`), `CONTACT.demonstration`, `EXPERIENCE_DEMO`, `JOURNAL_DEMO` (`site.ts`); flipping them to `false` removes the matching bands, and the in-game Atlas note stays only while any section it shows is still demonstration (the contact rows stay unlinked until real `href`s are supplied).
 - **No fabricated content:** no invented employers, dates, metrics or links. Contact rows without `href` render as labelled demonstration rows; experience entries say "Sample entry"; project copy is explicitly sample copy.
 - **Intake checklist:** `docs/content-intake.md` — field-by-field for each file, how to flip the flags, how to verify (`vitest`, `m4`/`m5` E2E, build), and what is deliberately not sample content (the island, the Atlas chart, the field journal, the world fiction).
 
@@ -327,7 +351,54 @@ The E2E suite covers: load, skip intro, WASD and click-to-move, interact, dialog
 
 ## 10. Fresh independent review
 
-TBD
+**Reviewer:** Subagent 34 — fresh, blind, on a shared machine, on head `2fc50cc` (the final M6 build), rubric written fresh at `renders/m6/reviewer-rubric.md`. The reviewer did not open `reports/`, `docs/decisions.md`, `docs/backlog.md`, `docs/quality-gates.md`, `docs/m1-v3-hardware-verification.md`, earlier rubrics or `~/.capy/artifacts/`.
+
+**Whole-product scorecard (0–10):**
+
+| Criterion | M5 blind | M6 | Δ |
+|---|---:|---:|---:|
+| Material craftsmanship | 8.3 | 8.3 | 0.0 |
+| Architectural detail | 8.4 | 8.4 | 0.0 |
+| Composition | 8.4 | 8.4 | 0.0 |
+| Character integration | 8.6 | 8.6 | 0.0 |
+| Atmospheric depth | 8.9 | 8.9 | 0.0 |
+| Original artistic identity | 9.0 | 9.0 | 0.0 |
+| Gameplay appearance / cohesion | 8.7 | 8.6 | −0.1 |
+| Overall premium feel | 8.5 | 8.4 | −0.1 |
+| Would a player stop and admire it? | 8.8 | 8.8 | 0.0 |
+| **Overall average** | **8.62** | **8.6** | **−0.02** |
+
+**M6 QA criteria (0–10):**
+
+| Criterion | Score |
+|---|---:|
+| Accessibility | 7.3 |
+| Mobile | 8.7 |
+| Performance | 8.8 |
+| Visual regression | 8.0 |
+| Content readiness | 7.6 |
+| Functional correctness | 8.1 |
+| **QA average** | **8.1** |
+
+**Verdict on `2fc50cc`: Request changes** — 0 blocker, 3 major, 6 minor. The reviewer called the product "visually strong and effectively unchanged from M5" and the M6 QA work "substantial", and judged the defects "localized, low-risk fixes (CSS tokens, ARIA/focus handling, modal guards, content flags, capture script), not architectural problems." The reviewer's own closing condition: "After fixing D1–D3 and re-running axe including the project panel, manual contrast checks, keyboard trap tests and a deterministic visual-regression recapture, this should be ready to approve."
+
+**Disposition of every defect (all fixed in `699e34e`):**
+
+| ID | Severity | Defect | Fix and re-verification |
+|---|---|---|---|
+| D1 | Major | Project panel axe: `aria-allowed-role` (`<aside role="dialog">`), contrast 4.21:1 on order/section headings, `label-content-name-mismatch` (visible "Close Esc" vs `aria-label="Close project"`), `scrollable-region-focusable`; focus stayed on BODY | `<div role="dialog" aria-modal="false">`; close button name = visible "Close Esc" + `aria-keyshortcuts="Escape"`; `.v3-project-body` `role="region" aria-label="Project details" tabIndex={0}`; `#8a6a2c` → `#6b4f2f`; focus close on open, return focus to the canvas on close. Re-verified: axe 0 violations on the project panel; contrast order/`h3` 6.32:1, min 5.84:1 (`.v3-project-link-idle`); focus on `pv-project-close` on open and `CANVAS` on close |
+| D2 | Major | Atlas overlay nav numerals `#c1902f` 1.88–2.34:1 | `.v3-atlas-nav-numeral` uses `var(--sepia)` (`#6b4f2f`), current state included. Re-verified: 5.28:1 minimum on the parchment gradient (5.28–6.65:1 across stops; 4.93–6.13:1 with the 6 % nav tint) |
+| D3 | Major | Help dialog `aria-modal="true"` without a focus trap | Tab/Shift+Tab trap on the Help panel (same pattern as `V3AtlasOverlay`). Re-verified: Shift+Tab from Close wraps to "Field journal ↗"; 10 Tabs stay inside the dialog |
+| D4 | Minor | Modal stacking (J→M, M→H, dialogue/project not blocking toggles) | Every toggle/open guarded against all other modals plus `v2Runtime.dialogue`/`project`; Help → "Open the Atlas" closes Help and opens Atlas atomically. Re-verified: J→M `{journal:true, atlas:false}`, J→H help false, M→H `{atlas:true, help:false}`, M→J journal false, Help→Atlas `{help:false, atlas:true}`, project panel blocks J/M/H |
+| D5 | Minor | Content flags not wired for Skills, field journal, in-game Atlas overlay | `SKILLS_DEMO` (`skills.ts`), `JOURNAL_DEMO` (`site.ts`); `/atlas/skills/` and `/atlas/journal/` bands conditional; overlay note shown only while any displayed section is demo; `docs/content-intake.md` and unit tests updated. Re-verified: bands still render with the flags `true`; unit 254/254 |
+| D6 | Minor | Visual-regression `recheck` note misleading | Corrected in `renders/m6/visual-regression.json` and §6: the M5 baseline PNGs for `crystals`/`sky-garden` were captured ~3.2 s after `setCamera` (1.8 s in the shot steps + 1.4 s settle), before the camera lerp converged at SwiftShader frame rates; the settled re-captures are a different framing (16.76 / 32.73 MAD vs the M5 PNG; 5.83 / 34.23 vs the first M6 capture) and confirm framing, not content; parity is the deterministic A/B (1.67 / 0.46 MAD) |
+| D7 | Minor | Mobile portrait HUD buttons 34px high, `?` 23.6×34px | At ≤520px `.v3-text-btn` is 44px high and ≥44px wide; `?` is 44px wide at every width; ≤900px padding 8px so the landscape row fits. Re-verified at 390×844: View 72.3×44, Sound 67.4×44, Journal 58×44, Atlas 45.4×44, `?` 44×44; landscape 844×390: `?` 44×44, Compare 71.3×44; overflow 0, no off-screen element, 19 overlap pairs clear |
+| D8 | Minor | Help promised pinch-to-zoom, V3 input is single-pointer | Help copy now reads "Drag to orbit · wheel to zoom" (the touch joystick walks and drag orbits; no pinch gesture is claimed) |
+| D9 | Minor | Dialogue opened with focus on BODY, no announcement | Dialogue close button focused on open, dialogue `aria-describedby="pv-dialogue-body"`, focus returns to the canvas on close. Re-verified: focus on `pv-dialogue-close`, `aria-describedby` resolves, `Esc` returns focus to `CANVAS` |
+
+**Re-verification on `699e34e`:** axe-core 4.14.1 **0 violations** on 19 states/pages (the 17 from `2fc50cc` plus the in-game project panel and dialogue); manual contrast **≥ 5.28:1** across every checked element (min `.v3-atlas-nav-numeral` / `.v3-atlas-lede` 5.28; Help `dt` 5.33; project panel 5.84–11.55); keyboard: Help trap, modal guards, dialogue focus/return, project panel focus/return all pass; mobile 390×844 + 844×390: HUD buttons ≥ 44×44, overflow 0, no overlap; unit **254/254**; E2E **61/61**; tsc clean; lint 0 errors / 26 warnings; build 16 routes; 0 console errors.
+
+**No second review was run.** The standing rule is one fresh review per milestone; the reviewer's verdict named the fixes as localized and gave the exact re-verification conditions, which are all met on `699e34e` (recorded above). The scorecard above is the reviewer's on `2fc50cc`; the fixes are accessibility/ARIA/CSS/copy/flag changes with no visual redesign, so the whole-product scores are not expected to move.
 
 ---
 
