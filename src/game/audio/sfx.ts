@@ -85,6 +85,7 @@ export const SFX_IDS: SfxId[] = [
   'plaque',
   'prompt',
   'rune',
+  'gust',
 ];
 
 const env = (
@@ -503,6 +504,40 @@ export const SFX_RECIPES: Record<SfxId, SfxRecipe> = {
       seed: 111,
     },
   ]),
+  gust: defineRecipe(
+    'gust',
+    [
+      {
+        kind: 'noise',
+        filter: { type: 'bandpass', freq: 420, freqEnd: 1500, q: 0.9 },
+        duration: 1.15,
+        env: env(0.28, 0.42, 0.18, 0.5, 0.5),
+        gain: 0.42,
+        seed: 121,
+      },
+      {
+        kind: 'noise',
+        filter: { type: 'highpass', freq: 2400, q: 0.7 },
+        start: 0.18,
+        duration: 0.7,
+        env: env(0.2, 0.3, 0, 0.35, 0.2),
+        gain: 0.2,
+        seed: 122,
+      },
+      {
+        kind: 'tone',
+        wave: 'sine',
+        freq: 196,
+        freqEnd: 147,
+        glide: 0.9,
+        duration: 0.9,
+        env: env(0.2, 0.4, 0, 0.4, 0.16),
+        gain: 0.2,
+      },
+    ],
+    0.05,
+    0.05,
+  ),
 };
 
 export function getSfxRecipe(id: SfxId): SfxRecipe {

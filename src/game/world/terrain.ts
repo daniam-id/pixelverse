@@ -237,10 +237,11 @@ export const PATHS: PathDef[] = [
     width: 1.9,
     material: 'dirt_path',
     points: [
-      { x: -1.2, z: 5.2 },
-      { x: -0.8, z: 8.8 },
-      { x: -0.2, z: 12.2 },
-      { x: 0.2, z: 15.0 },
+      { x: 7.4, z: 6.2 },
+      { x: 6.8, z: 9.0 },
+      { x: 5.2, z: 12.0 },
+      { x: 2.8, z: 14.2 },
+      { x: 0.4, z: 15.0 },
     ],
   },
   {
@@ -297,6 +298,17 @@ export function nearestPath(x: number, z: number): { dist: number; width: number
   return { dist: best, width, id };
 }
 
+const KBRIDGE = { ax: 42.5, az: -12.5, bx: 38.0, bz: -25.0 };
+
+function kingdomBridgeDist(x: number, z: number): number {
+  const dx = KBRIDGE.bx - KBRIDGE.ax;
+  const dz = KBRIDGE.bz - KBRIDGE.az;
+  const len2 = dx * dx + dz * dz;
+  let t = ((x - KBRIDGE.ax) * dx + (z - KBRIDGE.az) * dz) / len2;
+  t = Math.max(0, Math.min(1, t));
+  return Math.hypot(x - (KBRIDGE.ax + dx * t), z - (KBRIDGE.az + dz * t));
+}
+
 export function baseHeight(x: number, z: number): number {
   let h = 0;
   h += 0.32 * Math.sin(x * 0.17 + 0.5) * Math.cos(z * 0.14 - 0.3);
@@ -312,11 +324,24 @@ export function baseHeight(x: number, z: number): number {
   const sdz = z - SANCTUARY_CENTER.z;
   const plat = SANCTUARY_Y * smoothstep(-1.6, 1.6, SANCTUARY_RADIUS - Math.hypot(sdx, sdz));
   if (plat > h) h = plat;
+  // Project Kingdom plateau (north plateau, ~21 m): flat top inside the walls, a wide noisy rock slope
+  // down to the cloud sea, and a cutting carved along the gorge bridge so the deck lands at the gate.
+  const kdx = x - KINGDOM_CENTER.x;
+  const kdz = z - KINGDOM_CENTER.z;
+  const ka = Math.atan2(kdz, kdx);
+  const kr = KINGDOM_RADIUS + 1.6 + Math.sin(ka * 3 + 0.7) * 0.7 + Math.sin(ka * 5 - 1.1) * 0.35;
+  const kd = Math.hypot(kdx, kdz);
+  let kplat = KINGDOM_Y * smoothstep(-5.2, 1.8, kr - kd);
+  if (kplat > 0.01 && kd > 15.4) {
+    const bd = kingdomBridgeDist(x, z);
+    if (bd < 3.2) kplat *= 1 - smoothstep(1.7, 3.0, bd) * smoothstep(15.6, 16.6, kd);
+  }
+  if (kplat > h) h = kplat;
   // island edges
   h -= 26 * smoothstep(cliffEdge(x), cliffEdge(x) + 4.5, z);
   h -= 26 * smoothstep(-26, -31, x);
   h -= 26 * smoothstep(60, 65, x);
-  h -= 26 * smoothstep(-44, -49, z);
+  h -= 26 * smoothstep(-58, -63, z);
   return h;
 }
 
@@ -342,11 +367,15 @@ export function terrainNormal(x: number, z: number, eps = 0.35): THREE.Vector3 {
   return n.normalize();
 }
 
-export const TERRAIN_BOUNDS = { minX: -36, maxX: 68, minZ: -44, maxZ: 26 };
+export const TERRAIN_BOUNDS = { minX: -36, maxX: 68, minZ: -62, maxZ: 26 };
 
 export const SANCTUARY_CENTER = { x: 44, z: 0 };
 export const SANCTUARY_RADIUS = 15;
 export const SANCTUARY_Y = 14.5;
+
+export const KINGDOM_CENTER = { x: 38, z: -40 };
+export const KINGDOM_RADIUS = 17.5;
+export const KINGDOM_Y = 21;
 
 export interface TerrainGeometryData {
   geometry: THREE.BufferGeometry;

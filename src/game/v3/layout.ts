@@ -12,6 +12,27 @@ import {
   SANCTUARY_SPRING,
   inSanctuary,
 } from '@/game/world/sanctuary/layout';
+import {
+  JOURNEY_TOWER,
+  KINGDOM,
+  KINGDOM_BANNERS,
+  KINGDOM_BRIDGE,
+  KINGDOM_GATE,
+  KINGDOM_HALL,
+  KINGDOM_HERALD,
+  KINGDOM_INTERACTABLES,
+  KINGDOM_LOOKOUT,
+  KINGDOM_PAVILIONS,
+  KINGDOM_TORCHES,
+  KINGDOM_STANDARD,
+  KINGDOM_TERRACE,
+  inKingdom,
+  kingdomPropY,
+  kingdomStructureHeight,
+  onKingdomBridge,
+} from '@/game/world/kingdom/layout';
+import { sanctuaryStructureHeight } from '@/game/world/sanctuary/layout';
+import type { V2District } from '@/game/v2/state';
 import { buildNavGrid, findPath, isWalkablePoint, type NavGrid } from '@/game/systems/nav';
 import type { Collider } from '@/game/world/kit/types';
 
@@ -34,7 +55,7 @@ export interface V3Collider {
 
 export interface V3Interactable {
   id: string;
-  kind: 'bell' | 'well' | 'sign' | 'npc' | 'chest' | 'rune' | 'plaque';
+  kind: 'bell' | 'well' | 'sign' | 'npc' | 'chest' | 'rune' | 'plaque' | 'pavilion';
   label: string;
   x: number;
   z: number;
@@ -80,14 +101,21 @@ export const V3_HERO_SANCTUARY = {
   fov: SANCTUARY_HERO_SHOT.fov,
 };
 
+/** Project Kingdom hero framing (north plateau, rose-gold sunset): gate, courtyard, great hall and Journey Tower. */
+export const V3_HERO_KINGDOM = {
+  position: [20, 29, 2] as [number, number, number],
+  target: [38, 25, -43] as [number, number, number],
+  fov: 42,
+};
+
 /** Constellation "The Sanctuary Wakes" — an arc over the northern cloud sea, tuned to stay in frame from the V3 cameras. */
 export const V3_CONSTELLATION: [number, number, number][] = [
-  [35.5, 21.0, -12.5],
-  [39.5, 22.6, -17.5],
-  [44.5, 23.6, -19.5],
-  [49.5, 23.0, -17.5],
-  [53.0, 21.6, -12.5],
-  [44.5, 20.8, -8.5],
+  [32.5, 22.6, -9.5],
+  [34.0, 24.6, -14.0],
+  [36.5, 26.0, -18.0],
+  [40.0, 25.4, -19.5],
+  [43.0, 23.6, -16.0],
+  [37.0, 22.0, -8.0],
 ];
 
 export interface V3Occluder {
@@ -109,6 +137,13 @@ export const V3_OCCLUDERS: V3Occluder[] = [
   { x: -10.6, z: -8.4, r: 2.2, h: 12.4 },
   { x: SANCTUARY_HUT.x, z: SANCTUARY_HUT.z, r: 3.3, h: SANCTUARY.y + 5.6 },
   { x: SANCTUARY_ALTAR.x, z: SANCTUARY_ALTAR.z, r: 2.6, h: SANCTUARY.y + 3.0 },
+  // Project Kingdom
+  { x: KINGDOM_HALL.x, z: KINGDOM_HALL.z, r: 7.6, h: KINGDOM.y + 12.5 },
+  { x: KINGDOM_GATE.x - 2.5, z: KINGDOM_GATE.z, r: 1.15, h: KINGDOM.y + 8.5 },
+  { x: KINGDOM_GATE.x + 2.5, z: KINGDOM_GATE.z, r: 1.15, h: KINGDOM.y + 8.5 },
+  ...KINGDOM_PAVILIONS.map((p) => ({ x: p.x, z: p.z, r: 2.5, h: KINGDOM.y + 4.2 })),
+  { x: 50.43, z: -31.61, r: 1.9, h: KINGDOM.y + 9.5 },
+  { x: 25.57, z: -31.61, r: 1.9, h: KINGDOM.y + 9.5 },
 ];
 
 /** Handcrafted 3D set placements (trees are painted billboards, see V3_TREES). */
@@ -122,7 +157,7 @@ export const V3_PLACEMENTS: V3Placement[] = [
   { id: 'runestone', model: 'runestone', x: -7.2, z: -1.4, rotY: 0.5 },
   { id: 'lamp-green', model: 'lamp_post', x: -0.2, z: -1.6, rotY: -0.4 },
   { id: 'lamp-inn', model: 'lamp_post', x: 5.1, z: -4.2, rotY: 0.9 },
-  { id: 'lamp-bridge', model: 'lamp_post', x: 9.0, z: 5.0, rotY: 2.4 },
+  { id: 'lamp-bridge', model: 'lamp_post', x: 11.6, z: 5.6, rotY: 2.4 },
   { id: 'lamp-overlook', model: 'lamp_post', x: 1.6, z: 12.0, rotY: 0.2 },
   { id: 'banner-green', model: 'banner_red', x: 3.6, z: 1.4, rotY: 0.5 },
   { id: 'banner-inn', model: 'banner_teal', x: 10.6, z: -0.4, rotY: -0.4 },
@@ -174,13 +209,38 @@ export const V3_PLACEMENTS: V3Placement[] = [
   ...Array.from({ length: 12 }, (_, i) => i)
     .filter((i) => {
       const a = (i / 12) * Math.PI * 2 + 0.26;
-      return !(Math.abs(Math.sin(a)) < 0.2 && Math.cos(a) < 0);
+      const bridgeA = Math.atan2(KINGDOM_BRIDGE.az - SANCTUARY.z, KINGDOM_BRIDGE.ax - SANCTUARY.x);
+      const d = Math.atan2(Math.sin(a - bridgeA), Math.cos(a - bridgeA));
+      return !(Math.abs(Math.sin(a)) < 0.2 && Math.cos(a) < 0) && Math.abs(d) > 0.32;
     })
     .map((i) => {
       const a = (i / 12) * Math.PI * 2 + 0.26;
       const r = SANCTUARY.terraceR + 0.5;
       return { id: `sanctuary-rim-${i}`, model: 'sanctuary_rim_stone', x: SANCTUARY.x + Math.cos(a) * r, z: SANCTUARY.z + Math.sin(a) * r, rotY: -a };
     }),
+  // ── Project Kingdom (north plateau) ──
+  { id: 'kingdom-gate', model: 'kingdom_gate', x: KINGDOM_GATE.x, z: KINGDOM_GATE.z, rotY: KINGDOM_GATE.rotY, y: KINGDOM.y },
+  { id: 'kingdom-hall', model: 'kingdom_hall', x: KINGDOM_HALL.x, z: KINGDOM_HALL.z, rotY: KINGDOM_HALL.rotY, y: 21.42 },
+  ...KINGDOM_PAVILIONS.map((p) => ({ id: p.id, model: 'kingdom_pavilion', x: p.x, z: p.z, rotY: p.rotY, y: KINGDOM.y })),
+  { id: 'kingdom-lookout', model: 'kingdom_lookout', x: KINGDOM_LOOKOUT.x, z: KINGDOM_LOOKOUT.z, rotY: 2.61, y: KINGDOM.y },
+  { id: 'kingdom-terrace', model: 'kingdom_terrace', x: (KINGDOM_TERRACE.x0 + KINGDOM_TERRACE.x1) / 2, z: (KINGDOM_TERRACE.z0 + KINGDOM_TERRACE.z1) / 2, rotY: 0, y: KINGDOM.y },
+  { id: 'kingdom-bridge', model: 'kingdom_bridge', x: KINGDOM_BRIDGE.ax, z: KINGDOM_BRIDGE.az, rotY: Math.atan2(KINGDOM_BRIDGE.bx - KINGDOM_BRIDGE.ax, KINGDOM_BRIDGE.bz - KINGDOM_BRIDGE.az), y: KINGDOM_BRIDGE.ay },
+  { id: 'journey-tower', model: 'journey_tower', x: JOURNEY_TOWER.x, z: JOURNEY_TOWER.z, rotY: 0.3, y: 0 },
+  ...[40.5, 49.5, 58.5, 67.5, 76.5, 103.5, 112.5, 121.5, 130.5, 139.5].map((deg, i) => {
+    const a = (deg * Math.PI) / 180;
+    return { id: `kingdom-wall-${i}`, model: 'kingdom_wall', x: KINGDOM.x + Math.cos(a) * 15.0, z: KINGDOM.z + Math.sin(a) * 15.0, rotY: a + Math.PI / 2, y: KINGDOM.y };
+  }),
+  ...[34, 146].map((deg, i) => {
+    const a = (deg * Math.PI) / 180;
+    return { id: `kingdom-tower-${i}`, model: 'kingdom_tower', x: KINGDOM.x + Math.cos(a) * 15.0, z: KINGDOM.z + Math.sin(a) * 15.0, rotY: 0, y: KINGDOM.y };
+  }),
+  ...[150, 160, 170, 180, 190, 200, 330, 340, 350, 0, 10, 20, 30].map((deg, i) => {
+    const a = (deg * Math.PI) / 180;
+    return { id: `kingdom-parapet-${i}`, model: 'kingdom_parapet', x: KINGDOM.x + Math.cos(a) * 15.2, z: KINGDOM.z + Math.sin(a) * 15.2, rotY: a + Math.PI / 2, y: KINGDOM.y };
+  }),
+  ...KINGDOM_BANNERS.map((b) => ({ id: b.id, model: 'kingdom_banner_pole', x: b.x, z: b.z, rotY: b.rotY, y: kingdomPropY(b.x, b.z) })),
+  { id: 'kingdom-standard', model: 'kingdom_standard', x: KINGDOM_STANDARD.x, z: KINGDOM_STANDARD.z, rotY: KINGDOM_STANDARD.rotY, y: kingdomPropY(KINGDOM_STANDARD.x, KINGDOM_STANDARD.z) },
+  ...KINGDOM_TORCHES.map(([x, z], i) => ({ id: `kingdom-torch-${i}`, model: 'kingdom_torch', x, z, rotY: 0, y: kingdomPropY(x, z) })),
 ];
 
 /** Painted pixel-art tree billboards (public/art/trees.png, 4x2 cells of 128x192). */
@@ -241,6 +301,15 @@ export const V3_TREES: V3Tree[] = [
   { id: 'san-b1', cell: [3, 1], x: 36.4, z: 8.6, scale: 0.62 },
   { id: 'san-b2', cell: [3, 1], x: 36.2, z: -6.2, scale: 0.6, flip: true },
   { id: 'san-b3', cell: [3, 1], x: 47.0, z: -11.4, scale: 0.64 },
+  // ── Project Kingdom plateau ──
+  { id: 'kin-t1', cell: [1, 1], x: 52.6, z: -36.2, scale: 1.15 },
+  { id: 'kin-t2', cell: [2, 1], x: 50.8, z: -44.6, scale: 1.05, flip: true },
+  { id: 'kin-t3', cell: [0, 0], x: 45.6, z: -53.6, scale: 1.0 },
+  { id: 'kin-t4', cell: [1, 1], x: 31.8, z: -53.4, scale: 1.1 },
+  { id: 'kin-t5', cell: [2, 1], x: 24.4, z: -43.4, scale: 1.05 },
+  { id: 'kin-t6', cell: [0, 0], x: 24.6, z: -34.6, scale: 0.95, flip: true },
+  { id: 'kin-b1', cell: [3, 1], x: 33.5, z: -53.4, scale: 0.6 },
+  { id: 'kin-b2', cell: [3, 1], x: 48.6, z: -41.0, scale: 0.62, flip: true },
 ];
 
 export const V3_COLLIDERS: V3Collider[] = [
@@ -257,7 +326,7 @@ export const V3_COLLIDERS: V3Collider[] = [
   { x: -7.2, z: -1.4, r: 0.65 },
   { x: -0.2, z: -1.6, r: 0.32 },
   { x: 5.1, z: -4.2, r: 0.32 },
-  { x: 9.0, z: 5.0, r: 0.32 },
+  { x: 11.6, z: 5.6, r: 0.32 },
   { x: 1.6, z: 12.0, r: 0.32 },
   { x: 3.6, z: 1.4, r: 0.28 },
   { x: 8.8, z: -1.8, r: 0.28 },
@@ -294,13 +363,49 @@ export const V3_COLLIDERS: V3Collider[] = [
   ...Array.from({ length: 12 }, (_, i) => i)
     .filter((i) => {
       const a = (i / 12) * Math.PI * 2 + 0.26;
-      return !(Math.abs(Math.sin(a)) < 0.2 && Math.cos(a) < 0);
+      const bridgeA = Math.atan2(KINGDOM_BRIDGE.az - SANCTUARY.z, KINGDOM_BRIDGE.ax - SANCTUARY.x);
+      const d = Math.atan2(Math.sin(a - bridgeA), Math.cos(a - bridgeA));
+      return !(Math.abs(Math.sin(a)) < 0.2 && Math.cos(a) < 0) && Math.abs(d) > 0.32;
     })
     .map((i) => {
       const a = (i / 12) * Math.PI * 2 + 0.26;
       const r = SANCTUARY.terraceR + 0.5;
       return { x: SANCTUARY.x + Math.cos(a) * r, z: SANCTUARY.z + Math.sin(a) * r, r: 0.72 };
     }),
+  // ── Project Kingdom ──
+  { x: KINGDOM_GATE.x - 2.5, z: KINGDOM_GATE.z, r: 1.5 },
+  { x: KINGDOM_GATE.x + 2.5, z: KINGDOM_GATE.z, r: 1.5 },
+  ...[40.5, 49.5, 58.5, 67.5, 76.5, 103.5, 112.5, 121.5, 130.5, 139.5].map((deg) => {
+    const a = (deg * Math.PI) / 180;
+    return { x: KINGDOM.x + Math.cos(a) * 15.0, z: KINGDOM.z + Math.sin(a) * 15.0, r: 1.25 };
+  }),
+  ...[34, 146].map((deg) => {
+    const a = (deg * Math.PI) / 180;
+    return { x: KINGDOM.x + Math.cos(a) * 15.0, z: KINGDOM.z + Math.sin(a) * 15.0, r: 1.7 };
+  }),
+  ...[33.6, 36.5, 39.5, 42.4].map((x) => ({ x, z: -47.5, r: 2.9 })),
+  ...[33.6, 38, 42.4].map((x) => ({ x, z: -50.0, r: 2.4 })),
+  { x: KINGDOM.x, z: -43.6, r: 2.5 },
+  { x: KINGDOM.x - 6.3, z: -44.1, r: 1.5 },
+  { x: KINGDOM.x + 6.3, z: -44.1, r: 1.5 },
+  ...KINGDOM_PAVILIONS.map((p) => ({ x: p.x, z: p.z, r: 2.35 })),
+  { x: KINGDOM_LOOKOUT.x + 1.2, z: KINGDOM_LOOKOUT.z - 2.1, r: 0.5 },
+  { x: KINGDOM_LOOKOUT.x, z: KINGDOM_LOOKOUT.z - 2.4, r: 0.5 },
+  { x: KINGDOM_LOOKOUT.x - 1.2, z: KINGDOM_LOOKOUT.z - 2.1, r: 0.5 },
+  { x: KINGDOM_LOOKOUT.x, z: KINGDOM_LOOKOUT.z, r: 0.55 },
+  { x: KINGDOM_LOOKOUT.x - 0.8, z: KINGDOM_LOOKOUT.z + 1.4, r: 0.5 },
+  ...KINGDOM_BANNERS.map((b) => ({ x: b.x, z: b.z, r: 0.32 })),
+  { x: KINGDOM_STANDARD.x, z: KINGDOM_STANDARD.z, r: 0.55 },
+  ...[
+    [30.6, -26.8],
+    [45.4, -26.8],
+    [30.6, -36.4],
+    [45.4, -36.4],
+    [30.8, -37.2],
+    [45.2, -37.2],
+    [36.2, -42.4],
+    [39.8, -42.4],
+  ].map(([x, z]) => ({ x, z, r: 0.28 })),
 ];
 
 export const V3_NPCS: V3Npc[] = [
@@ -309,6 +414,7 @@ export const V3_NPCS: V3Npc[] = [
   { id: 'keeper', character: 'keeper', name: 'Innkeeper', x: 3.4, z: -6.0, facing: 0 },
   { id: 'herald', character: 'herald', name: 'Bridge Herald', x: 7.8, z: 4.0, facing: -Math.PI / 2 },
   { id: 'keeper-sanctuary', character: 'keeper', name: SANCTUARY_KEEPER.name, x: SANCTUARY_KEEPER.x, z: SANCTUARY_KEEPER.z, facing: -2.4 },
+  { id: 'kingdom-herald', character: KINGDOM_HERALD.character, name: KINGDOM_HERALD.name, x: KINGDOM_HERALD.x, z: KINGDOM_HERALD.z, facing: -2.4 },
 ];
 
 export const V3_INTERACTABLES: V3Interactable[] = [
@@ -363,6 +469,12 @@ export const V3_INTERACTABLES: V3Interactable[] = [
     if (it.kind === 'npc') return { ...base, kind: 'npc' as const, npc: 'keeper-sanctuary' };
     return { ...base, kind: 'plaque' as const };
   }),
+  ...KINGDOM_INTERACTABLES.map((it) => {
+    const base = { id: it.id, label: it.label, x: it.x, z: it.z, r: it.radius, title: it.title, body: it.body };
+    if (it.kind === 'pavilion') return { ...base, kind: 'pavilion' as const };
+    if (it.kind === 'npc') return { ...base, kind: 'npc' as const, npc: 'kingdom-herald' };
+    return { ...base, kind: 'plaque' as const };
+  }),
 ];
 
 export function v3GroundY(x: number, z: number): number {
@@ -392,7 +504,16 @@ export function v3FindPath(from: { x: number; z: number }, to: { x: number; z: n
   return findPath(from, to, v3NavGrid());
 }
 
-export { inSanctuary };
+export { inSanctuary, inKingdom, onKingdomBridge, kingdomStructureHeight };
+
+/** District under the traveler: village, sanctuary, cliff stair, gorge bridge or kingdom. */
+export function v3District(x: number, z: number): V2District {
+  if (inKingdom(x, z)) return 'kingdom';
+  if (onKingdomBridge(x, z)) return 'bridge';
+  if (inSanctuary(x, z)) return 'sanctuary';
+  if (sanctuaryStructureHeight(x, z) !== null) return 'stair';
+  return 'village';
+}
 
 export function v3NearestInteractable(x: number, z: number): V3Interactable | null {
   let best: V3Interactable | null = null;

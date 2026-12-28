@@ -31,7 +31,8 @@ function readBoot(): Boot {
   const tRaw = q.get('t');
   const t = tRaw !== null && tRaw !== '' && Number.isFinite(Number(tRaw)) ? Number(tRaw) : null;
   const shot = q.get('shot');
-  const heroShot: V2HeroShot | null = shot === 'sanctuary' ? 'sanctuary' : shot === 'green' || shot === 'benchmark' || q.get('hero') === '1' ? 'green' : null;
+  const heroShot: V2HeroShot | null =
+    shot === 'sanctuary' ? 'sanctuary' : shot === 'kingdom' ? 'kingdom' : shot === 'green' || shot === 'benchmark' || q.get('hero') === '1' ? 'green' : null;
   return { heroShot, hud: q.get('hud') !== '0', mute: q.get('mute') === '1', quality, frozenTime: t };
 }
 
@@ -105,9 +106,18 @@ export function V3Game() {
     (window as unknown as { __v3Interact?: () => void }).__v3Interact?.();
   }, [unlockAudio]);
 
+  const onProjectAction = useCallback(() => {
+    unlockAudio();
+    (window as unknown as { __v3ProjectAction?: () => void }).__v3ProjectAction?.();
+  }, [unlockAudio]);
+
+  const onCloseProject = useCallback(() => {
+    (window as unknown as { __v3CloseProject?: () => void }).__v3CloseProject?.();
+  }, []);
+
   const onToggleHero = useCallback(() => {
     setHeroShot((h) => {
-      const next: V2HeroShot | null = h === null ? 'green' : h === 'green' ? 'sanctuary' : null;
+      const next: V2HeroShot | null = h === null ? 'green' : h === 'green' ? 'sanctuary' : h === 'sanctuary' ? 'kingdom' : null;
       v2SetHeroShot(next);
       return next;
     });
@@ -131,8 +141,10 @@ export function V3Game() {
       onToggleHero,
       onToggleMute,
       onEscape: () => {
-        if (v2Runtime.dialogue) {
+        if (v2Runtime.dialogue || v2Runtime.project) {
           v2Runtime.dialogue = null;
+          v2Runtime.focus = null;
+          v2Runtime.project = null;
           v2Emit();
         }
       },
@@ -163,7 +175,7 @@ export function V3Game() {
       ready: false,
       variant: 'v3',
       setShot(id: string | null) {
-        const next: V2HeroShot | null = id === 'sanctuary' ? 'sanctuary' : id === 'green' || id === 'benchmark' ? 'green' : null;
+        const next: V2HeroShot | null = id === 'sanctuary' ? 'sanctuary' : id === 'kingdom' ? 'kingdom' : id === 'green' || id === 'benchmark' ? 'green' : null;
         v2SetHeroShot(next);
         setHeroShot(next);
       },
@@ -188,6 +200,7 @@ export function V3Game() {
           player: { x: rt.x, y: 0, z: rt.z, moving: rt.moving },
           camera: { x: rt.camX, yaw: rt.camYaw, pitch: rt.camPitch, distance: rt.camDist },
           heroShot: rt.heroShot,
+          district: rt.district,
           loadMs: Math.round(rt.loadMs),
         };
       },
@@ -205,6 +218,11 @@ export function V3Game() {
           runesLit: rt.runesLit,
           sanctuaryWoken: rt.sanctuaryWoken,
           district: rt.district,
+          bannerGustCount: rt.bannerGustCount,
+          kingdomEntered: rt.kingdomEntered,
+          focus: rt.focus !== null,
+          project: rt.project,
+          projectPulse: rt.projectPulse,
           ready: rt.ready,
           audioUnlocked: audioUnlocked.current,
         };
@@ -260,7 +278,15 @@ export function V3Game() {
           </div>
         </div>
       )}
-      {sprites && <V3HUD onInteract={onInteract} onToggleHero={onToggleHero} onToggleMute={onToggleMute} />}
+      {sprites && (
+        <V3HUD
+          onInteract={onInteract}
+          onToggleHero={onToggleHero}
+          onToggleMute={onToggleMute}
+          onProjectAction={onProjectAction}
+          onCloseProject={onCloseProject}
+        />
+      )}
       {sprites && <span className="v3-hidden-state" data-muted={muted} data-hero={heroShot !== null} data-shot={heroShot ?? 'play'} />}
     </main>
   );

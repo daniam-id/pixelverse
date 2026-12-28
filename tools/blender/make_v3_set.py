@@ -1081,7 +1081,7 @@ def build_bridge():
             z = deck_z(sy * 3.15)
             p.append(box("end_post", (0.4, 0.4, 0.86), (sx * 1.34, sy * 3.15, z + 0.43), material=stone, bevel=0.03))
             p.append(box("end_cap", (0.48, 0.48, 0.1), (sx * 1.34, sy * 3.15, z + 0.9), material=trim, bevel=0.02))
-            p.append(cyl("end_finial", 0.16, 0.2, (sx * 1.34, sy * 3.15, z + 1.05), verts=4, material=trim, r2=0.02))
+            p.append(sphere("end_finial", 0.15, (sx * 1.34, sy * 3.15, z + 1.02), material=trim))
             p.append(sphere("bank_rock", 0.3, (sx * 1.75, sy * 3.35, 0.12), material=moss, scale=(1.2, 1.0, 0.7)))
     for sx in (-1, 1):
         for k in range(7):
@@ -1100,6 +1100,8 @@ def build_bridge():
         z = 0.05 + math.sin(am) * 0.57
         ln = 2.5 * (a1 - a0) + 0.1
         p.append(box("arch", (width - 0.2, ln, 0.2), (0, y, z), rot=(am + math.pi / 2, 0, 0), material=stone, bevel=0.0))
+    for sx in (-1, 1):
+        p.append(box("keystone", (0.34, 0.34, 0.44), (sx * 1.2, 0, 0.68), material=stone, bevel=0.02))
     for sy in (-1, 1):
         p.append(box("abutment", (width + 0.3, 0.9, 0.9), (0, sy * 3.0, 0.25), material=trim, bevel=0.0))
     obj = join(p, "bridge")
@@ -1376,6 +1378,552 @@ def build_sanctuary_stair():
     export(obj, "sanctuary_stair.glb")
 
 
+# ── Project Kingdom models ───────────────────────────────────────────────────
+
+def kwin(parts, x, y, z, w, h, facing="front", frame="timber"):
+    """Compact glowing window (pane + frame + cross mullion) for the kingdom set."""
+    fm = mat(frame)
+    gm = mat("window_glow")
+    if facing == "front":
+        parts.append(box("win_pane", (w, 0.08, h), (x, y - 0.02, z), material=gm, bevel=0.0))
+        parts.append(box("win_top", (w + 0.24, 0.14, 0.14), (x, y - 0.04, z + h / 2 + 0.05), material=fm, bevel=0.0))
+        parts.append(box("win_bot", (w + 0.24, 0.14, 0.14), (x, y - 0.04, z - h / 2 - 0.05), material=fm, bevel=0.0))
+        parts.append(box("win_l", (0.14, 0.14, h + 0.1), (x - w / 2 - 0.05, y - 0.04, z), material=fm, bevel=0.0))
+        parts.append(box("win_r", (0.14, 0.14, h + 0.1), (x + w / 2 + 0.05, y - 0.04, z), material=fm, bevel=0.0))
+        parts.append(box("win_mv", (0.07, 0.12, h), (x, y - 0.05, z), material=fm, bevel=0.0))
+        parts.append(box("win_mh", (w, 0.12, 0.07), (x, y - 0.05, z), material=fm, bevel=0.0))
+        parts.append(box("win_sill", (w + 0.4, 0.26, 0.1), (x, y - 0.12, z - h / 2 - 0.16), material=mat("limestone"), bevel=0.0))
+    elif facing == "left":
+        parts.append(box("win_pane", (0.08, w, h), (x - 0.02, y, z), material=gm, bevel=0.0))
+        parts.append(box("win_top", (0.14, w + 0.24, 0.14), (x - 0.04, y, z + h / 2 + 0.05), material=fm, bevel=0.0))
+        parts.append(box("win_bot", (0.14, w + 0.24, 0.14), (x - 0.04, y, z - h / 2 - 0.05), material=fm, bevel=0.0))
+        parts.append(box("win_l", (0.14, 0.14, h + 0.1), (x - 0.04, y - w / 2 - 0.05, z), material=fm, bevel=0.0))
+        parts.append(box("win_r", (0.14, 0.14, h + 0.1), (x - 0.04, y + w / 2 + 0.05, z), material=fm, bevel=0.0))
+        parts.append(box("win_mv", (0.12, 0.07, h), (x - 0.05, y, z), material=fm, bevel=0.0))
+        parts.append(box("win_mh", (0.12, w, 0.07), (x - 0.05, y, z), material=fm, bevel=0.0))
+        parts.append(box("win_sill", (0.26, w + 0.4, 0.1), (x - 0.12, y, z - h / 2 - 0.16), material=mat("limestone"), bevel=0.0))
+    else:
+        parts.append(box("win_pane", (0.08, w, h), (x + 0.02, y, z), material=gm, bevel=0.0))
+        parts.append(box("win_top", (0.14, w + 0.24, 0.14), (x + 0.04, y, z + h / 2 + 0.05), material=fm, bevel=0.0))
+        parts.append(box("win_bot", (0.14, w + 0.24, 0.14), (x + 0.04, y, z - h / 2 - 0.05), material=fm, bevel=0.0))
+        parts.append(box("win_l", (0.14, 0.14, h + 0.1), (x + 0.04, y - w / 2 - 0.05, z), material=fm, bevel=0.0))
+        parts.append(box("win_r", (0.14, 0.14, h + 0.1), (x + 0.04, y + w / 2 + 0.05, z), material=fm, bevel=0.0))
+        parts.append(box("win_mv", (0.12, 0.07, h), (x + 0.05, y, z), material=fm, bevel=0.0))
+        parts.append(box("win_mh", (0.12, w, 0.07), (x + 0.05, y, z), material=fm, bevel=0.0))
+        parts.append(box("win_sill", (0.26, w + 0.4, 0.1), (x + 0.12, y, z - h / 2 - 0.16), material=mat("limestone"), bevel=0.0))
+
+
+def build_kingdom_gate():
+    """Gatehouse: two roofed towers flanking a 3.0 m opening with a star medallion and raised portcullis."""
+    reset()
+    stone, trim, teal, gold, iron, glow = mat("limestone"), mat("weathered_stone"), mat("roof_teal"), mat("gold"), mat("metal_iron"), mat("window_glow")
+    p = []
+    for sx in (-1, 1):
+        x = sx * 2.6
+        p.append(box("tower_plinth", (2.5, 2.5, 0.7), (x, 0, 0.35), material=stone, bevel=0.05))
+        p.append(box("tower_body", (2.1, 2.1, 4.6), (x, 0, 2.9), material=trim, bevel=0.04))
+        p.append(box("tower_band", (2.3, 2.3, 0.22), (x, 0, 3.5), material=stone, bevel=0.03))
+        p.append(box("tower_cornice", (2.42, 2.42, 0.22), (x, 0, 5.3), material=stone, bevel=0.03))
+        p.append(cyl("tower_roof", 1.78, 2.3, (x, 0, 6.56), verts=12, material=teal, r2=0.06))
+        p.append(cyl("tower_finial", 0.17, 0.36, (x, 0, 7.84), verts=8, material=gold, r2=0.03))
+        p.append(cyl("tower_spike", 0.04, 0.5, (x, 0, 8.2), verts=6, material=gold))
+        # arrow slit + torch bracket on the front face
+        p.append(box("slit", (0.16, 0.1, 0.72), (x, -1.06, 2.7), material=iron, bevel=0.0))
+        p.append(box("torch_arm", (0.1, 0.42, 0.1), (x, -1.26, 2.95), material=iron, bevel=0.0))
+        p.append(cyl("torch_bowl", 0.2, 0.24, (x, -1.46, 3.08), verts=10, material=iron, r2=0.26))
+        p.append(cyl("torch_coal", 0.2, 0.1, (x, -1.46, 3.22), verts=10, material=glow))
+    # tall open archway: a top beam spanning the towers carries the star medallion
+    p.append(box("arch_beam", (3.5, 1.0, 0.42), (0, 0, 5.5), material=trim, bevel=0.03))
+    p.append(box("arch_cap", (3.7, 1.16, 0.14), (0, 0, 5.76), material=stone, bevel=0.02))
+    # carved star medallion: stone drum, limestone rim, teal enamel field, eight gold rays, boss and glowing core
+    p.append(box("med_back", (1.3, 0.12, 0.92), (0, -0.52, 5.5), material=stone, bevel=0.03))
+    p.append(cyl("med_drum", 0.5, 0.14, (0, -0.57, 5.5), rot=(math.pi / 2, 0, 0), verts=24, material=trim))
+    p.append(torus("med_rim", 0.44, 0.06, (0, -0.65, 5.5), rot=(math.pi / 2, 0, 0), material=stone))
+    p.append(cyl("med_enamel", 0.37, 0.05, (0, -0.64, 5.5), rot=(math.pi / 2, 0, 0), verts=20, material=teal))
+    for k in range(4):
+        p.append(box("med_ray", (0.14, 0.09, 0.72), (0, -0.69, 5.5), rot=(0, k * math.pi / 2, 0), material=gold, bevel=0.02))
+    for k in range(4):
+        p.append(box("med_ray_s", (0.1, 0.09, 0.48), (0, -0.69, 5.5), rot=(0, k * math.pi / 2 + math.pi / 4, 0), material=gold, bevel=0.02))
+    p.append(cyl("med_boss", 0.15, 0.13, (0, -0.74, 5.5), rot=(math.pi / 2, 0, 0), verts=12, material=gold))
+    p.append(cyl("med_core", 0.075, 0.15, (0, -0.78, 5.5), rot=(math.pi / 2, 0, 0), verts=10, material=glow))
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            p.append(sphere("med_rivet", 0.045, (sx * 0.52, -0.6, 5.5 + sz * 0.36), material=gold))
+    # raised portcullis behind the doors
+    for x in (-1.2, -0.6, 0.0, 0.6, 1.2):
+        p.append(box("port_bar", (0.07, 0.07, 1.1), (x, 0.34, 4.6), material=iron, bevel=0.0))
+    for z in (4.2, 4.9):
+        p.append(box("port_rail", (3.0, 0.08, 0.08), (0, 0.34, z), material=iron, bevel=0.0))
+    p.append(box("threshold", (3.4, 1.6, 0.12), (0, 0, 0.06), material=stone, bevel=0.02))
+    obj = join(p, "kingdom_gate")
+    export(obj, "kingdom_gate.glb")
+
+
+def build_kingdom_door():
+    """One great door leaf; origin at the hinge, extends +X, front faces -Y."""
+    reset()
+    wood, iron, gold = mat("wood_planks"), mat("metal_iron"), mat("gold")
+    p = []
+    for i in range(5):
+        p.append(box("plank", (0.29, 0.14, 5.1), (0.15 + i * 0.295, 0, 2.55), material=wood, bevel=0.02))
+    for z in (0.8, 2.55, 4.3):
+        p.append(box("band", (1.48, 0.17, 0.16), (0.74, 0, z), material=iron, bevel=0.02))
+        for x in (0.22, 0.74, 1.26):
+            p.append(box("stud", (0.1, 0.2, 0.1), (x, 0, z), material=gold, bevel=0.0))
+    p.append(torus("ring", 0.17, 0.04, (1.24, -0.11, 2.3), rot=(math.pi / 2, 0, 0), material=gold))
+    p.append(box("ring_plate", (0.22, 0.06, 0.22), (1.24, -0.09, 2.47), material=gold, bevel=0.02))
+    for z in (0.8, 2.55, 4.3):
+        p.append(cyl("hinge", 0.055, 0.24, (0, 0, z), verts=8, material=iron))
+    obj = join(p, "kingdom_door")
+    export(obj, "kingdom_door.glb")
+
+
+def build_kingdom_wall():
+    """Curtain wall segment, 2.4 m long along X, 0.7 m thick, crenellated."""
+    reset()
+    stone, trim = mat("limestone"), mat("weathered_stone")
+    p = []
+    p.append(box("wall_base", (2.4, 0.8, 0.5), (0, 0, 0.25), material=stone, bevel=0.0))
+    p.append(box("wall_body", (2.4, 0.66, 1.5), (0, 0, 1.25), material=trim, bevel=0.0))
+    p.append(box("wall_cap", (2.46, 0.82, 0.16), (0, 0, 2.08), material=stone, bevel=0.02))
+    for x in (-0.8, 0.0, 0.8):
+        p.append(box("merlon", (0.5, 0.7, 0.5), (x, 0, 2.4), material=trim, bevel=0.0))
+    obj = join(p, "kingdom_wall")
+    export(obj, "kingdom_wall.glb")
+
+
+def build_kingdom_tower():
+    """Round corner tower with a teal conical roof."""
+    reset()
+    stone, trim, teal, gold, glow = mat("limestone"), mat("weathered_stone"), mat("roof_teal"), mat("gold"), mat("window_glow")
+    p = []
+    p.append(cyl("plinth", 1.78, 0.8, (0, 0, 0.4), verts=14, material=stone))
+    p.append(cyl("body", 1.45, 5.2, (0, 0, 3.4), verts=14, material=trim))
+    p.append(cyl("band", 1.62, 0.22, (0, 0, 5.2), verts=14, material=stone))
+    p.append(cyl("cornice", 1.72, 0.26, (0, 0, 6.1), verts=14, material=stone))
+    p.append(cyl("roof", 1.92, 2.6, (0, 0, 7.5), verts=14, material=teal, r2=0.06))
+    p.append(cyl("finial", 0.18, 0.4, (0, 0, 8.96), verts=8, material=gold, r2=0.03))
+    p.append(cyl("spike", 0.04, 0.5, (0, 0, 9.3), verts=6, material=gold))
+    for a in (0.0, math.pi / 2, math.pi):
+        x, y = math.sin(a) * 1.44, -math.cos(a) * 1.44
+        p.append(box("slit", (0.16, 0.1, 0.72), (x, y, 3.7), rot=(0, 0, a), material=glow, bevel=0.0))
+    obj = join(p, "kingdom_tower")
+    export(obj, "kingdom_tower.glb")
+
+
+def build_kingdom_parapet():
+    """Low rim parapet segment, 2.4 m long along X."""
+    reset()
+    stone, trim = mat("limestone"), mat("weathered_stone")
+    p = []
+    p.append(box("par_body", (2.4, 0.36, 0.7), (0, 0, 0.35), material=trim, bevel=0.0))
+    p.append(box("par_cap", (2.5, 0.5, 0.14), (0, 0, 0.77), material=stone, bevel=0.02))
+    for x in (-1.1, 1.1):
+        p.append(box("par_post", (0.34, 0.44, 0.95), (x, 0, 0.475), material=stone, bevel=0.0))
+    obj = join(p, "kingdom_parapet")
+    export(obj, "kingdom_parapet.glb")
+
+
+def tri_wall(parts, half_w, eave_z, ridge_z, y, thick, material, name="gable_tri"):
+    """Triangular gable wall in the XZ plane at y, thickness along Y."""
+    verts = []
+    for yy in (y - thick / 2, y + thick / 2):
+        verts += [(-half_w, yy, eave_z), (half_w, yy, eave_z), (0.0, yy, ridge_z)]
+    faces = [(0, 2, 1), (3, 5, 4), (0, 3, 4, 1), (1, 4, 5, 2), (2, 5, 3, 0)]
+    mesh = bpy.data.meshes.new(name)
+    mesh.from_pydata(verts, [], faces)
+    mesh.update()
+    o = bpy.data.objects.new(name, mesh)
+    bpy.context.collection.objects.link(o)
+    if material:
+        o.data.materials.append(material)
+    box_uv(o, 2.0)
+    parts.append(o)
+
+
+def build_kingdom_hall():
+    """Great hall on a stepped podium: stone base, half-timbered plaster walls, steep teal roof, front bay with a twelve-ray rose window and great doors."""
+    reset()
+    stone, trim, plaster, timber, teal, wood, gold, iron, glow = (
+        mat("limestone"), mat("weathered_stone"), mat("plaster"), mat("timber"), mat("roof_teal"),
+        mat("wood_planks"), mat("gold"), mat("metal_iron"), mat("window_glow"),
+    )
+    p = []
+    W, D = 14.6, 8.0
+    PZ = 1.1
+    p.append(box("plinth", (W + 0.8, D + 0.8, 0.8), (0, 0, 0.4), material=stone, bevel=0.06))
+    p.append(box("lower", (W + 0.2, D + 0.2, 1.6), (0, 0, 1.6), material=trim, bevel=0.05))
+    p.append(box("upper", (W, D, 3.8), (0, 0, 4.3), material=plaster, bevel=0.05))
+    # front timber frame
+    fy = -D / 2 - 0.03
+    for x in (-6.9, -4.6, -2.5, 2.5, 4.6, 6.9):
+        p.append(box("post", (0.24, 0.16, 3.8), (x, fy, 4.3), material=timber, bevel=0.0))
+    for z in (2.75, 4.5, 6.05):
+        p.append(box("rail", (W, 0.16, 0.24), (0, fy, z), material=timber, bevel=0.0))
+    for x, ang in ((-3.55, 0.62), (3.55, -0.62), (-5.75, 0.62), (5.75, -0.62)):
+        p.append(box("brace", (0.16, 0.1, 1.9), (x, fy, 4.3), rot=(0, ang, 0), material=timber, bevel=0.0))
+    # side timber frames
+    for sx in (-1, 1):
+        fx = sx * (W / 2 + 0.03)
+        for y in (-3.2, -1.1, 1.1, 3.2):
+            p.append(box("side_post", (0.16, 0.24, 3.8), (fx, y, 4.3), material=timber, bevel=0.0))
+        for z in (2.75, 4.5, 6.05):
+            p.append(box("side_rail", (0.16, D, 0.24), (fx, 0, z), material=timber, bevel=0.0))
+    # roof + gable ends
+    gable_roof(p, W, D, 6.2, 10.4, 0.75, teal, upturn=0.2, sag=0.1, nu=10, nv=5, thick=0.16, uv_tile=2.0)
+    for sx in (-1, 1):
+        gx = sx * W / 2
+        gable_wall(p, gx, D / 2, 6.2, 10.4, plaster)
+        p.append(box("gable_post", (0.16, 0.24, 3.4), (gx + sx * 0.14, 0, 8.0), material=timber, bevel=0.0))
+        p.append(box("gable_ridge_post", (0.22, 0.22, 1.0), (gx + sx * 0.14, 0, 9.9), material=timber, bevel=0.0))
+        p.append(box("gable_beam", (0.16, D - 0.4, 0.2), (gx + sx * 0.14, 0, 6.3), material=timber, bevel=0.0))
+        kwin(p, gx + sx * 0.16, 0, 7.7, 1.0, 1.3, "right" if sx > 0 else "left")
+    # front windows between the bay and the corner towers
+    for x in (-4.55, -3.25, 3.25, 4.55):
+        kwin(p, x, fy - 0.02, 4.35, 0.95, 1.9, "front")
+    # side windows
+    for sx in (-1, 1):
+        for y in (-1.7, 1.7):
+            kwin(p, sx * (W / 2 + 0.04), y, 4.35, 1.0, 1.9, "right" if sx > 0 else "left")
+    # front corner towers
+    for sx in (-1, 1):
+        x = sx * 6.6
+        p.append(box("corner_tower", (2.0, 2.0, 7.4), (x, -3.4, 3.7), material=trim, bevel=0.05))
+        p.append(box("corner_band", (2.2, 2.2, 0.24), (x, -3.4, 5.6), material=stone, bevel=0.03))
+        p.append(box("corner_band2", (2.2, 2.2, 0.2), (x, -3.4, 2.4), material=stone, bevel=0.03))
+        p.append(cyl("corner_roof", 1.55, 2.4, (x, -3.4, 8.6), verts=12, material=teal, r2=0.06))
+        p.append(cyl("corner_finial", 0.16, 0.34, (x, -3.4, 9.94), verts=8, material=gold, r2=0.03))
+        p.append(cyl("corner_spike", 0.04, 0.44, (x, -3.4, 10.2), verts=6, material=gold))
+    # central projecting bay with rose window and great doors
+    p.append(box("bay_lower", (5.0, 1.4, 2.4), (0, -4.6, 1.2), material=trim, bevel=0.05))
+    p.append(box("bay_upper", (4.8, 1.3, 4.0), (0, -4.65, 4.4), material=plaster, bevel=0.04))
+    for x in (-2.3, 2.3):
+        p.append(box("bay_post", (0.24, 0.16, 4.0), (x, -5.33, 4.4), material=timber, bevel=0.0))
+    p.append(box("bay_rail", (4.8, 0.16, 0.24), (0, -5.33, 6.2), material=timber, bevel=0.0))
+    p.append(box("bay_rail_low", (4.9, 0.2, 0.26), (0, -5.3, 2.5), material=stone, bevel=0.03))
+    gable_roof(p, 4.8, 1.3, 6.4, 9.8, 0.45, teal, upturn=0.16, sag=0.08, nu=8, nv=5, thick=0.14, uv_tile=2.0)
+    for sx in (-1, 1):
+        gable_wall(p, sx * 2.4, 0.65, 6.4, 9.8, plaster)
+    # front gable wall of the bay (the rose window is set into it)
+    tri_wall(p, 2.4, 6.35, 9.75, -5.28, 0.16, plaster, name="bay_gable_front")
+    p.append(box("bay_gable_post", (0.22, 0.2, 1.9), (0, -5.36, 8.5), material=timber, bevel=0.0))
+    p.append(box("bay_gable_trim", (4.6, 0.2, 0.22), (0, -5.34, 6.5), material=timber, bevel=0.0))
+    # rose window: twelve rays, petal panes and a gold boss on glowing glass
+    rcz = 8.05
+    ry = -5.42
+    p.append(cyl("rose_frame_back", 1.46, 0.16, (0, ry + 0.12, rcz), rot=(math.pi / 2, 0, 0), verts=20, material=trim))
+    p.append(torus("rose_outer", 1.38, 0.1, (0, ry + 0.04, rcz), rot=(math.pi / 2, 0, 0), material=stone))
+    p.append(cyl("rose_glass", 1.06, 0.1, (0, ry + 0.03, rcz), rot=(math.pi / 2, 0, 0), verts=24, material=glow))
+    p.append(torus("rose_frame", 1.1, 0.12, (0, ry - 0.04, rcz), rot=(math.pi / 2, 0, 0), material=stone))
+    for k in range(12):
+        a = k * math.pi / 6
+        p.append(box("rose_spoke", (0.09, 0.12, 0.68), (math.sin(a) * 0.72, ry - 0.06, rcz + math.cos(a) * 0.72), rot=(0, a, 0), material=gold, bevel=0.0))
+    for k in range(12):
+        a = (k + 0.5) * math.pi / 6
+        px, pz = math.sin(a) * 0.72, math.cos(a) * 0.72
+        p.append(torus("rose_petal", 0.12, 0.05, (px, ry - 0.05, rcz + pz), rot=(math.pi / 2, 0, 0), material=gold))
+        p.append(cyl("rose_petal_glass", 0.1, 0.07, (px, ry - 0.02, rcz + pz), rot=(math.pi / 2, 0, 0), verts=10, material=glow))
+    p.append(torus("rose_hub", 0.34, 0.07, (0, ry - 0.07, rcz), rot=(math.pi / 2, 0, 0), material=gold))
+    p.append(cyl("rose_boss", 0.24, 0.18, (0, ry - 0.1, rcz), rot=(math.pi / 2, 0, 0), verts=12, material=gold))
+    p.append(cyl("rose_core", 0.1, 0.22, (0, ry - 0.12, rcz), rot=(math.pi / 2, 0, 0), verts=10, material=glow))
+    # great doors
+    dy = -5.32
+    for sx in (-1, 1):
+        p.append(box("door_leaf", (1.02, 0.12, 2.9), (sx * 0.54, dy, 1.55), material=wood, bevel=0.03))
+        for z in (0.65, 1.55, 2.45):
+            p.append(box("door_band", (1.02, 0.06, 0.12), (sx * 0.54, dy - 0.08, z), material=iron, bevel=0.0))
+        p.append(box("door_stud", (0.1, 0.08, 0.1), (sx * 0.3, dy - 0.1, 1.55), material=gold, bevel=0.0))
+    p.append(box("door_post_l", (0.32, 0.34, 3.3), (-1.3, dy - 0.04, 1.65), material=stone, bevel=0.03))
+    p.append(box("door_post_r", (0.32, 0.34, 3.3), (1.3, dy - 0.04, 1.65), material=stone, bevel=0.03))
+    p.append(box("door_lintel", (2.9, 0.4, 0.4), (0, dy - 0.04, 3.42), material=stone, bevel=0.04))
+    p.append(box("door_arch", (3.3, 0.46, 0.3), (0, dy - 0.06, 3.78), material=trim, bevel=0.04))
+    # chimney
+    p.append(box("chimney", (1.0, 1.0, 2.8), (-4.2, 1.2, 10.3), material=trim, bevel=0.03))
+    p.append(box("chimney_cap", (1.24, 1.24, 0.22), (-4.2, 1.2, 11.75), material=stone, bevel=0.03))
+    # lift the whole hall onto its podium
+    for o in p:
+        o.location.z += PZ
+    # stepped podium, mouldings and the front flight
+    q = []
+    q.append(box("podium_base", (W + 2.1, D + 2.3, 0.26), (0, 0, 0.13), material=stone, bevel=0.04))
+    q.append(box("podium", (W + 1.6, D + 1.8, PZ - 0.26), (0, 0, 0.13 + (PZ - 0.26) / 2), material=trim, bevel=0.04))
+    q.append(box("podium_cap", (W + 1.9, D + 2.1, 0.2), (0, 0, PZ - 0.1), material=stone, bevel=0.04))
+    for k, (top, yy) in enumerate(((PZ * 0.78, -5.62), (PZ * 0.54, -6.04), (PZ * 0.3, -6.46))):
+        q.append(box("step", (6.4 + k * 0.36, 0.46, top), (0, yy, top / 2), material=stone, bevel=0.03))
+    for sx in (-1, 1):
+        q.append(box("step_cheek", (0.52, 2.0, PZ * 0.86), (sx * 3.62, -6.1, PZ * 0.43), material=trim, bevel=0.04))
+        q.append(box("step_cheek_cap", (0.64, 2.06, 0.18), (sx * 3.62, -6.1, PZ * 0.86 + 0.05), material=stone, bevel=0.03))
+        q.append(sphere("step_orb", 0.19, (sx * 3.62, -7.08, PZ * 0.86 + 0.16), material=gold))
+    obj = join(p + q, "kingdom_hall")
+    export(obj, "kingdom_hall.glb")
+
+
+def build_kingdom_pavilion():
+    """Open pop-up diorama pavilion: stone base, four posts, teal hip roof, side plaque and a dressed interior."""
+    reset()
+    stone, trim, plaster, timber, teal, wood, gold = mat("limestone"), mat("weathered_stone"), mat("plaster"), mat("timber"), mat("roof_teal"), mat("wood_planks"), mat("gold")
+    p = []
+    p.append(box("base", (4.4, 3.6, 0.32), (0, 0, 0.16), material=stone, bevel=0.04))
+    p.append(box("step", (2.2, 0.5, 0.16), (0, -2.0, 0.08), material=trim, bevel=0.0))
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            p.append(box("post", (0.2, 0.2, 2.7), (sx * 1.9, sy * 1.45, 1.55), material=timber, bevel=0.0))
+    p.append(box("back_wall", (3.8, 0.16, 2.3), (0, 1.5, 1.55), material=plaster, bevel=0.0))
+    for z in (0.55, 2.55):
+        p.append(box("back_rail", (3.8, 0.14, 0.18), (0, 1.42, z), material=timber, bevel=0.0))
+    # interior dressing: wainscot boards, posts, a shelf of folios, a hanging pennant and a peg rail
+    p.append(box("wainscot", (3.6, 0.1, 0.62), (0, 1.39, 0.92), material=wood, bevel=0.0))
+    for i in range(8):
+        p.append(box("wainscot_gap", (0.04, 0.12, 0.62), (-1.58 + i * 0.45, 1.38, 0.92), material=timber, bevel=0.0))
+    p.append(box("wains_rail", (3.7, 0.14, 0.1), (0, 1.37, 1.27), material=timber, bevel=0.0))
+    for x in (-1.32, -0.44, 0.44, 1.32):
+        p.append(box("wall_post", (0.12, 0.1, 1.28), (x, 1.4, 1.93), material=timber, bevel=0.0))
+    for x, w, h, mat_n in ((-0.86, 0.24, 0.34, "wood_planks"), (-0.58, 0.2, 0.3, "roof_teal"), (-0.32, 0.26, 0.36, "roof_terracotta")):
+        p.append(box("folio", (w, 0.14, h), (x, 1.36, 1.62), material=mat(mat_n), bevel=0.02))
+    p.append(box("shelf", (0.92, 0.2, 0.08), (-0.6, 1.32, 1.44), material=timber, bevel=0.02))
+    p.append(box("peg_rail", (0.9, 0.12, 0.08), (0.78, 1.38, 2.15), material=timber, bevel=0.0))
+    for x in (0.5, 0.78, 1.06):
+        p.append(box("peg", (0.06, 0.16, 0.06), (x, 1.3, 2.12), material=wood, bevel=0.0))
+    p.append(box("pen_fall", (0.22, 0.06, 0.5), (0.78, 1.28, 1.86), material=mat("fabric_teal"), bevel=0.0))
+    p.append(box("pen_cross", (0.36, 0.07, 0.07), (0.78, 1.26, 2.12), material=timber, bevel=0.0))
+    p.append(box("pen_star", (0.09, 0.08, 0.09), (0.78, 1.26, 1.9), material=gold, bevel=0.0))
+    for sx in (-1, 1):
+        p.append(box("side_low", (0.12, 2.7, 0.7), (sx * 1.9, 0, 0.67), material=plaster, bevel=0.0))
+        p.append(box("side_cap", (0.2, 2.8, 0.12), (sx * 1.9, 0, 1.06), material=timber, bevel=0.0))
+    hip_roof(p, 4.4, 3.6, 2.85, 3.95, 0.45, 1.6, teal, upturn=0.2, sag=0.08, nu=6, nv=4, thick=0.14, uv_tile=2.0)
+    # vertical plaque with a gold star hung on the side wall, clear of the diorama opening
+    p.append(box("sign", (0.1, 0.5, 0.86), (2.0, 0.2, 1.8), material=wood, bevel=0.02))
+    p.append(box("sign_frame", (0.08, 0.62, 0.98), (1.97, 0.2, 1.8), material=timber, bevel=0.0))
+    p.append(cyl("sign_star", 0.15, 0.08, (2.07, 0.2, 1.8), rot=(0, 0, math.pi / 2), verts=8, material=gold))
+    # pedestal for the diorama
+    p.append(box("pedestal", (1.5, 0.9, 0.5), (0, 0.75, 0.57), material=stone, bevel=0.0))
+    p.append(box("pedestal_top", (1.7, 1.1, 0.1), (0, 0.75, 0.87), material=trim, bevel=0.0))
+    obj = join(p, "kingdom_pavilion")
+    export(obj, "kingdom_pavilion.glb")
+
+
+def build_kingdom_lookout():
+    """Octagonal lookout dais with a parapet, brazier, bench and a brass telescope facing -Y (glTF +Z)."""
+    reset()
+    stone, trim, iron, gold, glow, wood = mat("limestone"), mat("weathered_stone"), mat("metal_iron"), mat("gold"), mat("window_glow"), mat("wood_planks")
+    p = []
+    p.append(cyl("dais", 2.6, 0.22, (0, 0, 0.11), verts=8, material=stone))
+    p.append(cyl("dais_top", 2.42, 0.08, (0, 0, 0.26), verts=8, material=trim))
+    for a_deg in (-64, -32, 0, 32, 64):
+        a = math.radians(a_deg)
+        x, y = math.sin(a) * 2.28, -math.cos(a) * 2.28
+        p.append(box("par", (0.98, 0.32, 0.6), (x, y, 0.6), rot=(0, 0, a), material=stone, bevel=0.03))
+        p.append(box("par_cap", (1.04, 0.42, 0.1), (x, y, 0.95), rot=(0, 0, a), material=trim, bevel=0.02))
+    # brazier at the back
+    p.append(box("brazier_base", (0.56, 0.56, 0.9), (0, 1.55, 0.45), material=stone, bevel=0.04))
+    p.append(cyl("brazier_bowl", 0.42, 0.3, (0, 1.55, 1.05), verts=10, material=iron, r2=0.3))
+    p.append(cyl("brazier_coal", 0.3, 0.1, (0, 1.55, 1.2), verts=10, material=glow))
+    # telescope on a tripod
+    for a_deg in (0, 120, 240):
+        a = math.radians(a_deg)
+        p.append(box("leg", (0.07, 0.07, 1.15), (math.sin(a) * 0.22, math.cos(a) * 0.22, 0.55), rot=(math.cos(a) * 0.28, math.sin(a) * 0.28, 0), material=iron, bevel=0.0))
+    p.append(sphere("mount", 0.17, (0, 0, 1.18), material=iron))
+    p.append(cyl("tube", 0.11, 1.55, (0, -0.5, 1.42), rot=(math.radians(78), 0, 0), verts=10, material=gold, r2=0.15))
+    p.append(cyl("lens", 0.13, 0.06, (0, -1.22, 1.58), rot=(math.radians(78), 0, 0), verts=10, material=glow))
+    # bench
+    p.append(box("bench", (1.3, 0.4, 0.12), (-1.25, 0.95, 0.62), material=wood, bevel=0.03))
+    for sx in (-0.5, 0.5):
+        p.append(box("bench_leg", (0.14, 0.34, 0.34), (-1.25 + sx, 0.95, 0.42), material=trim, bevel=0.0))
+    obj = join(p, "kingdom_lookout")
+    export(obj, "kingdom_lookout.glb")
+
+
+def build_kingdom_banner_pole():
+    """Banner pole: stone base, timber pole, gold collar, crossbar along +X and finial."""
+    reset()
+    stone, timber, gold = mat("limestone"), mat("timber"), mat("gold")
+    p = []
+    p.append(box("base", (0.62, 0.62, 0.42), (0, 0, 0.21), material=stone, bevel=0.0))
+    p.append(cyl("pole", 0.075, 4.9, (0, 0, 2.65), verts=6, material=timber))
+    p.append(cyl("collar", 0.11, 0.14, (0, 0, 4.75), verts=6, material=gold))
+    p.append(box("crossbar", (1.5, 0.09, 0.09), (0.62, 0, 4.86), material=timber, bevel=0.0))
+    p.append(cyl("finial", 0.11, 0.26, (0, 0, 5.12), verts=6, material=gold, r2=0.02))
+    p.append(cyl("spike", 0.03, 0.34, (0, 0, 5.38), verts=6, material=gold))
+    obj = join(p, "kingdom_banner_pole")
+    export(obj, "kingdom_banner_pole.glb")
+
+
+def build_kingdom_standard():
+    """Tall central banner standard with a stone plinth and a wide crossbar."""
+    reset()
+    stone, trim, timber, gold = mat("limestone"), mat("weathered_stone"), mat("timber"), mat("gold")
+    p = []
+    p.append(box("plinth", (1.3, 1.3, 0.5), (0, 0, 0.25), material=stone, bevel=0.05))
+    p.append(box("plinth2", (0.95, 0.95, 0.36), (0, 0, 0.68), material=trim, bevel=0.0))
+    p.append(cyl("pole", 0.11, 8.4, (0, 0, 5.0), verts=8, material=timber))
+    for z in (1.2, 4.2, 7.4):
+        p.append(cyl("collar", 0.16, 0.16, (0, 0, z), verts=8, material=gold))
+    p.append(box("crossbar", (2.5, 0.12, 0.12), (1.1, 0, 8.5), material=timber, bevel=0.0))
+    p.append(cyl("finial", 0.2, 0.42, (0, 0, 9.24), verts=8, material=gold, r2=0.03))
+    p.append(cyl("spike", 0.04, 0.6, (0, 0, 9.7), verts=6, material=gold))
+    obj = join(p, "kingdom_standard")
+    export(obj, "kingdom_standard.glb")
+
+
+def build_kingdom_torch():
+    """Free-standing torch standard: stepped base, turned shaft with a gold collar, flared iron basket and glowing coals."""
+    reset()
+    stone, trim, iron, glow, gold = mat("limestone"), mat("weathered_stone"), mat("metal_iron"), mat("window_glow"), mat("gold")
+    p = []
+    p.append(box("base", (0.5, 0.5, 0.22), (0, 0, 0.11), material=stone, bevel=0.03))
+    p.append(box("base2", (0.36, 0.36, 0.16), (0, 0, 0.26), material=trim, bevel=0.02))
+    p.append(cyl("shaft_low", 0.13, 0.52, (0, 0, 0.58), verts=8, material=trim, r2=0.1))
+    p.append(cyl("collar", 0.16, 0.1, (0, 0, 0.88), verts=8, material=gold))
+    p.append(cyl("shaft_hi", 0.1, 0.62, (0, 0, 1.22), verts=8, material=trim, r2=0.085))
+    p.append(cyl("basket", 0.28, 0.28, (0, 0, 1.66), verts=10, material=iron, r2=0.4))
+    p.append(cyl("basket_rim", 0.42, 0.07, (0, 0, 1.82), verts=10, material=iron))
+    p.append(cyl("coal", 0.33, 0.1, (0, 0, 1.85), verts=10, material=glow))
+    for k in range(4):
+        a = k * math.pi / 2 + 0.4
+        p.append(box("prong", (0.06, 0.06, 0.26), (math.sin(a) * 0.4, math.cos(a) * 0.4, 1.92), rot=(math.cos(a) * 0.22, -math.sin(a) * 0.22, 0), material=iron, bevel=0.0))
+    obj = join(p, "kingdom_torch")
+    export(obj, "kingdom_torch.glb")
+
+
+def build_journey_tower():
+    """Journey Tower: rock spire + tall lighthouse-like tower with a lantern room, teal dome and gold finial."""
+    reset()
+    rock, stone, trim, teal, terra, gold, iron, glow = (
+        mat("cliff_rock"), mat("limestone"), mat("weathered_stone"), mat("roof_teal"), mat("roof_terracotta"),
+        mat("gold"), mat("metal_iron"), mat("window_glow"),
+    )
+    p = []
+    p.append(lathe("spire", [(6.0, -3.0), (5.4, 2.0), (4.6, 9.0), (4.0, 17.0), (3.7, 23.0), (3.9, 26.6), (3.5, 27.0)], (0, 0, 0), 12, rock))
+    for a_deg, r, z, s in ((20, 4.6, 6.0, 1.3), (140, 4.2, 12.0, 1.1), (260, 4.0, 18.0, 1.0), (80, 3.8, 22.0, 0.9)):
+        a = math.radians(a_deg)
+        p.append(sphere("chunk", s, (math.cos(a) * r, math.sin(a) * r, z), material=rock, scale=(1.1, 1.0, 0.8)))
+    p.append(cyl("plinth", 3.4, 1.2, (0, 0, 27.6), verts=14, material=stone, r2=3.0))
+    p.append(lathe("shaft", [(2.9, 28.2), (2.7, 34.0), (2.4, 40.0), (2.1, 45.2)], (0, 0, 0), 14, trim))
+    p.append(lathe("band1", [(2.92, 31.0), (2.86, 32.2)], (0, 0, 0), 14, terra))
+    p.append(lathe("band2", [(2.74, 36.0), (2.68, 37.2)], (0, 0, 0), 14, terra))
+    p.append(lathe("band3", [(2.52, 41.0), (2.46, 42.2)], (0, 0, 0), 14, terra))
+    p.append(cyl("gallery", 3.0, 0.3, (0, 0, 45.35), verts=14, material=stone))
+    for i in range(10):
+        a = 2 * math.pi * i / 10
+        p.append(box("rail_post", (0.08, 0.08, 0.7), (math.cos(a) * 2.85, math.sin(a) * 2.85, 45.85), material=iron, bevel=0.0))
+    p.append(torus("rail_ring", 2.85, 0.05, (0, 0, 46.2), material=iron))
+    p.append(cyl("lantern", 1.7, 2.4, (0, 0, 46.9), verts=12, material=glow))
+    for i in range(6):
+        a = 2 * math.pi * i / 6
+        p.append(box("mullion", (0.1, 0.1, 2.4), (math.cos(a) * 1.72, math.sin(a) * 1.72, 46.9), material=iron, bevel=0.0))
+    p.append(cyl("lantern_cap", 1.98, 0.26, (0, 0, 48.2), verts=12, material=stone))
+    p.append(lathe("dome", [(2.0, 48.3), (1.8, 49.2), (1.2, 50.0), (0.4, 50.5), (0.05, 50.7)], (0, 0, 0), 12, teal))
+    p.append(sphere("finial", 0.16, (0, 0, 50.9), material=gold))
+    p.append(cyl("spike", 0.05, 1.2, (0, 0, 51.5), verts=8, material=gold))
+    obj = join(p, "journey_tower")
+    export(obj, "journey_tower.glb")
+
+
+def build_kingdom_terrace():
+    """Raised banner terrace in front of the great hall: stone platform, three front steps, corner posts with lanterns."""
+    reset()
+    stone, trim, gold, glow = mat("limestone"), mat("weathered_stone"), mat("gold"), mat("window_glow")
+    p = []
+    W, D = 16.4, 6.0
+    p.append(box("plat", (W, D, 0.36), (0, 0, 0.18), material=trim, bevel=0.0))
+    p.append(box("plat_top", (W + 0.3, D + 0.3, 0.12), (0, 0, 0.36), material=stone, bevel=0.03))
+    nb = 10
+    bw = (W - 1.2) / nb
+    for k in range(3):
+        zc = -(D / 2 + 0.15 + k * 0.3)
+        h = 0.42 * (1 - (k + 1) / 4.0)
+        for i in range(nb):
+            x = -(W - 1.2) / 2 + bw * (i + 0.5)
+            p.append(box("step", (bw - 0.05, 0.34, h), (x, zc, h / 2), material=trim, bevel=0.02))
+    for sx in (-1, 1):
+        x = sx * (W / 2 - 0.35)
+        y = -(D / 2 - 0.35)
+        p.append(box("post", (0.56, 0.56, 1.5), (x, y, 0.75), material=trim, bevel=0.03))
+        p.append(box("post_cap", (0.7, 0.7, 0.14), (x, y, 1.56), material=stone, bevel=0.02))
+        p.append(box("lantern", (0.3, 0.3, 0.36), (x, y, 1.84), material=glow, bevel=0.0))
+        p.append(box("lantern_cap", (0.42, 0.42, 0.1), (x, y, 2.07), material=gold, bevel=0.02))
+    obj = join(p, "kingdom_terrace")
+    export(obj, "kingdom_terrace.glb")
+
+
+def build_kingdom_bridge():
+    """Stone arch bridge over the gorge: origin at the sanctuary end, deck rises along -Y (glTF -Z)."""
+    reset()
+    stone, trim, moss = mat("limestone"), mat("weathered_stone"), mat("mossy_stone")
+    gold_m = mat("gold")
+    p = []
+    L = 13.47
+    half = 1.55
+    n = 20
+
+    def prof(t):
+        return 6.5 * (0.5 - 0.5 * math.cos(math.pi * t))
+
+    def soffit_z(t):
+        if t <= 0.18 or t >= 0.82:
+            return 0.0
+        u = (t - 0.18) / 0.64
+        return max(0.0, min(2.4 * math.sin(math.pi * u), prof(t) - 0.55))
+
+    def spandrel_z(t, v):
+        lo = soffit_z(t)
+        hi = max(prof(t) - 0.34, lo + 0.04)
+        return lo + (hi - lo) * v
+
+    # deck: continuous curved ribbon (top, underside, both sides)
+    p.append(grid("deck_top", 2, n, lambda u, v: ((u - 0.5) * (half * 2 - 0.16), -(1 - v) * L, prof(1 - v) + 0.04), stone, uv_scale=(half * 2, L), tile=2.0))
+    p.append(grid("deck_bot", 1, n, lambda u, v: ((u - 0.5) * (half * 2 - 0.3), -v * L, prof(v) - 0.3), trim, uv_scale=(half * 2, L), tile=2.0))
+    p.append(grid("deck_side_p", 1, n, lambda u, v: (half - 0.08, -L + u * L, prof(1 - u) - 0.3 + v * 0.34), trim, uv_scale=(0.34, L), tile=2.0))
+    p.append(grid("deck_side_n", 1, n, lambda u, v: (-(half - 0.08), -L + v * L, prof(1 - v) - 0.3 + u * 0.34), trim, uv_scale=(0.34, L), tile=2.0))
+
+    # parapets: outer face, inner face and limestone cap following the curve, with pilasters
+    for sx in (-1, 1):
+        xo, xi = sx * (half - 0.05), sx * (half - 0.36)
+        if sx > 0:
+            p.append(grid("par_out", 1, n, lambda u, v: (xo, -L + u * L, prof(1 - u) + 0.04 + v * 0.82), trim, uv_scale=(0.82, L), tile=2.0))
+            p.append(grid("par_in", 1, n, lambda u, v: (xi, -L + v * L, prof(1 - v) + 0.04 + u * 0.82), trim, uv_scale=(0.82, L), tile=2.0))
+        else:
+            p.append(grid("par_out", 1, n, lambda u, v: (xo, -L + v * L, prof(1 - v) + 0.04 + u * 0.82), trim, uv_scale=(0.82, L), tile=2.0))
+            p.append(grid("par_in", 1, n, lambda u, v: (xi, -L + u * L, prof(1 - u) + 0.04 + v * 0.82), trim, uv_scale=(0.82, L), tile=2.0))
+        x0, x1 = min(xi, xo) - 0.06, max(xi, xo) + 0.06
+        p.append(grid("par_cap", 1, n, lambda u, v: (x0 + (x1 - x0) * u, -L + v * L, prof(1 - v) + 0.86), stone, uv_scale=(0.4, L), tile=2.0))
+        for t in (0.1, 0.3, 0.5, 0.7, 0.9):
+            slope = math.atan2(prof(t + 0.02) - prof(t - 0.02), 0.04 * L)
+            p.append(box("par_post", (0.36, 0.5, 1.0), (sx * (half - 0.2), -t * L, prof(t) + 0.55), rot=(-slope, 0, 0), material=stone, bevel=0.02))
+            p.append(box("par_post_cap", (0.44, 0.56, 0.1), (sx * (half - 0.2), -t * L, prof(t) + 1.08), rot=(-slope, 0, 0), material=trim, bevel=0.02))
+            p.append(box("par_post_base", (0.42, 0.54, 0.12), (sx * (half - 0.2), -t * L, prof(t) + 0.1), rot=(-slope, 0, 0), material=trim, bevel=0.02))
+    # end posts with finials
+    for t in (0.0, 1.0):
+        for sx in (-1, 1):
+            p.append(box("post", (0.46, 0.46, 1.55), (sx * (half - 0.18), -t * L, prof(t) + 0.78), material=trim, bevel=0.02))
+            p.append(box("post_cap", (0.58, 0.58, 0.14), (sx * (half - 0.18), -t * L, prof(t) + 1.6), material=stone, bevel=0.02))
+            p.append(cyl("post_finial", 0.14, 0.26, (sx * (half - 0.18), -t * L, prof(t) + 1.8), verts=6, material=stone, r2=0.02))
+            p.append(sphere("post_orb", 0.11, (sx * (half - 0.18), -t * L, prof(t) + 1.98), material=gold_m))
+
+    # arch spandrel walls on both sides, mossy intrados (soffit), stone voussoirs and buttress ribs
+    p.append(grid("spandrel_p", 20, 5, lambda u, v: (half - 0.1, -L + u * L, spandrel_z(1 - u, v)), trim, uv_scale=(L, 3.0), tile=2.0))
+    p.append(grid("spandrel_n", 20, 5, lambda u, v: (-(half - 0.1), -L + v * L, spandrel_z(1 - v, u)), trim, uv_scale=(L, 3.0), tile=2.0))
+    p.append(grid("soffit", 1, 16, lambda u, v: ((u - 0.5) * (half * 2 - 0.2), -(0.18 + v * 0.64) * L, soffit_z(0.18 + v * 0.64) - 0.02), moss, uv_scale=(half * 2, 8.0), tile=2.0))
+    for sx in (-1, 1):
+        for k in range(14):
+            t = 0.2 + (k + 0.5) * (0.6 / 14)
+            s0 = soffit_z(t)
+            if s0 < 0.25:
+                continue
+            slope = (soffit_z(t + 0.01) - soffit_z(t - 0.01)) / (0.02 * L)
+            p.append(box("voussoir", (0.3, 0.44, 0.34), (sx * (half - 0.02), -t * L, s0 + 0.14), rot=(math.atan(slope), 0, 0), material=stone, bevel=0.02))
+        for t in (0.32, 0.5, 0.68):
+            lo, hi = soffit_z(t), prof(t) - 0.34
+            if hi - lo < 0.4:
+                continue
+            p.append(box("rib", (0.24, 0.34, hi - lo), (sx * (half - 0.04), -t * L, (lo + hi) / 2), material=stone, bevel=0.03))
+    # threshold slabs at both ends
+    p.append(box("thresh_a", (3.5, 1.0, 0.18), (0, 0.45, 0.0), material=stone, bevel=0.02))
+    p.append(box("thresh_b", (3.5, 1.0, 0.18), (0, -L - 0.45, 6.52), material=stone, bevel=0.02))
+    obj = join(p, "kingdom_bridge")
+    export(obj, "kingdom_bridge.glb")
+
+
 if __name__ == "__main__":
     build_bell_pavilion()
     build_inn()
@@ -1405,4 +1953,18 @@ if __name__ == "__main__":
     build_sanctuary_spring()
     build_sanctuary_rim_stone()
     build_sanctuary_stair()
+    build_kingdom_gate()
+    build_kingdom_door()
+    build_kingdom_wall()
+    build_kingdom_tower()
+    build_kingdom_parapet()
+    build_kingdom_hall()
+    build_kingdom_pavilion()
+    build_kingdom_lookout()
+    build_kingdom_banner_pole()
+    build_kingdom_standard()
+    build_kingdom_torch()
+    build_journey_tower()
+    build_kingdom_terrace()
+    build_kingdom_bridge()
     print("done")

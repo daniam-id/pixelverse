@@ -98,8 +98,8 @@ export const SANCTUARY_RUNES: RuneDef[] = RUNE_SPECS.map((spec) => {
 export const SANCTUARY_ALTAR = { x: SANCTUARY.x, z: SANCTUARY.z };
 export const SANCTUARY_ARCH = { x: 35.4, z: 0.2, rotY: 0.08 };
 export const SANCTUARY_HUT = { x: 51.2, z: -7.6, rotY: -0.6 };
-export const SANCTUARY_SPRING = { x: 37.2, z: -9.4 };
-export const SANCTUARY_WATERFALL = { x: 34.9, z: -10.11, topY: SANCTUARY_Y - 0.15, bottomX: 33.16, bottomZ: -12.04, bottomY: 4.35 };
+export const SANCTUARY_SPRING = { x: 37.4, z: -9.6 };
+export const SANCTUARY_WATERFALL = { x: 36.07, z: -11.54, topY: SANCTUARY_Y - 0.15, bottomX: 34.26, bottomZ: -14.17, bottomY: 4.35 };
 
 export const SANCTUARY_KEEPER: NpcDef = {
   id: 'keeper-sanctuary',

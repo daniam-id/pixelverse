@@ -5,6 +5,7 @@ import {
   SANCTUARY_TREES,
   sanctuaryStructureHeight,
 } from '../sanctuary/layout';
+import { kingdomStructureHeight } from '../kingdom/layout';
 
 export type Facing = 'down' | 'up' | 'left' | 'right';
 
@@ -29,7 +30,7 @@ export interface HeroShot {
 
 export interface InteractableDef {
   id: string;
-  kind: 'plaque' | 'bell' | 'chest' | 'npc' | 'sign' | 'well' | 'rune';
+  kind: 'plaque' | 'bell' | 'chest' | 'npc' | 'sign' | 'well' | 'rune' | 'pavilion';
   label: string;
   x: number;
   z: number;
@@ -429,6 +430,9 @@ export function structureHeight(x: number, z: number): number | null {
   // Skill Sanctuary stone stair + bridge
   const san = sanctuaryStructureHeight(x, z);
   if (san !== null) return san;
+  // Project Kingdom gorge bridge, banner terrace and lookout
+  const king = kingdomStructureHeight(x, z);
+  if (king !== null) return king;
   return null;
 }
 

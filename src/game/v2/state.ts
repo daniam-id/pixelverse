@@ -1,6 +1,17 @@
 export type V2Variant = 'a' | 'b' | 'c';
-export type V2HeroShot = 'green' | 'sanctuary';
-export type V2District = 'village' | 'sanctuary';
+export type V2HeroShot = 'green' | 'sanctuary' | 'kingdom';
+export type V2District = 'village' | 'sanctuary' | 'stair' | 'bridge' | 'kingdom';
+
+export interface V2Focus {
+  x: number;
+  y: number;
+  z: number;
+  yaw: number;
+  dist: number;
+  pitch: number;
+  /** Optional focus field of view (defaults to 38°). */
+  fov?: number;
+}
 
 export interface V2Dialogue {
   title: string;
@@ -30,6 +41,16 @@ export interface V2Runtime {
   runesLit: string[];
   sanctuaryWoken: boolean;
   district: V2District;
+  bannerGustAt: number;
+  bannerGustCount: number;
+  kingdomEntered: boolean;
+  focus: V2Focus | null;
+  /** Open project inspection panel (pavilion id) or null. */
+  project: string | null;
+  /** Monotonic counter of signature project interactions (map unfold, forge strike, star align). */
+  projectPulse: number;
+  /** Shared-clock time of the last signature interaction. */
+  projectPulseAt: number;
   ready: boolean;
   loadMs: number;
   frameMs: number;
@@ -72,6 +93,13 @@ export const v2Runtime: V2Runtime = {
   runesLit: [],
   sanctuaryWoken: false,
   district: 'village',
+  bannerGustAt: -100,
+  bannerGustCount: 0,
+  kingdomEntered: false,
+  focus: null,
+  project: null,
+  projectPulse: 0,
+  projectPulseAt: -100,
   ready: false,
   loadMs: 0,
   frameMs: 16,
@@ -141,5 +169,38 @@ export function v2SetSanctuaryWoken(woken: boolean): void {
 export function v2SetDistrict(d: V2District): void {
   if (v2Runtime.district === d) return;
   v2Runtime.district = d;
+  v2Emit();
+}
+
+export function v2TriggerBannerGust(at: number): void {
+  v2Runtime.bannerGustAt = at;
+  v2Runtime.bannerGustCount += 1;
+  v2Emit();
+}
+
+export function v2SetFocus(f: V2Focus | null): void {
+  v2Runtime.focus = f;
+  v2Emit();
+}
+
+/** Opens the project presentation for a pavilion (and clears any dialogue). */
+export function v2OpenProject(id: string): void {
+  v2Runtime.project = id;
+  v2Runtime.dialogue = null;
+  v2Emit();
+}
+
+/** Signature interaction of the open project: ripples through its diorama animation. */
+export function v2PulseProject(at: number): void {
+  v2Runtime.projectPulse += 1;
+  v2Runtime.projectPulseAt = at;
+  v2Emit();
+}
+
+/** Closes the dialogue / project panel and releases any pavilion focus camera. */
+export function v2CloseDialogue(): void {
+  v2Runtime.dialogue = null;
+  v2Runtime.focus = null;
+  v2Runtime.project = null;
   v2Emit();
 }

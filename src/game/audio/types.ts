@@ -1,4 +1,4 @@
-export type ThemeId = 'origin-village' | 'sanctuary' | 'silence';
+export type ThemeId = 'origin-village' | 'sanctuary' | 'kingdom' | 'silence';
 
 export type SfxId =
   | 'step-grass'
@@ -11,7 +11,8 @@ export type SfxId =
   | 'bell'
   | 'plaque'
   | 'prompt'
-  | 'rune';
+  | 'rune'
+  | 'gust';
 
 export type AmbientId = 'village' | 'none';
 

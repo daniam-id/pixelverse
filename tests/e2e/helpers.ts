@@ -25,7 +25,12 @@ export interface PixelverseState {
   bellRung: boolean;
   runesLit: string[];
   sanctuaryWoken: boolean;
-  district: 'village' | 'sanctuary';
+  district: 'village' | 'sanctuary' | 'stair' | 'bridge' | 'kingdom';
+  bannerGustCount: number;
+  kingdomEntered: boolean;
+  focus: boolean;
+  project: string | null;
+  projectPulse: number;
   quality: string;
   reducedMotion: boolean;
   muted: boolean;

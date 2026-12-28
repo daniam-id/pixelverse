@@ -379,27 +379,32 @@ export function drawPine(seed: number, variant: 'tall' | 'full' = 'tall'): Pixel
       const u = Math.abs(dx) / half;
       const x = Math.round(cx + dx);
       const topEdge = yTop + u * (yBot - yTop) * 0.5;
-      const scallop = Math.sin(dx * 0.62 + t * 1.9) * 2.6 + (hash2(Math.floor(x / 3), t) - 0.5) * 3;
-      const botEdge = yBot - u * (yBot - yTop) * 0.22 + scallop;
-      for (let y = Math.round(topEdge); y <= Math.round(botEdge); y++) {
+      // pointed bough tips: a crisp sawtooth along the lower edge instead of a soft wave
+      const tip = Math.pow(Math.abs(Math.sin(dx * 0.36 + t * 1.9)), 0.65);
+      const scallop = tip * 5.2 + (hash2(Math.floor(x / 3), t) - 0.5) * 2.2;
+      const botEdge = yBot - u * (yBot - yTop) * 0.22 + scallop - 3.0;
+      const yb = Math.round(botEdge);
+      for (let y = Math.round(topEdge); y <= yb; y++) {
         const v = (y - topEdge) / Math.max(1, botEdge - topEdge);
-        const lit = dx < 0 ? 0.9 - u * 0.35 : 0.5 - u * 0.55;
-        const l = lit * 0.7 + (1 - v) * 0.42 - 0.3 + (cluster(x >> 1, y >> 1) - 0.5) * 0.16;
+        const lit = dx < 0 ? 0.92 - u * 0.32 : 0.48 - u * 0.52;
+        const l = lit * 0.72 + (1 - v) * 0.4 - 0.3 + (cluster(x >> 1, y >> 1) - 0.5) * 0.1;
         const tt = Math.max(0, Math.min(1, (l + 0.55) / 1.1)) * 5;
         const base = Math.floor(tt);
         const frac = tt - base;
-        const th = 0.5 + (cluster(x, y) - 0.5) * 0.35;
+        const th = 0.5 + (cluster(x, y) - 0.5) * 0.22;
         const idx = Math.max(0, Math.min(5, base + (frac > th ? 1 : 0)));
         let col = bands[idx];
-        // dark underside of the bough and cool violet on the shadow side
-        if (v > 0.78) col = dx > 0 ? ramp.violet : ramp.deep;
+        // crisp dark underside of the bough and cool violet on the shadow side
+        if (y >= yb - 1) col = dx > 0 ? ramp.shadow : ramp.deep;
+        else if (v > 0.8) col = dx > 0 ? ramp.violet : ramp.deep;
         else if (idx <= 1 && dx > 0 && cluster(x >> 1, y >> 1) < 0.45) col = ramp.violet;
         c.set(x, y, col);
       }
-      // warm rim on the lit left edge of each bough
-      if (dx < 0 && u > 0.3 && u < 0.98) {
-        const y = Math.round(yTop + u * (yBot - yTop) * 0.5);
+      // warm rim and highlight on the lit left edge of each bough
+      if (dx < 0 && u > 0.25 && u < 0.98) {
+        const y = Math.round(topEdge);
         c.set(x, y, ramp.rim);
+        if (u < 0.7) c.set(x, y + 1, ramp.hi);
       }
     }
   }

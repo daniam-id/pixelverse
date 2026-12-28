@@ -9,10 +9,15 @@ interface V3State {
   toast: string | null;
   quality: string;
   muted: boolean;
-  heroShot: 'green' | 'sanctuary' | null;
+  heroShot: 'green' | 'sanctuary' | 'kingdom' | null;
   runesLit: string[];
   sanctuaryWoken: boolean;
-  district: 'village' | 'sanctuary';
+  district: 'village' | 'sanctuary' | 'stair' | 'bridge' | 'kingdom';
+  bannerGustCount: number;
+  kingdomEntered: boolean;
+  focus: boolean;
+  project: string | null;
+  projectPulse: number;
   ready: boolean;
 }
 
@@ -44,10 +49,10 @@ async function pressInteract(page: Page): Promise<void> {
   await page.evaluate(() => window.__pixelverse!.interact());
 }
 
-test.describe('M2-V3: Skill Sanctuary on the Art-First HD-2D hybrid pipeline', () => {
+test.describe('M3-V3: Project Kingdom on the Art-First HD-2D hybrid pipeline', () => {
   test('village: boots, walks, rings the bell, talks to the Elder and cycles views', async ({ page }) => {
     const errors = await bootV3(page, 'quality=low');
-    await expect(page.getByTestId('v3-badge')).toContainText('M2-V3');
+    await expect(page.getByTestId('v3-badge')).toContainText('M3-V3');
     await expect(page.locator('.pv-loc-title')).toHaveText('Origin Village');
     await expect(page.locator('.pv-loc-sub')).toHaveText('A Village Above the Clouds');
 
@@ -79,9 +84,100 @@ test.describe('M2-V3: Skill Sanctuary on the Art-First HD-2D hybrid pipeline', (
     await expect(page.locator('.pv-loc-title')).toHaveText('Skill Sanctuary');
     await expect(page.getByTestId('pv-prompt')).toBeHidden();
     await page.getByRole('button', { name: 'View: Sanctuary' }).click();
+    await page.waitForFunction(() => window.__pixelverse!.stats().heroShot === 'kingdom', null, { timeout: 20_000 });
+    await expect(page.locator('.pv-loc-title')).toHaveText('Project Kingdom');
+    await expect(page.locator('.pv-loc-sub')).toHaveText('Where Projects Take Shape');
+    await expect(page.getByTestId('pv-prompt')).toBeHidden();
+    await page.getByRole('button', { name: 'View: Kingdom' }).click();
     await page.waitForFunction(() => window.__pixelverse!.stats().heroShot === null, null, { timeout: 20_000 });
     await expect(page.getByTestId('pv-prompt')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Compare' })).toHaveAttribute('href', '/v2/');
+    expect(errors).toEqual([]);
+  });
+
+  test('kingdom: bridge, gate gust, doors, three pavilions, lookout, herald and plaques', async ({ page }) => {
+    const errors = await bootV3(page, 'quality=low');
+    await teleport(page, 40.25, -18.75);
+    await page.waitForFunction(() => window.__pixelverse!.getState().district === 'bridge', null, { timeout: 20_000 });
+    await expect(page.locator('.pv-loc-title')).toHaveText('The Gorge Bridge');
+    await expect(page.locator('.pv-loc-sub')).toHaveText('The Road to the Project Kingdom');
+
+    await teleport(page, 38, -26.6);
+    await page.waitForFunction(() => window.__pixelverse!.getState().district === 'kingdom', null, { timeout: 20_000 });
+    const entered = await state(page);
+    expect(entered.kingdomEntered).toBe(true);
+    expect(entered.bannerGustCount).toBeGreaterThanOrEqual(1);
+    await expect(page.locator('.pv-loc-title')).toHaveText('Project Kingdom');
+    await expect(page.locator('.pv-loc-sub')).toHaveText('Where Projects Take Shape');
+    await expect(page.getByTestId('pv-toast')).toContainText('The Banner Wind sweeps the courtyard');
+
+    const pavilions: [string, number, number, string, string][] = [
+      ['Inspect Atlas Engine', 30.4, -31, 'Project I — Atlas Engine', 'Atlas Engine'],
+      ['Inspect Lantern Forge', 45.6, -31, 'Project II — Lantern Forge', 'Lantern Forge'],
+      ['Inspect Star Orrery', 29.8, -37.8, 'Project III — Star Orrery', 'Star Orrery'],
+    ];
+    for (const [prompt, px, pz, title, name] of pavilions) {
+      await teleport(page, px, pz);
+      await waitForPrompt(page, prompt);
+      await pressInteract(page);
+      await expect(page.getByTestId('pv-project')).toBeVisible();
+      await expect(page.getByTestId('pv-project')).toHaveAttribute('aria-label', title);
+      await expect(page.getByTestId('pv-project')).toContainText(name);
+      await expect(page.getByTestId('pv-project-action')).toBeVisible();
+      await expect(page.getByTestId('pv-project')).toContainText('Demonstration case study');
+      for (const section of ['overview', 'problem', 'solution', 'technologies', 'outcomes', 'media', 'links']) {
+        await expect(page.locator(`[data-section="${section}"]`)).toBeVisible();
+      }
+      const opened = await state(page);
+      expect(opened.focus).toBe(true);
+      expect(opened.project).toBe(px === 30.4 ? 'pavilion-atlas' : px === 45.6 ? 'pavilion-forge' : 'pavilion-orrery');
+      await pressInteract(page);
+      expect((await state(page)).projectPulse).toBeGreaterThanOrEqual(1);
+      await page.getByTestId('pv-project-close').click();
+      await expect(page.getByTestId('pv-project')).toHaveCount(0);
+      expect((await state(page)).focus).toBe(false);
+    }
+
+    await teleport(page, 27.8, -47.6);
+    await waitForPrompt(page, 'Look toward Journey Tower');
+    await pressInteract(page);
+    await expect(page.getByTestId('pv-toast')).toContainText('Journey Tower rises beyond the gorge');
+    expect((await state(page)).focus).toBe(true);
+    expect((await state(page)).dialogue).toBeNull();
+    await teleport(page, 27.8, -47.6);
+    await page.waitForTimeout(300);
+    expect((await state(page)).focus).toBe(false);
+
+    await teleport(page, 41.6, -32.4);
+    await waitForPrompt(page, 'Talk to the Kingdom Herald');
+    await pressInteract(page);
+    await expect(page.getByTestId('pv-dialogue')).toContainText('Kingdom Herald');
+    await pressInteract(page);
+    await expect(page.getByTestId('pv-dialogue')).toBeHidden();
+
+    await teleport(page, 38, -40.8);
+    await waitForPrompt(page, 'Read the great hall doors');
+    await pressInteract(page);
+    await expect(page.getByTestId('pv-dialogue')).toContainText('The Great Hall');
+    await pressInteract(page);
+    await expect(page.getByTestId('pv-dialogue')).toBeHidden();
+
+    await teleport(page, 38, -39.6);
+    await waitForPrompt(page, 'Read the banner standard');
+    await pressInteract(page);
+    await expect(page.getByTestId('pv-dialogue')).toContainText('The Banner Wind');
+    await pressInteract(page);
+    await expect(page.getByTestId('pv-dialogue')).toBeHidden();
+
+    await page.getByRole('button', { name: 'View: Play' }).click();
+    await page.waitForFunction(() => window.__pixelverse!.stats().heroShot === 'green', null, { timeout: 20_000 });
+    await page.getByRole('button', { name: 'View: Benchmark' }).click();
+    await page.waitForFunction(() => window.__pixelverse!.stats().heroShot === 'sanctuary', null, { timeout: 20_000 });
+    await page.getByRole('button', { name: 'View: Sanctuary' }).click();
+    await page.waitForFunction(() => window.__pixelverse!.stats().heroShot === 'kingdom', null, { timeout: 20_000 });
+    fs.mkdirSync(path.resolve('renders/m3-v3'), { recursive: true });
+    await page.waitForTimeout(800);
+    await page.screenshot({ path: path.resolve('renders/m3-v3/kingdom-hero.png') });
     expect(errors).toEqual([]);
   });
 
@@ -208,6 +304,42 @@ test.describe('M2-V3: Skill Sanctuary on the Art-First HD-2D hybrid pipeline', (
     fs.mkdirSync(path.resolve('renders/m2-v3'), { recursive: true });
     await page.screenshot({ path: path.resolve('renders/m2-v3/mobile-sanctuary.png') });
     expect(errors).toEqual([]);
+    });
+
+    test('mobile 390x844: kingdom HUD fits, toast sits below the badge and USE inspects a pavilion', async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      const errors = await bootV3(page, 'quality=low');
+      await teleport(page, 38, -31);
+      await page.waitForFunction(() => window.__pixelverse!.getState().district === 'kingdom', null, { timeout: 20_000 });
+      await expect(page.locator('.pv-loc-title')).toHaveText('Project Kingdom');
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(overflow).toBeLessThanOrEqual(0);
+      const badge = await page.getByTestId('v3-badge').boundingBox();
+      expect(badge).not.toBeNull();
+      expect(badge!.height).toBeLessThanOrEqual(64);
+      const toast = await page.getByTestId('pv-toast').boundingBox();
+      expect(toast).not.toBeNull();
+      expect(toast!.y).toBeGreaterThanOrEqual(badge!.y + badge!.height - 1);
+      const actions = await page.locator('.pv-actions').boundingBox();
+      expect(actions).not.toBeNull();
+      expect(actions!.x + actions!.width).toBeLessThanOrEqual(390);
+      await teleport(page, 30.4, -31);
+      await waitForPrompt(page, 'Inspect Atlas Engine');
+      const use = await page.getByRole('button', { name: 'Interact' }).boundingBox();
+      expect(use).not.toBeNull();
+      await page.touchscreen.tap(use!.x + use!.width / 2, use!.y + use!.height / 2);
+      await page.waitForTimeout(600);
+      await expect(page.getByTestId('pv-project')).toBeVisible();
+      await expect(page.getByTestId('pv-project')).toHaveAttribute('aria-label', 'Project I — Atlas Engine');
+      await expect(page.getByTestId('pv-project')).toContainText('Atlas Engine');
+      const panel = await page.getByTestId('pv-project').boundingBox();
+      expect(panel).not.toBeNull();
+      expect(panel!.y + panel!.height).toBeLessThanOrEqual(844);
+      expect(panel!.x).toBeGreaterThanOrEqual(0);
+      expect(panel!.x + panel!.width).toBeLessThanOrEqual(390);
+      fs.mkdirSync(path.resolve('renders/m3-v31'), { recursive: true });
+      await page.screenshot({ path: path.resolve('renders/m3-v31/mobile-kingdom-project.png') });
+      expect(errors).toEqual([]);
     });
   });
 });

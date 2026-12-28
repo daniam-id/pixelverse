@@ -6,7 +6,7 @@ import { COLORS, sharedUniforms } from '@/game/scene/shared';
 import { makeGlowTexture, makeSmokeTexture } from '@/game/scene/proceduralTextures';
 import { createGrassTuftGeometry } from '@/game/world/kit';
 import type { Collider } from '@/game/world/kit';
-import { GREEN_CENTER, SANCTUARY_CENTER, SANCTUARY_RADIUS, nearestPath, nearestStream, terrainHeight, terrainNormal } from '@/game/world/terrain';
+import { GREEN_CENTER, KINGDOM_CENTER, KINGDOM_Y, SANCTUARY_CENTER, SANCTUARY_RADIUS, nearestPath, nearestStream, terrainHeight, terrainNormal } from '@/game/world/terrain';
 import { V3_FOG_COLOR, V3_FOG_DENSITY } from './V3Terrain';
 
 function rng(seed: number): () => number {
@@ -37,14 +37,14 @@ function insideCollider(x: number, z: number, colliders: Collider[], pad = 0.3):
   return false;
 }
 
-function scatter(count: number, seed: number, colliders: Collider[], minStream: number, region: 'village' | 'sanctuary' = 'village'): { x: number; z: number; y: number }[] {
+function scatter(count: number, seed: number, colliders: Collider[], minStream: number, region: 'village' | 'sanctuary' | 'kingdom' = 'village'): { x: number; z: number; y: number }[] {
   const rnd = rng(seed);
   const out: { x: number; z: number; y: number }[] = [];
   let guard = 0;
   while (out.length < count && guard < count * 40) {
     guard++;
-    const x = region === 'village' ? -25 + rnd() * 51 : SANCTUARY_CENTER.x - 14 + rnd() * 28;
-    const z = region === 'village' ? -20 + rnd() * 37 : -14 + rnd() * 28;
+    const x = region === 'village' ? -25 + rnd() * 51 : region === 'sanctuary' ? SANCTUARY_CENTER.x - 14 + rnd() * 28 : KINGDOM_CENTER.x - 16 + rnd() * 32;
+    const z = region === 'village' ? -20 + rnd() * 37 : region === 'sanctuary' ? -14 + rnd() * 28 : KINGDOM_CENTER.z - 16 + rnd() * 32;
     const y = terrainHeight(x, z);
     if (y < -0.8) continue;
     const n = terrainNormal(x, z, 0.5);
@@ -56,9 +56,14 @@ function scatter(count: number, seed: number, colliders: Collider[], minStream: 
     if (region === 'village') {
       const gd = Math.hypot(x - GREEN_CENTER.x, z - GREEN_CENTER.z);
       if (gd < GREEN_CENTER.r + 0.2) continue;
-    } else {
+    } else if (region === 'sanctuary') {
       const sd = Math.hypot(x - SANCTUARY_CENTER.x, z - SANCTUARY_CENTER.z);
       if (sd < 9.9 || sd > SANCTUARY_RADIUS - 0.6) continue;
+    } else {
+      const kd = Math.hypot(x - KINGDOM_CENTER.x, z - KINGDOM_CENTER.z);
+      if (kd > 14.6 || y < KINGDOM_Y - 0.5) continue;
+      // keep the paved courtyard, terrace and great hall clear
+      if (x > 29.0 && x < 47.0 && z > -43.6 && z < -25.4) continue;
     }
     if (insideCollider(x, z, colliders, 0.25)) continue;
     out.push({ x, z, y });
@@ -166,8 +171,13 @@ export function V3Foliage({
     if (!tex) return null;
     const geo = createGrassTuftGeometry();
     const mesh = new THREE.InstancedMesh(geo, makeTuftMaterial(tex.grass), grassCount);
-    const sanCount = Math.round(grassCount * 0.22);
-    const pts = [...scatter(grassCount - sanCount, 1337, colliders, 2.1), ...scatter(sanCount, 7331, colliders, 2.1, 'sanctuary')];
+    const sanCount = Math.round(grassCount * 0.2);
+    const kinCount = Math.round(grassCount * 0.16);
+    const pts = [
+      ...scatter(grassCount - sanCount - kinCount, 1337, colliders, 2.1),
+      ...scatter(sanCount, 7331, colliders, 2.1, 'sanctuary'),
+      ...scatter(kinCount, 9331, colliders, 2.1, 'kingdom'),
+    ];
     const phases = new Float32Array(grassCount);
     const tints = new Float32Array(grassCount);
     const dummy = new THREE.Object3D();
@@ -194,8 +204,13 @@ export function V3Foliage({
     if (!tex) return null;
     const geo = createGrassTuftGeometry();
     const mesh = new THREE.InstancedMesh(geo, makeTuftMaterial(tex.flower), flowerCount);
-    const sanFlowers = Math.round(flowerCount * 0.2);
-    const pts = [...scatter(flowerCount - sanFlowers, 4242, colliders, 2.6), ...scatter(sanFlowers, 6242, colliders, 2.6, 'sanctuary')];
+    const sanFlowers = Math.round(flowerCount * 0.18);
+    const kinFlowers = Math.round(flowerCount * 0.14);
+    const pts = [
+      ...scatter(flowerCount - sanFlowers - kinFlowers, 4242, colliders, 2.6),
+      ...scatter(sanFlowers, 6242, colliders, 2.6, 'sanctuary'),
+      ...scatter(kinFlowers, 8242, colliders, 2.6, 'kingdom'),
+    ];
     const phases = new Float32Array(flowerCount);
     const tints = new Float32Array(flowerCount);
     const dummy = new THREE.Object3D();

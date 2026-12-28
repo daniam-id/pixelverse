@@ -255,7 +255,7 @@ export interface ScoreEvent {
 }
 
 export interface Score {
-  theme: 'origin-village' | 'sanctuary';
+  theme: 'origin-village' | 'sanctuary' | 'kingdom';
   bpm: number;
   beatsPerBar: number;
   bars: number;
@@ -640,6 +640,150 @@ export function buildSanctuaryScore(seed = 1): Score {
     beatsPerBar: BEATS_PER_BAR,
     bars: SANCTUARY_BARS,
     loopDuration: SANCTUARY_LOOP_SECONDS,
+    events,
+  };
+}
+
+export const KINGDOM_BPM = 76;
+export const KINGDOM_BARS = 8;
+export const KINGDOM_LOOP_SECONDS = (KINGDOM_BARS * BEATS_PER_BAR * 60) / KINGDOM_BPM;
+export const KINGDOM_PROGRESSION: string[] = ['Dmaj9', 'Gmaj7', 'A6', 'Dmaj9', 'Bm7', 'Gmaj7', 'Em9', 'A7sus4'];
+export const KINGDOM_MELODY: MelodyNote[] = [
+  ...melody(1, [
+    [0, 1.5, 'D5', 0.56],
+    [1.5, 0.5, 'E5', 0.52],
+    [2, 1, 'F#5', 0.6],
+    [3, 1, 'A5', 0.62],
+  ]),
+  ...melody(2, [
+    [0, 2, 'G5', 0.58],
+    [2, 1, 'F#5', 0.52],
+    [3, 1, 'D5', 0.54],
+  ]),
+  ...melody(3, [
+    [0, 1, 'E5', 0.54],
+    [1, 1, 'F#5', 0.56],
+    [2, 1.5, 'A5', 0.62],
+    [3.5, 0.5, 'F#5', 0.5],
+  ]),
+  ...melody(4, [
+    [0, 2, 'D5', 0.56],
+    [2, 1, 'A4', 0.5],
+    [3, 1, 'D5', 0.54],
+  ]),
+  ...melody(5, [
+    [0, 1.5, 'F#5', 0.58],
+    [1.5, 0.5, 'E5', 0.52],
+    [2, 2, 'D5', 0.56],
+  ]),
+  ...melody(6, [
+    [0, 1, 'B4', 0.52],
+    [1, 1, 'D5', 0.56],
+    [2, 1, 'G5', 0.6],
+    [3, 1, 'F#5', 0.56],
+  ]),
+  ...melody(7, [
+    [0, 2, 'E5', 0.56],
+    [2, 1, 'G5', 0.58],
+    [3, 1, 'E5', 0.52],
+  ]),
+  ...melody(8, [
+    [0, 1.5, 'D5', 0.54],
+    [1.5, 0.5, 'E5', 0.5],
+    [2, 2, 'A4', 0.52],
+  ]),
+];
+
+/** Project Kingdom — rose-gold sunset: stately harp arpeggios, flute lead, frame drum and a warm pad. */
+export function buildKingdomScore(seed = 1): Score {
+  const rng = createRng(seed);
+  const beatDur = 60 / KINGDOM_BPM;
+  const barDur = beatDur * BEATS_PER_BAR;
+  const events: ScoreEvent[] = [];
+  const push = (event: ScoreEvent) => {
+    event.time = clamp(event.time, 0, KINGDOM_LOOP_SECONDS - 0.001);
+    events.push(event);
+  };
+  for (let bar = 0; bar < KINGDOM_BARS; bar++) {
+    const current = CHORDS[KINGDOM_PROGRESSION[bar]];
+    const barStart = bar * barDur;
+    push({
+      instrument: 'pad',
+      time: barStart + humanize(rng, 0.004),
+      duration: barDur * 0.96,
+      midis: [...current.padVoicing],
+      velocity: clamp(0.5 + humanize(rng, 0.02), 0.34, 0.72),
+      pan: 0,
+    });
+    push({
+      instrument: 'bass',
+      time: barStart + humanize(rng, 0.005),
+      duration: beatDur * 3.6,
+      midi: current.bassRoot,
+      velocity: clamp(0.46 + humanize(rng, 0.03), 0.28, 0.72),
+      pan: 0,
+    });
+    const pattern = bar % 2 === 0 ? [0, 2, 4, 6] : [1, 3, 5, 7];
+    for (let i = 0; i < 4; i++) {
+      const midi = current.arpTones[pattern[i]];
+      push({
+        instrument: 'harp',
+        time: barStart + i * beatDur + humanize(rng, 0.006),
+        duration: beatDur * 1.8,
+        midi,
+        velocity: clamp(0.44 + (i === 0 ? 0.1 : 0) + humanize(rng, 0.04), 0.22, 0.82),
+        pan: clamp((midi - 64) / 32, -0.4, 0.4),
+      });
+    }
+    for (const b of [0, 2]) {
+      push({
+        instrument: 'frameDrum',
+        time: barStart + b * beatDur + humanize(rng, 0.006),
+        duration: beatDur * 0.5,
+        midi: current.bassRoot + 12,
+        velocity: clamp((b === 0 ? 0.5 : 0.36) + humanize(rng, 0.03), 0.2, 0.7),
+        pan: -0.12,
+      });
+    }
+    for (const b of [1, 3]) {
+      push({
+        instrument: 'shaker',
+        time: barStart + b * beatDur + humanize(rng, 0.006),
+        duration: beatDur * 0.4,
+        midi: current.arpTones[6 + (b === 3 ? 1 : 0)],
+        velocity: clamp(0.22 + humanize(rng, 0.03), 0.1, 0.4),
+        pan: 0.3,
+      });
+    }
+    for (const note of KINGDOM_MELODY) {
+      if (note.bar - 1 !== bar) continue;
+      push({
+        instrument: 'flute',
+        time: barStart + note.beat * beatDur + humanize(rng, 0.008),
+        duration: note.duration * beatDur * 0.95,
+        midi: note.midi,
+        velocity: clamp(note.velocity + humanize(rng, 0.03), 0.32, 0.9),
+        pan: 0.08,
+      });
+    }
+    if (bar % 2 === 1) {
+      push({
+        instrument: 'sparkle',
+        time: barStart + 2.5 * beatDur + humanize(rng, 0.006),
+        duration: beatDur * 0.9,
+        midi: current.arpTones[7] + 12,
+        velocity: 0.24,
+        pan: -0.42,
+      });
+    }
+  }
+  events.sort((a, b) => a.time - b.time);
+  return {
+    theme: 'kingdom',
+    bpm: KINGDOM_BPM,
+    beatsPerBar: BEATS_PER_BAR,
+    bars: KINGDOM_BARS,
+    loopDuration: KINGDOM_LOOP_SECONDS,
     events,
   };
 }

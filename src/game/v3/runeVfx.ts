@@ -96,35 +96,48 @@ function drawMotion(ctx: Ctx, ox: number, f: number): void {
 
 function drawSound(ctx: Ctx, ox: number, f: number): void {
   const t = f / FRAMES;
-  const cx = 24;
-  const cy = 28;
-  for (let k = 0; k < 3; k++) {
-    const p = (t + k / 3) % 1;
-    const r = 6 + p * 17;
-    const col = p < 0.4 ? ART.foam : p < 0.75 ? ART.glowCyan : ART.waterAqua;
-    const dots = Math.max(6, Math.round(r * 5 * (1 - p * 0.55)));
-    for (let i = 0; i < dots; i++) {
-      const a = (i / dots) * Math.PI * 2 + k;
-      px(ctx, ox, cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.85, col);
-    }
-  }
-  const xs = [15, 24, 33];
+  const xs = [13, 24, 35];
+  const hs = [15, 21, 14];
   xs.forEach((x, i) => {
-    const h = 10 + Math.round(Math.sin((t + i * 0.33) * Math.PI * 2) * 2.5);
-    const base = cy + 8;
-    for (let y = 0; y < h; y++) {
-      const w = Math.max(0, Math.round((1 - y / h) * 3.2));
-      px(ctx, ox, x - w, base - y, y > h - 3 ? ART.foam : ART.glowCyan, w * 2 + 1, 1);
+    const bob = Math.round(Math.sin((t + i * 0.33) * Math.PI * 2) * 1.5);
+    const h = hs[i];
+    const base = 38 + bob;
+    const mid = base - Math.round(h * 0.55);
+    const top = base - h;
+    // faceted crystal: left facet lit, right facet shaded
+    for (let y = top; y <= base; y++) {
+      const k = y <= mid ? (y - top) / Math.max(1, mid - top) : (base - y) / Math.max(1, base - mid);
+      const w = Math.max(0, Math.round(k * (i === 1 ? 5 : 4)));
+      for (let dx = -w; dx <= w; dx++) {
+        const col = dx < 0 ? (dx === -w ? ART.foam : ART.glowCyan) : dx === 0 ? ART.foam : dx === w ? ART.waterAqua : ART.glowCyan;
+        px(ctx, ox, x + dx, y, col);
+      }
     }
-    px(ctx, ox, x - 1, base - h + 2, ART.foam, 1, 2);
-    px(ctx, ox, x + 1, base - 2, ART.waterAqua, 1, 2);
+    px(ctx, ox, x - 1, top + 2, ART.foam, 1, 3);
+    px(ctx, ox, x, top, ART.foam);
+    // dotted sound arcs pulsing outward on both sides
+    for (let k = 0; k < 2; k++) {
+      const p = (t + k * 0.5 + i * 0.2) % 1;
+      const r = 6 + p * 6;
+      const a0 = -0.55 + p * 0.1;
+      const a1 = 0.55 - p * 0.1;
+      const col = p < 0.5 ? ART.foam : ART.glowCyan;
+      for (let s = 0; s <= 6; s++) {
+        if (s % 2 === 0) continue;
+        const a = a0 + ((a1 - a0) * s) / 6;
+        px(ctx, ox, x + Math.cos(a) * r, mid + Math.sin(a) * r, col);
+        px(ctx, ox, x - Math.cos(a) * r, mid + Math.sin(a) * r, col);
+      }
+    }
   });
+  // little gold notes drifting up
   for (let i = 0; i < 3; i++) {
     const p = (t + i * 0.33) % 1;
-    const x = 12 + i * 12 + Math.sin(p * 6.28 + i) * 2;
-    const y = 20 - p * 14;
+    const x = 14 + i * 10 + Math.round(Math.sin(p * 6.28 + i) * 2);
+    const y = 22 - p * 16;
     px(ctx, ox, x, y, ART.goldHi, 2, 2);
-    px(ctx, ox, x + 2, y - 2, ART.goldHi, 1, 3);
+    px(ctx, ox, x + 2, y - 3, ART.goldHi, 1, 4);
+    px(ctx, ox, x + 3, y - 3, ART.goldLight, 1, 1);
   }
 }
 
@@ -228,33 +241,44 @@ function drawGravity(ctx: Ctx, ox: number, f: number): void {
   const t = f / FRAMES;
   const cx = 24;
   const cy = 26;
+  // orbit ring, back half
+  for (let i = 0; i < 48; i++) {
+    const a = (i / 48) * Math.PI * 2;
+    if (Math.sin(a) >= 0) continue;
+    px(ctx, ox, cx + Math.cos(a) * 17, cy + Math.sin(a) * 6.4, i % 3 === 0 ? ART.glowCyan : ART.portalViolet);
+  }
   const motes: { x: number; y: number; front: boolean; col: string; s: number }[] = [];
-  for (let i = 0; i < 26; i++) {
-    const p = (t + i / 26) % 1;
-    const a = (i / 26) * Math.PI * 2 + t * Math.PI * 2;
-    const r = 17 - p * 11;
+  for (let i = 0; i < 24; i++) {
+    const p = (t + i / 24) % 1;
+    const a = (i / 24) * Math.PI * 2 + t * Math.PI * 2;
+    const r = 16 - p * 9;
     motes.push({
       x: cx + Math.cos(a) * r,
       y: cy + Math.sin(a) * r * 0.42,
       front: Math.sin(a) > 0,
-      col: p < 0.3 ? ART.foam : p < 0.65 ? ART.glowCyan : ART.portalViolet,
+      col: p < 0.35 ? ART.foam : p < 0.7 ? ART.glowCyan : ART.portalViolet,
       s: p < 0.5 ? 2 : 1,
     });
   }
   for (const m of motes) if (!m.front) px(ctx, ox, m.x, m.y, m.col, m.s, m.s);
-  for (let i = 0; i < 40; i++) {
-    if (i % 2 === 0) {
-      const a = (i / 40) * Math.PI * 2;
-      px(ctx, ox, cx + Math.cos(a) * 16, cy + Math.sin(a) * 6.7, ART.portalViolet);
+  // dark pearl with a bright rim and a specular highlight
+  for (let y = -7; y <= 7; y++) {
+    const w = Math.round(Math.sqrt(Math.max(0, 49 - y * y)));
+    for (let x = -w; x <= w; x++) {
+      const d = Math.hypot(x, y);
+      const col = d > 5.4 ? (y < 0 ? ART.glowCyan : ART.portalViolet) : d > 4.2 ? ART.midnightIndigo : ART.stoneDeep;
+      px(ctx, ox, cx + x, cy + y, col);
     }
   }
-  for (let y = -5; y <= 5; y++) {
-    const w = Math.round(Math.sqrt(Math.max(0, 25 - y * y)));
-    px(ctx, ox, cx - w, cy + y, ART.midnightIndigo, w * 2 + 1, 1);
+  px(ctx, ox, cx - 3, cy - 4, ART.foam, 2, 2);
+  px(ctx, ox, cx - 4, cy - 3, ART.glowCyan, 1, 2);
+  px(ctx, ox, cx + 2, cy + 3, ART.portalViolet, 2, 1);
+  // orbit ring, front half
+  for (let i = 0; i < 48; i++) {
+    const a = (i / 48) * Math.PI * 2;
+    if (Math.sin(a) < 0) continue;
+    px(ctx, ox, cx + Math.cos(a) * 17, cy + Math.sin(a) * 6.4, i % 3 === 0 ? ART.foam : ART.glowCyan);
   }
-  px(ctx, ox, cx - 3, cy - 3, ART.stoneViolet, 2, 2);
-  px(ctx, ox, cx - 2, cy - 2, ART.rockLight);
-  px(ctx, ox, cx + 2, cy + 2, ART.portalViolet, 2, 1);
   for (const m of motes) if (m.front) px(ctx, ox, m.x, m.y, m.col, m.s, m.s);
 }
 

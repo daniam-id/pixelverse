@@ -7,6 +7,8 @@ import { SUN_DIRECTION } from '@/game/scene/shared';
 import type { PointLightDef } from '@/game/scene/Lighting';
 import {
   GREEN_CENTER,
+  KINGDOM_CENTER,
+  KINGDOM_Y,
   PATHS,
   PATH_SAMPLES,
   SANCTUARY_CENTER,
@@ -17,10 +19,11 @@ import {
   nearestStream,
   terrainNormal,
 } from '@/game/world/terrain';
+import { KINGDOM_COURTYARD, KINGDOM_TERRACE } from '@/game/world/kingdom/layout';
 import { sharedUniforms } from '@/game/scene/shared';
 import { loadV3Texture } from './V3Set';
 
-const MAX_GROUND_LIGHTS = 12;
+const MAX_GROUND_LIGHTS = 16;
 export const V3_FOG_COLOR = '#F2BE94';
 export const V3_FOG_DENSITY = 0.006;
 /** Shared fog colour: warm golden hour in the village, cooled toward blue hour in the sanctuary. */
@@ -109,13 +112,17 @@ function cliffNoise(a: number, y: number): number {
   return 0.5 + 0.5 * Math.sin(a * 3.1 + Math.sin(y * 0.42 + a * 1.3) * 1.7) * Math.cos(y * 0.27 + a * 0.6);
 }
 
+function clamp01(v: number): number {
+  return Math.max(0, Math.min(1, v));
+}
+
 export function V3Terrain({ lights }: { lights: PointLightDef[] }) {
   const [tex, setTex] = useState<Record<string, THREE.Texture> | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     const loader = new THREE.TextureLoader();
-    const names = ['grass', 'dirt_path', 'cobblestone', 'cliff_rock', 'bank', 'water'];
+    const names = ['grass', 'dirt_path', 'cobblestone', 'cliff_rock', 'bank', 'water', 'courtyard'];
     Promise.all(names.map((n) => loadV3Texture(loader, n).then((t) => [n, t] as const)))
       .then((entries) => {
         if (!cancelled) setTex(Object.fromEntries(entries));
@@ -132,40 +139,56 @@ export function V3Terrain({ lights }: { lights: PointLightDef[] }) {
     const bank = new Float32Array(pos.count);
     const stream = new Float32Array(pos.count);
     const cliff = new Float32Array(pos.count);
+    const cliffC = new Float32Array(pos.count * 3);
     for (let i = 0; i < pos.count; i++) {
       const d = nearestStream(pos.getX(i), pos.getZ(i)).dist;
       bank[i] = 1 - Math.min(1, Math.max(0, (d - 1.0) / 1.6));
       stream[i] = 1 - Math.min(1, Math.max(0, (d - 0.35) / 0.75));
     }
-    // The shared terrain masks mark everything east of x = 35 as cliff rock; the sanctuary
-    // plateau top is grass with a cobblestone terrace, so restore its mask here (flat top only —
-    // the steep cliff ring stays rock and gets a rock-strata shader below).
+    // The shared terrain masks mark everything east of x = 35 (or north of z = -43) as cliff rock; the
+    // sanctuary and kingdom plateau tops are grass with paved terraces, so restore their masks here
+    // (flat top only — the steep cliff rings stay rock and get the rock-strata shader below).
     const mask = geo.getAttribute('aMask') as THREE.BufferAttribute;
     for (let i = 0; i < pos.count; i++) {
       const x = pos.getX(i);
       const y = pos.getY(i);
       const z = pos.getZ(i);
       const sd = Math.hypot(x - SANCTUARY_CENTER.x, z - SANCTUARY_CENTER.z);
-      const cliffW =
-        Math.min(1, Math.max(0, (17.8 - sd) / 1.2)) *
-        Math.min(1, Math.max(0, (sd - 12.2) / 1.2)) *
-        Math.min(1, Math.max(0, (SANCTUARY_Y - 0.3 - y) / 0.9)) *
-        Math.min(1, Math.max(0, (y - 0.8) / 1.2));
-      cliff[i] = cliffW;
-      if (cliffW > 0.02) {
-        // pull the cliff face inward so the stair hugs rock instead of a smooth green wall
-        const ang = Math.atan2(z - SANCTUARY_CENTER.z, x - SANCTUARY_CENTER.x);
+      const sCliff =
+        clamp01((17.8 - sd) / 1.2) * clamp01((sd - 12.2) / 1.2) * clamp01((SANCTUARY_Y - 0.3 - y) / 0.9) * clamp01((y - 0.8) / 1.2);
+      const kd = Math.hypot(x - KINGDOM_CENTER.x, z - KINGDOM_CENTER.z);
+      const kCliff =
+        clamp01((25.4 - kd) / 1.6) * clamp01((kd - 16.0) / 1.4) * clamp01((KINGDOM_Y - 0.3 - y) / 0.9) * clamp01((y - 0.8) / 1.2);
+      const useK = kCliff > sCliff;
+      const w = useK ? kCliff : sCliff;
+      cliff[i] = w;
+      if (useK) {
+        cliffC[i * 3] = KINGDOM_CENTER.x;
+        cliffC[i * 3 + 1] = KINGDOM_CENTER.z;
+        cliffC[i * 3 + 2] = KINGDOM_Y;
+      } else {
+        cliffC[i * 3] = SANCTUARY_CENTER.x;
+        cliffC[i * 3 + 1] = SANCTUARY_CENTER.z;
+        cliffC[i * 3 + 2] = SANCTUARY_Y;
+      }
+      if (w > 0.02) {
+        // pull the cliff face inward so the stair and bridge hug rock instead of a smooth green wall
+        const cx = useK ? KINGDOM_CENTER.x : SANCTUARY_CENTER.x;
+        const cz = useK ? KINGDOM_CENTER.z : SANCTUARY_CENTER.z;
+        const ang = Math.atan2(z - cz, x - cx);
         const n = cliffNoise(ang, y);
-        const r = sd - (0.35 + 0.75 * n) * cliffW;
-        pos.setX(i, SANCTUARY_CENTER.x + Math.cos(ang) * r);
-        pos.setZ(i, SANCTUARY_CENTER.z + Math.sin(ang) * r);
+        const r = (useK ? kd : sd) - (0.35 + 0.75 * n) * w;
+        pos.setX(i, cx + Math.cos(ang) * r);
+        pos.setZ(i, cz + Math.sin(ang) * r);
       }
       const nrm = terrainNormal(x, z, 0.5);
       if (sd < SANCTUARY_RADIUS - 0.6 && y > SANCTUARY_Y - 1.4 && nrm.y > 0.72) {
-        const t = Math.max(0, Math.min(1, (sd - 9.2) / 1.0));
+        const t = clamp01((sd - 9.2) / 1.0);
         const cob = 1 - t * t * (3 - 2 * t);
         mask.setXYZW(i, 1 - cob, 0, cob, 0);
-      } else if (cliffW > 0.05) {
+      } else if (kd < 17.6 && y > KINGDOM_Y - 1.4 && nrm.y > 0.72) {
+        mask.setXYZW(i, 1, 0, 0, 0);
+      } else if (w > 0.05) {
         mask.setXYZW(i, 0, 0, 0, 1);
       }
     }
@@ -174,6 +197,7 @@ export function V3Terrain({ lights }: { lights: PointLightDef[] }) {
     geo.setAttribute('aBank', new THREE.BufferAttribute(bank, 1));
     geo.setAttribute('aStream', new THREE.BufferAttribute(stream, 1));
     geo.setAttribute('aCliff', new THREE.BufferAttribute(cliff, 1));
+    geo.setAttribute('aCliffC', new THREE.BufferAttribute(cliffC, 3));
     geo.computeVertexNormals();
     return geo;
   }, []);
@@ -196,10 +220,12 @@ export function V3Terrain({ lights }: { lights: PointLightDef[] }) {
         attribute float aBank;
         attribute float aStream;
         attribute float aCliff;
+        attribute vec3 aCliffC;
         varying vec4 vMask;
         varying float vBank;
         varying float vStream;
         varying float vCliff;
+        varying vec3 vCliffC;
         varying vec3 vWPos;
         varying vec3 vWNormal;
         varying vec3 vCol;
@@ -208,6 +234,7 @@ export function V3Terrain({ lights }: { lights: PointLightDef[] }) {
           vBank = aBank;
           vStream = aStream;
           vCliff = aCliff;
+          vCliffC = aCliffC;
           vCol = color;
           vec4 wp = modelMatrix * vec4(position, 1.0);
           vWPos = wp.xyz;
@@ -226,6 +253,7 @@ export function V3Terrain({ lights }: { lights: PointLightDef[] }) {
         varying float vBank;
         varying float vStream;
         varying float vCliff;
+        varying vec3 vCliffC;
         ${GROUND_FRAG_COMMON}
         void main() {
           vec2 pvPix = (floor(vWPos.xz * 32.0) + 0.5) / 64.0;
@@ -241,9 +269,9 @@ export function V3Terrain({ lights }: { lights: PointLightDef[] }) {
           vec3 tBank = texture2D(uBank, pvPix4).rgb;
           vec3 base = tGrass * vMask.x + tDirt * vMask.y + tCobble * vMask.z + tRock * vMask.w;
           base = mix(base, tBank, vBank);
-          // sanctuary cliff: cylindrical rock strata with crevices and mossy ledges
+          // plateau cliffs: cylindrical rock strata with crevices and mossy ledges (sanctuary + kingdom)
           if (vCliff > 0.01) {
-            float ang = atan(vWPos.z, vWPos.x - 44.0);
+            float ang = atan(vWPos.z - vCliffC.y, vWPos.x - vCliffC.x);
             vec2 cuv = vec2(ang * 15.0 / 2.0, vWPos.y / 2.0);
             vec2 cpix = (floor(cuv * 32.0) + 0.5) / 64.0;
             vec3 rock = texture2D(uRock, cpix).rgb;
@@ -267,7 +295,7 @@ export function V3Terrain({ lights }: { lights: PointLightDef[] }) {
             rock *= mix(0.66, 1.0, joint);
             // buttress shading, a darker base and mossy patches on the face
             rock *= 0.84 + 0.26 * buttress;
-            rock *= mix(0.8, 1.06, smoothstep(3.0, 14.5, vWPos.y));
+            rock *= mix(0.8, 1.06, smoothstep(vCliffC.z - 11.5, vCliffC.z, vWPos.y));
             float mossN = smoothstep(0.62, 0.84, pvNoise(vec2(ang * 4.2, vWPos.y * 0.55) + 9.0));
             rock = mix(rock, texture2D(uGrass, cpix).rgb * 0.82, mossN * 0.4);
             float ledge = smoothstep(0.5, 0.8, vWNormal.y);
@@ -275,20 +303,22 @@ export function V3Terrain({ lights }: { lights: PointLightDef[] }) {
             rock = mix(rock, mossy, ledge * 0.85);
             base = mix(base, rock, vCliff);
           }
-          // stream: soft banks, depth gradient, moving ripples, edge foam
+          // stream: soft banks, depth gradient, moving ripples, edge foam and glints
           float wm = smoothstep(0.22, 0.86, vStream);
           vec2 flow = normalize(vec2(-0.55, 0.83));
-          vec2 wpos = vWPos.xz - flow * uTime * 0.9;
+          vec2 wpos = vWPos.xz - flow * uTime * 1.15;
           vec2 wuv = (floor(wpos * 16.0) + 0.5) / 32.0;
           vec3 tWater = texture2D(uWater, wuv).rgb;
           vec2 wuv2 = (floor((wpos * 1.7 + vec2(3.1, 1.7)) * 16.0) + 0.5) / 32.0;
           vec3 tWater2 = texture2D(uWater, wuv2).rgb;
           float depth = smoothstep(0.55, 1.0, vStream);
-          vec3 deep = mix(tWater, tWater2, 0.35) * mix(0.66, 0.9, depth);
+          vec3 deep = mix(tWater, tWater2, 0.35) * mix(0.62, 0.9, depth);
           deep = mix(deep, vec3(0.12, 0.3, 0.36), (1.0 - depth) * 0.45);
           float edgeFoam = smoothstep(0.3, 0.55, vStream) * (1.0 - smoothstep(0.6, 0.86, vStream));
           float ripple = smoothstep(0.72, 0.9, pvNoise(wpos * 1.3 + vec2(0.0, uTime * 0.6)));
-          deep = mix(deep, vec3(0.85, 0.95, 0.94), edgeFoam * 0.45 + ripple * 0.22 * depth);
+          float streak = smoothstep(0.78, 0.92, pvNoise(vec2(wpos.x * 2.6 + wpos.y * 0.4, wpos.y * 0.7 - uTime * 0.9)));
+          float glint = smoothstep(0.86, 0.96, pvNoise(wpos * 3.1 + vec2(uTime * 0.5, 0.0))) * depth;
+          deep = mix(deep, vec3(0.85, 0.95, 0.94), edgeFoam * 0.5 + ripple * 0.24 * depth + streak * 0.3 * depth + glint * 0.35);
           float wet = smoothstep(0.05, 0.3, vStream) * (1.0 - wm);
           base = mix(base, base * vec3(0.72, 0.78, 0.8), wet * 0.7);
           base = mix(base, deep, wm);
@@ -296,7 +326,7 @@ export function V3Terrain({ lights }: { lights: PointLightDef[] }) {
         }
       `,
     });
-    mat.customProgramCacheKey = () => 'pv-v3-terrain';
+    mat.customProgramCacheKey = () => 'pv-v3-terrain-2';
     return mat;
   }, [tex, lights]);
 
@@ -329,7 +359,7 @@ export function V3Terrain({ lights }: { lights: PointLightDef[] }) {
             vec2 pvPix = (floor(vWPos.xz * 32.0) + 0.5) / 128.0;
             vec3 base = texture2D(uMap, pvPix).rgb;
             if (vTerrace > 0.5) {
-              // concentric ring mosaic around the altar: per-stone tone, dark joints, moss, cracks
+              // concentric ring mosaic around the altar: per-stone tone, dark joints, moss, cracks, gold inlay
               vec2 d = vWPos.xz - vec2(44.0, 0.0);
               float rr = length(d);
               float aa = atan(d.y, d.x);
@@ -352,18 +382,105 @@ export function V3Terrain({ lights }: { lights: PointLightDef[] }) {
               float crackN = pvNoise(vWPos.xz * 2.3 + 11.0);
               stone *= mix(0.78, 1.0, smoothstep(0.18, 0.3, crackN));
               stone = mix(stone, vec3(0.3, 0.28, 0.33), smoothstep(0.085, 0.02, joint) * 0.85);
+              // inlaid gold rings and eight radial spokes between them
+              float ringA = smoothstep(0.11, 0.04, abs(rr - 3.05));
+              float ringB = smoothstep(0.12, 0.05, abs(rr - 6.35));
+              float spokeF = abs(fract(aa / 6.2831853 * 8.0 + 0.5) - 0.5) * (6.2831853 * rr / 8.0);
+              float spoke = smoothstep(0.11, 0.03, spokeF) * step(3.05, rr) * step(rr, 6.35);
+              float inlay = max(max(ringA, ringB), spoke);
+              vec3 gold = vec3(0.86, 0.7, 0.38) * (0.86 + 0.24 * pvNoise(vWPos.xz * 4.0));
+              stone = mix(stone, gold, inlay * 0.82);
               base = stone;
             }
             gl_FragColor = vec4(pvGroundLight(pvGroundVar(base)), 1.0);
           }
         `,
       });
-      mat.customProgramCacheKey = () => `pv-v3-ground-${key}`;
+      mat.customProgramCacheKey = () => `pv-v3-ground-${key}-2`;
+      return mat;
+    };
+    const makeCourtyard = (t: THREE.Texture) => {
+      const mat = new THREE.ShaderMaterial({
+        vertexColors: true,
+        uniforms: { ...groundUniforms(lights), uMap: { value: t } },
+        vertexShader: /* glsl */ `
+          varying vec3 vWPos;
+          varying vec3 vWNormal;
+          varying vec3 vCol;
+          void main() {
+            vCol = color;
+            vec4 wp = modelMatrix * vec4(position, 1.0);
+            vWPos = wp.xyz;
+            vWNormal = normalize(mat3(modelMatrix) * normal);
+            gl_Position = projectionMatrix * viewMatrix * wp;
+          }
+        `,
+        fragmentShader: /* glsl */ `
+          uniform sampler2D uMap;
+          ${GROUND_FRAG_COMMON}
+          void main() {
+            vec2 pvPix = (floor(vWPos.xz * 32.0) + 0.5) / 128.0;
+            vec3 base = texture2D(uMap, pvPix).rgb;
+            // compass-rose mosaic inlaid at the courtyard centre
+            vec2 d = vWPos.xz - vec2(38.0, -31.65);
+            float rr = length(d);
+            float aa = atan(d.y, d.x);
+            float rose = 1.0 - smoothstep(4.74, 4.94, rr);
+            if (rose > 0.0) {
+              float th = pvHash(vec2(floor(aa / 6.2831853 * 40.0) * 1.7 + floor(rr / 0.34) * 13.0, floor(rr / 0.34)));
+              float grain = 0.88 + 0.22 * th;
+              vec3 cream = vec3(0.84, 0.78, 0.63) * grain;
+              vec3 creamD = vec3(0.68, 0.59, 0.45) * grain;
+              vec3 slate = vec3(0.22, 0.27, 0.36) * grain;
+              vec3 teal = vec3(0.15, 0.40, 0.44) * grain;
+              vec3 gold = vec3(0.96, 0.80, 0.42) * (0.86 + 0.24 * pvNoise(vWPos.xz * 4.0));
+              vec3 bronze = vec3(0.46, 0.31, 0.15) * grain;
+              // dark inlaid field so the gold rays read from gameplay distance
+              vec3 col = mix(slate * 0.5, cream, smoothstep(3.3, 3.95, rr));
+              // checked mosaic band around the field
+              float bandA = smoothstep(3.95, 4.02, rr) * (1.0 - smoothstep(4.46, 4.53, rr));
+              vec3 bandCol = mix(creamD, teal * 1.12, mod(floor(aa / 6.2831853 * 16.0 + 0.5), 2.0));
+              col = mix(col, bandCol, bandA);
+              float goldRing = smoothstep(0.07, 0.025, abs(rr - 4.04)) + smoothstep(0.07, 0.025, abs(rr - 4.48));
+              col = mix(col, gold, clamp(goldRing, 0.0, 1.0));
+              col = mix(col, slate * 0.78, smoothstep(4.48, 4.56, rr) * (1.0 - smoothstep(4.7, 4.78, rr)));
+              // eight-point rose with split gold and dark facets, plus a minor ring of slender points
+              float s4 = aa / 6.2831853 * 4.0;
+              float f4 = fract(s4 + 0.5) - 0.5;
+              float in4 = step(rr * sin(abs(f4) / 4.0 * 6.2831853), 0.82 * (1.0 - clamp((rr - 1.3) / 2.65, 0.0, 1.0)));
+              in4 *= step(1.3, rr) * step(rr, 3.95);
+              float s8 = aa / 6.2831853 * 8.0;
+              float f8 = fract(s8 + 0.5) - 0.5;
+              float in8 = step(rr * sin(abs(f8) / 8.0 * 6.2831853), 0.56 * (1.0 - clamp((rr - 1.3) / 1.7, 0.0, 1.0)));
+              in8 *= step(1.3, rr) * step(rr, 3.0);
+              float s16 = aa / 6.2831853 * 16.0;
+              float f16 = fract(s16 + 0.5) - 0.5;
+              float in16 = step(rr * sin(abs(f16) / 16.0 * 6.2831853), 0.3 * (1.0 - clamp((rr - 1.3) / 0.8, 0.0, 1.0)));
+              in16 *= step(1.3, rr) * step(rr, 2.1);
+              col = mix(col, mix(bronze, gold, step(f4, 0.0)), in4 * 0.97);
+              col = mix(col, mix(teal * 1.25, gold * 0.92, step(f8, 0.0)), in8 * 0.92 * (1.0 - in4));
+              col = mix(col, mix(creamD, bronze, step(f16, 0.0)), in16 * 0.88 * (1.0 - in4) * (1.0 - in8));
+              // hub
+              col = mix(col, gold, 1.0 - smoothstep(1.1, 1.2, rr));
+              col = mix(col, teal, 1.0 - smoothstep(0.62, 0.72, rr));
+              col = mix(col, gold, 1.0 - smoothstep(0.24, 0.32, rr));
+              // tesserae joints
+              float jr = abs(fract(rr / 0.34 + 0.5) - 0.5) * 0.34;
+              float ja = abs(fract(aa / 6.2831853 * 40.0) - 0.5) * (6.2831853 * max(rr, 0.5) / 40.0);
+              col *= mix(0.74, 1.0, smoothstep(0.02, 0.075, min(jr, ja)));
+              base = mix(base, col, rose);
+            }
+            gl_FragColor = vec4(pvGroundLight(pvGroundVar(base)), 1.0);
+          }
+        `,
+      });
+      mat.customProgramCacheKey = () => 'pv-v3-ground-courtyard';
       return mat;
     };
     return {
       dirt_path: make(tex.dirt_path, 'dirt'),
       cobblestone: make(tex.cobblestone, 'cobble'),
+      courtyard: makeCourtyard(tex.courtyard),
     } as Record<string, THREE.ShaderMaterial>;
   }, [tex, lights]);
 
@@ -418,8 +535,38 @@ export function V3Terrain({ lights }: { lights: PointLightDef[] }) {
       geo.computeVertexNormals();
       return geo;
     };
+    const rect = (x0: number, x1: number, z0: number, z1: number, y: number, nx: number, nz: number): THREE.BufferGeometry => {
+      const positions: number[] = [];
+      const uvs: number[] = [];
+      const indices: number[] = [];
+      for (let j = 0; j <= nz; j++) {
+        for (let i = 0; i <= nx; i++) {
+          const x = x0 + ((x1 - x0) * i) / nx;
+          const z = z0 + ((z1 - z0) * j) / nz;
+          positions.push(x, y, z);
+          uvs.push(x / 2, z / 2);
+        }
+      }
+      for (let j = 0; j < nz; j++) {
+        for (let i = 0; i < nx; i++) {
+          const a = j * (nx + 1) + i;
+          const b = a + 1;
+          const c = a + nx + 1;
+          const d = c + 1;
+          indices.push(a, c, b, b, c, d);
+        }
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      geo.setIndex(indices);
+      geo.computeVertexNormals();
+      return geo;
+    };
     push('cobblestone', disc(GREEN_CENTER.x, GREEN_CENTER.z, GREEN_CENTER.r - 0.15, 0.055, 5, 28, 0));
     push('cobblestone', disc(SANCTUARY_CENTER.x, SANCTUARY_CENTER.z, 9.6, SANCTUARY_Y + 0.06, 4, 32, 1));
+    push('courtyard', rect(KINGDOM_COURTYARD.x0, KINGDOM_COURTYARD.x1, KINGDOM_COURTYARD.z0, KINGDOM_COURTYARD.z1, KINGDOM_Y + 0.05, 8, 6));
+    push('courtyard', rect(KINGDOM_TERRACE.x0, KINGDOM_TERRACE.x1, KINGDOM_TERRACE.z0, KINGDOM_TERRACE.z1, KINGDOM_TERRACE.y + 0.05, 8, 3));
     return [...byMat.entries()].map(([material, geos]) => {
       const merged = geos.length === 1 ? geos[0] : mergeGeometries(geos, false);
       if (geos.length > 1) for (const g of geos) g.dispose();
