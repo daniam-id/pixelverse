@@ -6,10 +6,10 @@ dedicated refinement loops.
 
 ## Performance headroom (gradual target)
 
-| Route | Hard limit | Headroom target (−10 %) | Measured at M4 merge | Gap to target |
-|---|---:|---:|---:|---:|
-| Game `/v3/` (first visit, all JS) | 600 KB gzip | **540 KB gzip** | 595.9 KB | 55.9 KB |
-| Atlas `/atlas/` | 150 KB gzip | **135 KB gzip** | 139.2 KB | 4.2 KB |
+| Route | Hard limit | Headroom target (−10 %) | Measured at M4 merge | Measured at M5 | Gap to target |
+|---|---:|---:|---:|---:|---:|
+| Game `/v3/` (first visit, all JS) | 600 KB gzip | **540 KB gzip** | 595.9 KB | **585.2 KB** | 45.2 KB |
+| Atlas `/atlas/` | 150 KB gzip | **135 KB gzip** | 139.2 KB | **137.2 KB** (worst route 139.2 KB) | 2.2 KB |
 
 Measured reproducibly with `node scripts/measure-bundle.mjs` (gzip level 9 over every
 `.js` the route fetches). Hard limits are unchanged and must not be relaxed; the targets
@@ -18,14 +18,32 @@ district-specific asset loading — never by removing functionality or artistic 
 
 Levers, in order of expected gain:
 
-- **Game route:** the three district modules (`V3Kingdom`, `V3Sanctuary`, `V3Terrain`
-  extensions) and the post-processing stack are still in the boot chunk; lazy-loading the
-  Kingdom and Sanctuary gameplay modules behind the district registry would cut the
-  largest share. `three` (~139 KB gzip) and `@react-three/fiber` (~100 KB gzip) are the
-  floor for the 3D route.
+- **Game route (done in M5):** the audio engine (synthesis, scores, SFX) now loads on the
+  first gesture; `V3Kingdom` and `V3Sanctuary` load behind `useDistrictNear` when the
+  traveler gets close or a hero shot asks for them; the Journal panel is a dynamic chunk.
+  That recovered 11.6 KB while M5 added the living world (day/night, journal, secrets).
+- **Game route (remaining):** `three` (~134 KB gzip) and the React/R3F runtime are the
+  floor for the 3D route; the next candidates are the post-processing stack and the
+  terrain/foliage shader modules, which are still in the boot chunk. `V3Living` and the
+  journal content are small (~4 KB gzip together).
 - **Atlas route:** the 139 KB is the Next.js App Router client runtime + React; the pages
   themselves are static. Options: drop the client runtime from the Atlas route (plain
   static HTML with no hydration), or trim unused Next client chunks.
+
+## Visual polish (from the M5 blind review, Subagent 33)
+
+- **Night sky:** the night is the golden-hour sky plate under a dark veil (warm horizon band
+  in the village, mauve kingdom night vs deep-blue village night, no stars). A dedicated
+  night sky plate or a star layer would make the night sky as authored as the golden one.
+- **NightLayer loop:** the night pad is a 24 s four-chord loop (~12 cycles over a 5-minute
+  night); a longer progression or variation would wear better.
+- **Fireflies:** subtle — 3–4 px specks, 8 at low tier; slightly larger/brighter sprites or
+  a few more at low tier would make the dusk "fireflies rise" moment land.
+- **Living-world props:** waystones and crystals now have plinths/bands/pedestals and glow
+  sprites, and the sky-garden tree is faceted, but they are still procedural shapes next to
+  the pixel-art world; pixel-textured props would close the gap.
+- **Headroom targets:** game 585.2 KB vs 540 KB target; Atlas 137.2 KB cover / 139.2 KB worst route vs 135 KB target
+  (hard limits pass) — see the headroom table above.
 
 ## Visual polish (from the M4 blind review, Subagent 32)
 

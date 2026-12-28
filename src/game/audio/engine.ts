@@ -1,4 +1,4 @@
-import { AmbientPlayer, MUSIC_MIX, MusicPlayer, buildOriginVillageScore, buildKingdomScore, buildSanctuaryScore } from './music';
+import { AmbientPlayer, MUSIC_MIX, MusicPlayer, NightLayer, buildOriginVillageScore, buildKingdomScore, buildSanctuaryScore } from './music';
 import { getSfxRecipe, scheduleSfxRecipe } from './sfx';
 import {
   allocateVoice,
@@ -60,6 +60,7 @@ export class AudioEngine {
   private volume = DEFAULT_VOLUME;
   private theme: ThemeId = 'silence';
   private ambient: AmbientId = 'none';
+  private nightMix = 0;
   private disposed = false;
   private graphBuilt = false;
 
@@ -76,6 +77,7 @@ export class AudioEngine {
 
   private musicPlayer: MusicPlayer | null = null;
   private ambientPlayer: AmbientPlayer | null = null;
+  private nightLayer: NightLayer | null = null;
 
   private voices: VoiceSlot[] = [];
   private voiceNodes = new Map<string, VoiceRecord>();
@@ -200,12 +202,26 @@ export class AudioEngine {
     }
   }
 
+  /** 0 by day, 1 at night: slides the instrument mix and fades the warm night layer in. */
+  setNightMix(mix: number): void {
+    if (this.disposed || !Number.isFinite(mix)) return;
+    this.nightMix = clamp(mix, 0, 1);
+    this.musicPlayer?.setNightMix(this.nightMix);
+    this.ambientPlayer?.setNightMix(this.nightMix);
+    this.nightLayer?.setMix(this.nightMix);
+  }
+
+  getNightMix(): number {
+    return this.nightMix;
+  }
+
   getState(): AudioEngineState {
     return {
       unlocked: this.unlocked,
       muted: this.muted,
       volume: this.volume,
       theme: this.theme,
+      nightMix: this.nightMix,
     };
   }
 
@@ -229,6 +245,8 @@ export class AudioEngine {
     this.detachBrowserHooks();
     this.stopMusic();
     this.stopAmbient();
+    this.nightLayer?.stop(0.1);
+    this.nightLayer = null;
     const ctx = this.ctx;
     const now = ctx?.currentTime ?? 0;
     for (const id of [...this.voiceNodes.keys()]) this.stopVoice(id, now, 0.02);
@@ -400,14 +418,25 @@ export class AudioEngine {
     const score =
       this.theme === 'sanctuary' ? buildSanctuaryScore(1) : this.theme === 'kingdom' ? buildKingdomScore(1) : buildOriginVillageScore(1);
     const player = new MusicPlayer(ctx, musicBus, score, noiseBuffer, convolver, delayNode);
+    player.setNightMix(this.nightMix);
     player.start();
     this.musicPlayer = player;
+    if (!this.nightLayer) {
+      const layer = new NightLayer(ctx, musicBus, convolver);
+      layer.setMix(this.nightMix);
+      layer.start();
+      this.nightLayer = layer;
+    }
   }
 
   private stopMusic(): void {
     if (this.musicPlayer) {
       this.musicPlayer.stop(0.5);
       this.musicPlayer = null;
+    }
+    if (this.nightLayer) {
+      this.nightLayer.stop(0.5);
+      this.nightLayer = null;
     }
   }
 
@@ -418,6 +447,7 @@ export class AudioEngine {
     if (!ctx || !ambientBus || !noiseBuffer) return;
     if (this.ambientPlayer) this.stopAmbient();
     const player = new AmbientPlayer(ctx, ambientBus, noiseBuffer);
+    player.setNightMix(this.nightMix);
     player.start();
     this.ambientPlayer = player;
   }

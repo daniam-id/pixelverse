@@ -58,6 +58,10 @@ export default function AtlasCover() {
           ))}
         </ol>
 
+        <p className="atlas-journal-link">
+          <Link href="/atlas/journal/">Open the field journal →</Link> keepsakes, discoveries and threads from around the island.
+        </p>
+
         <section className="atlas-note" aria-label="How the Atlas is made">
           <h2 className="atlas-h2">How it is made</h2>
           <ul className="atlas-note-list">

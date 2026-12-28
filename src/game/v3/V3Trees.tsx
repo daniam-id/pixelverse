@@ -125,7 +125,7 @@ export function V3Trees({ quality }: { quality: 'high' | 'medium' | 'low' }) {
             hide = min(lineHide, nearHide);
           }
           float sway = sin(uTime * 1.05 + aPhase + center.x * 0.31 + center.z * 0.23) * 0.6 + sin(uTime * 2.4 + aPhase * 1.7) * 0.25;
-          float bend = pow(v, 1.8) * 0.05 * sy * sway * (1.0 - uReduced * 0.85) * hide;
+          float bend = pow(v, 1.8) * 0.05 * sy * sway * (1.0 - uReduced) * hide;
           vec3 world = center + right * ((u - 0.5) * sx * hide + bend) + vec3(0.0, v * sy * hide, 0.0);
           vWorld = world;
           vV = v;

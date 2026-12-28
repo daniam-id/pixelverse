@@ -2,7 +2,7 @@ import type { AtlasSectionId } from '@/content/atlas';
 import { AtlasMap } from './AtlasMap';
 
 /** The open book: the chart and index on the left, the room's content on the right. */
-export function AtlasSpread({ active, children }: { active: AtlasSectionId | 'cover'; children: React.ReactNode }) {
+export function AtlasSpread({ active, children }: { active: AtlasSectionId | 'cover' | 'journal'; children: React.ReactNode }) {
   return (
     <div className="atlas-spread">
       <div className="atlas-page atlas-page-left">

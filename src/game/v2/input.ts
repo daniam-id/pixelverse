@@ -32,6 +32,8 @@ export interface V2InputHandlers {
   onToggleAtlas?: () => void;
   /** Opens the always-available help panel (H or ?). */
   onToggleHelp?: () => void;
+  /** Opens the Journal (J). */
+  onToggleJournal?: () => void;
   /** True while a full-screen panel owns the keyboard (Atlas, help, opening). */
   isBlocked?: () => boolean;
 }
@@ -51,6 +53,7 @@ export function attachV2Input(el: HTMLElement, handlers: V2InputHandlers): () =>
     if (!blocked && k === 'b' && !e.repeat) handlers.onToggleHero();
     if (k === 'm' && !e.repeat) (handlers.onToggleAtlas ?? handlers.onToggleMute)();
     if ((k === 'h' || k === '?') && !e.repeat) handlers.onToggleHelp?.();
+    if (k === 'j' && !e.repeat) handlers.onToggleJournal?.();
     if (k === 'escape') handlers.onEscape();
   };
   const onKeyUp = (e: KeyboardEvent) => {

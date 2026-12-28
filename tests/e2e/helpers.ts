@@ -46,10 +46,14 @@ export interface PixelverseApi {
   setShot(id: string | null): void;
   teleport(x: number, z: number): void;
   interact(): void;
+  setClock?(clock: number | string): void;
+  setCamera?(yaw?: number, dist?: number): void;
+  openJournal?(tab?: string): void;
+  closeJournal?(): void;
   stats(): PixelverseStats;
   getState(): PixelverseState;
   treeOcclusion?(): { blocked: string[]; minHide: number; camDist: number } | null;
-  audioState(): { unlocked: boolean; muted: boolean; volume: number; theme: string } | null;
+  audioState(): { unlocked: boolean; muted: boolean; volume: number; theme: string; nightMix?: number } | null;
   frameTimes: number[];
 }
 

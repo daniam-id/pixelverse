@@ -1,0 +1,136 @@
+{
+  "measuredAt": "2026-12-28",
+  "renderer": "SwiftShader (software rasterizer) — proxies only; real-GPU FPS unverified",
+  "tiers": {
+    "high": {
+      "village": {
+        "calls": 77,
+        "mainCalls": 85,
+        "triangles": 126971,
+        "textures": 65,
+        "geometries": 71,
+        "frameMsAvg": 453,
+        "frameMsP95": 1327.8,
+        "fps": 2.1,
+        "district": "village"
+      },
+      "sanctuary": {
+        "calls": 109,
+        "mainCalls": 85,
+        "triangles": 136401,
+        "textures": 69,
+        "geometries": 105,
+        "frameMsAvg": 529.3,
+        "frameMsP95": 1661.6,
+        "fps": 1.2,
+        "district": "sanctuary"
+      },
+      "kingdom": {
+        "calls": 91,
+        "mainCalls": 107,
+        "triangles": 126871,
+        "textures": 79,
+        "geometries": 124,
+        "frameMsAvg": 554.5,
+        "frameMsP95": 1395.9,
+        "fps": 1.5,
+        "district": "kingdom"
+      },
+      "errors": []
+    },
+    "medium": {
+      "village": {
+        "calls": 77,
+        "mainCalls": 70,
+        "triangles": 124763,
+        "textures": 65,
+        "geometries": 72,
+        "frameMsAvg": 405.2,
+        "frameMsP95": 1477.9,
+        "fps": 2.1,
+        "district": "village"
+      },
+      "sanctuary": {
+        "calls": 119,
+        "mainCalls": 85,
+        "triangles": 134833,
+        "textures": 70,
+        "geometries": 107,
+        "frameMsAvg": 468.2,
+        "frameMsP95": 1477.9,
+        "fps": 1.6,
+        "district": "sanctuary"
+      },
+      "kingdom": {
+        "calls": 91,
+        "mainCalls": 113,
+        "triangles": 124663,
+        "textures": 79,
+        "geometries": 124,
+        "frameMsAvg": 515.4,
+        "frameMsP95": 1477.9,
+        "fps": 3.7,
+        "district": "kingdom"
+      },
+      "errors": []
+    },
+    "low": {
+      "village": {
+        "calls": 48,
+        "mainCalls": 60,
+        "triangles": 119887,
+        "textures": 46,
+        "geometries": 69,
+        "frameMsAvg": 313.9,
+        "frameMsP95": 864.6,
+        "fps": 3.2,
+        "district": "village"
+      },
+      "sanctuary": {
+        "calls": 63,
+        "mainCalls": 60,
+        "triangles": 122599,
+        "textures": 51,
+        "geometries": 82,
+        "frameMsAvg": 345.7,
+        "frameMsP95": 864.6,
+        "fps": 3.7,
+        "district": "sanctuary"
+      },
+      "kingdom": {
+        "calls": 48,
+        "mainCalls": 104,
+        "triangles": 116911,
+        "textures": 61,
+        "geometries": 95,
+        "frameMsAvg": 375.5,
+        "frameMsP95": 1169.1,
+        "fps": 2.8,
+        "district": "kingdom"
+      },
+      "errors": []
+    }
+  },
+  "beaconPathHigh": {
+    "calls": 87,
+    "mainCalls": 135,
+    "triangles": 111977,
+    "textures": 71,
+    "geometries": 85,
+    "frameMsAvg": 500.2,
+    "frameMsP95": 1312.5,
+    "fps": 2.9,
+    "district": "kingdom"
+  },
+  "mobileLow": {
+    "calls": 45,
+    "mainCalls": 60,
+    "triangles": 119815,
+    "textures": 44,
+    "geometries": 66,
+    "frameMsAvg": 77.4,
+    "frameMsP95": 183.2,
+    "fps": 13.2,
+    "district": "village"
+  }
+}

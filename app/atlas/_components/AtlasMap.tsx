@@ -8,16 +8,17 @@ import { AtlasGlyph } from './AtlasGlyph';
  * Profile is Origin Village, Skills is Skill Sanctuary, Projects is Project Kingdom,
  * Experience is the road between them, Contact is the Gate Islet.
  */
-const SPOT: Record<AtlasSectionId | 'cover', string> = {
+const SPOT: Record<AtlasSectionId | 'cover' | 'journal', string> = {
   cover: 'none',
   profile: 'village',
   skills: 'sanctuary',
   projects: 'kingdom',
   experience: 'road',
   contact: 'gate',
+  journal: 'road',
 };
 
-export function AtlasMap({ active }: { active: AtlasSectionId | 'cover' }) {
+export function AtlasMap({ active }: { active: AtlasSectionId | 'cover' | 'journal' }) {
   const spot = SPOT[active];
   return (
     <div className="atlas-map-wrap">

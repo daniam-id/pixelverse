@@ -155,3 +155,10 @@ export function glyphPath(rows: string[]): string {
 
 export const sectionGlyphPath = (icon: AtlasIconId) => glyphPath(SECTION_GLYPHS[icon]);
 export const runeGlyphPath = (rune: RuneId) => glyphPath(RUNE_GLYPHS[rune]);
+
+/** Keepsake glyphs name either an Atlas icon or a Sanctuary rune. */
+export function keepsakeGlyphPath(glyph: string): string {
+  if (glyph in SECTION_GLYPHS) return sectionGlyphPath(glyph as AtlasIconId);
+  if (glyph in RUNE_GLYPHS) return runeGlyphPath(glyph as RuneId);
+  return sectionGlyphPath('keepsake');
+}

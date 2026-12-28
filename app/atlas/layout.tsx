@@ -39,6 +39,7 @@ export default function AtlasLayout({ children }: { children: React.ReactNode })
               {s.label}
             </Link>
           ))}
+          <Link href="/atlas/journal/">Field journal</Link>
         </nav>
         <Link href="/v3/" className="atlas-enter">
           Enter the world
@@ -49,7 +50,8 @@ export default function AtlasLayout({ children }: { children: React.ReactNode })
         <p className="atlas-foot-rule" aria-hidden="true" />
         <p>
           The Atlas is the quiet door into {SITE.name}. The other door is the island itself —{' '}
-          <Link href="/v3/">walk Origin Village, wake the Sanctuary, enter Project Kingdom</Link>.
+          <Link href="/v3/">walk Origin Village, wake the Sanctuary, enter Project Kingdom</Link>. What the island keeps is written down in the{' '}
+          <Link href="/atlas/journal/">field journal</Link>.
         </p>
         <p className="atlas-foot-meta">
           {SITE.name} · {SITE.owner} · built by hand, written once, read anywhere.

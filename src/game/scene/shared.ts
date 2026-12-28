@@ -8,6 +8,8 @@ export const sharedUniforms = {
   uTime: { value: 0 },
   uSunDir: { value: SUN_DIRECTION.clone() },
   uReduced: { value: 0 },
+  /** 0 = daylight, 1 = deep night — drives fireflies and other night-only life. */
+  uNight: { value: 0 },
 };
 
 export const COLORS = {

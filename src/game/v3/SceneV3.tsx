@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { SpriteLibrary } from '@/game/characters/spriteData';
@@ -12,15 +12,17 @@ import type { PointLightDef } from '@/game/scene/Lighting';
 import { sharedUniforms, SUN_DIRECTION } from '@/game/scene/shared';
 import { cameraOffset } from '@/game/systems/camera';
 import { SANCTUARY } from '@/game/world/sanctuary/layout';
-import { KINGDOM, KINGDOM_GATE, KINGDOM_PAVILIONS } from '@/game/world/kingdom/layout';
+import { KINGDOM, KINGDOM_GATE, KINGDOM_LOOKOUT, KINGDOM_PAVILIONS } from '@/game/world/kingdom/layout';
 import { terrainHeight } from '@/game/world/terrain';
 import { V3Set } from './V3Set';
-import { V3Kingdom } from './V3Kingdom';
+
+/** District gameplay modules load when the traveler gets close (or a hero shot asks for them). */
+const V3Kingdom = lazy(() => import('./V3Kingdom').then((m) => ({ default: m.V3Kingdom })));
+const V3Sanctuary = lazy(() => import('./V3Sanctuary').then((m) => ({ default: m.V3Sanctuary })));
 import { V3Terrain, V3_FOG, V3_FOG_COLOR, V3_FOG_DENSITY } from './V3Terrain';
 import { V3Trees } from './V3Trees';
 import { V3Foliage } from './V3Foliage';
 import { V3Sprite } from './V3Sprite';
-import { V3Sanctuary } from './V3Sanctuary';
 import { V3PostFX } from './V3PostFX';
 import {
   V3_COLLIDERS,
@@ -34,6 +36,7 @@ import {
   v3District,
   v3FindPath,
   v3NearestInteractable,
+  v3NpcPos,
   v3WalkHeight,
   v3Walkable,
 } from './layout';
@@ -41,6 +44,7 @@ import { v2Input, readMoveVector } from '@/game/v2/input';
 import {
   v2CloseDialogue,
   v2Dialogue,
+  v2Emit,
   v2LightRune,
   v2OpenProject,
   v2PulseProject,
@@ -51,9 +55,18 @@ import {
   v2SetSanctuaryWoken,
   v2Toast,
   v2TriggerBannerGust,
+  v2VisitDistrict,
 } from '@/game/v2/state';
 import { inspectOccluders, inspectView, kingdomOccluders, resolveOrbit } from './cameraSolver';
-import { v3AssetState } from './V3Set';
+import { v3AssetState, v3GlowState } from './V3Set';
+import { DAY_SECONDS, dayState, lanternLevel, windowGlow, tideComplete, phaseOf } from './dayNight';
+import { SKY_GARDEN, WAYSTONES, discover, grantKeepsake, nightNow, openChest, touchCrystal, waystoneForDistrict } from './journal';
+import { V3Living } from './V3Living';
+
+/** The Journey Tower beacon sweeps every 12 s; the beam crosses the lookout in the first 4 s. */
+function beaconPassing(): boolean {
+  return (performance.now() / 1000) % 12 < 4;
+}
 
 const VILLAGE_LIGHTS: PointLightDef[] = [
   { x: -0.2, y: 2.0, z: -1.6, color: '#FFB45A', intensity: 6, distance: 8.5 },
@@ -219,6 +232,7 @@ function V3Rig({ sprites, audio, frozenTime, bellRef, onReady, onStats }: RigPro
       audio?.playSfx(kind);
     };
     (window as unknown as { __v3ProjectAction?: () => void }).__v3ProjectAction = pulseProject;
+    (window as unknown as { __v3BeaconSweep?: () => boolean }).__v3BeaconSweep = beaconPassing;
     (window as unknown as { __v3CloseProject?: () => void }).__v3CloseProject = () => v2CloseDialogue();
     (window as unknown as { __v3Interact?: () => void }).__v3Interact = () => {
       if (v2Runtime.dialogue) {
@@ -230,8 +244,9 @@ function V3Rig({ sprites, audio, frozenTime, bellRef, onReady, onStats }: RigPro
         return;
       }
       const p = player.current;
-      const it = v3NearestInteractable(p.x, p.z);
+      const it = v3NearestInteractable(p.x, p.z, nightNow() > 0.45);
       if (!it) return;
+      const sfx = (n: Parameters<NonNullable<typeof audio>['playSfx']>[0]) => audio?.playSfx(n);
       if (it.kind === 'pavilion') {
         const pav = KINGDOM_PAVILIONS.find((q) => q.id === it.id);
         if (pav) {
@@ -243,17 +258,27 @@ function V3Rig({ sprites, audio, frozenTime, bellRef, onReady, onStats }: RigPro
           v2SetFocus({ ...aim, yaw: view.yaw, pitch: view.pitch, dist: view.dist });
           v2OpenProject(pav.id);
           audio?.playSfx('ui-open');
+          if (!v2Runtime.pavilionsInspected.includes(pav.id)) {
+            v2Runtime.pavilionsInspected = [...v2Runtime.pavilionsInspected, pav.id];
+            v2Emit();
+            if (v2Runtime.pavilionsInspected.length >= KINGDOM_PAVILIONS.length) discover('pavilion-trio', sfx);
+          }
         }
       } else if (it.id === 'kingdom-lookout') {
         // lookout panorama: the dais (telescope + brazier) in the foreground, Journey Tower beyond
         v2SetFocus({ x: 42, y: 40, z: -74, yaw: -0.635, pitch: 0.169, dist: 47.7, fov: 58 });
+        discover('lookout', sfx);
         v2Toast(it.body ? it.body.split('. ')[0] + '.' : 'The Lookout');
         audio?.playSfx('ui-open');
       } else if (it.kind === 'bell') {
         v2Runtime.bellRung = true;
         v2Runtime.bellAt = performance.now() / 1000;
-        v2Toast('The bell rings out across the valley.');
         audio?.playSfx('bell');
+        if (phaseOf(v2Runtime.clock / DAY_SECONDS) === 'dusk') {
+          v2Runtime.bellAtDusk = true;
+          discover('bell-at-dusk', sfx);
+        }
+        v2Toast('The bell rings out across the valley.');
       } else if (it.kind === 'well') {
         v2Toast('The water is cold and clear.');
         audio?.playSfx('ui-click');
@@ -264,14 +289,43 @@ function V3Rig({ sprites, audio, frozenTime, bellRef, onReady, onStats }: RigPro
         const litCount = v2Runtime.runesLit.length;
         if (litCount >= 6 && !v2Runtime.sanctuaryWoken) {
           v2SetSanctuaryWoken(true);
+          discover('constellation', sfx);
           v2Toast('The Sanctuary wakes — the constellation is complete.');
         } else if (!already) {
           v2Toast(`${it.title ?? 'The rune'} wakes — look up at the constellation.`);
         }
         v2Dialogue({ title: it.title ?? 'Rune', body: it.body ?? '' });
+      } else if (it.kind === 'chest') {
+        openChest(it.id, sfx);
+      } else if (it.kind === 'waystone') {
+        const w = WAYSTONES.find((q) => q.id === it.id);
+        if (w) {
+          audio?.playSfx('waystone');
+          v2Toast(`${w.name} waystone — open the Journal to travel.`);
+          (window as unknown as { __v3OpenJournal?: (tab?: string) => void }).__v3OpenJournal?.('travel');
+        }
+      } else if (it.kind === 'crystal') {
+        touchCrystal(it.id, sfx);
+      } else if (it.kind === 'stranger') {
+        v2Runtime.metStranger = true;
+        discover('night-stranger', sfx);
+        grantKeepsake('travelers-journal', sfx);
+        v2Dialogue({ title: it.title ?? 'The Night Stranger', body: it.body ?? '' });
+        audio?.playSfx('ui-open');
       } else if (it.kind === 'npc') {
         const npc = npcs.find((n) => n.id === it.npc);
-        if (npc) npc.rt.facing = Math.atan2(p.x - npc.x, p.z - npc.z);
+        if (npc) npc.rt.facing = Math.atan2(p.x - npc.rt.x, p.z - npc.rt.z);
+        if (it.npc === 'elder' && !v2Runtime.metElder) {
+          v2Runtime.metElder = true;
+          v2Emit();
+        } else if (it.npc === 'keeper-sanctuary' && !v2Runtime.metKeeper) {
+          v2Runtime.metKeeper = true;
+          v2Emit();
+          discover('keeper-met', sfx);
+        } else if (it.npc === 'kingdom-herald' && !v2Runtime.metHerald) {
+          v2Runtime.metHerald = true;
+          v2Emit();
+        }
         v2Dialogue({ title: it.title ?? 'Villager', body: it.body ?? '' });
         audio?.playSfx('ui-open');
       } else {
@@ -296,6 +350,7 @@ function V3Rig({ sprites, audio, frozenTime, bellRef, onReady, onStats }: RigPro
       delete (window as unknown as { __v3Interact?: () => void }).__v3Interact;
       delete (window as unknown as { __v3Teleport?: (x: number, z: number) => void }).__v3Teleport;
       delete (window as unknown as { __v3ProjectAction?: () => void }).__v3ProjectAction;
+      delete (window as unknown as { __v3BeaconSweep?: () => boolean }).__v3BeaconSweep;
       delete (window as unknown as { __v3CloseProject?: () => void }).__v3CloseProject;
     };
   }, [audio, npcs]);
@@ -317,8 +372,10 @@ function V3Rig({ sprites, audio, frozenTime, bellRef, onReady, onStats }: RigPro
     if (frameTimes.current.length > 240) frameTimes.current.shift();
     rt.frameTimes = frameTimes.current;
 
-    if (frozenTime === null) sharedUniforms.uTime.value += dt;
-    else sharedUniforms.uTime.value = frozenTime;
+    if (frozenTime === null) {
+      sharedUniforms.uTime.value += dt;
+      rt.clock = (rt.clock + dt * rt.clockRate) % DAY_SECONDS;
+    } else sharedUniforms.uTime.value = frozenTime;
 
     if (v2Input.click) {
       const rect = gl.domElement.getBoundingClientRect();
@@ -454,6 +511,8 @@ function V3Rig({ sprites, audio, frozenTime, bellRef, onReady, onStats }: RigPro
     if (district !== rt.district) {
       const prev = rt.district;
       v2SetDistrict(district);
+      const ws = waystoneForDistrict(district);
+      if (ws) v2VisitDistrict(district, ws.id);
       const theme = district === 'sanctuary' || district === 'stair' ? 'sanctuary' : district === 'kingdom' || district === 'bridge' ? 'kingdom' : 'origin-village';
       audio?.playMusic(theme);
       if (district === 'kingdom' && prev !== 'kingdom') {
@@ -461,9 +520,49 @@ function V3Rig({ sprites, audio, frozenTime, bellRef, onReady, onStats }: RigPro
         audio?.playSfx('gust');
         if (!rt.kingdomEntered) {
           rt.kingdomEntered = true;
+          discover('kingdom-entered', (n) => audio?.playSfx(n));
           v2Toast('The Banner Wind sweeps the courtyard — every banner answers.');
         }
       }
+    }
+
+    // ── living world: lantern tide, sky-garden, beacon path, night stranger, NPC night schedule ──
+    const night = dayState(rt.clock).night;
+    if (district === 'village' && tideComplete(rt.clock) && !rt.lanternTideSeen) {
+      rt.lanternTideSeen = true;
+      discover('lantern-tide', (n) => audio?.playSfx(n));
+      audio?.playSfx('lantern-tide');
+    }
+    if (!rt.skyGardenFound && Math.hypot(p.x - SKY_GARDEN.x, p.z - SKY_GARDEN.z) < SKY_GARDEN.r) {
+      rt.skyGardenFound = true;
+      discover('sky-garden', (n) => audio?.playSfx(n));
+    }
+    if (!rt.beaconPathFound && night > 0.55 && Math.hypot(p.x - KINGDOM_LOOKOUT.x, p.z - KINGDOM_LOOKOUT.z) < 6.5 && beaconPassing()) {
+      rt.beaconPathFound = true;
+      discover('beacon-path', (n) => audio?.playSfx(n));
+      v2Toast('The beacon sweeps past — a path of glowing stones appears below the lookout.');
+    }
+    for (const n of npcs) {
+      if (n.nightOnly) {
+        n.rt.visible = night > 0.45;
+      } else if (n.night) {
+        const tx2 = night > 0.5 ? n.night.x : n.x;
+        const tz2 = night > 0.5 ? n.night.z : n.z;
+        const dx2 = tx2 - n.rt.x;
+        const dz2 = tz2 - n.rt.z;
+        if (Math.hypot(dx2, dz2) > 0.05) {
+          const kk = Math.min(1, dt * 1.6);
+          n.rt.x += dx2 * kk;
+          n.rt.z += dz2 * kk;
+          n.rt.y = v3WalkHeight(n.rt.x, n.rt.z);
+          n.rt.moving = true;
+          n.rt.animTime += dt;
+          n.rt.facing = Math.atan2(dx2, dz2);
+        } else {
+          n.rt.moving = false;
+        }
+      }
+      v3NpcPos[n.id] = { x: n.rt.x, z: n.rt.z };
     }
 
     // ── camera: benchmark / sanctuary framing or constrained cinematic orbit ──
@@ -620,8 +719,14 @@ function V3Rig({ sprites, audio, frozenTime, bellRef, onReady, onStats }: RigPro
       }
     }
 
-    const it = v3NearestInteractable(p.x, p.z);
-    const prompt = it ? (it.kind === 'rune' && rt.sanctuaryWoken ? (it.title ?? 'Rune') + ' \u2014 awake' : it.label) : null;
+    const it = v3NearestInteractable(p.x, p.z, night > 0.45);
+    const prompt = it
+      ? it.kind === 'rune' && rt.sanctuaryWoken
+        ? (it.title ?? 'Rune') + ' \u2014 awake'
+        : it.kind === 'chest' && rt.chestsOpened.includes(it.id)
+          ? 'The chest is empty'
+          : it.label
+      : null;
     if (prompt !== lastPrompt.current) {
       lastPrompt.current = prompt;
       v2SetPrompt(prompt);
@@ -668,10 +773,11 @@ function V3Rig({ sprites, audio, frozenTime, bellRef, onReady, onStats }: RigPro
 }
 
 function V3Lights({ quality }: { quality: QualityTier }) {
-  const sun = useMemo(() => SUN_DIRECTION.clone().multiplyScalar(40), []);
   const lightRef = useRef<THREE.DirectionalLight>(null);
   const fillRef = useRef<THREE.DirectionalLight>(null);
   const hemiRef = useRef<THREE.HemisphereLight>(null);
+  const ambRef = useRef<THREE.AmbientLight>(null);
+  const pointRefs = useRef<(THREE.PointLight | null)[]>([]);
   const { scene } = useThree();
   const [mood, setMood] = useState<Mood>(() => currentMood(v2Runtime));
   const warmSun = useMemo(() => new THREE.Color('#FFF2E0'), []);
@@ -686,6 +792,17 @@ function V3Lights({ quality }: { quality: QualityTier }) {
   const warmHemiGround = useMemo(() => new THREE.Color('#8474C0'), []);
   const coolHemiGround = useMemo(() => new THREE.Color('#5A62A8'), []);
   const roseHemiGround = useMemo(() => new THREE.Color('#9A6A8E'), []);
+  const daySun = useMemo(() => new THREE.Color('#FFFDF6'), []);
+  const dawnSun = useMemo(() => new THREE.Color('#FFD2C4'), []);
+  const dayFog = useMemo(() => new THREE.Color('#BFD8F2'), []);
+  const dawnFog = useMemo(() => new THREE.Color('#E8B4C8'), []);
+  const nightSun = useMemo(() => new THREE.Color('#8FA6E8'), []);
+  const nightFill = useMemo(() => new THREE.Color('#5A6AB0'), []);
+  const nightHemiSky = useMemo(() => new THREE.Color('#3E4E92'), []);
+  const nightHemiGround = useMemo(() => new THREE.Color('#262C5C'), []);
+  const nightAmb = useMemo(() => new THREE.Color('#3A4A8A'), []);
+  const nightFog = useMemo(() => new THREE.Color('#1E2450'), []);
+  const tmp = useMemo(() => new THREE.Color(), []);
   const shadowSize = quality === 'high' ? 2048 : 1024;
   const lights =
     quality === 'low'
@@ -710,26 +827,56 @@ function V3Lights({ quality }: { quality: QualityTier }) {
   useFrame((_, delta) => {
     const l = lightRef.current;
     if (!l) return;
-    const m = currentMood(v2Runtime);
+    const rt = v2Runtime;
+    const m = currentMood(rt);
     if (m !== mood) setMood(m);
+    const dn = dayState(rt.clock);
     const tx = m === 'sanctuary' ? SANCTUARY.x : m === 'kingdom' ? KINGDOM.x : 0;
     const ty = m === 'sanctuary' ? SANCTUARY.y : m === 'kingdom' ? KINGDOM.y : 0;
     const tz = m === 'sanctuary' ? SANCTUARY.z : m === 'kingdom' ? KINGDOM.z : 0;
     l.target.position.set(tx, ty, tz);
-    l.position.set(tx + sun.x, ty + sun.y, tz + sun.z);
+    l.position.set(tx + dn.sunDir[0] * 40, ty + dn.sunDir[1] * 40, tz + dn.sunDir[2] * 40);
     l.target.updateMatrixWorld();
-    // moods: golden hour in the village, blue hour in the sanctuary, rose-gold sunset in the kingdom
+    // moods: golden hour in the village, blue hour in the sanctuary, rose-gold sunset in the kingdom;
+    // the clock then pulls every mood toward night or bright day.
     const k = 1 - Math.exp(-Math.min(delta, 0.1) * 2.2);
-    l.color.lerp(m === 'sanctuary' ? coolSun : m === 'kingdom' ? roseSun : warmSun, k);
-    l.intensity += ((m === 'sanctuary' ? 1.85 : m === 'kingdom' ? 2.05 : 2.15) - l.intensity) * k;
-    if (fillRef.current) fillRef.current.color.lerp(m === 'sanctuary' ? coolFill : m === 'kingdom' ? roseFill : warmFill, k);
-    if (hemiRef.current) {
-      hemiRef.current.color.lerp(m === 'sanctuary' ? coolHemiSky : m === 'kingdom' ? roseHemiSky : warmHemiSky, k);
-      hemiRef.current.groundColor.lerp(m === 'sanctuary' ? coolHemiGround : m === 'kingdom' ? roseHemiGround : warmHemiGround, k);
+    const moodSun = m === 'sanctuary' ? coolSun : m === 'kingdom' ? roseSun : warmSun;
+    tmp.copy(moodSun).lerp(nightSun, dn.night * 0.85);
+    tmp.lerp(daySun, dn.daylight * 0.85);
+    tmp.lerp(dawnSun, dn.dawn * 0.7);
+    l.color.lerp(tmp, k);
+    const baseIntensity = m === 'sanctuary' ? 1.85 : m === 'kingdom' ? 2.05 : 2.15;
+    l.intensity += (baseIntensity * dn.sunScale - l.intensity) * k;
+    if (fillRef.current) {
+      tmp.copy(m === 'sanctuary' ? coolFill : m === 'kingdom' ? roseFill : warmFill).lerp(nightFill, dn.night * 0.8);
+      fillRef.current.color.lerp(tmp, k);
+      fillRef.current.intensity += (0.5 * (1 - dn.night * 0.45) - fillRef.current.intensity) * k;
     }
-    V3_FOG.color.lerp(m === 'sanctuary' ? COOL_FOG : m === 'kingdom' ? ROSE_FOG : WARM_FOG, k);
+    if (hemiRef.current) {
+      tmp.copy(m === 'sanctuary' ? coolHemiSky : m === 'kingdom' ? roseHemiSky : warmHemiSky).lerp(nightHemiSky, dn.night * 0.85);
+      hemiRef.current.color.lerp(tmp, k);
+      tmp.copy(m === 'sanctuary' ? coolHemiGround : m === 'kingdom' ? roseHemiGround : warmHemiGround).lerp(nightHemiGround, dn.night * 0.85);
+      hemiRef.current.groundColor.lerp(tmp, k);
+      hemiRef.current.intensity += (0.82 * dn.ambientScale - hemiRef.current.intensity) * k;
+    }
+    if (ambRef.current) {
+      ambRef.current.color.lerp(tmp.copy(nightAmb), dn.night * 0.8);
+      ambRef.current.intensity += (0.26 * dn.ambientScale - ambRef.current.intensity) * k;
+    }
+    tmp.copy(m === 'sanctuary' ? COOL_FOG : m === 'kingdom' ? ROSE_FOG : WARM_FOG).lerp(nightFog, dn.night * 0.82);
+    tmp.lerp(dayFog, dn.daylight * 0.6);
+    tmp.lerp(dawnFog, dn.dawn * 0.5);
+    V3_FOG.color.lerp(tmp, k);
     const fog = scene.fog as THREE.FogExp2 | null;
     if (fog) fog.color.copy(V3_FOG.color);
+    // lanterns: the Lantern Tide sweeps from the windmill to the shore at dusk
+    for (let i = 0; i < lights.length; i += 1) {
+      const def = lights[i];
+      const pl = pointRefs.current[i];
+      if (def && pl) pl.intensity = (def.intensity ?? 6) * lanternLevel(rt.clock, def.x, def.z);
+    }
+    if (v3GlowState.window) v3GlowState.window.emissiveIntensity = windowGlow(rt.clock);
+    sharedUniforms.uNight.value = dn.night;
   });
   return (
     <>
@@ -737,7 +884,7 @@ function V3Lights({ quality }: { quality: QualityTier }) {
         ref={lightRef}
         color="#FFF2E0"
         intensity={2.15}
-        position={[sun.x, sun.y, sun.z]}
+        position={[SUN_DIRECTION.x * 40, SUN_DIRECTION.y * 40, SUN_DIRECTION.z * 40]}
         castShadow={quality !== 'low'}
         shadow-mapSize-width={shadowSize}
         shadow-mapSize-height={shadowSize}
@@ -752,9 +899,19 @@ function V3Lights({ quality }: { quality: QualityTier }) {
       />
       <directionalLight ref={fillRef} color="#9A88E0" intensity={0.5} position={[26, 14, -18]} />
       <hemisphereLight ref={hemiRef} args={['#FFF2E4', '#8474C0', 0.82]} />
-      <ambientLight color="#7A6AB8" intensity={0.26} />
+      <ambientLight ref={ambRef} color="#7A6AB8" intensity={0.26} />
       {lights.map((l, i) => (
-        <pointLight key={i} position={[l.x, l.y, l.z]} color={l.color} intensity={l.intensity} distance={l.distance} decay={2} />
+        <pointLight
+          key={i}
+          ref={(el) => {
+            pointRefs.current[i] = el;
+          }}
+          position={[l.x, l.y, l.z]}
+          color={l.color}
+          intensity={l.intensity}
+          distance={l.distance}
+          decay={2}
+        />
       ))}
     </>
   );
@@ -767,6 +924,7 @@ export interface SceneV3Props {
   frozenTime: number | null;
   onReady: () => void;
   onStats?: (s: { calls: number; mainCalls: number; triangles: number; textures: number; geometries: number }) => void;
+  reduced: boolean;
   plateRefs: {
     sky: React.RefObject<HTMLDivElement | null>;
     clouds: React.RefObject<HTMLDivElement | null>;
@@ -785,11 +943,38 @@ const HERO_VILLAGE = heroHorizon(V3_HERO);
 const HERO_SANCTUARY = heroHorizon(V3_HERO_SANCTUARY);
 const HERO_KINGDOM = heroHorizon(V3_HERO_KINGDOM);
 
-function PlateDriver({ plateRefs, stageRef }: { plateRefs: SceneV3Props['plateRefs']; stageRef: React.RefObject<HTMLDivElement | null> }) {
+function PlateDriver({
+  plateRefs,
+  stageRef,
+  veilRef,
+  reduced,
+}: {
+  plateRefs: SceneV3Props['plateRefs'];
+  stageRef: React.RefObject<HTMLDivElement | null>;
+  veilRef: React.RefObject<HTMLDivElement | null>;
+  reduced: boolean;
+}) {
   const { camera, size } = useThree();
   useFrame(() => {
     const rt = v2Runtime;
     const cam = camera as THREE.PerspectiveCamera;
+    const dn = dayState(rt.clock);
+    if (veilRef.current) {
+      veilRef.current.style.opacity = dn.veilOpacity.toFixed(3);
+      veilRef.current.style.backgroundColor = dn.veil;
+    }
+    if (stageRef.current) {
+      stageRef.current.style.setProperty('--dn-night', dn.night.toFixed(3));
+      stageRef.current.style.setProperty('--dn-day', dn.daylight.toFixed(3));
+      stageRef.current.style.setProperty('--dn-dawn', dn.dawn.toFixed(3));
+    }
+    if (reduced) {
+      // static sky: no parallax drift, the plates stay where they are
+      for (const el of [plateRefs.sky.current, plateRefs.clouds.current, plateRefs.haze.current, plateRefs.fore.current]) {
+        if (el) el.style.transform = 'none';
+      }
+      return;
+    }
     const yawN = (rt.camYaw - Math.PI / 4) / 0.36;
     const hero = rt.heroShot === 'sanctuary' ? HERO_SANCTUARY : rt.heroShot === 'kingdom' ? HERO_KINGDOM : rt.heroShot === 'green' ? HERO_VILLAGE : null;
     const pitch = hero ? hero.pitch : rt.camPitch;
@@ -811,10 +996,39 @@ function PlateDriver({ plateRefs, stageRef }: { plateRefs: SceneV3Props['plateRe
   return null;
 }
 
-export function SceneV3({ sprites, quality, audio, frozenTime, onReady, onStats, plateRefs }: SceneV3Props) {
+/** True once the traveler is in (or near) a district, or a hero shot of it is on screen. */
+function useDistrictNear(which: 'sanctuary' | 'kingdom'): boolean {
+  const [near, setNear] = useState(() => {
+    const rt = v2Runtime;
+    if (which === 'kingdom') return rt.heroShot === 'kingdom' || rt.district === 'kingdom' || rt.district === 'bridge';
+    return rt.heroShot === 'sanctuary' || rt.district === 'sanctuary' || rt.district === 'stair';
+  });
+  useEffect(() => {
+    if (near) return;
+    const check = () => {
+      const rt = v2Runtime;
+      if (which === 'kingdom') {
+        if (rt.heroShot === 'kingdom' || rt.district === 'kingdom' || rt.district === 'bridge' || Math.hypot(rt.x - KINGDOM.x, rt.z - KINGDOM.z) < 34) setNear(true);
+      } else if (rt.heroShot === 'sanctuary' || rt.district === 'sanctuary' || rt.district === 'stair' || Math.hypot(rt.x - SANCTUARY.x, rt.z - SANCTUARY.z) < 30) {
+        setNear(true);
+      }
+    };
+    const id = window.setInterval(check, 350);
+    return () => window.clearInterval(id);
+  }, [near, which]);
+  return near;
+}
+
+export function SceneV3({ sprites, quality, audio, frozenTime, onReady, onStats, reduced, plateRefs }: SceneV3Props) {
   const bellRef = useRef<THREE.Group | null>(null);
+  const kingdomNear = useDistrictNear('kingdom');
+  const sanctuaryNear = useDistrictNear('sanctuary');
   const doorRefs = useMemo(() => ({ left: { current: null } as React.RefObject<THREE.Group | null>, right: { current: null } as React.RefObject<THREE.Group | null> }), []);
   const stageRef = useRef<HTMLDivElement | null>(null);
+  const veilRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    sharedUniforms.uReduced.value = reduced ? 1 : 0;
+  }, [reduced]);
   const dpr = useMemo(() => {
     if (typeof window === 'undefined') return 0.5;
     const q = new URLSearchParams(window.location.search).get('res');
@@ -831,6 +1045,8 @@ export function SceneV3({ sprites, quality, audio, frozenTime, onReady, onStats,
         <img src="/v3/clouds.png?v=33" alt="" draggable={false} />
       </div>
       <div ref={plateRefs.haze} className="v3-plate v3-plate-haze" aria-hidden="true" />
+      <div className="v3-skywash v3-skywash-day" aria-hidden="true" />
+      <div className="v3-skywash v3-skywash-dawn" aria-hidden="true" />
       <Canvas
         style={{ position: 'absolute', inset: 0, zIndex: 2 }}
         shadows={quality === 'low' ? false : 'percentage'}
@@ -850,15 +1066,25 @@ export function SceneV3({ sprites, quality, audio, frozenTime, onReady, onStats,
         <V3Trees quality={quality} />
         <V3Foliage quality={quality} colliders={COLLIDERS} smokeSources={SMOKE} />
         <V3Set bellRef={bellRef} doorRefs={doorRefs} quality={quality} />
-        <V3Kingdom quality={quality} doorRefs={doorRefs} />
-        <V3Sanctuary quality={quality} />
+        {kingdomNear && (
+          <Suspense fallback={null}>
+            <V3Kingdom quality={quality} doorRefs={doorRefs} />
+          </Suspense>
+        )}
+        {sanctuaryNear && (
+          <Suspense fallback={null}>
+            <V3Sanctuary quality={quality} />
+          </Suspense>
+        )}
+        <V3Living sanctuaryNear={sanctuaryNear} kingdomNear={kingdomNear} quality={quality} />
         <V3Rig sprites={sprites} audio={audio} frozenTime={frozenTime} bellRef={bellRef} onReady={onReady} onStats={onStats} />
-        <PlateDriver plateRefs={plateRefs} stageRef={stageRef} />
+        <PlateDriver plateRefs={plateRefs} stageRef={stageRef} veilRef={veilRef} reduced={reduced} />
         <V3PostFX quality={quality} />
       </Canvas>
       <div ref={plateRefs.fore} className="v3-plate v3-plate-fore" aria-hidden="true">
         <img src="/v3/fore.png?v=33" alt="" draggable={false} />
       </div>
+      <div ref={veilRef} className="v3-veil" aria-hidden="true" />
       <div className="v3-grade" aria-hidden="true" />
     </div>
   );
