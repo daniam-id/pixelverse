@@ -126,6 +126,7 @@ The portfolio copy is **demonstration content** until Adam supplies the real det
 - **Fonts.** Pixelify Sans, Alegreya (roman + italic), Inter and JetBrains Mono are self-hosted under the **SIL Open Font License 1.1**; license files are in `public/fonts/licenses/`.
 - **Open-source stack.** Next.js 16, React 19, Three.js, @react-three/fiber, @react-three/drei, @react-three/postprocessing, postprocessing, zustand; development: TypeScript, Vitest, Playwright, axe-core, ESLint, Prettier, tsx.
 - **Author.** Adam Dani ([daniam-id](https://github.com/daniam-id)). Built with the Capy crew as a milestone-driven project; the decision log is in [`docs/decisions.md`](docs/decisions.md).
+- **Licence.** The source code is licensed under the **MIT License** ([`LICENSE`](LICENSE)); the original art, renders and written content are licensed under **CC BY-NC-SA 4.0** ([`LICENSE-CONTENT`](LICENSE-CONTENT)). Third-party components keep their own licences — see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
 ## Documentation
 
