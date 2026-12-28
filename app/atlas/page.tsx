@@ -35,9 +35,9 @@ export default function AtlasCover() {
           <Link href="/v3/" className="atlas-button atlas-button-primary">
             Enter Adventure Mode
           </Link>
-          <Link href="/atlas/profile/" className="atlas-button">
+          <a href="/atlas/profile/" className="atlas-button">
             Start reading — Profile
-          </Link>
+          </a>
         </div>
 
         <h2 className="atlas-h2">The five rooms</h2>
