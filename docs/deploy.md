@@ -6,10 +6,10 @@ The site is a fully static Next.js export (`output: 'export'` → `out/`). There
 
 ## Build configuration
 
-| Variable | GitHub Pages build | Root build (local dev, tunnel preview) |
+| Variable | GitHub Pages build | Root build (local dev) |
 |---|---|---|
 | `NEXT_PUBLIC_BASE_PATH` | `/pixelverse` | unset |
-| `NEXT_PUBLIC_SITE_URL` | `https://daniam-id.github.io/pixelverse` | the preview origin, e.g. `https://<tunnel>.trycloudflare.com` |
+| `NEXT_PUBLIC_SITE_URL` | `https://daniam-id.github.io/pixelverse` | the local origin, e.g. `http://localhost:3000` (dev) or `http://127.0.0.1:4399` (static preview) |
 
 - `NEXT_PUBLIC_BASE_PATH` sets Next's `basePath` (prefixes `/_next/*`, `<Link>`, the icon link) and is read by `asset()` in `src/content/paths.ts`, which prefixes every `public/` file referenced by root-absolute path: images, textures, models, art plates, the V2 data files and the fonts (the `@font-face` rules are inlined in `app/layout.tsx` through `asset()` because Next does not rewrite CSS `url()` for `basePath`).
 - `NEXT_PUBLIC_SITE_URL` drives canonical, Open Graph and Twitter URLs (`app/atlas/_components/atlasMeta.ts`, `app/layout.tsx`), `robots.txt` and `sitemap.xml`. It includes the subpath on Pages (`https://daniam-id.github.io/pixelverse`), so canonical/OG URLs are `https://daniam-id.github.io/pixelverse/atlas/...` and the OG card is `https://daniam-id.github.io/pixelverse/atlas/og-card.png`.
@@ -32,7 +32,7 @@ npm run verify:subpath   # serves out/ under /pixelverse/ and checks every route
 - `robots.txt`, `sitemap.xml`, `.nojekyll`, `icon.svg` and `atlas/og-card.png` are present and correct;
 - the Atlas profile page is readable without JavaScript (static HTML carries the room copy).
 
-**Last verified:** 2026-12-28 on the M7 build — 13 routes 200, 0 failed requests, 0 requests outside `/pixelverse/`, 0 console errors, 404 page OK, Atlas no-JS OK (`renders/m7/subpath-verify.json`).
+**Last verified:** 2026-12-28 on the M7 build — 13 routes 200, 0 failed requests, 0 requests outside `/pixelverse/`, 0 console errors, 404 page OK, Atlas no-JS OK (`renders/m7/subpath-verify.json`). **Live after deploy (2026-12-28):** https://daniam-id.github.io/pixelverse/ — all 9 routes 200, branded 404, `og-card.png` 200, `robots.txt` + `sitemap.xml` absolute, `/v3/` boots with 0 console errors / 0 failed requests / 0 requests outside `/pixelverse/`, absolute canonical/OG/Twitter, Atlas readable without JS; Actions run `52256882671` success (see `reports/post-release-audit-v1.0.0.md`).
 
 ## GitHub Actions workflow
 
@@ -44,7 +44,7 @@ npm run verify:subpath   # serves out/ under /pixelverse/ and checks every route
 - **Build job:** checkout → Node 24 with npm cache → `npm ci` → `npm run build` with `NEXT_PUBLIC_BASE_PATH=/pixelverse` and `NEXT_PUBLIC_SITE_URL=https://daniam-id.github.io/pixelverse` → `touch out/.nojekyll` → `actions/upload-pages-artifact@v3` from `out/`.
 - **Deploy job:** `needs: build`, environment `github-pages`, `actions/deploy-pages@v4`.
 
-The workflow is inert until the repository has Pages enabled with **Source: GitHub Actions** (`build_type=workflow`). It does not push to `main`, does not change visibility and does not create tokens.
+The workflow is inert until the repository has Pages enabled with **Source: GitHub Actions** (`build_type=workflow`). It does not push to `main`, does not change visibility and does not create tokens. **Note (post-release audit):** the workflow currently pins `actions/checkout@v4`, `actions/setup-node@v4` and `actions/upload-pages-artifact@v3` (which pulls `upload-artifact@v4`); GitHub runners warn that these target the deprecated Node 20 runtime — bump them to the Node 24 versions and pin to commit SHAs in the S1 hardening PR (see `reports/post-release-audit-v1.0.0.md` §A3).
 
 ## One-step deploy per target
 
@@ -102,18 +102,24 @@ git show v1.0.0 --stat --oneline | head -5
 
 Pick one, in order of preference:
 
-1. **Re-run the workflow on the tag** (redeploys the exact `v1.0.0` build without touching `main`):
+1. **Re-run the last known-good workflow run** (redeploys the exact artifact from `main` without touching the tree):
    ```bash
-   gh workflow run pages.yml --repo daniam-id/pixelverse --ref v1.0.0
-   gh run watch --repo daniam-id/pixelverse
+   gh run list --repo daniam-id/pixelverse --workflow pages.yml --limit 5   # find the good run on main
+   gh run rerun <run-id> --repo daniam-id/pixelverse
+   gh run watch <run-id> --repo daniam-id/pixelverse
    ```
+   Verified on 2026-12-28: re-running run `52256882671` (the v1.0.0 deploy on `main`) completed **success** and redeployed the same artifact. The previous deployments are also listed in **Actions → Deploy to GitHub Pages**.
 2. **Revert the offending commit on `main`** (keeps history honest and redeploys automatically):
    ```bash
    git revert <bad-sha> && git push origin main
    ```
-3. **Local rebuild of the tag and manual artifact deploy:** `git checkout v1.0.0 && npm ci && npm run build:pages && npm run verify:subpath`, then upload `out/` as a Pages artifact from a workflow run on the tag (or push a revert commit).
-
-The previous deployment is also listed in the repository's **Actions → Deploy to GitHub Pages** history; re-running that run redeploys the same artifact.
+3. **Tag deploy (requires a one-time environment policy change):** the `github-pages` environment's deployment branch policy allows only `main`, so `gh workflow run pages.yml --ref v1.0.0` builds but the deploy job is rejected (`Tag "v1.0.0" is not allowed to deploy to github-pages due to environment protection rules` — verified on 2026-12-28, run `52262475358`). To make tag deploys work, add a tag policy once:
+   ```bash
+   gh api -X POST repos/daniam-id/pixelverse/environments/github-pages/deployment-branch-policies -f name='v*' -f type=tag
+   gh workflow run pages.yml --repo daniam-id/pixelverse --ref v1.0.0
+   ```
+   (This is a settings change — decide it with Adam; it is not enabled by default.)
+4. **Local rebuild of the tag and manual artifact deploy:** `git checkout v1.0.0 && npm ci && npm run build:pages && npm run verify:subpath`, then upload `out/` as a Pages artifact from a workflow run on `main` (or push a revert commit).
 
 ### Vercel
 
@@ -141,9 +147,9 @@ Dashboard → **Workers & Pages** → project → **Deployments** → choose the
 
   (One rule per path in the real `_headers` file; the comma-separated line above is shorthand for the docs.)
 
-## Secret scan (before the repository goes public)
+## Secret scan (before the repository goes public; re-run in the post-release audit)
 
-Run on the M7 branch on 2026-12-28, working tree and full git history (`git rev-list --objects --all`, `git log --all -p`, `git grep`):
+Run on the M7 branch on 2026-12-28 and re-run on `main` (`2ed92ae`) in the post-release audit on 2026-12-28, working tree and full git history (`git rev-list --objects --all`, `git log --all -p`, `git grep`):
 
 | Check | Result |
 |---|---|
@@ -154,9 +160,9 @@ Run on the M7 branch on 2026-12-28, working tree and full git history (`git rev-
 | Emails in tracked text files | none |
 | Git remote | `https://github.com/daniam-id/pixelverse.git` — no embedded credentials |
 | Commit authors | `Capy <capy@capy.ai>` (65) and `daniam-id <adam.daniamm@gmail.com>` (10) — the repository owner's own GitHub identity |
-| Internal references | `~/.capy/...` evidence paths in reports/rubrics (21 files), `pvscratch` (8 files), one worktree path in `renders/m6/visual-regression.json`, ephemeral `*.trycloudflare.com` preview URLs in docs/rubrics (17 files). No API keys, no Capy thread/user ids, no `/home/ubuntu` paths, no `capy.ai` links. |
+| Internal references | `~/.capy/...` evidence paths in reports/rubrics (22 files), `pvscratch` (10 files), one worktree path in `renders/m6/visual-regression.json`, internal thread codes (`PIXE-2`) and subagent numbers in reports/rubrics. No API keys, no Capy thread/user ids, no `/home/ubuntu` paths. Ephemeral `*.trycloudflare.com` preview URLs (4 hosts, 42 occurrences in 19 files) were rewritten to the canonical live URL in the post-release audit (2026-12-28); the tunnels are retired. |
 
-**Result: clean — no secrets, credentials, tokens, keys or private URLs in the working tree or history.** The internal paths and ephemeral tunnel URLs are harmless local evidence references, not credentials.
+**Result: clean — no secrets, credentials, tokens, keys or private URLs in the working tree or history.** The internal paths are harmless local evidence references, not credentials. The ephemeral tunnel URLs were rewritten to the canonical live URL and the tunnels retired in the post-release audit; see `reports/post-release-audit-v1.0.0.md` for the full security, licensing and hardening findings (GitHub secret scanning, Dependabot, branch protection, action pinning).
 
 ## Post-deploy verification checklist
 

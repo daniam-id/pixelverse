@@ -76,10 +76,10 @@ npm run verify:subpath # serves out/ under /pixelverse/ and checks every route, 
 
 Environment variables (build time):
 
-| Variable | Root build (dev, tunnel preview) | GitHub Pages build |
+| Variable | Root build (local dev) | GitHub Pages build |
 |---|---|---|
 | `NEXT_PUBLIC_BASE_PATH` | unset | `/pixelverse` |
-| `NEXT_PUBLIC_SITE_URL` | the preview origin, e.g. `https://<tunnel>.trycloudflare.com` | `https://daniam-id.github.io/pixelverse` |
+| `NEXT_PUBLIC_SITE_URL` | the local origin, e.g. `http://localhost:3000` | `https://daniam-id.github.io/pixelverse` |
 
 `NEXT_PUBLIC_SITE_URL` drives canonical, Open Graph and Twitter URLs and `sitemap.xml`; `NEXT_PUBLIC_BASE_PATH` drives Next's `basePath` plus every public asset URL through `asset()` (`src/content/paths.ts`).
 
@@ -87,7 +87,7 @@ Environment variables (build time):
 
 The deploy target is **GitHub Pages** (public repository, project site at https://daniam-id.github.io/pixelverse/), deployed by `.github/workflows/pages.yml` on every push to `main` and by `workflow_dispatch`. Full instructions, one-step commands for GitHub Pages / Vercel / Cloudflare Pages, cache notes and the rollback procedure are in [`docs/deploy.md`](deploy.md).
 
-**Rollback target:** the annotated tag **`v1.0.0`** marks the shipped commit. To roll back GitHub Pages, re-run the `Deploy to GitHub Pages` workflow on the `v1.0.0` commit (or revert the offending commit on `main` and let the workflow redeploy); Vercel and Cloudflare Pages roll back instantly to the previous deployment from their dashboards. Details in `docs/deploy.md`.
+**Rollback target:** the annotated tag **`v1.0.0`** marks the shipped commit. To roll back GitHub Pages, re-run the last known-good `Deploy to GitHub Pages` run on `main` (verified: run `52256882671` re-run succeeded) or revert the offending commit on `main` and let the workflow redeploy; deploying the tag directly needs a one-time `github-pages` environment tag policy (the default branch policy allows only `main`). Vercel and Cloudflare Pages roll back instantly to the previous deployment from their dashboards. Details in `docs/deploy.md`.
 
 ## Known limitations
 

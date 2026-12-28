@@ -2,7 +2,7 @@
 
 **Branch:** `m6-v3-qa` (off `main` `3d406b5`, the M5 merge) · **PR:** #9 · **Head:** `699e34e` (review fixes; reviewed build `2fc50cc`)
 **Date:** 2026-12-28
-**Preview:** https://lid-grows-extension-sofa.trycloudflare.com (`/v3/`, `/atlas/`, `/atlas/journal/`)
+**Preview:** https://daniam-id.github.io/pixelverse/ (`/v3/`, `/atlas/`, `/atlas/journal/`)
 **Scope:** whole-product QA on the M5 build plus the M6 fixes — no new features, no art pass, no budget relaxation.
 
 ---

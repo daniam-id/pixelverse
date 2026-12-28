@@ -142,7 +142,7 @@ Measured against the earlier head's captures (`m3-v3/`), plus live inspection:
 
 ## §5 Live verification summary
 
-**Served build** (https://lid-grows-extension-sofa.trycloudflare.com/v3/): HTTP 200; `ready === true`; **0** console errors, **0** page errors, **0** failed requests, **0** ≥400 responses across all runs. `placeholder|lorem|to be filled|(Placeholder` matched nothing in rendered DOM text (but see M1 for "sample content" / "to be linked").
+**Served build** (https://daniam-id.github.io/pixelverse/v3/): HTTP 200; `ready === true`; **0** console errors, **0** page errors, **0** failed requests, **0** ≥400 responses across all runs. `placeholder|lorem|to be filled|(Placeholder` matched nothing in rendered DOM text (but see M1 for "sample content" / "to be linked").
 
 **Desktop flow (1280×720, high) — all pass:**
 - bell: `bellRung: true`, toast "The bell rings out across the valley."

@@ -83,7 +83,7 @@ A static page (no JS needed) with the kicker "Field journal", h1 "What the islan
 | `npx playwright test` | **53/53** (44 existing + 9 new `tests/e2e/m5.spec.ts`) |
 | `node scripts/measure-bundle.mjs` | game `/v3/` **585.2 KB gzip** (20 files, hard 600), returning 582.7 KB (19 files); Atlas `/atlas/` **137.2 KB gzip** (7 files), worst Atlas route `/atlas/projects/` 139.2 KB (8 files), no Three.js, hard 150 |
 | Console errors | 0 on every capture, probe and E2E flow |
-| Preview | https://lid-grows-extension-sofa.trycloudflare.com — `/v3/`, `/atlas/`, `/atlas/journal/`, `/atlas/og-card.png` all 200 |
+| Preview | https://daniam-id.github.io/pixelverse/ — `/v3/`, `/atlas/`, `/atlas/journal/`, `/atlas/og-card.png` all 200 |
 
 Unit tests (`tests/unit/m5living.test.ts`): golden-hour values, phase walk, deep night, day brightness/coolness and dawn-vs-dusk separation, continuity across the day and wrap, sun orbit, `parseClock`; Lantern Tide wave order and levels, `tideComplete` window; content counts and shapes (8–12 keepsakes, 10–15 discoveries, 3–4 threads, 4–5 chests); journal runtime (keepsake/discovery once, chest + all-chests, crystal order reset/solve/music box, `find-crystals` ticking on first touch, waystone unlock + fast travel, thread progress); world placement (interactable kinds, walkable + nearest at every chest/waystone/crystal, night-only stranger, NPC night spots, chest set groups); audio (night instrument factors, `setNightMix` clamp).
 

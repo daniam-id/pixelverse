@@ -18,7 +18,7 @@
 - **Baselines:** `m1-v2/final-a.png`, `m1-v2/final-c.png`, `m1-v3/v3-bench.png`, `v3-play.png`, `v3-mobile.png`, `v3-low.png`, `v3-med.png`.
 
 ### Live build verification
-- **URL:** `https://lid-grows-extension-sofa.trycloudflare.com/v3/` (HTTP 200).
+- **URL:** `https://daniam-id.github.io/pixelverse/v3/` (HTTP 200).
 - **Browser:** headless Chromium 1260 at `~/.cache/ms-playwright/chromium-1260/chrome-linux64/chrome`, driven with `playwright-core` from the repo's `node_modules`, SwiftShader flags `--enable-unsafe-swiftshader --use-gl=angle --use-angle=swiftshader --ignore-gpu-blocklist --enable-webgl --disable-dev-shm-usage --no-sandbox`.
 - **Desktop flow:** 1280×720, high tier — boot, movement, view cycle (Play → Benchmark → Sanctuary → Kingdom → Play), village bell/toast and Elder dialogue, sanctuary Rune of Weather plus all six runes and Keeper, cliff stair, gorge bridge, gate gust, gate doors, three pavilions, lookout, herald, great-hall and standard plaques, terrace, courtyard play, occlusion raycasts, final view cycle.
 - **Resolution/quality matrix:** 1920×1080 high, low, and medium (hero, benchmark, play, quality, perf overlay); 1280×720 medium; 1280×720 high perf overlay.

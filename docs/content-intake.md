@@ -1,9 +1,37 @@
 # PIXELVERSE — content intake checklist
 
-Everything a visitor reads on the Atlas and in the world comes from typed data in
-`src/content/`. No component holds copy of its own, so the real content pass is a data
-edit: fill the files below, flip the `demonstration` flags, rebuild. Nothing in the
-scene, the Atlas, the Journal or the field journal needs code changes.
+**Live site:** https://daniam-id.github.io/pixelverse/ · **Version:** v1.0.0 · **Deploy:** push to `main` (GitHub Pages workflow) — see [`docs/deploy.md`](deploy.md).
+
+Everything a visitor reads in the five portfolio rooms of the Atlas (Profile, Projects,
+Skills, Experience, Contact) and in the field journal comes from typed data in
+`src/content/`. The real content pass is a data edit: fill the files below, flip the
+`demonstration` flags, rebuild — no component changes are needed for the portfolio
+content.
+
+World copy is separate and is **not** in `src/content/`: the island's place names, NPC
+lines and interactable text live in the game layout (`src/game/v3/layout.ts`
+`V3_INTERACTABLES`, `src/game/world/{sanctuary,kingdom}/layout.ts`), and the fixed
+headings and UI strings live in the components (`V3Help.tsx`, `V3Intro.tsx`,
+`V3HUD.tsx`, `app/atlas/*/page.tsx`). Changing the world fiction or those headings is a
+code edit. The island content is handcrafted and can ship as it is.
+
+## At a glance
+
+| # | What to send | File | Flag to flip when real |
+|---|---|---|---|
+| 1 | Name, role, headline, 2–4 intro paragraphs, 3–5 facts | `src/content/profile.ts` | `PROFILE.demonstration = false` |
+| 2 | Three project case studies (overview, problem, approach, tech, outcomes, links) | `src/content/projects.ts` | `PROJECTS[i].demonstration = false` per project |
+| 3 | Six skills (name, effect, label, body, craft, tools) | `src/content/skills.ts` | `SKILLS_DEMO = false` |
+| 4 | 2–4 experience entries (period, role, org, summary, highlights) | `src/content/experience.ts` | `EXPERIENCE_DEMO = false` |
+| 5 | Contact headline, blurb, 2–4 links with real `href`s | `src/content/contact.ts` | `CONTACT.demonstration = false` |
+| 6 | Site name, owner, title, description, tagline | `src/content/site.ts` | — |
+| 7 | Field journal entries (optional — world fiction, safe to keep) | `src/content/{keepsakes,discoveries,threads}.ts` | `JOURNAL_DEMO = false` in `site.ts` |
+
+**Rules:** no invented employers, dates, metrics, links or personal details. Every
+sample section is labelled **Demonstration content** until its flag is flipped; the
+labels disappear on their own. The island itself (Origin Village, Skill Sanctuary,
+Project Kingdom, the Journal, the keepsakes, discoveries and threads) is handcrafted
+world content and can ship as it is.
 
 Until the real content arrives, every sample section is labelled **Demonstration
 content** in the Atlas (the band at the top of each page) and in the game (the
@@ -81,7 +109,7 @@ band from `/atlas/journal/`).
 - `src/content/keepsakes.ts` — 10 keepsakes (name, where, how, body, glyph).
 - `src/content/discoveries.ts` — 14 discoveries (name, where, note).
 - `src/content/threads.ts` — 4 light threads (title, giver, intro, steps).
-- `src/content/atlas.ts` — the six Atlas rooms (label, numeral, href, blurb).
+- `src/content/atlas.ts` — the five Atlas rooms (label, numeral, href, blurb); the field journal is a separate page (`/atlas/journal/`).
 
 These are world fiction, not claims about Adam, so they can ship as they are.
 
@@ -95,7 +123,23 @@ These are world fiction, not claims about Adam, so they can ship as they are.
 3. Run `npx vitest run` (the content tests check counts, ids, glyphs and that every
    demonstration flag is a boolean) and `npx playwright test tests/e2e/m4.spec.ts
    tests/e2e/m5.spec.ts` (the Atlas and field-journal tests).
-4. `NEXT_PUBLIC_SITE_URL=https://<your-domain> npm run build` and deploy.
+4. Build and verify the Pages target locally: `npm run build:pages && npm run verify:subpath`.
+5. Commit and push to `main` — the `Deploy to GitHub Pages` workflow rebuilds and deploys
+   https://daniam-id.github.io/pixelverse/ automatically (or run `gh workflow run pages.yml
+   --repo daniam-id/pixelverse --ref main`). Check the live site afterwards: the
+   Demonstration content bands and the "Demonstration case study" chip are gone from the
+   sections you filled, and the Atlas still reads without JavaScript.
+
+## Checklist for Adam
+
+- [ ] Profile: name, role, headline, intro paragraphs, facts (and `PROFILE.demonstration = false`)
+- [ ] Projects: three case studies with real links (and `PROJECTS[i].demonstration = false` each)
+- [ ] Skills: six entries (and `SKILLS_DEMO = false`)
+- [ ] Experience: 2–4 real entries (and `EXPERIENCE_DEMO = false`)
+- [ ] Contact: real email / GitHub / LinkedIn / other links (and `CONTACT.demonstration = false`)
+- [ ] Site metadata: final title / description / tagline if different
+- [ ] Field journal: keep as world fiction or replace (and `JOURNAL_DEMO = false`)
+- [ ] Optional: a real portrait or project screenshots for the Atlas / project panels (none ship today; every image is code-drawn)
 
 ## What is deliberately not sample content
 

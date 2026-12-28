@@ -10,12 +10,12 @@
 
 | Build | URL | What it is |
 |---|---|---|
-| **M1-V3 hybrid** | https://lid-grows-extension-sofa.trycloudflare.com/v3/ | Art-First HD-2D hybrid (this report) |
-| Experiment A | https://lid-grows-extension-sofa.trycloudflare.com/v2/a/ | Hand-painted 2D baseline (unchanged) |
-| Experiment C | https://lid-grows-extension-sofa.trycloudflare.com/v2/c/ | Earlier hybrid 2.5D baseline (unchanged) |
-| M1-V2 hub | https://high-bottom-sharp-bright.trycloudflare.com/v2/ | A / B / C index (unchanged) |
-| M1-R | https://betting-existence-trees-arbitration.trycloudflare.com | M1-R build `87beaf0` (unchanged) |
-| M2 | https://berry-portrait-drilling-dealer.trycloudflare.com | M2 Skill Sanctuary `a76b75e` (unchanged) |
+| **M1-V3 hybrid** | https://daniam-id.github.io/pixelverse/v3/ | Art-First HD-2D hybrid (this report) |
+| Experiment A | https://daniam-id.github.io/pixelverse/v2/a/ | Hand-painted 2D baseline (unchanged) |
+| Experiment C | https://daniam-id.github.io/pixelverse/v2/c/ | Earlier hybrid 2.5D baseline (unchanged) |
+| M1-V2 hub | https://daniam-id.github.io/pixelverse/v2/ | A / B / C index (unchanged) |
+| M1-R | https://daniam-id.github.io/pixelverse/ | M1-R build `87beaf0` (unchanged) |
+| M2 | https://daniam-id.github.io/pixelverse/ | M2 Skill Sanctuary `a76b75e` (unchanged) |
 
 The V3 URL was verified with `curl` (HTTP 200 for `/v3/`, plates, textures, GLBs, tree atlas, sprites and the `/v2/a/` `/v2/c/` baselines) **and** opened in headless Chromium through the public hostname (`ready === true`, zero console errors, screenshot captured). The tunnel is a Cloudflare quick tunnel from a detached `cloudflared` process on this device; the static export is `out/` (also copied to `~/.capy/work/pvscratch/v3-out`).
 
@@ -255,7 +255,7 @@ Gameplay verification (headless Chromium, `/v3/`, zero console errors): keyboard
 
 ## 8. Approval request
 
-M1-V3 is ready for Adam's review at https://lid-grows-extension-sofa.trycloudflare.com/v3/ (baselines: `/v2/a/`, `/v2/c/`). The V3 build scored **8.4 overall** in Subagent 22's blind review (overall ≥ 8.5 missed by 0.1); Adam authorized the V3.1 art pass, which is now delivered and re-reviewed by a fresh blind reviewer (Subagent 23): **V3.1 8.56 overall (A 8.4, C 7.1) — all three acceptance targets met (overall ≥ 8.5, no category below 8, premium feel ≥ 8.5); verdict: continue the C + A hybrid.** Per the directive, no PR was opened, nothing was merged, M2 stays frozen, and no M3 or full-world work has started. **Awaiting Adam's approval of M1-V3.1 after seeing the re-review score** (see §9.4 for the remaining defects and the recommended small V3.2 placement/polish pass before full production).
+M1-V3 is ready for Adam's review at https://daniam-id.github.io/pixelverse/v3/ (baselines: `/v2/a/`, `/v2/c/`). The V3 build scored **8.4 overall** in Subagent 22's blind review (overall ≥ 8.5 missed by 0.1); Adam authorized the V3.1 art pass, which is now delivered and re-reviewed by a fresh blind reviewer (Subagent 23): **V3.1 8.56 overall (A 8.4, C 7.1) — all three acceptance targets met (overall ≥ 8.5, no category below 8, premium feel ≥ 8.5); verdict: continue the C + A hybrid.** Per the directive, no PR was opened, nothing was merged, M2 stays frozen, and no M3 or full-world work has started. **Awaiting Adam's approval of M1-V3.1 after seeing the re-review score** (see §9.4 for the remaining defects and the recommended small V3.2 placement/polish pass before full production).
 
 ---
 
@@ -295,7 +295,7 @@ Per tier (final run, `renders/m1-v3/v3-perf.json`): high 1920×1080 ready 2419 m
 
 ### 9.3 Verification (V3.1)
 
-`npx tsc --noEmit` clean; `npm run lint` 0 errors (19 pre-existing warnings); `npm run build` static export 8 routes. Gameplay script on `/v3/` (headless Chromium, zero console errors): WASD walk (1.4, 0.6 → 2.57, −0.57), bell prompt → `E` → bell rung + toast "The bell rings out across the valley.", Elder prompt → `E` → dialogue open → `E` closes, click-to-move moved 2.2–2.5 m on three targets, benchmark toggle on/off; mobile 390×844 boots with USE button. Public preview updated in place at https://lid-grows-extension-sofa.trycloudflare.com/v3/ and verified (curl 200 + headless Chromium through the public hostname, `ready=true`, zero console errors). Renders in `renders/m1-v3/` (repo) and `renders/PIXE-2/m1-v3/` (Captain artifacts) were re-captured from the V3.1 build: `v3-bench`, `v3-play`, `v3-prompt`, `v3-bell`, `v3-dialogue`, `v3-mobile-bench`, `v3-mobile`, `v3-low`, `v3-med`, `compare-a-c-v3.jpg`, `compare-a-v3-play.jpg`, `v3-crops.jpg`, `v3-gameplay.mp4` (17.7 s, 1280×720, medium tier), `v3-perf.json`, `v3-bundle.json`.
+`npx tsc --noEmit` clean; `npm run lint` 0 errors (19 pre-existing warnings); `npm run build` static export 8 routes. Gameplay script on `/v3/` (headless Chromium, zero console errors): WASD walk (1.4, 0.6 → 2.57, −0.57), bell prompt → `E` → bell rung + toast "The bell rings out across the valley.", Elder prompt → `E` → dialogue open → `E` closes, click-to-move moved 2.2–2.5 m on three targets, benchmark toggle on/off; mobile 390×844 boots with USE button. Public preview updated in place at https://daniam-id.github.io/pixelverse/v3/ and verified (curl 200 + headless Chromium through the public hostname, `ready=true`, zero console errors). Renders in `renders/m1-v3/` (repo) and `renders/PIXE-2/m1-v3/` (Captain artifacts) were re-captured from the V3.1 build: `v3-bench`, `v3-play`, `v3-prompt`, `v3-bell`, `v3-dialogue`, `v3-mobile-bench`, `v3-mobile`, `v3-low`, `v3-med`, `compare-a-c-v3.jpg`, `compare-a-v3-play.jpg`, `v3-crops.jpg`, `v3-gameplay.mp4` (17.7 s, 1280×720, medium tier), `v3-perf.json`, `v3-bundle.json`.
 
 ### 9.4 Independent blind re-review (Subagent 23)
 
@@ -403,7 +403,7 @@ Per tier (final run, `renders/m1-v3/v3-perf.json`): high 1920×1080 ready 2560 m
 
 ### 10.3 Verification (V3.2)
 
-`npx tsc --noEmit` clean; `npm run lint` 0 errors (19 pre-existing warnings); `npm run build` static export 8 routes. Gameplay script on `/v3/` (headless Chromium, zero console errors): WASD walk (1.4, 0.6 → 2.57, −0.57), bell prompt → `E` → bell rung + toast "The bell rings out across the valley.", Elder prompt → `E` → dialogue open → `E` closes, click-to-move moved 1.6–1.95 m on three targets, benchmark toggle on/off; mobile 390×844 boots with USE button, toast at y 136 below the badge (bottom 110), no overflow. `?perf=1` overlay verified on desktop (1920×1080 high: fps/avg/p95/calls/tris/tex/geo/render 960×540) and mobile (390×844: render 195×422, overlay above the USE button). Public preview updated in place at https://lid-grows-extension-sofa.trycloudflare.com/v3/ and verified (curl 200 + headless Chromium through the public hostname, `ready=true`, zero console errors). Renders re-captured from the V3.2 build: `v3-bench`, `v3-play`, `v3-prompt`, `v3-bell`, `v3-dialogue`, `v3-mobile-bench`, `v3-mobile`, `v3-low`, `v3-med`, `v3-perf-overlay`, `v3-mobile-perf-overlay`, `v3-mobile-toast`, `compare-a-c-v3.jpg`, `compare-a-v3-play.jpg`, `v3-crops.jpg`, `v3-gameplay.mp4` (17.8 s, 1280×720, medium tier), `v3-perf.json`, `v3-bundle.json`.
+`npx tsc --noEmit` clean; `npm run lint` 0 errors (19 pre-existing warnings); `npm run build` static export 8 routes. Gameplay script on `/v3/` (headless Chromium, zero console errors): WASD walk (1.4, 0.6 → 2.57, −0.57), bell prompt → `E` → bell rung + toast "The bell rings out across the valley.", Elder prompt → `E` → dialogue open → `E` closes, click-to-move moved 1.6–1.95 m on three targets, benchmark toggle on/off; mobile 390×844 boots with USE button, toast at y 136 below the badge (bottom 110), no overflow. `?perf=1` overlay verified on desktop (1920×1080 high: fps/avg/p95/calls/tris/tex/geo/render 960×540) and mobile (390×844: render 195×422, overlay above the USE button). Public preview updated in place at https://daniam-id.github.io/pixelverse/v3/ and verified (curl 200 + headless Chromium through the public hostname, `ready=true`, zero console errors). Renders re-captured from the V3.2 build: `v3-bench`, `v3-play`, `v3-prompt`, `v3-bell`, `v3-dialogue`, `v3-mobile-bench`, `v3-mobile`, `v3-low`, `v3-med`, `v3-perf-overlay`, `v3-mobile-perf-overlay`, `v3-mobile-toast`, `compare-a-c-v3.jpg`, `compare-a-v3-play.jpg`, `v3-crops.jpg`, `v3-gameplay.mp4` (17.8 s, 1280×720, medium tier), `v3-perf.json`, `v3-bundle.json`.
 
 ### 10.4 Independent blind re-review (Subagent 24)
 

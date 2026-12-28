@@ -2,7 +2,7 @@
 
 **Reviewer:** Independent blind art director / visual reviewer — did not build this, no stake in the approach, no access to the previous V3 / V3.1 reviews.
 **Date:** 2026-12-27 (Asia/Jakarta).
-**Scope:** M1-V3.2 hybrid build of the Origin Village (`/v3/`), scored on the same nine criteria as the M1-V2 rubric against **A** (hand-painted 2D layered, baseline 8.4) and **C** (earlier hybrid 2.5D, baseline 7.1). Live URL: https://lid-grows-extension-sofa.trycloudflare.com/v3/
+**Scope:** M1-V3.2 hybrid build of the Origin Village (`/v3/`), scored on the same nine criteria as the M1-V2 rubric against **A** (hand-painted 2D layered, baseline 8.4) and **C** (earlier hybrid 2.5D, baseline 7.1). Live URL: https://daniam-id.github.io/pixelverse/v3/
 
 ---
 
@@ -116,7 +116,7 @@ All three acceptance targets are met.
 
 ## 5. Live verification notes
 
-- **URL / HTTP:** `https://lid-grows-extension-sofa.trycloudflare.com/v3/` → HTTP 200; `?shot=benchmark` → HTTP 200.
+- **URL / HTTP:** `https://daniam-id.github.io/pixelverse/v3/` → HTTP 200; `?shot=benchmark` → HTTP 200.
 - **Console / page errors:** zero on benchmark, play, low, medium, perf and mobile pages.
 - **Canvas:** renders at 800×450 internal for 1600×900 CSS (res 0.5), 640×360 for 1280×720, full 390×844 on mobile.
 - **WASD:** W moved 1.475 units, D moved 1.393 units; **click-to-walk** moved 0.78 units.

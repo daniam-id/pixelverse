@@ -12,12 +12,12 @@ All six builds are static exports served over Cloudflare quick tunnels; every UR
 
 | Build | URL | What it is |
 |---|---|---|
-| **M1-R** | https://betting-existence-trees-arbitration.trycloudflare.com | Current M1-R build (`87beaf0`), unchanged |
-| **M2** | https://berry-portrait-drilling-dealer.trycloudflare.com | Current M2 Skill Sanctuary build (`a76b75e`), unchanged |
-| **M1-V2 hub** | https://high-bottom-sharp-bright.trycloudflare.com/v2/ | Index page linking the three experiments |
-| **Experiment A** | https://high-bottom-sharp-bright.trycloudflare.com/v2/a/ | Hand-painted 2D layered plates + parallax + depth-aware sprites |
-| **Experiment B** | https://high-bottom-sharp-bright.trycloudflare.com/v2/b/ | Handcrafted 3D geometry + pixel-art textures + 2D characters + cinematic lighting |
-| **Experiment C** | https://high-bottom-sharp-bright.trycloudflare.com/v2/c/ | Hybrid 2.5D: painted backdrop plates + depth layers + interactive 3D set + 2D characters |
+| **M1-R** | https://daniam-id.github.io/pixelverse/ | Current M1-R build (`87beaf0`), unchanged |
+| **M2** | https://daniam-id.github.io/pixelverse/ | Current M2 Skill Sanctuary build (`a76b75e`), unchanged |
+| **M1-V2 hub** | https://daniam-id.github.io/pixelverse/v2/ | Index page linking the three experiments |
+| **Experiment A** | https://daniam-id.github.io/pixelverse/v2/a/ | Hand-painted 2D layered plates + parallax + depth-aware sprites |
+| **Experiment B** | https://daniam-id.github.io/pixelverse/v2/b/ | Handcrafted 3D geometry + pixel-art textures + 2D characters + cinematic lighting |
+| **Experiment C** | https://daniam-id.github.io/pixelverse/v2/c/ | Hybrid 2.5D: painted backdrop plates + depth layers + interactive 3D set + 2D characters |
 
 How to play any experiment: **WASD / arrows** walk, **Shift** sprint, **click the ground** to walk there, **E** interacts (bell, well, signpost, three villagers), **drag** orbits, **wheel** zooms, **B** toggles the shared benchmark framing (`?shot=green` also boots straight into it), **M** mutes. On touch devices a joystick and a **USE** button appear. `?hud=0` hides the HUD, `?quality=low|medium|high` and `?res=0.35…1.5` trade quality for speed on software renderers.
 
