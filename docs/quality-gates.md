@@ -13,6 +13,32 @@ npx playwright test    # e2e: smoke, rendering, gameplay, audio, quality
 
 The Playwright config launches the cached Chromium with SwiftShader (`--enable-unsafe-swiftshader --use-gl=angle --use-angle=swiftshader`) and serves `out/` on `127.0.0.1:4399`.
 
+## Normative gate matrix (PQF 1.0)
+
+The single normative reference for what a change must pass. Budgets come from `scripts/pqf/budgets.json`; the historical milestone results below are kept as evidence and are not rewritten.
+
+| Gate | Criterion | Limit / target | Source of truth | When |
+|---|---|---|---|---|
+| Typecheck | `npx tsc --noEmit` | 0 errors | `tsconfig.json` | every PR |
+| Lint | `npm run lint` | 0 errors; no new warnings (the 26 pre-existing warnings are tracked in TD-12 and removed in S3) | `eslint.config.mjs` | every PR |
+| Unit tests | `npx vitest run` | all pass | `tests/unit/` | every PR |
+| PQF core tests | `npm run pqf:test` | all pass | `tests/pqf/core.test.mjs` | every PR touching `scripts/pqf/` or budgets |
+| E2E | `npx playwright test` | all pass (root build; `PW_BASE_PATH=/pixelverse` for the subpath build) | `tests/e2e/`, `playwright.config.ts` | every PR |
+| Build | `npm run build` | static export succeeds: 16 routes + `robots.txt` + `sitemap.xml` + `404.html` | `next.config.ts` | every PR |
+| Subpath build | `npm run build:pages && npm run verify:subpath` | all checks pass | `scripts/verify-subpath.mjs` | every PR touching routes, assets, metadata or `app/` |
+| Bundle | game `/v3/` ≤ 600 KB gzip; Atlas `/atlas/` ≤ 150 KB gzip with no three.js | hard limits; headroom targets 540 / 135 KB tracked in `docs/backlog.md` | `scripts/measure-bundle.mjs`, `scripts/pqf/budgets.json` | every PR touching `src/`, `app/` or dependencies |
+| Draw calls | high ≤ 150, medium ≤ 100, low ≤ 70 | `scripts/pqf/budgets.json` | `?perf=1` / `window.__pixelverse.stats()` | every PR touching rendering, assets or quality tiers |
+| Triangles | high ≤ 400k, medium ≤ 250k, low ≤ 150k | `scripts/pqf/budgets.json` | same | same |
+| Textures | ≤ 120 | `scripts/pqf/budgets.json` | same | same |
+| Runtime assets | ≤ 30 MiB | `scripts/pqf/budgets.json` | `public/` total | every PR adding assets |
+| Accessibility | axe-core 0 violations; contrast ≥ 4.5:1; keyboard reachable with visible focus; reduced motion | `tests/e2e/m6.spec.ts`, manual contrast check | every PR touching UI |
+| Visual regression | no unapproved change vs the approved baseline | M6 evidence (`renders/m6/visual-regression.json`); pinned baseline + compare in v1.1.0 | every PR touching rendering or art |
+| Real hardware | desktop ≥ 60 fps, mobile ≥ 30 fps | `docs/m1-v3-hardware-verification.md` | PENDING until Adam's hardware pass |
+| Audio | listening pass | `reports/post-release-audit-v1.0.0.md` §F checklist | PENDING until Adam's listening pass |
+| Evidence | exact SHA, commands, artifacts, limitations in the PR/report | `.github/pull_request_template.md` | every PR |
+
+**Waivers:** an owner-approved PR comment with exact SHA, scenario, justification, expiry and linked follow-up; a waiver never becomes a machine PASS. **Unmeasured checks are PENDING, not PASS.**
+
 ## Gate results (Milestone 1)
 
 | Area | Criterion | Measured | Status | Evidence |

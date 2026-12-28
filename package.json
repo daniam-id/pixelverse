@@ -16,6 +16,7 @@
     "assets:sprites": "tsx tools/sprites/export.ts",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
+    "pqf:test": "node --test tests/pqf/core.test.mjs",
     "perf": "tsx scripts/perf.ts",
     "build:pages": "NEXT_PUBLIC_BASE_PATH=/pixelverse NEXT_PUBLIC_SITE_URL=https://daniam-id.github.io/pixelverse next build",
     "verify:subpath": "node scripts/verify-subpath.mjs"
