@@ -8,9 +8,9 @@
 
 ## 0. Materials inspected and method
 
-- **M1-V2 rubric and baselines:** `renders/PIXE-2/m1-v2/reviewer-rubric.md` (nine criteria, A = 8.4 / B = 6.3 / C = 7.1), `clean-a.png`, `clean-c.png`, `final-a.png`, `final-c.png`.
+- **M1-V2 rubric and baselines:** `renders/m1-v2/reviewer-rubric.md` (nine criteria, A = 8.4 / B = 6.3 / C = 7.1), `clean-a.png`, `clean-c.png`, `final-a.png`, `final-c.png`.
 - **V3.1 captures (1920×1080 unless noted):** `v3-bench.png` (benchmark framing, HUD on), `v3-play.png` (ordinary play view), `v3-prompt.png`, `v3-bell.png`, `v3-dialogue.png`, `v3-low.png` (low tier, benchmark framing), `v3-med.png` (1280×720 medium tier, benchmark framing), `v3-mobile-bench.png` / `v3-mobile.png` (390×844), `compare-a-c-v3.jpg`, `compare-a-v3-play.jpg`, `v3-crops.jpg`.
-- **Detail crops at 2–4×** (PIL/LANCZOS, saved in `~/.capy/work/review-v3/crops/`): sky/islands/cloud sea left and right, windmill island, cloud-sea horizon, pavilion + bell, signpost + bench, well, inn (full + right gable/roof edge), elder's house roof, tower, left tree/house, purple rocks, foreground corners, HUD, play-view ground left/right, play-view traveler/herald, play-view top left/right, prompt/bell/dialogue traveler + elder area, mobile header/bottom, live mobile bottom, sprite sheets (`herald`, `traveler`, `elder`), v3 plates (`sky.png`, `clouds.png`, `fore.png`), textures (`flower_tuft`, `grass_tuft`).
+- **Detail crops at 2–4×** (PIL/LANCZOS, saved in `review-v3/crops/` (scratch, not committed)): sky/islands/cloud sea left and right, windmill island, cloud-sea horizon, pavilion + bell, signpost + bench, well, inn (full + right gable/roof edge), elder's house roof, tower, left tree/house, purple rocks, foreground corners, HUD, play-view ground left/right, play-view traveler/herald, play-view top left/right, prompt/bell/dialogue traveler + elder area, mobile header/bottom, live mobile bottom, sprite sheets (`herald`, `traveler`, `elder`), v3 plates (`sky.png`, `clouds.png`, `fore.png`), textures (`flower_tuft`, `grass_tuft`).
 - **Recording:** `v3-gameplay.mp4` (17.7 s, 1280×720, 25 fps, medium tier, SwiftShader) — 1 fps contact sheet + full-res frames at 2.5, 5, 8, 9, 11, 12, 14, 16, 17.5 s.
 - **Performance/bundle:** `v3-perf.json`, `v3-bundle.json`.
 - **Live build (headless Chromium, Playwright, SwiftShader):** `https://daniam-id.github.io/pixelverse/v3/` at 1280×720 and 1920×1080 (high), 390×844 (mobile, DPR 2), `?quality=low`, `?quality=medium`, `?shot=benchmark`. Verified: HTTP 200, canvas renders, console errors, WASD, click-to-walk, E at bell (prompt + toast), E at Elder (dialogue + close), orbit drag, wheel zoom, benchmark toggle, mobile layout/overflow/USE, quality tiers, and pixel-diff against the captures. Also teleported around the Elder and orbited to both yaw clamps to check visibility.
@@ -120,13 +120,13 @@ The target is met, but only narrowly: Material craftsmanship (8.3) and Overall p
 
 ## 6. Evidence list
 
-**Provided captures (`~/.capy/artifacts/captain-capy-pixelverse/renders/PIXE-2/m1-v3/`):**
+**Provided captures (`renders/m1-v3/`):**
 `v3-bench.png`, `v3-play.png`, `v3-prompt.png`, `v3-bell.png`, `v3-dialogue.png`, `v3-low.png`, `v3-med.png`, `v3-mobile-bench.png`, `v3-mobile.png`, `compare-a-c-v3.jpg`, `compare-a-v3-play.jpg`, `v3-crops.jpg`, `v3-gameplay.mp4`, `v3-perf.json`, `v3-bundle.json`.
 
-**Baselines (`~/.capy/artifacts/captain-capy-pixelverse/renders/PIXE-2/m1-v2/`):**
+**Baselines (`renders/m1-v2/`):**
 `reviewer-rubric.md`, `clean-a.png`, `clean-c.png`, `final-a.png`, `final-c.png`.
 
-**Reviewer-generated crops and live captures (`~/.capy/work/review-v3/`):**
+**Reviewer-generated crops and live captures (scratch (not committed)):**
 - `crops/`: `v3-bench_sky_L/R.png`, `v3-bench_pavilion.png`, `v3-bench_well.png`, `v3-bench_inn.png`, `v3-bench_elders.png`, `v3-bench_tower.png`, `v3-bench_fg_L/R.png`, `v3-bench_hud.png`, `v3-bench_signpost.png`, `v3-bench_left_house.png`, `v3-bench_center_low.png`, `v3-play_traveler.png`, `v3-play_ground_L/R.png`, `v3-play_top_L/R.png`, `v3-prompt_br_blob.png`, `v3-prompt_traveler_sign.png`, `v3-bell_bell.png`, `v3-dialogue_traveler_dlg.png`, `v3-mobile_header.png`, `v3-mobile_bottom.png`, `v3-mobile-bench_header.png`, `v3-mobile-bench_bottom.png`, `v3-mobile-bench_br_npc.png`, `v3-mobile_lower.png`, `v3-mobile_mid.png`, `purple_rocks_bench.png`, `purple_rocks_play.png`, `ground_bl.png`, `ground_br.png`, `sky_horizon_L/R.png`, `windmill_isle.png`, `inn_right_edge.png`, `elders_roof.png`, `tower_zoom.png`, `bench_elder_area.png`, `dialogue_elder_area.png`, `sprite_herald.png`, `sprite_traveler.png`, `sprite_elder.png`, `plate_sky.png`, `plate_clouds.png`, `plate_fore.png`, `tex_flower_tuft.png`, `tex_grass_tuft.png`, `live_mobile-play_bottom.png`, `live_mobile-bench_bottom.png`.
 - `live/`: `desktop-play-1280.png`, `desktop-bell-prompt.png`, `desktop-bell-toast.png`, `desktop-elder-prompt.png`, `desktop-elder-dialogue.png`, `desktop-orbit-zoom.png`, `desktop-benchmark-1280.png`, `desktop-play-1920.png`, `desktop-bench-1920.png`, `desktop-low-bench-1920.png`, `desktop-low-1280.png`, `desktop-medium-1280.png`, `mobile-play.png`, `mobile-bench.png`, `mobile-bell-prompt.png`, `mobile-bell-toast.png`, `elder-north.png`, `elder-west.png`, `elder-on.png`, `elder-nw.png`, `elder-yawmin.png`, `elder-yawmax.png`, `results.json`.
 - `vframes/`: `t_2.5.png`, `t_5.png`, `t_8.png`, `t_9.png`, `t_11.png`, `t_12.png`, `t_14.png`, `t_16.png`, `t_17.5.png`; `frames/contact.png`.

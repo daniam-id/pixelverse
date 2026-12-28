@@ -67,7 +67,7 @@ Three hand-built toon miniatures with their own identity, motion and signature i
 
 ## 3. Independent blind review of M3-V3.1 (Subagent 30, fresh, blind)
 
-A fresh independent blind reviewer (Subagent 30, on-device, $0.00, 66 turns) scored the M3-V3.1 build (`921b00b`) and its captures without access to this report, the decisions log or any previous rubric. Full rubric: `renders/m3-v31/reviewer-rubric.md` (copy in `~/.capy/artifacts/captain-capy-pixelverse/renders/PIXE-2/m3-v31/reviewer-rubric.md`).
+A fresh independent blind reviewer (Subagent 30, on-device, $0.00, 66 turns) scored the M3-V3.1 build (`921b00b`) and its captures without access to this report, the decisions log or any previous rubric. Full rubric: `renders/m3-v31/reviewer-rubric.md` (copy in `renders/m3-v31/reviewer-rubric.md`).
 
 | # | Criterion | M2-V3.3 | M3-V3 | **M3-V3.1** | Δ vs M3-V3 |
 |---|---|---:|---:|---:|---:|
@@ -106,7 +106,7 @@ Remaining from the reviewer list (not done, cosmetic): gate medallion still a lo
 
 ## 4. Performance (SwiftShader software rasterizer — proxies only; real-GPU FPS unverified)
 
-`~/.capy/work/pvscratch/v3perf.mjs` (13 cases), final build, no console errors anywhere. Counter columns are exact; the timing columns below were recorded while the shared device was busy (load average 15.6) and are superseded by the quiet-run figures in §7.3.
+`v3perf.mjs` (scratch, not committed) (13 cases), final build, no console errors anywhere. Counter columns are exact; the timing columns below were recorded while the shared device was busy (load average 15.6) and are superseded by the quiet-run figures in §7.3.
 
 | Case | ready ms | calls | triangles | textures | fps (proxy) |
 |---|---:|---:|---:|---:|---:|
@@ -128,7 +128,7 @@ Budgets: calls ≤ 120 high / ≤ 70 low (max 117 / 67), triangles ≤ 150k (max
 
 ## 5. Renders
 
-`renders/m3-v31/` (JPEG) + lossless PNGs in `~/.capy/artifacts/captain-capy-pixelverse/renders/PIXE-2/m3-v31/`: kingdom hero (high / no-HUD / medium / low / mobile), kingdom play (gate, gust, courtyard, terrace, hall, standard, herald, lookout, atlas, forge, orrery), the bridge, sanctuary + village refreshes, before/after compare sheets, perf + bundle JSON, gameplay recording `m3-v31-gameplay.mp4`.
+`renders/m3-v31/` (JPEG; lossless PNG originals were scratch captures, not committed): kingdom hero (high / no-HUD / medium / low / mobile), kingdom play (gate, gust, courtyard, terrace, hall, standard, herald, lookout, atlas, forge, orrery), the bridge, sanctuary + village refreshes, before/after compare sheets, perf + bundle JSON, gameplay recording `m3-v31-gameplay.mp4`.
 
 ## 7. Release-readiness pass (post-review follow-ups on the same branch)
 
@@ -201,7 +201,7 @@ What carries each increment, and what a new district would cost:
 
 ## 8. Independent blind review of the release-readiness head (Subagent 31, fresh, blind)
 
-A fresh independent blind reviewer (Subagent 31, on-device, $0.00) scored this head (`d9dba1d`) from the refreshed captures and the live preview alone, without access to this report, the decisions log or any earlier rubric. Full rubric: `renders/m3-v31/reviewer-rubric-r2.md` (copy in `~/.capy/artifacts/captain-capy-pixelverse/renders/PIXE-2/m3-v31/reviewer-rubric-r2.md`).
+A fresh independent blind reviewer (Subagent 31, on-device, $0.00) scored this head (`d9dba1d`) from the refreshed captures and the live preview alone, without access to this report, the decisions log or any earlier rubric. Full rubric: `renders/m3-v31/reviewer-rubric-r2.md` (copy in `renders/m3-v31/reviewer-rubric-r2.md`).
 
 | Criterion | M3-V3.1 previous review | **This head** |
 |---|---:|---:|

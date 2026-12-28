@@ -4,14 +4,14 @@
 **Reviewer:** independent blind art director / visual reviewer (Subagent 28)
 **Date:** 2026-12-27
 **Build reviewed:** live `https://daniam-id.github.io/pixelverse/v3/` (repo branch `m2-v3-skill-sanctuary`), one build, two locations: **Origin Village** (existing V3 benchmark) and **Skill Sanctuary** (east-cliff plateau).
-**Blindness:** I did not open `reports/`, `docs/decisions.md`, the previous `reviewer-rubric.md`, `~/.capy/artifacts/captain-capy-pixelverse/reports/`, or any author notes/decisions log. I judged only the captures, the live build, and source read solely to drive the live build (interactable coordinates, HUD selectors, `window.__pixelverse`).
+**Blindness:** I did not open `reports/`, `docs/decisions.md`, the previous `reviewer-rubric.md`, the Captain's artifacts, or any author notes/decisions log. I judged only the captures, the live build, and source read solely to drive the live build (interactable coordinates, HUD selectors, `window.__pixelverse`).
 
 ---
 
 ## §0 Materials inspected and method
 
 ### 0.1 Captures (full frame at native size, then 2–4× crops)
-All lossless PNGs in `~/.capy/artifacts/captain-capy-pixelverse/renders/PIXE-2/m2-v3/`:
+All captures in `renders/m2-v3/` (JPG; lossless PNG originals were scratch captures, not committed):
 
 | Capture | Size | What I inspected |
 |---|---|---|
@@ -36,8 +36,8 @@ All lossless PNGs in `~/.capy/artifacts/captain-capy-pixelverse/renders/PIXE-2/m
 **Supplementary captures present in the same folder** (not in the brief's list, but part of the same 09:09 capture set; used as extra angles for the six rune effects, altar, hut, arch, and play views): `hero.png`, `gravity.png`, `light.png`, `making.png`, `motion.png`, `sound.png`, `weather.png`, `keeper.png`, `stair.png`, `mobile.png`. I inspected `weather.png`, `gravity.png`, `light.png`, `sound.png`, `hero.png`, `keeper.png`, `mobile.png` and cropped the six rune effects at 4× from `gravity.png` and `weather.png`.
 
 ### 0.2 Baselines
-- `~/.capy/artifacts/captain-capy-pixelverse/renders/PIXE-2/m1-v2/final-a.png` (A, 1920×1080) and `final-c.png` (C, 1920×1080)
-- `~/.capy/artifacts/captain-capy-pixelverse/renders/PIXE-2/m1-v3/v3-bench.png`, `v3-play.png`, `v3-mobile.png`, `v3-low.png`, `v3-med.png`
+- `renders/m1-v2/final-a.jpg` (A, 1920×1080) and `final-c.png` (C, 1920×1080)
+- `renders/m1-v3/v3-bench.jpg`, `v3-play.png`, `v3-mobile.png`, `v3-low.png`, `v3-med.png`
 
 ### 0.3 Video and JSON
 - `m2-v3-gameplay.mp4`: 1280×720, 25 fps, 33.56 s, h264. Extracted 11 frames at 3 s intervals and inspected loading → village → bell → sanctuary → rune → woken flow.

@@ -17,7 +17,7 @@
 | M1-R | https://daniam-id.github.io/pixelverse/ | M1-R build `87beaf0` (unchanged) |
 | M2 | https://daniam-id.github.io/pixelverse/ | M2 Skill Sanctuary `a76b75e` (unchanged) |
 
-The V3 URL was verified with `curl` (HTTP 200 for `/v3/`, plates, textures, GLBs, tree atlas, sprites and the `/v2/a/` `/v2/c/` baselines) **and** opened in headless Chromium through the public hostname (`ready === true`, zero console errors, screenshot captured). The tunnel is a Cloudflare quick tunnel from a detached `cloudflared` process on this device; the static export is `out/` (also copied to `~/.capy/work/pvscratch/v3-out`).
+The V3 URL was verified with `curl` (HTTP 200 for `/v3/`, plates, textures, GLBs, tree atlas, sprites and the `/v2/a/` `/v2/c/` baselines) **and** opened in headless Chromium through the public hostname (`ready === true`, zero console errors, screenshot captured). The tunnel is a Cloudflare quick tunnel from a detached `cloudflared` process on this device; the static export is `out/` (also copied to `v3-out` (scratch, not committed)).
 
 How to play `/v3/`: **WASD / arrows** walk, **Shift** sprint, **click the ground** to walk there, **E** interacts (bell, well, signpost, three villagers), **drag** orbits (constrained ±20°), **wheel** zooms (13–24 m), **B** toggles the benchmark framing (`?shot=benchmark` boots straight into it), **M** mutes. On touch devices a **USE** button appears. `?hud=0` hides the HUD, `?quality=low|medium|high`, `?res=0.35…1.5`, `?t=` freezes time, `?mute=1`.
 
@@ -144,7 +144,7 @@ Notes:
 
 ## 5. Side-by-side comparisons, screenshots and recordings
 
-Files are in `renders/m1-v3/` (repo) and `renders/PIXE-2/m1-v3/` (Captain artifacts, lossless PNGs + mp4).
+Files are in `renders/m1-v3/` (JPG captures + mp4); the lossless PNG originals were scratch captures (not committed).
 
 | File | Content |
 |---|---|
@@ -169,7 +169,7 @@ Gameplay verification (headless Chromium, `/v3/`, zero console errors): keyboard
 
 ## 6. Independent blind review (Subagent 22)
 
-**Returned 2026-12-27T01:31Z. Full rubric: `renders/m1-v3/reviewer-rubric.md` (also `renders/PIXE-2/m1-v3/reviewer-rubric.md` in the Captain artifacts).** The reviewer was blind to the build, read the M1-V2 rubric first, inspected the lossless captures, crops, recording and perf JSON, and verified the live public URL in headless Chromium (Playwright/SwiftShader): `/v3/` and `?shot=benchmark` booted with zero console errors; WASD, click-to-walk, E interact (bell prompt + "The bell rings out across the valley." toast), orbit drag, wheel zoom, benchmark toggle, mobile 390×844 (no overflow, Compare hidden), and low/medium tiers all worked; the live build matched the captured evidence.
+**Returned 2026-12-27T01:31Z. Full rubric: `renders/m1-v3/reviewer-rubric.md`.** The reviewer was blind to the build, read the M1-V2 rubric first, inspected the lossless captures, crops, recording and perf JSON, and verified the live public URL in headless Chromium (Playwright/SwiftShader): `/v3/` and `?shot=benchmark` booted with zero console errors; WASD, click-to-walk, E interact (bell prompt + "The bell rings out across the valley." toast), orbit drag, wheel zoom, benchmark toggle, mobile 390×844 (no overflow, Compare hidden), and low/medium tiers all worked; the live build matched the captured evidence.
 
 ### Scorecard (0–10)
 
@@ -295,11 +295,11 @@ Per tier (final run, `renders/m1-v3/v3-perf.json`): high 1920×1080 ready 2419 m
 
 ### 9.3 Verification (V3.1)
 
-`npx tsc --noEmit` clean; `npm run lint` 0 errors (19 pre-existing warnings); `npm run build` static export 8 routes. Gameplay script on `/v3/` (headless Chromium, zero console errors): WASD walk (1.4, 0.6 → 2.57, −0.57), bell prompt → `E` → bell rung + toast "The bell rings out across the valley.", Elder prompt → `E` → dialogue open → `E` closes, click-to-move moved 2.2–2.5 m on three targets, benchmark toggle on/off; mobile 390×844 boots with USE button. Public preview updated in place at https://daniam-id.github.io/pixelverse/v3/ and verified (curl 200 + headless Chromium through the public hostname, `ready=true`, zero console errors). Renders in `renders/m1-v3/` (repo) and `renders/PIXE-2/m1-v3/` (Captain artifacts) were re-captured from the V3.1 build: `v3-bench`, `v3-play`, `v3-prompt`, `v3-bell`, `v3-dialogue`, `v3-mobile-bench`, `v3-mobile`, `v3-low`, `v3-med`, `compare-a-c-v3.jpg`, `compare-a-v3-play.jpg`, `v3-crops.jpg`, `v3-gameplay.mp4` (17.7 s, 1280×720, medium tier), `v3-perf.json`, `v3-bundle.json`.
+`npx tsc --noEmit` clean; `npm run lint` 0 errors (19 pre-existing warnings); `npm run build` static export 8 routes. Gameplay script on `/v3/` (headless Chromium, zero console errors): WASD walk (1.4, 0.6 → 2.57, −0.57), bell prompt → `E` → bell rung + toast "The bell rings out across the valley.", Elder prompt → `E` → dialogue open → `E` closes, click-to-move moved 2.2–2.5 m on three targets, benchmark toggle on/off; mobile 390×844 boots with USE button. Public preview updated in place at https://daniam-id.github.io/pixelverse/v3/ and verified (curl 200 + headless Chromium through the public hostname, `ready=true`, zero console errors). Renders in `renders/m1-v3/` were re-captured from the V3.1 build: `v3-bench`, `v3-play`, `v3-prompt`, `v3-bell`, `v3-dialogue`, `v3-mobile-bench`, `v3-mobile`, `v3-low`, `v3-med`, `compare-a-c-v3.jpg`, `compare-a-v3-play.jpg`, `v3-crops.jpg`, `v3-gameplay.mp4` (17.7 s, 1280×720, medium tier), `v3-perf.json`, `v3-bundle.json`.
 
 ### 9.4 Independent blind re-review (Subagent 23)
 
-**Returned 2026-12-27T02:17Z. Full rubric: `renders/m1-v3/reviewer-rubric.md` (also `renders/PIXE-2/m1-v3/reviewer-rubric.md`; the V3 review is preserved as `reviewer-rubric-v3.md`).** Subagent 23 was a fresh independent blind reviewer (did not build V3.1, did not read the previous V3 review), scored on the same nine criteria and against the same baselines (A 8.4, C 7.1). It inspected the lossless captures, 2–4× crops, the 17.7 s recording and the perf/bundle JSON, and verified the live public URL in headless Chromium (SwiftShader): HTTP 200, canvas renders, zero console errors; WASD, click-to-walk, E at the bell (prompt + toast), E at the Elder (dialogue + close), orbit drag, wheel zoom, benchmark toggle, mobile 390×844 (no overflow, badge/subtitle wrap without truncation, USE button), and low/medium tiers all worked; pixel diff against the captures: mean abs diff 0.93 (bench), 1.79 (play), 0.08 (low) — the live build matches the captures.
+**Returned 2026-12-27T02:17Z. Full rubric: `renders/m1-v3/reviewer-rubric.md` (also `renders/m1-v3/reviewer-rubric.md`; the V3 review is preserved as `reviewer-rubric-v3.md`).** Subagent 23 was a fresh independent blind reviewer (did not build V3.1, did not read the previous V3 review), scored on the same nine criteria and against the same baselines (A 8.4, C 7.1). It inspected the lossless captures, 2–4× crops, the 17.7 s recording and the perf/bundle JSON, and verified the live public URL in headless Chromium (SwiftShader): HTTP 200, canvas renders, zero console errors; WASD, click-to-walk, E at the bell (prompt + toast), E at the Elder (dialogue + close), orbit drag, wheel zoom, benchmark toggle, mobile 390×844 (no overflow, badge/subtitle wrap without truncation, USE button), and low/medium tiers all worked; pixel diff against the captures: mean abs diff 0.93 (bench), 1.79 (play), 0.08 (low) — the live build matches the captures.
 
 ### Scorecard (0–10)
 

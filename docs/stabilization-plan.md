@@ -54,11 +54,11 @@
 
 **Acceptance:** `npm ls` clean; `npm run build` + unit + E2E green; bundle unchanged or smaller; lint 0 warnings.
 
-### S4 — Docs & evidence hygiene (v1.0.x) · minor · S
+### S4 — Docs & evidence hygiene (v1.0.x) · minor · S — **done in the S4 PR**
 
-- Sanitize internal paths: rewrite the 27 `.capy/...` `baselinePng` values in `renders/m6/visual-regression.json` to repo-relative paths; replace `renders/PIXE-2/...` references with existing repo paths or an artifacts note; decide whether `docs/superpowers/` stays public. (A7, E5.)
-- Fix stale docs: `docs/backlog.md` M6 headroom row 586.0 → 586.5 and the M7 lazy-load wording; `docs/decisions.md` Known Limitations, D-018 materials claim, D-027 22 vs 26 warnings, author counts 65/10 → 66/11; `docs/quality-gates.md` missing M3 section, M1 asset breakdown, M2/M4 stale rows; `docs/visual-identity.md` wordmark viewBox and `fonts.css` claims; `docs/asset-provenance.md` broken table, missing M3/M4/M7 rows and stale sizes; `docs/deploy.md` self-referential `/home/ubuntu` / `capy.ai` claims; link this audit from `docs/release-notes.md` and `README.md`. (The hardware doc, content-intake, deploy rollback and release-notes rollback were already fixed in S0.) (E5.)
-- Add `docs/architecture.md` (v1.0.0) and `AGENTS.md` from the PQF salvage (S6); add the audit gate row to `docs/quality-gates.md`.
+- Sanitize internal paths: the 27 `.capy/...` `baselinePng` values and the `m6` capture paths in `renders/m6/visual-regression.json` are rewritten to repo-relative paths; `renders/PIXE-2/...` and `~/.capy/...` references in reports and rubrics are rewritten to repo-relative paths (or marked as scratch, not committed); `docs/superpowers/` stays public as design history. (A7, E5.)
+- Fix stale docs: `docs/backlog.md` M6 headroom row 586.0 → 586.5 and the M7 lazy-load wording; `docs/decisions.md` Known Limitations, D-018 materials claim, D-027 22 vs 26 warnings, author counts 65/10 → 66/11, preview wording; `docs/quality-gates.md` missing M3 section, M1 asset breakdown, M2/M4 stale rows, `mobile-audit.json` note, "6 rooms" wording, live-deploy row; `docs/visual-identity.md` wordmark viewBox and `fonts.css` claims; `docs/deploy.md` self-referential `/home/ubuntu` / `capy.ai` claims and the S1 workflow note; `reports/m6-v3-qa.md` capture reference; link this audit from `docs/release-notes.md` and `README.md`; add the S0 audit gate section to `docs/quality-gates.md`. `docs/asset-provenance.md` (broken table, missing M3/M4/M7 rows, stale sizes, licence wording) is rewritten in the S2 PR. (The hardware doc, content-intake, deploy rollback and release-notes rollback were already fixed in S0.) (E5.)
+- Add `docs/architecture.md` (v1.0.0) and `AGENTS.md` from the PQF salvage (S6).
 
 **Acceptance:** `git grep trycloudflare` only matches prose (D-030 in `docs/decisions.md`, the `docs/deploy.md` secret-scan table, the audit report); markdown link check passes; docs numbers match `renders/m7/` evidence.
 

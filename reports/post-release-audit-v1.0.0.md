@@ -9,7 +9,7 @@
 - **Severity:** `blocker` (site/repo unsafe or broken) · `major` (significant risk or gap, fix in v1.0.x) · `minor` (fix in v1.0.x/v1.1.0) · `polish` (nice to have).
 - **Type:** `verified defect` (confirmed by evidence below) · `recommendation` (improvement, not a defect) · `unverified assumption` (could not be verified on this device).
 - **Effort:** `S` (≤ 1 hour) · `M` (half a day) · `L` (multi-day).
-- **Evidence:** commands, URLs and `file:line` references; raw evidence JSON lives in the Captain's artifacts (`renders/PIXE-2/audit-v1.0.0/`).
+- **Evidence:** commands, URLs and `file:line` references; raw evidence JSON lives in the Captain's artifacts (outside this repository).
 
 ## Executive summary
 
@@ -149,7 +149,7 @@ Re-run on `main` `2ed92ae` on 2026-12-28 (`git rev-list --objects --all`, `git l
 
 ## B. Production — functionality, accessibility, responsive, browser compatibility, SEO, deployment reliability
 
-**Method:** live checks against https://daniam-id.github.io/pixelverse/ on 2026-12-28 (Chromium 1260 via Playwright, SwiftShader; `live-verify.mjs`, `live-e2e.mjs`, `axe-audit.mjs`, `keyboard-audit.mjs`, `contrast-check.mjs`, `live-responsive.mjs`, `live-firefox.mjs`; raw JSON in `renders/PIXE-2/audit-v1.0.0/`). The full local E2E suite (61 tests) was also run against the live content through a path-rewriting proxy (`live-proxy.mjs` on `127.0.0.1:4455`) so the root-build assertions could exercise the deployed files.
+**Method:** live checks against https://daniam-id.github.io/pixelverse/ on 2026-12-28 (Chromium 1260 via Playwright, SwiftShader; `live-verify.mjs`, `live-e2e.mjs`, `axe-audit.mjs`, `keyboard-audit.mjs`, `contrast-check.mjs`, `live-responsive.mjs`, `live-firefox.mjs`; raw JSON in the Captain's artifacts (outside this repository)). The full local E2E suite (61 tests) was also run against the live content through a path-rewriting proxy (`live-proxy.mjs` on `127.0.0.1:4455`) so the root-build assertions could exercise the deployed files.
 
 ### B1 — Missing canonical links and shared titles on non-Atlas routes · minor · verified defect · S
 
@@ -215,7 +215,7 @@ Rollback drill on 2026-12-28: `gh workflow run pages.yml --ref v1.0.0` (run `522
 
 ## C. Performance regressions & real-hardware verification readiness
 
-**Method:** live bundle measurement (`live-perf.mjs`: resource timing + gzip of every JS/CSS file fetched by the live page), live `?perf=1` overlay + `window.__pixelverse.stats()` on the live build (SwiftShader, Chromium 1260), and a 150 s live memory soak with district teleports. Raw JSON in `renders/PIXE-2/audit-v1.0.0/live-perf.json`.
+**Method:** live bundle measurement (`live-perf.mjs`: resource timing + gzip of every JS/CSS file fetched by the live page), live `?perf=1` overlay + `window.__pixelverse.stats()` on the live build (SwiftShader, Chromium 1260), and a 150 s live memory soak with district teleports. Raw JSON in the Captain's artifacts (outside this repository).
 
 ### C1 — Real-GPU frame rate unverified; mobile Low proxy 15.1–16.2 fps vs 30 FPS target · minor · unverified assumption · S (Adam)
 
@@ -372,7 +372,7 @@ Truly unused exports: `V3_KINGDOM_MODEL_FILES` (`V3Set.tsx:24`), `RUNE_EFFECT_FR
 
 ## F. Audio quality & overall player experience
 
-**Method:** offline render of every SFX and the music mix through the real Web Audio graph (`audio-levels.ts`, OfflineAudioContext), live audio checks in `live-e2e.mjs`, and a fresh-eyes playthrough of the live site (boot → intro → movement → interactions → Journal/Help/Atlas → Project Kingdom → fast travel → mobile). Raw output in `renders/PIXE-2/audit-v1.0.0/audio-levels.txt`.
+**Method:** offline render of every SFX and the music mix through the real Web Audio graph (`audio-levels.ts`, OfflineAudioContext), live audio checks in `live-e2e.mjs`, and a fresh-eyes playthrough of the live site (boot → intro → movement → interactions → Journal/Help/Atlas → Project Kingdom → fast travel → mobile). Raw output in the Captain's artifacts (outside this repository).
 
 ### F1 — Mute and volume are not persisted across reloads · minor · verified defect · S
 
@@ -467,7 +467,7 @@ The live playthrough (B7) found the flow complete and coherent: boot → intro (
 
 ## I. Evidence index
 
-Raw evidence lives in the Captain's artifacts under `renders/PIXE-2/audit-v1.0.0/` (copied from `~/.capy/work/pvscratch/`):
+Raw evidence lives in the Captain's artifacts (outside this repository):
 
 | File | What it shows |
 |---|---|

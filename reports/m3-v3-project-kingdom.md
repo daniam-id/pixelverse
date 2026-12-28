@@ -61,7 +61,7 @@ See §3.
 
 ## 3. Independent blind review of M3-V3 (Subagent 29, fresh, blind)
 
-A fresh independent blind reviewer (Subagent 29, on-device, $0.00, 77 turns) scored the M3-V3 build (`6561b73`) and its captures without access to this report, the decisions log or any previous review. Full rubric: `renders/m3-v3/reviewer-rubric.md` (copy in `~/.capy/artifacts/captain-capy-pixelverse/renders/PIXE-2/m3-v3/reviewer-rubric.md`).
+A fresh independent blind reviewer (Subagent 29, on-device, $0.00, 77 turns) scored the M3-V3 build (`6561b73`) and its captures without access to this report, the decisions log or any previous review. Full rubric: `renders/m3-v3/reviewer-rubric.md` (copy in `renders/m3-v3/reviewer-rubric.md`).
 
 | # | Criterion | A (2D) | C (hybrid) | M1-V3.2 | M2-V3 | M2-V3.1 | M2-V3.2 | M2-V3.3 | **M3-V3** | Δ vs M2-V3.3 |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -145,7 +145,7 @@ Measured on the shared device under external CPU load (load average ~5.6 on 4 co
 
 ---
 
-## 6. Renders (`renders/m3-v3/`; lossless PNGs in `~/.capy/artifacts/captain-capy-pixelverse/renders/PIXE-2/m3-v3/`)
+## 6. Renders (`renders/m3-v3/`, JPG captures; lossless PNG originals were scratch captures, not committed)
 
 - **Kingdom:** `kingdom-hero` (1920×1080 high, HUD), `kingdom-hero-nohud`, `kingdom-low`, `kingdom-med` (1280×720 medium `res=0.4`), `kingdom-hero-mobile` (390×844 DPR 2), `kingdom-play` (courtyard), `kingdom-gate` (inside the gateway, doors open), `kingdom-gust` (Banner Wind toast + banners lifting + doors opening), `kingdom-terrace` (standard + 14 banners + hall doors), `kingdom-bridge` (gorge bridge), `kingdom-atlas-prompt`, `kingdom-atlas` (Atlas Engine diorama focus + dialogue), `kingdom-forge` (Lantern Forge diorama focus), `kingdom-orrery` (Star Orrery diorama focus), `kingdom-lookout` (Journey Tower focus), `kingdom-herald`, `kingdom-hall`, `kingdom-standard`, `kingdom-mobile` (390×844 low, toast below badge), `kingdom-mobile-pavilion` (mobile Atlas focus).
 - **Refreshed village / sanctuary (M2-V3.3 polish folded in):** `village-bench`, `village-play`, `village-low`, `village-med`, `village-mobile`; `sanctuary-hero`, `sanctuary-hero-nohud`, `sanctuary-play`, `sanctuary-rune`, `sanctuary-keeper`, `sanctuary-stair`, `sanctuary-low`, `sanctuary-med`, `sanctuary-mobile`.

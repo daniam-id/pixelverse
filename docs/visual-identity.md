@@ -198,7 +198,7 @@ From `src/game/theme/typography.ts`:
 
 The wordmark is original pixel lettering drawn in code, not a font.
 
-- **File:** `public/assets/ui/wordmark.svg` (viewBox 750×168). Compact mark: `public/assets/ui/mark.svg` (32×32 lantern favicon).
+- **File:** `public/assets/ui/wordmark.svg` (viewBox 710×168). Compact mark: `public/assets/ui/mark.svg` (32×32 lantern favicon).
 - **Construction:** 5×7 pixel glyphs on a 10-unit cell. 1-cell letter gap, 3-cell word gap. Gold `#F2C14E` faces with a `sunGold` top-left bevel, `autumnAmber` bottom-right bevel, `waxRed` 1-cell drop shadow, and `cloudCream` glints on the top-left pixel of each letter.
 - **Motifs:** a hanging lantern over the word gap (gold bracket, ember glass, sun-gold flame, cream core, glow pixels) and a 13×13 compass rose at the right end.
 - **Clear space:** one letter cell (10 units) on all sides. Minimum width 240 px for the full wordmark, 24 px for the mark.
@@ -217,7 +217,7 @@ All fonts are self-hosted latin woff2 subsets in `public/fonts/`. Total payload:
 | `JetBrainsMono-latin.woff2` | JetBrains Mono | 400–600 (variable) | 30.7 KB |
 
 - **Licenses:** `public/fonts/licenses/OFL-pixelifysans.txt`, `OFL-alegreya.txt`, `OFL-inter.txt`, `OFL-jetbrainsmono.txt` (SIL Open Font License 1.1).
-- **CSS:** `src/game/theme/fonts.css` declares `@font-face` rules with `font-display: swap` and the five `--pv-font-*` variables. Import it once from the app root stylesheet.
+- **CSS:** `src/game/theme/fonts.css` holds the five `--pv-font-*` variables and is imported from `app/globals.css`; the `@font-face` rules live in an inline `<style>` in `app/layout.tsx` so their URLs go through `asset()` and follow `NEXT_PUBLIC_BASE_PATH` (D-030).
 - **Reproduce:** `node tools/identity/fetch-fonts.mjs` re-downloads the latin subsets and license texts from Google Fonts.
 - **No external requests:** the app never calls `fonts.googleapis.com` or `fonts.gstatic.com` at runtime.
 
@@ -517,7 +517,7 @@ Magic in PIXELVERSE is a demonstration, not a decoration. Each effect is tied to
 |---|---|
 | `src/game/theme/palette.ts` | 25 colors, entries, location scripts, helpers (committed in Task 1) |
 | `src/game/theme/typography.ts` | Font roles and type scale (committed in Task 1) |
-| `src/game/theme/fonts.css` | `@font-face` rules and `--pv-font-*` variables |
+| `src/game/theme/fonts.css` | `--pv-font-*` variables (the `@font-face` rules are in `app/layout.tsx`) |
 | `public/fonts/*.woff2` | Self-hosted latin subsets (154.7 KB total) |
 | `public/fonts/licenses/OFL-*.txt` | SIL Open Font License 1.1 texts |
 | `public/assets/ui/wordmark.svg` | Original pixel-lettering wordmark |
@@ -540,7 +540,7 @@ npx tsx tools/identity/render.ts --only=moodboard,palette-sheet
 
 ### Integration notes
 
-- `src/game/theme/fonts.css` is ready to import from `app/globals.css`. The import is left to the integration pass so Task 2 stays inside its owned paths.
+- `src/game/theme/fonts.css` is imported from `app/globals.css`; the `@font-face` rules are emitted by `app/layout.tsx` via `asset()` (D-030).
 - Sprite atlases (Task 4) should follow the 48×64 grid, 1:2.5 ratio, and palette ramps in section 3.
 - Texture recipes (Task 3) should follow the ramps and top-left baked light in sections 6 and 7.
 - Geometry (Task 5) should follow the ten shared grammar rules in section 1.

@@ -7,7 +7,7 @@ Independence: no author reports, notes, decisions, or previous rubrics were open
 
 ## §0 Materials inspected and method
 
-**Captures inspected at full frame** (lossless PNGs in `renders/PIXE-2/m3-v31/`):
+**Captures inspected at full frame** (`renders/m3-v31/`, JPG; lossless PNG originals were scratch captures, not committed):
 kingdom-hero, kingdom-hero-nohud, kingdom-low, kingdom-med, kingdom-hero-mobile, kingdom-play, kingdom-gate, kingdom-gate-close, kingdom-gust, kingdom-terrace, kingdom-bridge, bridge-south, kingdom-atlas-prompt, kingdom-atlas, kingdom-forge, kingdom-orrery, kingdom-lookout, kingdom-herald, kingdom-hall, kingdom-standard, kingdom-mobile, kingdom-mobile-pavilion;
 refreshed village-bench, village-play, village-low, village-med, village-mobile;
 refreshed sanctuary-hero, sanctuary-play, sanctuary-rune, sanctuary-keeper, sanctuary-stair, sanctuary-low, sanctuary-med, sanctuary-mobile;
@@ -23,7 +23,7 @@ through the earlier-pass folder `m3-v3/` for same-named before/after comparison,
 - Inspected every pavilion inspection view, lookout view, hall/standard/herald frames live.
 - HTTP status, `ready === true`, console/page errors, failed requests, ≥400 responses; DOM/page-text placeholder scan; live-vs-capture per-pixel diffs; `__pixelverse.stats()` sampled at village and kingdom.
 
-**Evidence files (scratch, not committed):** `~/.capy/work/blind-review/{flow.json,captures.json,occ.json,mobile.json}`, screenshots in `.../blind-review/shots/`, contact sheets `occ-sheet.png`, `gate-sheet.png`.
+**Evidence files (scratch, not committed):** `blind-review/{flow.json,captures.json,occ.json,mobile.json}` (scratch, not committed), screenshots in `.../blind-review/shots/`, contact sheets `occ-sheet.png`, `gate-sheet.png`.
 
 ---
 

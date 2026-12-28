@@ -8,7 +8,7 @@
 
 ## 0. Materials inspected and method
 
-- **Benchmark renders (1920×1080):** `final-a/b/c.png` (HUD on), `clean-a/b/c.png` (HUD off), `side-by-side.png`, `side-by-side-stacked.png`, `side-by-side-with-m1r.png`, plus the M1-R baseline `renders/PIXE-2/hero-green-hud.png`.
+- **Benchmark renders (1920×1080):** `final-a/b/c.png` (HUD on), `clean-a/b/c.png` (HUD off), `side-by-side.png`, `side-by-side-stacked.png`, `side-by-side-with-m1r.png`, plus the M1-R baseline `renders/hero-green-hud.png`.
 - **Close-ups:** `v2a-prompt.png`, `v2b-prompt.png`, `v2c-prompt.png`, `v2a-dialogue.png`, `v2b-bell.png`, `v2c-bell.png`.
 - **Mobile (390×844 CSS, 780×1688 px):** `v2a-mobile.png`, `v2b-mobile.png`, `v2c-mobile.png`.
 - **Recordings (1280×720, 25 fps):** `v2-a.mp4` (16.0 s), `v2-b.mp4` (18.2 s), `v2-c.mp4` (17.4 s) — inspected as 1 fps contact sheets plus targeted frames.

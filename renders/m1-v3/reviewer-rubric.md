@@ -133,8 +133,8 @@ All three acceptance targets are met.
 
 ## 6. Evidence list
 
-- Rubric/baselines: `~/.capy/artifacts/captain-capy-pixelverse/renders/PIXE-2/m1-v2/reviewer-rubric.md`, `clean-a.png`, `clean-c.png`, `final-a.png`, `final-c.png`.
-- V3.2 captures: `~/.capy/artifacts/captain-capy-pixelverse/renders/PIXE-2/m1-v3/` — `v3-bench.png`, `v3-play.png`, `v3-prompt.png`, `v3-bell.png`, `v3-dialogue.png`, `v3-low.png`, `v3-med.png`, `v3-perf-overlay.png`, `v3-mobile.png`, `v3-mobile-bench.png`, `v3-mobile-toast.png`, `v3-mobile-perf-overlay.png`, `compare-a-c-v3.jpg`, `compare-a-v3-play.jpg`, `v3-crops.jpg`, `v3-gameplay.mp4`, `v3-perf.json`, `v3-bundle.json`.
+- Rubric/baselines: `renders/m1-v2/reviewer-rubric.md`, `clean-a.png`, `clean-c.png`, `final-a.png`, `final-c.png`.
+- V3.2 captures: `renders/m1-v3/` — `v3-bench.png`, `v3-play.png`, `v3-prompt.png`, `v3-bell.png`, `v3-dialogue.png`, `v3-low.png`, `v3-med.png`, `v3-perf-overlay.png`, `v3-mobile.png`, `v3-mobile-bench.png`, `v3-mobile-toast.png`, `v3-mobile-perf-overlay.png`, `compare-a-c-v3.jpg`, `compare-a-v3-play.jpg`, `v3-crops.jpg`, `v3-gameplay.mp4`, `v3-perf.json`, `v3-bundle.json`.
 - Live verification artifacts (scratch, this machine): `/tmp/v3rev/live/results.json`, `bench_1080.png`, `bench_live.png`, `play_live.png`, `prompt_live.png`, `bell_live.png`, `dialogue_live.png`, `orbit_live.png`, `toggled_live.png`, `quality_low_live.png`, `quality_medium_live.png`, `perf_live.png`, `mobile_live.png`, `mobile_prompt_live.png`, `mobile_toast_live.png`, `toast_400.png`, `spot_*.png`, `walk_mid.png`, `walk_end.png`; `/tmp/v3rev/livejpg/` (JPEG conversions and crops).
 - Source inspected for verification: `src/game/v3/V3Sprite.tsx`, `V3HUD.tsx`, `SceneV3.tsx`, `V3Game.tsx`, `layout.ts`, `V3Terrain.tsx`, `V3Set.tsx`, `src/game/v2/state.ts`, `src/game/world/terrain.ts`, `public/assets/sprites/manifest.json`, `public/v3/textures/`.
 
