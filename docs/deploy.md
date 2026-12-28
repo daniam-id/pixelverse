@@ -131,7 +131,8 @@ Dashboard → **Workers & Pages** → project → **Deployments** → choose the
 
 ## Cache and headers notes
 
-- **GitHub Pages** serves the repository's static files with GitHub's own caching; custom response headers are not configurable on Pages. Hashed `_next/static/*` files are content-addressed (a new build produces new names), so stale caches self-heal on the next HTML load; HTML is revalidated by GitHub Pages' default short cache. `.nojekyll` is present so `_next/` is served as-is.
+- **GitHub Pages** serves the repository's static files with GitHub's own caching; custom response headers are not configurable on Pages. Hashed `_next/static/*` files are content-addressed (a new build produces new names), so stale caches self-heal on the next HTML load; HTML is revalidated by GitHub Pages' default short cache. `.nojekyll` is present so `_next/` is served as-is. **Measured (post-release audit):** GitHub Pages sends `cache-control: max-age=600` on both HTML and hashed `_next/static` chunks (no immutable caching) and `strict-transport-security: max-age=31536000; includeSubDomains; preload`; HTTP → HTTPS and trailing-slash redirects are 301s. The immutable headers below only apply if the site moves to a host that allows custom headers.
+- **`robots.txt` on a project site:** the file is served at `https://daniam-id.github.io/pixelverse/robots.txt`, but crawlers only read `robots.txt` at the origin root (`https://daniam-id.github.io/robots.txt` → 404 on GitHub Pages project sites). The `Sitemap:` line is therefore not discovered via robots.txt — submit `https://daniam-id.github.io/pixelverse/sitemap.xml` manually in Google Search Console (Adam). A root-level `robots.txt` would need a custom domain or a user site.
 - **If the site moves to Vercel or Cloudflare Pages**, set these headers (Cloudflare Pages / Netlify `_headers` format; Vercel `vercel.json` `headers`):
 
   ```
@@ -171,5 +172,6 @@ Run on the M7 branch on 2026-12-28 and re-run on `main` (`2ed92ae`) in the post-
 3. `/pixelverse/v3/` boots in Chromium with zero console errors, zero failed requests, no request outside `/pixelverse/`; the skip link and in-game Atlas link go to `/pixelverse/atlas/`.
 4. `/pixelverse/atlas/profile/` is readable with JavaScript disabled.
 5. `/pixelverse/does-not-exist/` returns the branded 404 page with links to `/pixelverse/v3/` and `/pixelverse/atlas/`.
-6. `/pixelverse/robots.txt` and `/pixelverse/sitemap.xml` carry the `https://daniam-id.github.io/pixelverse` URLs.
-7. Tag `v1.0.0` exists on the shipped commit (`git ls-remote --tags origin v1.0.0`).
+6. `/pixelverse/robots.txt` and `/pixelverse/sitemap.xml` carry the `https://daniam-id.github.io/pixelverse` URLs (note: crawlers read `robots.txt` only at the origin root — submit the sitemap in Search Console; see Cache and headers notes).
+7. `/`, `/v3/`, `/v2/`, `/v2/a/`, `/v2/b/`, `/v2/c/` carry a `<link rel="canonical">` under `https://daniam-id.github.io/pixelverse/...` and unique titles/descriptions for `/v2/a|b|c`; the root layout emits `Person` + `WebSite` JSON-LD.
+8. Tag `v1.0.0` exists on the shipped commit (`git ls-remote --tags origin v1.0.0`).

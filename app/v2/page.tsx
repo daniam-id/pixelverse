@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
 import './index.css';
 import { asset } from '@/content/paths';
+import { pageMeta } from '../_components/pageMeta';
 
-export const metadata: Metadata = {
-  title: 'PIXELVERSE — M1-V2 Pipeline Experiments',
-  description: 'Three playable approaches to the Origin Village green: hand-painted 2D, handcrafted 3D, and hybrid 2.5D.',
-};
+export const metadata: Metadata = pageMeta(
+  'PIXELVERSE — M1-V2 Pipeline Experiments',
+  'Three playable approaches to the Origin Village green: hand-painted 2D, handcrafted 3D, and hybrid 2.5D.',
+  '/v2/',
+);
 
 const CARDS = [
   {
