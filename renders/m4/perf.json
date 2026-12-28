@@ -1,0 +1,47 @@
+{
+  "measuredAt": "2026-12-28",
+  "renderer": "SwiftShader (software rasterizer) \u2014 proxies only; real-GPU FPS unverified",
+  "gameRoute": {
+    "path": "/v3/",
+    "jsGzipKB": 599.3,
+    "jsFiles": 18,
+    "boot": {
+      "drawCalls": {
+        "high": 117,
+        "low": 67
+      },
+      "triangles": {
+        "high": 136211,
+        "low": 120737
+      },
+      "textures": {
+        "max": 74
+      },
+      "mobileLowFrameMs": 72.9
+    },
+    "note": "M3-V3.1 gameplay counters unchanged by M4; the opening adds one deferred chunk (5.3 KB gzip)."
+  },
+  "opening": {
+    "chunkGzipKB": 5.3,
+    "durationMs": 3050,
+    "reducedMotion": "static card, 520 ms",
+    "remembered": "localStorage pv-intro-seen"
+  },
+  "atlasRoute": {
+    "path": "/atlas/",
+    "jsGzipKB": 139.2,
+    "jsFiles": 8,
+    "threeJs": false,
+    "htmlGzipKB": 9.1,
+    "cssGzipKB": 5.0,
+    "firstContent": "static HTML \u2014 content paints with CSS, no JS required"
+  },
+  "budgets": {
+    "gameJsGzipKB": 600,
+    "atlasJsGzipKB": 150,
+    "drawCallsHigh": 120,
+    "drawCallsLow": 70,
+    "triangles": 150000,
+    "textures": 120
+  }
+}

@@ -22,6 +22,19 @@ export interface V3HUDProps {
   onToggleMute: () => void;
   onProjectAction: () => void;
   onCloseProject: () => void;
+  onOpenAtlas: () => void;
+  onOpenHelp: () => void;
+}
+
+const HINTS_KEY = 'pv-hints-seen';
+
+function hintsWanted(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return window.localStorage.getItem(HINTS_KEY) !== '1';
+  } catch {
+    return true;
+  }
 }
 
 /** Pavilion inspection: the project presentation system (overview, problem, solution, stack, outcomes, media, links). */
@@ -140,15 +153,37 @@ function perfEnabled(): boolean {
   return new URLSearchParams(window.location.search).get('perf') === '1';
 }
 
-export function V3HUD({ onInteract, onToggleHero, onToggleMute, onProjectAction, onCloseProject }: V3HUDProps) {
+export function V3HUD({ onInteract, onToggleHero, onToggleMute, onProjectAction, onCloseProject, onOpenAtlas, onOpenHelp }: V3HUDProps) {
   const [, force] = useState(0);
   const [now, setNow] = useState(() => performance.now() / 1000);
   const [perf] = useState(perfEnabled);
+  const [hints, setHints] = useState(hintsWanted);
+  const movedFor = useRef(0);
   useEffect(() => v2Subscribe(() => force((n) => n + 1)), []);
   useEffect(() => {
     const id = window.setInterval(() => setNow(performance.now() / 1000), 120);
     return () => window.clearInterval(id);
   }, []);
+  // The control hint fades once the visitor has actually moved for a moment.
+  useEffect(() => {
+    if (!hints) return;
+    const id = window.setInterval(() => {
+      if (!v2Runtime.moving) {
+        movedFor.current = 0;
+        return;
+      }
+      movedFor.current += 0.25;
+      if (movedFor.current > 1.6) {
+        setHints(false);
+        try {
+          window.localStorage.setItem(HINTS_KEY, '1');
+        } catch {
+          /* ignore */
+        }
+      }
+    }, 250);
+    return () => window.clearInterval(id);
+  }, [hints]);
   const rt = v2Runtime;
   const toastVisible = rt.toast && now - rt.toastAt < 3.4;
   const dialogue = rt.dialogue;
@@ -206,6 +241,26 @@ export function V3HUD({ onInteract, onToggleHero, onToggleMute, onProjectAction,
           >
             {rt.muted ? 'Sound off' : 'Sound on'}
           </button>
+          <button
+            type="button"
+            className="pv-icon-btn v3-text-btn"
+            aria-label="Open the Atlas (M)"
+            title="Atlas (M) — profile, projects, skills, experience, contact"
+            data-testid="v3-atlas-btn"
+            onClick={onOpenAtlas}
+          >
+            Atlas
+          </button>
+          <button
+            type="button"
+            className="pv-icon-btn v3-text-btn v3-help-btn"
+            aria-label="Open help and controls (H)"
+            title="Help & controls (H)"
+            data-testid="v3-help-btn"
+            onClick={onOpenHelp}
+          >
+            ?
+          </button>
           <a className="pv-icon-btn v3-text-btn v3-compare" href="/v2/" title="Compare with the M1-V2 experiments">
             Compare
           </a>
@@ -228,11 +283,11 @@ export function V3HUD({ onInteract, onToggleHero, onToggleMute, onProjectAction,
         </div>
       )}
 
-      {!dialogue && !project && !rt.hero && (
-        <div className="pv-hint" aria-hidden="true">
+      {!dialogue && !project && !rt.hero && hints && (
+        <div className="pv-hint" aria-hidden="true" data-testid="v3-hint">
           <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> move · <kbd>Shift</kbd> sprint · click to walk
           <br />
-          <kbd>E</kbd> interact · drag orbit · wheel zoom
+          <kbd>E</kbd> interact · <kbd>M</kbd> Atlas · <kbd>H</kbd> help
         </div>
       )}
 
