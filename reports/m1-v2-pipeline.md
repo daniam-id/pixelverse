@@ -50,7 +50,7 @@ All three share the same location (the village green: bell pavilion, inn, elder'
 
 ## 3. Side-by-side screenshots and recordings
 
-All captures are real browser renders of the built static export (Playwright Chromium, 1920×1080, SwiftShader). Files are in `renders/m1-v2/` (JPEG q92 in the repo; lossless PNGs and the same recordings are in the Captain artifacts at `renders/PIXE-2/m1-v2/`).
+All captures are real browser renders of the built static export (Playwright Chromium, 1920×1080, SwiftShader). Files are in `renders/m1-v2/` (JPEG q92 captures and the `.mp4` recordings; the lossless PNG originals were scratch captures, not committed).
 
 | File | Content |
 |---|---|
@@ -68,7 +68,7 @@ All captures are real browser renders of the built static export (Playwright Chr
 
 ## 4. Performance measurements
 
-Measured with `~/.capy/work/pvscratch/v2perf.mjs` (headless Chromium, 1920×1080 viewport, **SwiftShader software rasterizer — this device has no GPU**, so frame times are a low-end proxy, not representative of hardware-accelerated browsers). Frame times are the mean/p95 of the last 180 frames after 1.5 s warm-up.
+Measured with `v2perf.mjs` (scratch, not committed) (headless Chromium, 1920×1080 viewport, **SwiftShader software rasterizer — this device has no GPU**, so frame times are a low-end proxy, not representative of hardware-accelerated browsers). Frame times are the mean/p95 of the last 180 frames after 1.5 s warm-up.
 
 | | **A** (2D canvas) | **B** (3D) | **C** (hybrid) | M1-R baseline (for reference) |
 |---|---|---|---|---|
@@ -135,7 +135,7 @@ When A or B would be the better pick:
 
 ## 7. Independent assessment (Subagent 21, blind reviewer)
 
-**Returned 2026-12-26T21:47Z.** The reviewer inspected all benchmark PNGs, composites, close-ups, mobile shots, the three recordings (frame contact sheets), `v2-perf.json`, the M1-R baseline, and opened all three live URLs in headless Chromium (benchmark + normal play, orbit, zoom, walking; zero console errors). Full rubric: `renders/m1-v2/reviewer-rubric.md` (also in the Captain artifacts at `renders/PIXE-2/m1-v2/reviewer-rubric.md`).
+**Returned 2026-12-26T21:47Z.** The reviewer inspected all benchmark PNGs, composites, close-ups, mobile shots, the three recordings (frame contact sheets), `v2-perf.json`, the M1-R baseline, and opened all three live URLs in headless Chromium (benchmark + normal play, orbit, zoom, walking; zero console errors). Full rubric: `renders/m1-v2/reviewer-rubric.md`.
 
 | Criterion (0–10) | A — 2D layered | B — 3D | C — hybrid 2.5D |
 |---|---:|---:|---:|
@@ -173,7 +173,7 @@ When A or B would be the better pick:
 ## 9. Verification performed
 
 - `npx tsc --noEmit` clean; `npm run build` succeeds (static export, 8 routes incl. `/v2`, `/v2/a`, `/v2/b`, `/v2/c`).
-- Gameplay script (`~/.capy/work/pvscratch/v2play.mjs`) on all three: keyboard walk moves the player, bell prompt appears at the bell, `E` rings the bell (toast "The bell rings out across the valley."), Elder prompt appears, `E` opens the dialogue, `E` closes it, click-to-move walks toward the clicked ground point, `B` toggles the benchmark framing on and off; **zero console errors** on all three.
+- Gameplay script (`v2play.mjs` (scratch, not committed)) on all three: keyboard walk moves the player, bell prompt appears at the bell, `E` rings the bell (toast "The bell rings out across the valley."), Elder prompt appears, `E` opens the dialogue, `E` closes it, click-to-move walks toward the clicked ground point, `B` toggles the benchmark framing on and off; **zero console errors** on all three.
 - Mobile 390×844: all three boot, show the "Tap USE" prompt and the USE button, zero console errors.
 - Public URLs: `curl` 200 for `/v2/`, `/v2/a/`, `/v2/b/`, `/v2/c/`, `world.json`, plates, GLB and manifests; headless Chromium through the public hostnames reached `ready === true` with zero console errors for A, B and C; M1-R and M2 public URLs load and render their current builds.
 - Recordings: 3 × 16–18 s mp4 (1280×720) captured from the live builds.

@@ -44,7 +44,7 @@ npm run verify:subpath   # serves out/ under /pixelverse/ and checks every route
 - **Build job:** checkout → Node 24 with npm cache → `npm ci` → `npm run build` with `NEXT_PUBLIC_BASE_PATH=/pixelverse` and `NEXT_PUBLIC_SITE_URL=https://daniam-id.github.io/pixelverse` → `touch out/.nojekyll` → `actions/upload-pages-artifact@v3` from `out/`.
 - **Deploy job:** `needs: build`, environment `github-pages`, `actions/deploy-pages@v4`.
 
-The workflow is inert until the repository has Pages enabled with **Source: GitHub Actions** (`build_type=workflow`). It does not push to `main`, does not change visibility and does not create tokens. **Note (post-release audit):** the workflow currently pins `actions/checkout@v4`, `actions/setup-node@v4` and `actions/upload-pages-artifact@v3` (which pulls `upload-artifact@v4`); GitHub runners warn that these target the deprecated Node 20 runtime — bump them to the Node 24 versions and pin to commit SHAs in the S1 hardening PR (see `reports/post-release-audit-v1.0.0.md` §A3).
+The workflow deploys on every push to `main` (GitHub Pages enabled with **Source: GitHub Actions**, `build_type=workflow`). It does not push to `main`, does not change visibility and does not create tokens. **Note (post-release audit):** the S1 hardening PR moves `pages: write` + `id-token: write` to the deploy job only, sets `persist-credentials: false` on the build checkout, and pins the actions to commit SHAs on the Node 24 majors (`actions/checkout` v7.0.1, `actions/setup-node` v7.2.0, `actions/upload-pages-artifact` v5.0.1 with `include-hidden-files: true` so `.nojekyll` stays in the artifact, `actions/deploy-pages` v5.0.1); see `reports/post-release-audit-v1.0.0.md` §A3.
 
 ## One-step deploy per target
 
@@ -159,10 +159,10 @@ Run on the M7 branch on 2026-12-28 and re-run on `main` (`2ed92ae`) in the post-
 | Generic secret assignments (`password` / `secret` / `api_key` / `access_token` / `auth_token` / `private_key` / `client_secret` = "…") in history | 0 matches |
 | Emails in tracked text files | none |
 | Git remote | `https://github.com/daniam-id/pixelverse.git` — no embedded credentials |
-| Commit authors | `Capy <capy@capy.ai>` (65) and `daniam-id <adam.daniamm@gmail.com>` (10) — the repository owner's own GitHub identity |
-| Internal references | `~/.capy/...` evidence paths in reports/rubrics (22 files), `pvscratch` (10 files), one worktree path in `renders/m6/visual-regression.json`, internal thread codes (`PIXE-2`) and subagent numbers in reports/rubrics. No API keys, no Capy thread/user ids, no `/home/ubuntu` paths. Ephemeral `*.trycloudflare.com` preview URLs (4 hosts, 42 occurrences in 19 files) were rewritten to the canonical live URL in the post-release audit (2026-12-28); the tunnels are retired. |
+| Commit authors | `Capy <capy@capy.ai>` (66) and `daniam-id <adam.daniamm@gmail.com>` (11) — the repository owner's own GitHub identity |
+| Internal references | `~/.capy/...` evidence paths in reports/rubrics and one worktree path in `renders/m6/visual-regression.json` were rewritten to repo-relative paths in the post-release audit (S4); internal thread codes (`PIXE-2`) and subagent numbers remain in reports/rubrics. No API keys, no Capy thread/user ids, no `/home/ubuntu` paths. Ephemeral `*.trycloudflare.com` preview URLs (4 hosts, 42 occurrences in 19 files) were rewritten to the canonical live URL in the post-release audit (S0); the tunnels are retired. |
 
-**Result: clean — no secrets, credentials, tokens, keys or private URLs in the working tree or history.** The internal paths are harmless local evidence references, not credentials. The ephemeral tunnel URLs were rewritten to the canonical live URL and the tunnels retired in the post-release audit; see `reports/post-release-audit-v1.0.0.md` for the full security, licensing and hardening findings (GitHub secret scanning, Dependabot, branch protection, action pinning).
+**Result: clean — no secrets, credentials, tokens, keys or private URLs in the working tree or history.** The internal paths were harmless local evidence references, not credentials, and were sanitized to repo-relative paths in the post-release audit. The ephemeral tunnel URLs were rewritten to the canonical live URL and the tunnels retired; see `reports/post-release-audit-v1.0.0.md` for the full security, licensing and hardening findings (GitHub secret scanning, Dependabot, branch protection, action pinning).
 
 ## Post-deploy verification checklist
 

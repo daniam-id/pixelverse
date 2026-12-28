@@ -338,7 +338,7 @@ npm run lint
 # Offline reference render + analysis (WAVs to scratch, evidence to renders/)
 npx tsx tools/audio/render-offline.ts \
   --out renders/m1/audio-offline \
-  --wav-dir ~/.capy/work/audio-render
+  --wav-dir ./audio-render
 ```
 
 **Verification results (fresh runs):**

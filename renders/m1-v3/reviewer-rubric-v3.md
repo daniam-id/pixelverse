@@ -8,7 +8,7 @@
 
 ## 0. Materials inspected and method
 
-- **M1-V2 baseline rubric:** `renders/PIXE-2/m1-v2/reviewer-rubric.md` (read first; same nine criteria, same A/C scores, same named defect list).
+- **M1-V2 baseline rubric:** `renders/m1-v2/reviewer-rubric.md` (read first; same nine criteria, same A/C scores, same named defect list).
 - **V3 captures (lossless PNG unless noted):** `v3-bench.png` (1920×1080 benchmark framing), `v3-play.png` (1920×1080 ordinary play view, follow camera), `v3-prompt.png`, `v3-bell.png`, `v3-dialogue.png`, `v3-mobile-bench.png` / `v3-mobile.png` (390×844), `v3-low.png` (1920×1080 low tier), `v3-med.png` (1280×720 medium tier), `compare-a-c-v3.jpg`, `compare-a-v3-play.jpg`, `v3-crops.jpg`, `v3-gameplay.mp4` (1280×720, 18.9 s, medium tier, SwiftShader), `v3-perf.json`, `v3-bundle.json`.
 - **A/C baselines:** `m1-v2/clean-a.png`, `m1-v2/clean-c.png`, `compare-a-c-v3.jpg`, `compare-a-v3-play.jpg`.
 - **Detail crops (1.5–3×):** sky/islands/cloud sea, tower + elder's house, inn, pavilion + bell, well + left side, ground, foreground corners, signpost + bench, play-view ground/inn/well, mobile bottom, clean (HUD-hidden) 1920×1080 benchmark.
@@ -138,9 +138,9 @@ The 8.5 overall target is missed by 0.1. The gap is small and concentrated in tw
 
 ## 7. Evidence list
 
-- **V3 captures:** `renders/PIXE-2/m1-v3/v3-bench.png`, `v3-play.png`, `v3-prompt.png`, `v3-bell.png`, `v3-dialogue.png`, `v3-mobile-bench.png`, `v3-mobile.png`, `v3-low.png`, `v3-med.png`, `compare-a-c-v3.jpg`, `compare-a-v3-play.jpg`, `v3-crops.jpg`, `v3-gameplay.mp4`, `v3-perf.json`, `v3-bundle.json`.
-- **A/C baselines:** `renders/PIXE-2/m1-v2/clean-a.png`, `clean-c.png`, `reviewer-rubric.md`.
-- **Live verification (headless Chromium / Playwright / SwiftShader):** `live-bench-1600.png`, `live-bench-1920.png`, `live-bench-clean2-1920.png`, `live-play-1600.png`, `live-play-moved.png`, `live-play-orbit.png`, `live-play-zoom.png`, `live-play-to-bench.png`, `live-interact-e2.png`, `live-mobile-play.png`, `live-mobile-bench.png`, `live-bench-low.png`, `live-bench-medium.png` (scratch copies in `~/.capy/work/review-v3/`).
+- **V3 captures:** `renders/m1-v3/v3-bench.jpg`, `v3-play.png`, `v3-prompt.png`, `v3-bell.png`, `v3-dialogue.png`, `v3-mobile-bench.png`, `v3-mobile.png`, `v3-low.png`, `v3-med.png`, `compare-a-c-v3.jpg`, `compare-a-v3-play.jpg`, `v3-crops.jpg`, `v3-gameplay.mp4`, `v3-perf.json`, `v3-bundle.json`.
+- **A/C baselines:** `renders/m1-v2/clean-a.jpg`, `clean-c.png`, `reviewer-rubric.md`.
+- **Live verification (headless Chromium / Playwright / SwiftShader):** `live-bench-1600.png`, `live-bench-1920.png`, `live-bench-clean2-1920.png`, `live-play-1600.png`, `live-play-moved.png`, `live-play-orbit.png`, `live-play-zoom.png`, `live-play-to-bench.png`, `live-interact-e2.png`, `live-mobile-play.png`, `live-mobile-bench.png`, `live-bench-low.png`, `live-bench-medium.png` (scratch copies in scratch (not committed)).
 - **Detail crops:** `crops/bench-sky-left.png`, `bench-sky-right.png`, `bench-tower-elder.png`, `bench-inn.png`, `bench-pavilion.png`, `bench-well-left.png`, `bench-ground.png`, `bench-fg-right.png`, `bench-fg-left.png`, `play-signpost-bench.png`, `play-ground.png`, `play-inn.png`, `play-well-pavilion.png`, `sky-left-island.png`, `sky-center-island.png`, `sky-right-islands.png`, `sky-cloudsea.png`, `bell-close.png`, `bench-signpost-close.png`, `mobile-bottom.png`, `live-bench-prop.png`, `clean2-left-island.png`, `clean2-sky.png`, `clean2-full.png`.
 - **Video:** 19 frames at 1 fps + contact sheet (`frames/contact-sheet.png`): loading screen → play view walking → bell prompt/toast → elder dialogue → benchmark view; cohesive throughout, choppy due to SwiftShader.
 

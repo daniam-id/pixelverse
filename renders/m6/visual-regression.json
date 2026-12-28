@@ -2,7 +2,7 @@
  "measuredAt": "2026-12-28",
  "baselines": {
   "approvedJpg": "renders/m5/*.jpg (approved M5 baselines)",
-  "losslessOriginals": "~/.capy/work/pvscratch/m5/*.png (the same captures before JPEG conversion)"
+  "losslessOriginals": "not committed (lossless PNG originals of the approved M5 JPGs)"
  },
  "method": "PIL RGB mean-absolute-difference (0-255) and % of pixels with max channel diff > 16. Primary verdict uses the lossless M5 PNG originals (the approved JPGs add 1.0-4.4 MAD / up to 12% > 16 of JPEG ringing on text pages, shown as jpegNoiseFloor). pass = MAD <= 2.0 and pct>16 <= 1.0%; review = MAD <= 5.0 and pct>16 <= 5.0%; fail otherwise. A/B: M5 build (main 3d406b5) vs M6 build captured with the same deterministic script (camera settled to target yaw) on the same machine.",
  "thresholds": {
@@ -19,8 +19,8 @@
   {
    "name": "atlas-cover",
    "baselineJpg": "renders/m5/atlas-cover.jpg",
-   "baselinePng": ".capy/work/pvscratch/m5/atlas-cover.png",
-   "m6": ".capy/work/pvscratch/m6/renders/atlas-cover.png",
+   "baselinePng": "renders/m5/atlas-cover.jpg",
+   "m6": "renders/m6/renders/atlas-cover.jpg",
    "size": [
     1440,
     900
@@ -43,8 +43,8 @@
   {
    "name": "atlas-journal",
    "baselineJpg": "renders/m5/atlas-journal.jpg",
-   "baselinePng": ".capy/work/pvscratch/m5/atlas-journal.png",
-   "m6": ".capy/work/pvscratch/m6/renders/atlas-journal.png",
+   "baselinePng": "renders/m5/atlas-journal.jpg",
+   "m6": "renders/m6/renders/atlas-journal.jpg",
    "size": [
     1440,
     900
@@ -67,8 +67,8 @@
   {
    "name": "atlas-journal-full",
    "baselineJpg": "renders/m5/atlas-journal-full.jpg",
-   "baselinePng": ".capy/work/pvscratch/m5/atlas-journal-full.png",
-   "m6": ".capy/work/pvscratch/m6/renders/atlas-journal-full.png",
+   "baselinePng": "renders/m5/atlas-journal-full.jpg",
+   "m6": "renders/m6/renders/atlas-journal-full.jpg",
    "size": [
     1440,
     4784
@@ -91,8 +91,8 @@
   {
    "name": "atlas-journal-mobile",
    "baselineJpg": "renders/m5/atlas-journal-mobile.jpg",
-   "baselinePng": ".capy/work/pvscratch/m5/atlas-journal-mobile.png",
-   "m6": ".capy/work/pvscratch/m6/renders/atlas-journal-mobile.png",
+   "baselinePng": "renders/m5/atlas-journal-mobile.jpg",
+   "m6": "renders/m6/renders/atlas-journal-mobile.jpg",
    "size": [
     780,
     1688
@@ -115,8 +115,8 @@
   {
    "name": "atlas-journal-mobile-2",
    "baselineJpg": "renders/m5/atlas-journal-mobile-2.jpg",
-   "baselinePng": ".capy/work/pvscratch/m5/atlas-journal-mobile-2.png",
-   "m6": ".capy/work/pvscratch/m6/renders/atlas-journal-mobile-2.png",
+   "baselinePng": "renders/m5/atlas-journal-mobile-2.jpg",
+   "m6": "renders/m6/renders/atlas-journal-mobile-2.jpg",
    "size": [
     780,
     1688
@@ -139,8 +139,8 @@
   {
    "name": "beacon-path",
    "baselineJpg": "renders/m5/beacon-path.jpg",
-   "baselinePng": ".capy/work/pvscratch/m5/beacon-path.png",
-   "m6": ".capy/work/pvscratch/m6/renders/beacon-path.png",
+   "baselinePng": "renders/m5/beacon-path.jpg",
+   "m6": "renders/m6/renders/beacon-path.jpg",
    "size": [
     1440,
     900
@@ -164,8 +164,8 @@
   {
    "name": "beacon-path-low",
    "baselineJpg": "renders/m5/beacon-path-low.jpg",
-   "baselinePng": ".capy/work/pvscratch/m5/beacon-path-low.png",
-   "m6": ".capy/work/pvscratch/m6/renders/beacon-path-low.png",
+   "baselinePng": "renders/m5/beacon-path-low.jpg",
+   "m6": "renders/m6/renders/beacon-path-low.jpg",
    "size": [
     1440,
     900
@@ -189,8 +189,8 @@
   {
    "name": "beacon-path-panorama",
    "baselineJpg": "renders/m5/beacon-path-panorama.jpg",
-   "baselinePng": ".capy/work/pvscratch/m5/beacon-path-panorama.png",
-   "m6": ".capy/work/pvscratch/m6/renders/beacon-path-panorama.png",
+   "baselinePng": "renders/m5/beacon-path-panorama.jpg",
+   "m6": "renders/m6/renders/beacon-path-panorama.jpg",
    "size": [
     1440,
     900
@@ -213,8 +213,8 @@
   {
    "name": "crystals",
    "baselineJpg": "renders/m5/crystals.jpg",
-   "baselinePng": ".capy/work/pvscratch/m5/crystals.png",
-   "m6": ".capy/work/pvscratch/m6/renders/crystals.png",
+   "baselinePng": "renders/m5/crystals.jpg",
+   "m6": "renders/m6/renders/crystals.jpg",
    "size": [
     1440,
     900
@@ -238,8 +238,8 @@
   {
    "name": "dawn-village",
    "baselineJpg": "renders/m5/dawn-village.jpg",
-   "baselinePng": ".capy/work/pvscratch/m5/dawn-village.png",
-   "m6": ".capy/work/pvscratch/m6/renders/dawn-village.png",
+   "baselinePng": "renders/m5/dawn-village.jpg",
+   "m6": "renders/m6/renders/dawn-village.jpg",
    "size": [
     1440,
     900
@@ -262,8 +262,8 @@
   {
    "name": "day-village",
    "baselineJpg": "renders/m5/day-village.jpg",
-   "baselinePng": ".capy/work/pvscratch/m5/day-village.png",
-   "m6": ".capy/work/pvscratch/m6/renders/day-village.png",
+   "baselinePng": "renders/m5/day-village.jpg",
+   "m6": "renders/m6/renders/day-village.jpg",
    "size": [
     1440,
     900
@@ -287,8 +287,8 @@
   {
    "name": "dusk-kingdom",
    "baselineJpg": "renders/m5/dusk-kingdom.jpg",
-   "baselinePng": ".capy/work/pvscratch/m5/dusk-kingdom.png",
-   "m6": ".capy/work/pvscratch/m6/renders/dusk-kingdom.png",
+   "baselinePng": "renders/m5/dusk-kingdom.jpg",
+   "m6": "renders/m6/renders/dusk-kingdom.jpg",
    "size": [
     1440,
     900
@@ -311,8 +311,8 @@
   {
    "name": "dusk-lantern-tide",
    "baselineJpg": "renders/m5/dusk-lantern-tide.jpg",
-   "baselinePng": ".capy/work/pvscratch/m5/dusk-lantern-tide.png",
-   "m6": ".capy/work/pvscratch/m6/renders/dusk-lantern-tide.png",
+   "baselinePng": "renders/m5/dusk-lantern-tide.jpg",
+   "m6": "renders/m6/renders/dusk-lantern-tide.jpg",
    "size": [
     1440,
     900
@@ -335,8 +335,8 @@
   {
    "name": "dusk-village",
    "baselineJpg": "renders/m5/dusk-village.jpg",
-   "baselinePng": ".capy/work/pvscratch/m5/dusk-village.png",
-   "m6": ".capy/work/pvscratch/m6/renders/dusk-village.png",
+   "baselinePng": "renders/m5/dusk-village.jpg",
+   "m6": "renders/m6/renders/dusk-village.jpg",
    "size": [
     1440,
     900
@@ -360,8 +360,8 @@
   {
    "name": "golden-village",
    "baselineJpg": "renders/m5/golden-village.jpg",
-   "baselinePng": ".capy/work/pvscratch/m5/golden-village.png",
-   "m6": ".capy/work/pvscratch/m6/renders/golden-village.png",
+   "baselinePng": "renders/m5/golden-village.jpg",
+   "m6": "renders/m6/renders/golden-village.jpg",
    "size": [
     1440,
     900
@@ -384,8 +384,8 @@
   {
    "name": "journal-discoveries",
    "baselineJpg": "renders/m5/journal-discoveries.jpg",
-   "baselinePng": ".capy/work/pvscratch/m5/journal-discoveries.png",
-   "m6": ".capy/work/pvscratch/m6/renders/journal-discoveries.png",
+   "baselinePng": "renders/m5/journal-discoveries.jpg",
+   "m6": "renders/m6/renders/journal-discoveries.jpg",
    "size": [
     1440,
     900
@@ -408,8 +408,8 @@
   {
    "name": "journal-keepsakes",
    "baselineJpg": "renders/m5/journal-keepsakes.jpg",
-   "baselinePng": ".capy/work/pvscratch/m5/journal-keepsakes.png",
-   "m6": ".capy/work/pvscratch/m6/renders/journal-keepsakes.png",
+   "baselinePng": "renders/m5/journal-keepsakes.jpg",
+   "m6": "renders/m6/renders/journal-keepsakes.jpg",
    "size": [
     1440,
     900
@@ -432,8 +432,8 @@
   {
    "name": "journal-threads",
    "baselineJpg": "renders/m5/journal-threads.jpg",
-   "baselinePng": ".capy/work/pvscratch/m5/journal-threads.png",
-   "m6": ".capy/work/pvscratch/m6/renders/journal-threads.png",
+   "baselinePng": "renders/m5/journal-threads.jpg",
+   "m6": "renders/m6/renders/journal-threads.jpg",
    "size": [
     1440,
     900
@@ -456,8 +456,8 @@
   {
    "name": "journal-travel",
    "baselineJpg": "renders/m5/journal-travel.jpg",
-   "baselinePng": ".capy/work/pvscratch/m5/journal-travel.png",
-   "m6": ".capy/work/pvscratch/m6/renders/journal-travel.png",
+   "baselinePng": "renders/m5/journal-travel.jpg",
+   "m6": "renders/m6/renders/journal-travel.jpg",
    "size": [
     1440,
     900
@@ -480,8 +480,8 @@
   {
    "name": "mobile-journal",
    "baselineJpg": "renders/m5/mobile-journal.jpg",
-   "baselinePng": ".capy/worktrees/jam_01MAQ1X9E1A0TMKVB3ZZRF1YTG/pixelverse/renders/m5/mobile-journal.png",
-   "m6": ".capy/work/pvscratch/m6/mobile-journal-dpr1.png",
+   "baselinePng": "renders/m5/mobile-journal.png",
+   "m6": "renders/m6/mobile-portrait-journal.png",
    "size": [
     390,
     844
@@ -504,8 +504,8 @@
   {
    "name": "night-kingdom",
    "baselineJpg": "renders/m5/night-kingdom.jpg",
-   "baselinePng": ".capy/work/pvscratch/m5/night-kingdom.png",
-   "m6": ".capy/work/pvscratch/m6/renders/night-kingdom.png",
+   "baselinePng": "renders/m5/night-kingdom.jpg",
+   "m6": "renders/m6/renders/night-kingdom.jpg",
    "size": [
     1440,
     900
@@ -528,8 +528,8 @@
   {
    "name": "night-sanctuary",
    "baselineJpg": "renders/m5/night-sanctuary.jpg",
-   "baselinePng": ".capy/work/pvscratch/m5/night-sanctuary.png",
-   "m6": ".capy/work/pvscratch/m6/renders/night-sanctuary.png",
+   "baselinePng": "renders/m5/night-sanctuary.jpg",
+   "m6": "renders/m6/renders/night-sanctuary.jpg",
    "size": [
     1440,
     900
@@ -552,8 +552,8 @@
   {
    "name": "night-stranger",
    "baselineJpg": "renders/m5/night-stranger.jpg",
-   "baselinePng": ".capy/work/pvscratch/m5/night-stranger.png",
-   "m6": ".capy/work/pvscratch/m6/renders/night-stranger.png",
+   "baselinePng": "renders/m5/night-stranger.jpg",
+   "m6": "renders/m6/renders/night-stranger.jpg",
    "size": [
     1440,
     900
@@ -576,8 +576,8 @@
   {
    "name": "night-village",
    "baselineJpg": "renders/m5/night-village.jpg",
-   "baselinePng": ".capy/work/pvscratch/m5/night-village.png",
-   "m6": ".capy/work/pvscratch/m6/renders/night-village.png",
+   "baselinePng": "renders/m5/night-village.jpg",
+   "m6": "renders/m6/renders/night-village.jpg",
    "size": [
     1440,
     900
@@ -601,8 +601,8 @@
   {
    "name": "reduced-night",
    "baselineJpg": "renders/m5/reduced-night.jpg",
-   "baselinePng": ".capy/work/pvscratch/m5/reduced-night.png",
-   "m6": ".capy/work/pvscratch/m6/renders/reduced-night.png",
+   "baselinePng": "renders/m5/reduced-night.jpg",
+   "m6": "renders/m6/renders/reduced-night.jpg",
    "size": [
     1440,
     900
@@ -625,8 +625,8 @@
   {
    "name": "sky-garden",
    "baselineJpg": "renders/m5/sky-garden.jpg",
-   "baselinePng": ".capy/work/pvscratch/m5/sky-garden.png",
-   "m6": ".capy/work/pvscratch/m6/renders/sky-garden.png",
+   "baselinePng": "renders/m5/sky-garden.jpg",
+   "m6": "renders/m6/renders/sky-garden.jpg",
    "size": [
     1440,
     900
@@ -650,8 +650,8 @@
   {
    "name": "waystone-village",
    "baselineJpg": "renders/m5/waystone-village.jpg",
-   "baselinePng": ".capy/work/pvscratch/m5/waystone-village.png",
-   "m6": ".capy/work/pvscratch/m6/renders/waystone-village.png",
+   "baselinePng": "renders/m5/waystone-village.jpg",
+   "m6": "renders/m6/renders/waystone-village.jpg",
    "size": [
     1440,
     900

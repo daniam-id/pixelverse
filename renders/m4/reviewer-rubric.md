@@ -3,7 +3,7 @@
 Reviewer: independent art-director / front-end reviewer (blind — no author reports, decisions log, notes or prior rubrics were read).
 Branch: `m4-v3-atlas`, PR #7, head `16ffd72`.
 Date: 2026-12-28.
-Evidence base: the 26 lossless PNGs in `renders/PIXE-2/m4/`, the M3-V3.1 capture set for regression, and live Playwright runs (Chromium 1260, SwiftShader for WebGL) against `https://daniam-id.github.io/pixelverse/`. Raw audit data: `~/.capy/work/m4review/{atlas-audit.json,game-audit.json,contrast.json}`.
+Evidence base: the 26 captures in `renders/m4/` (JPG; lossless PNG originals were scratch captures, not committed), the M3-V3.1 capture set for regression, and live Playwright runs (Chromium 1260, SwiftShader for WebGL) against `https://daniam-id.github.io/pixelverse/`. Raw audit data: `{atlas-audit.json,game-audit.json,contrast.json}` (scratch, not committed).
 
 ---
 
@@ -16,7 +16,7 @@ Evidence base: the 26 lossless PNGs in `renders/PIXE-2/m4/`, the M3-V3.1 capture
 - Opening: `opening-clouds`, `opening-wordmark`, `opening-done`, `opening-mobile`.
 - In-game: `ingame-atlas-profile`, `ingame-atlas-projects`, `ingame-atlas-skills`, `ingame-atlas-mobile`, `ingame-help`.
 - Perf: `perf.json` (cross-checked, not trusted blindly — see §5).
-- Regression: `renders/PIXE-2/m3-v31/{village-play,kingdom-hero,kingdom-low,sanctuary-hero,sanctuary-low}.png` plus fresh live captures of the same views at 1440×900.
+- Regression: `renders/m3-v31/{village-play,kingdom-hero,kingdom-low,sanctuary-hero,sanctuary-low}.jpg` plus fresh live captures of the same views at 1440×900.
 
 **Live checks run (headless Chromium via the repo's `playwright-core`):**
 

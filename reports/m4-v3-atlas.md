@@ -63,7 +63,7 @@ Branch `m4-v3-atlas` off `main` (`b2a9885`). One milestone, three deliverables: 
 | E2E | **42/42** — new `tests/e2e/m4.spec.ts` (6 tests: every room is a static page with landmarks/h1/metadata/no overflow; content readable with JS off; skip link + focus + `aria-current`; mobile 390×844; no 3D engine and Atlas JS ≤ 150 KB gzip; the opening plays, skips, is remembered; `M` opens the Atlas, `H` opens help, `Esc` closes both) |
 | Console errors | none in any probe, capture or test |
 | Live preview | `/atlas/` and `/v3/` return 200 on the public URL; opening present on a first visit; zero errors |
-| Renders | `renders/m4/` (lossless PNGs in `~/.capy/artifacts/captain-capy-pixelverse/renders/PIXE-2/m4/`) + `perf.json` |
+| Renders | `renders/m4/` (JPG captures; lossless PNG originals were scratch captures, not committed) + `perf.json` |
 
 ## 3. Performance and bundle (measured)
 

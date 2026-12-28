@@ -93,7 +93,7 @@ The fresh independent review of `2fc50cc` returned **request changes** with 0 bl
 
 ### 3.1 axe-core 4.14.1 — 0 violations
 
-Run on the M6 build at 1440×900 (game states) and 1920×1080 (Atlas rooms), default rules, `resultTypes: ['violations', 'incomplete']`. Evidence: `~/.capy/work/pvscratch/axe-audit.json`.
+Run on the M6 build at 1440×900 (game states) and 1920×1080 (Atlas rooms), default rules, `resultTypes: ['violations', 'incomplete']`. Evidence: `axe-audit.json` (scratch, not committed).
 
 | State / page | Violations | Contrast-incomplete nodes |
 |---|---|---|
@@ -117,7 +117,7 @@ Run on the M6 build at 1440×900 (game states) and 1920×1080 (Atlas rooms), def
 | `/v3/` mobile 390×844 Journal | 0 | 6 |
 | `/atlas/` mobile 390×844 | 0 | 6 |
 
-The "incomplete" nodes are axe declining to compute contrast over a CSS gradient (HUD chips, Atlas top bar, and the gold `em` accent in the Atlas heading). Those were computed manually from the rendered colours (`~/.capy/work/pvscratch/contrast-check.mjs` → `contrast-check.json`, plus `contrast-em.mjs` for the `em`: 10.46:1), sampling the worst-case background pixel behind each gradient-backed element:
+The "incomplete" nodes are axe declining to compute contrast over a CSS gradient (HUD chips, Atlas top bar, and the gold `em` accent in the Atlas heading). Those were computed manually from the rendered colours (`contrast-check.mjs` (scratch, not committed) → `contrast-check.json`, plus `contrast-em.mjs` for the `em`: 10.46:1), sampling the worst-case background pixel behind each gradient-backed element:
 
 | State | Elements checked | Minimum contrast | Requirement | Result |
 |---|---|---|---|---|
@@ -131,7 +131,7 @@ The "incomplete" nodes are axe declining to compute contrast over a CSS gradient
 
 ### 3.2 Keyboard and screen-reader pass
 
-Evidence: `~/.capy/work/pvscratch/keyboard-audit.json` and `tests/e2e/m6.spec.ts`.
+Evidence: `keyboard-audit.json` (scratch, not committed) and `tests/e2e/m6.spec.ts`.
 
 | Check | Result |
 |---|---|
@@ -159,7 +159,7 @@ Evidence: `~/.capy/work/pvscratch/keyboard-audit.json` and `tests/e2e/m6.spec.ts
 
 ## 4. Mobile
 
-Evidence: `~/.capy/work/pvscratch/mobile-audit.json`, screenshots in `renders/m6/mobile-{portrait,landscape}-{play,journal}.png`, and `tests/e2e/m6.spec.ts`.
+Evidence: `mobile-audit.json` (scratch, not committed), screenshots in `renders/m6/mobile-{portrait,landscape}-{play,journal}.png`, and `tests/e2e/m6.spec.ts`.
 
 | Check | Portrait 390×844 | Landscape 844×390 |
 |---|---|---|
@@ -261,7 +261,7 @@ Evidence: `renders/m6/memory-soak.json`. Low tier, 1280×720, SwiftShader, 20 sa
 
 ## 6. Visual regression
 
-**Method.** 27 approved M5 captures (`renders/m5/*.jpg`) and their lossless PNG originals (`~/.capy/work/pvscratch/m5/*.png`) were compared against M6 captures of the same views (`renders/m6/renders/*.jpg`, `renders/m6/mobile-journal-dpr1.png`), 1440×900 (mobile 390×844), same capture script. The approved JPGs add JPEG ringing (1.0–4.4 MAD, up to 12 % > 16 on text pages), so the primary verdict uses the lossless PNG originals; the JPEG comparison and its noise floor are recorded in `renders/m6/visual-regression.json`.
+**Method.** 27 approved M5 captures (`renders/m5/*.jpg`) and their lossless PNG originals (`m5/*.png`, scratch, not committed) were compared against M6 captures of the same views (`renders/m6/renders/*.jpg` for 26 views and `renders/m6/mobile-portrait-journal.png` for the mobile journal), 1440×900 (mobile 390×844), same capture script. The approved JPGs add JPEG ringing (1.0–4.4 MAD, up to 12 % > 16 on text pages), so the primary verdict uses the lossless PNG originals; the JPEG comparison and its noise floor are recorded in `renders/m6/visual-regression.json`.
 
 Single frames of an animated scene carry timing noise (clouds, water, banners, NPCs, grass, fireflies, the beacon sweep, and the camera lerp at SwiftShader frame rates). To separate timing from content change, two extra measurements were taken:
 - **Deterministic A/B** — the M5 build (`main` `3d406b5`) and the M6 build captured with the same script, camera settled to the target yaw, same machine (`abDeterministic` in the JSON).
@@ -322,7 +322,7 @@ All on the final build (`m6-v3-qa` head `699e34e`):
 | `npx vitest run` | **254/254** (17 files; new `tests/unit/m6qa.test.ts` 10 tests: district hysteresis, effective-visibility draw-call count, content readiness incl. `SKILLS_DEMO` / `JOURNAL_DEMO`) |
 | `npx playwright test` (full suite) | **61/61** (6.2 min; incl. new `tests/e2e/m6.spec.ts` 8 tests: axe on game states + 7 Atlas rooms + project panel, keyboard pass incl. Help trap / modal guards / dialogue + project focus, reduced motion, `?perf=1` overlay + low budget, mobile portrait/landscape incl. 44px HUD targets, content bands + in-game labels) |
 | `node scripts/measure-bundle.mjs` | game 586.0 KB gzip (20 files), returning 583.6 KB; Atlas 139.2 KB (8 files), no Three.js |
-| `node ~/.capy/work/pvscratch/errcheck.mjs` | 0 console errors |
+| `node errcheck.mjs (scratch, not committed)` | 0 console errors |
 | Console errors | 0 across every audit, perf run and E2E test |
 
 The E2E suite covers: load, skip intro, WASD and click-to-move, interact, dialogue, open Atlas, reduced motion, mobile viewport (existing `gameplay.spec.ts`, `v3.spec.ts`, `m4.spec.ts`, `m5.spec.ts`, `quality.spec.ts`, `rendering.spec.ts`, `audio.spec.ts`, `smoke.spec.ts`), plus the new M6 checks.
@@ -351,7 +351,7 @@ The E2E suite covers: load, skip intro, WASD and click-to-move, interact, dialog
 
 ## 10. Fresh independent review
 
-**Reviewer:** Subagent 34 — fresh, blind, on a shared machine, on head `2fc50cc` (the final M6 build), rubric written fresh at `renders/m6/reviewer-rubric.md`. The reviewer did not open `reports/`, `docs/decisions.md`, `docs/backlog.md`, `docs/quality-gates.md`, `docs/m1-v3-hardware-verification.md`, earlier rubrics or `~/.capy/artifacts/`.
+**Reviewer:** Subagent 34 — fresh, blind, on a shared machine, on head `2fc50cc` (the final M6 build), rubric written fresh at `renders/m6/reviewer-rubric.md`. The reviewer did not open `reports/`, `docs/decisions.md`, `docs/backlog.md`, `docs/quality-gates.md`, `docs/m1-v3-hardware-verification.md`, earlier rubrics or the Captain's artifacts.
 
 **Whole-product scorecard (0–10):**
 
@@ -413,7 +413,7 @@ The E2E suite covers: load, skip intro, WASD and click-to-move, interact, dialog
 | Visual regression | `renders/m6/visual-regression.json`, `renders/m6/diffs/*.png` |
 | Bundle | `renders/m6/bundle.json` |
 | Captures | `renders/m6/renders/*.jpg`, `renders/m6/mobile-*.png` |
-| Audits | `~/.capy/work/pvscratch/{axe-audit,contrast-check,keyboard-audit,mobile-audit}.json` |
+| Audits | `{axe-audit,contrast-check,keyboard-audit,mobile-audit}.json` (scratch, not committed) |
 | Content intake | `docs/content-intake.md` |
 | Hardware protocol | `docs/m1-v3-hardware-verification.md` |
 | Tests | `tests/unit/m6qa.test.ts`, `tests/e2e/m6.spec.ts` |

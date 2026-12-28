@@ -96,7 +96,7 @@
 
 ## 2. Independent blind review (Subagent 25, fresh, blind)
 
-A fresh independent blind reviewer (Subagent 25, on-device, $0.00, 106 turns) scored the live build and the captures without access to this report, the decisions log or any previous review. Full rubric: `renders/m2-v3/reviewer-rubric.md` (copy in `~/.capy/artifacts/captain-capy-pixelverse/renders/PIXE-2/m2-v3/reviewer-rubric.md`).
+A fresh independent blind reviewer (Subagent 25, on-device, $0.00, 106 turns) scored the live build and the captures without access to this report, the decisions log or any previous review. Full rubric: `renders/m2-v3/reviewer-rubric.md` (copy in `renders/m2-v3/reviewer-rubric.md`).
 
 | # | Criterion | A (2D) | C (hybrid) | M1-V3.2 | **M2-V3** |
 |---|---|---:|---:|---:|---:|
@@ -132,7 +132,7 @@ A fresh independent blind reviewer (Subagent 25, on-device, $0.00, 106 turns) sc
 
 ## 3. Independent blind re-review of M2-V3.1 (Subagent 26, fresh, blind)
 
-A second fresh independent blind reviewer (Subagent 26, on-device, $0.00, 128 turns) scored the M2-V3.1 build (`04cedf1`) and its captures without access to this report, the decisions log or any previous review. Full rubric: `renders/m2-v3/reviewer-rubric.md` (copy in `~/.capy/artifacts/captain-capy-pixelverse/renders/PIXE-2/m2-v3/reviewer-rubric.md`).
+A second fresh independent blind reviewer (Subagent 26, on-device, $0.00, 128 turns) scored the M2-V3.1 build (`04cedf1`) and its captures without access to this report, the decisions log or any previous review. Full rubric: `renders/m2-v3/reviewer-rubric.md` (copy in `renders/m2-v3/reviewer-rubric.md`).
 
 | # | Criterion | A (2D) | C (hybrid) | M1-V3.2 | M2-V3 | **M2-V3.1** | Δ vs M2-V3 |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -164,7 +164,7 @@ A second fresh independent blind reviewer (Subagent 26, on-device, $0.00, 128 tu
 
 ## 3b. Independent blind re-review of M2-V3.2 (Subagent 27, fresh, blind)
 
-A third fresh independent blind reviewer (Subagent 27, on-device, $0.00, 146 turns) scored the M2-V3.2 build (`876e156`) and its captures without access to this report, the decisions log or any previous review. Full rubric: `renders/m2-v3/reviewer-rubric.md` (copy in `~/.capy/artifacts/captain-capy-pixelverse/renders/PIXE-2/m2-v3/reviewer-rubric.md`).
+A third fresh independent blind reviewer (Subagent 27, on-device, $0.00, 146 turns) scored the M2-V3.2 build (`876e156`) and its captures without access to this report, the decisions log or any previous review. Full rubric: `renders/m2-v3/reviewer-rubric.md` (copy in `renders/m2-v3/reviewer-rubric.md`).
 
 | # | Criterion | A (2D) | C (hybrid) | M1-V3.2 | M2-V3 | M2-V3.1 | **M2-V3.2** | Δ vs M2-V3.1 |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
@@ -198,7 +198,7 @@ A third fresh independent blind reviewer (Subagent 27, on-device, $0.00, 146 tur
 
 ## 3c. Independent blind re-review of M2-V3.3 (Subagent 28, fresh, blind)
 
-A fourth fresh independent blind reviewer (Subagent 28, on-device, $0.00, 96 turns) scored the M2-V3.3 build (`c28fb52`) and its captures without access to this report, the decisions log or any previous review. Full rubric: `renders/m2-v3/reviewer-rubric.md` (copy in `~/.capy/artifacts/captain-capy-pixelverse/renders/PIXE-2/m2-v3/reviewer-rubric.md`).
+A fourth fresh independent blind reviewer (Subagent 28, on-device, $0.00, 96 turns) scored the M2-V3.3 build (`c28fb52`) and its captures without access to this report, the decisions log or any previous review. Full rubric: `renders/m2-v3/reviewer-rubric.md` (copy in `renders/m2-v3/reviewer-rubric.md`).
 
 | # | Criterion | A (2D) | C (hybrid) | M1-V3.2 | M2-V3 | M2-V3.1 | M2-V3.2 | **M2-V3.3** | Δ vs M2-V3.2 |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -278,7 +278,7 @@ The M2-V3.3 geometry changes (carved arch/altar plates, hut mullions, unified ru
 
 ---
 
-## 6. Renders (`renders/m2-v3/`; lossless PNGs in `~/.capy/artifacts/captain-capy-pixelverse/renders/PIXE-2/m2-v3/`)
+## 6. Renders (`renders/m2-v3/`, JPG captures; lossless PNG originals were scratch captures, not committed)
 
 | File | What it shows |
 |---|---|

@@ -31,10 +31,11 @@ Levers, in order of expected gain:
   static HTML with no hydration), or trim unused Next client chunks.
 - **M7 evaluation (left in the backlog):** the two remaining levers were checked on the
   M7 build and deliberately not taken inside a ship milestone — lazy-loading the
-  Kingdom/Sanctuary gameplay modules and the post stack would change the boot sequence
-  and the district-nearness contract that M6's soak and visual-regression evidence
-  covers; dropping hydration on the static Atlas pages would replace the App Router
-  shell and its client-side navigation with hand-written pages. Both are larger than
+  post-processing stack would change the boot sequence and the district-nearness
+  contract that M6's soak and visual-regression evidence covers (the Kingdom and
+  Sanctuary gameplay modules already load behind `useDistrictNear` since M5); dropping
+  hydration on the static Atlas pages would replace the App Router shell and its
+  client-side navigation with hand-written pages. Both are larger than
   "low-risk with zero regression" and are the first candidates for a future
   performance milestone. M7 itself recovered the game route from 597.1 KB to 586.5 KB
   by keeping `asset()` out of the `loadMaterialLibrary` default parameter (see
@@ -58,7 +59,7 @@ Levers, in order of expected gain:
 - **Low-tier `mainCalls`:** peaks at 72 at the sky-garden (both the kingdom and sanctuary
   modules are mounted there because the sky-garden sits between them); the budgeted GPU
   `calls` metric there is 50, and the village start is 56.
-- **Headroom targets:** game 586.0 KB vs 540 KB; Atlas 139.2 KB vs 135 KB (hard limits pass).
+- **Headroom targets:** game 586.5 KB vs 540 KB; Atlas 139.2 KB vs 135 KB (hard limits pass).
 
 ## Visual polish (from the M5 blind review, Subagent 33)
 

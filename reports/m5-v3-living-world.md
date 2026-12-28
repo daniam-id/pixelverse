@@ -116,7 +116,7 @@ E2E (`tests/e2e/m5.spec.ts`): day/night clock chip + night stranger + bell at du
 
 ## 5. Independent blind review and the follow-up fixes
 
-**Reviewer:** Subagent 33 — fresh, blind (no access to the build notes or this report), 105 turns, on-device. Rubric: `renders/m5/reviewer-rubric.md` (also `~/.capy/artifacts/captain-capy-pixelverse/renders/PIXE-2/m5/reviewer-rubric.md`). Reviewed head `22e8266`.
+**Reviewer:** Subagent 33 — fresh, blind (no access to the build notes or this report), 105 turns, on-device. Rubric: `renders/m5/reviewer-rubric.md` (also `renders/m5/reviewer-rubric.md`). Reviewed head `22e8266`.
 
 ### 5.1 Scorecard
 

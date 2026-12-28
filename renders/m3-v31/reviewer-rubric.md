@@ -1,7 +1,7 @@
 # PIXELVERSE — M3-V3.1 blind visual review
 
 Reviewer: independent, blind (no author reports, decisions log, notes, or prior rubrics consulted).
-Date: 2026-12-27. Build under review: live `/v3/` at `https://daniam-id.github.io/pixelverse/v3/` and the lossless capture set in `renders/PIXE-2/m3-v31/`.
+Date: 2026-12-27. Build under review: live `/v3/` at `https://daniam-id.github.io/pixelverse/v3/` and the lossless capture set in `renders/m3-v31/`.
 
 ---
 
@@ -17,7 +17,7 @@ Date: 2026-12-27. Build under review: live `/v3/` at `https://daniam-id.github.i
 
 **2–4× crops examined:** gate lintel/medallion + gateway; great-hall twelve-ray rose window; compass-rose mosaic (full and at play distance); standard banner; Star Orrery inspection right half at 1920; Lantern Forge inspection; Atlas Engine inspection; lookout bottom edge (traveler); Atlas prompt (traveler behind eave).
 
-**Before/after:** same-named captures in `renders/PIXE-2/m3-v3/` pixel-diffed against `m3-v31/` (MAD, p95, >16), then the strongest deltas inspected side by side.
+**Before/after:** same-named captures in `renders/m3-v3/` pixel-diffed against `m3-v31/` (MAD, p95, >16), then the strongest deltas inspected side by side.
 
 **Live verification (headless Chromium 1260, SwiftShader flags per brief, `playwright-core` from repo `node_modules`):**
 - Desktop 1280×720 high: full flow with debug API (`window.__pixelverse` / `__v3Teleport`), real `KeyE` interactions, real clicks on panel action/close and view-cycle button.

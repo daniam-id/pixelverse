@@ -70,7 +70,7 @@ Useful URL parameters on `/v3/`: `?quality=high|medium|low`, `?clock=golden|dusk
 ## Project structure
 
 ```
-app/                 Next.js App Router: / (V2 root), /v3/ (Adventure Mode), /atlas/ (six rooms + journal),
+app/                 Next.js App Router: / (legacy M1-R root), /v3/ (Adventure Mode), /atlas/ (cover + five rooms + journal),
                      /v2/ (pipeline experiments), 404, robots.txt, sitemap.xml, icon
 src/
   content/           Typed content: profile, projects, skills, experience, contact, site, keepsakes,
@@ -99,7 +99,7 @@ renders/             Approved captures, diffs, perf/soak/bundle/visual-regressio
 
 - **Accessibility:** axe-core 4.14.1 — 0 violations on 19 states/pages; manual contrast ≥ 5.28:1; skip links; Journal, Atlas and Help focus traps; modal guards; canvas role/label/description; `prefers-reduced-motion` and `?reduced=1`.
 - **Mobile:** 390×844 portrait and 844×390 landscape — touch joystick, tap-to-move, camera drag, USE, 44×44 HUD targets, no overflow or overlap, Journal fits.
-- **Performance budgets:** draw calls high 139 / medium 96 / low 69 (budgets 150 / 100 / 70); triangles high 138,447 / medium 163,585 / low 123,381 (budgets 400k / 250k / 150k); benchmark ready 1.70–1.96 s; game 586.5 KB gzip (hard 600 KB); Atlas 139.2 KB gzip (hard 150 KB, no Three.js); assets 9.97 MB; 10-minute memory soak pass; zero console errors.
+- **Performance budgets:** draw calls high 139 / medium 96 / low 69 (budgets 150 / 100 / 70); triangles high 138,447 / medium 163,585 / low 123,381 (budgets 400k / 250k / 150k); benchmark ready 1.70–1.96 s; game 586.5 KB gzip (hard 600 KB); Atlas 139.2 KB gzip (hard 150 KB, no Three.js); assets 9.97 MB (the `renders/m6/perf.json` subset: assets + fonts + art + models + v3; `public/` total is 10.92 MB); 10-minute memory soak pass; zero console errors.
 - **Visual regression:** 27 captures vs the approved M5 baselines plus a deterministic A/B (M5 build vs M6 build, settled camera): A/B ≤ 3.19 MAD / ≤ 7.74 %; Atlas and Journal identical; no regressions.
 - **Tests:** 257 unit tests (18 files), 61 E2E tests (9 files), typecheck clean, lint 0 errors.
 - **Blind reviews:** every milestone was reviewed by a fresh, blind reviewer; the scores and the M6 QA review are in [`docs/release-notes.md`](docs/release-notes.md) and [`docs/quality-gates.md`](docs/quality-gates.md).
@@ -140,3 +140,4 @@ The portfolio copy is **demonstration content** until Adam supplies the real det
 | [`docs/decisions.md`](docs/decisions.md) | Decision log D-001 → D-030 |
 | [`docs/backlog.md`](docs/backlog.md) | Remaining polish items and bundle headroom levers |
 | [`reports/m6-v3-qa.md`](reports/m6-v3-qa.md) | The M6 QA report (accessibility, mobile, performance, visual regression, content readiness, review) |
+| [`reports/post-release-audit-v1.0.0.md`](reports/post-release-audit-v1.0.0.md) | The v1.0.0 post-release audit (security, production, performance, PQF, debt, audio) and [`docs/stabilization-plan.md`](docs/stabilization-plan.md) |
