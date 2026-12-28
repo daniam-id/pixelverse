@@ -1,4 +1,5 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
+import { appHref } from './basePath';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -18,7 +19,7 @@ async function bootV3(page: Page, query: string): Promise<string[]> {
     if (msg.type() === 'error') errors.push(msg.text());
   });
   page.on('pageerror', (err) => errors.push(String(err)));
-  await page.goto(`/v3/?${query}`, { waitUntil: 'load' });
+  await page.goto(appHref(`/v3/?${query}`), { waitUntil: 'load' });
   await page.waitForFunction(() => window.__pixelverse && window.__pixelverse.ready === true, null, { timeout: 120_000 });
   return errors;
 }
@@ -68,7 +69,7 @@ test.describe('M6 — accessibility', () => {
     expect(errors, `console errors: ${errors.join(' | ')}`).toEqual([]);
 
     for (const room of ['/atlas/', '/atlas/journal/', '/atlas/projects/', '/atlas/skills/', '/atlas/experience/', '/atlas/profile/', '/atlas/contact/']) {
-      await page.goto(room, { waitUntil: 'load' });
+      await page.goto(appHref(room), { waitUntil: 'load' });
       await page.waitForTimeout(250);
       expect(await axeViolations(page), room).toEqual([]);
     }
@@ -105,7 +106,7 @@ test.describe('M6 — accessibility', () => {
     expect(atlasFocus.hash).toBe('#atlas-main');
     expect(atlasFocus.id).toBe('atlas-main');
 
-    await page.goto('/v3/?quality=low&intro=0&clockrate=0', { waitUntil: 'load' });
+    await page.goto(appHref('/v3/?quality=low&intro=0&clockrate=0'), { waitUntil: 'load' });
     await page.waitForFunction(() => window.__pixelverse?.ready === true, null, { timeout: 120_000 });
     await page.waitForTimeout(1000);
 
@@ -225,11 +226,11 @@ test.describe('M6 — accessibility', () => {
     expect(await page.locator('.v3-hidden-state').getAttribute('data-reduced')).toBe('true');
 
     await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await page.goto('/v3/?quality=low&intro=0&clockrate=0&reduced=0', { waitUntil: 'load' });
+    await page.goto(appHref('/v3/?quality=low&intro=0&clockrate=0&reduced=0'), { waitUntil: 'load' });
     await page.waitForFunction(() => window.__pixelverse?.ready === true, null, { timeout: 120_000 });
     expect((await state(page)).reduced).toBe(false);
 
-    await page.goto('/v3/?quality=low&intro=0&clockrate=0&reduced=1', { waitUntil: 'load' });
+    await page.goto(appHref('/v3/?quality=low&intro=0&clockrate=0&reduced=1'), { waitUntil: 'load' });
     await page.waitForFunction(() => window.__pixelverse?.ready === true, null, { timeout: 120_000 });
     expect((await state(page)).reduced).toBe(true);
     expect(errors, `console errors: ${errors.join(' | ')}`).toEqual([]);
@@ -471,7 +472,7 @@ test.describe('M6 — mobile', () => {
 test.describe('M6 — content readiness', () => {
   test('every sample Atlas room carries the Demonstration content band', async ({ page }) => {
     for (const room of ['/atlas/profile/', '/atlas/projects/', '/atlas/skills/', '/atlas/experience/', '/atlas/contact/', '/atlas/journal/']) {
-      await page.goto(room, { waitUntil: 'load' });
+      await page.goto(appHref(room), { waitUntil: 'load' });
       const band = page.locator('.atlas-demo');
       await expect(band, room).toBeVisible();
       await expect(band.locator('.atlas-demo-chip'), room).toHaveText('Demonstration content');

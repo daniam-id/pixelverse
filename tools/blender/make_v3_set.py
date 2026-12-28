@@ -974,45 +974,6 @@ def build_runestone():
     export(obj, "runestone.glb")
 
 
-def build_tree_broad():
-    reset()
-    bark, leaf, leaf_l, leaf_d = mat("bark"), mat("foliage"), mat("foliage_light"), mat("foliage_deep")
-    p = []
-    p.append(lathe("trunk", [(0.36, 0.0), (0.28, 0.5), (0.23, 1.6), (0.19, 2.5), (0.13, 3.2)], (0, 0, 0), 12, bark))
-    for i in range(4):
-        a = 2 * math.pi * i / 4 + 0.4
-        p.append(cyl("root", 0.14, 0.7, (math.cos(a) * 0.32, math.sin(a) * 0.32, 0.16), rot=(math.sin(a) * 1.1, -math.cos(a) * 1.1, 0), verts=8, material=bark, r2=0.04))
-    for i in range(3):
-        a = 2 * math.pi * i / 3 + 0.2
-        p.append(cyl("branch", 0.11, 1.5, (math.cos(a) * 0.5, math.sin(a) * 0.5, 3.1), rot=(math.sin(a) * 0.7, -math.cos(a) * 0.7, 0), verts=8, material=bark, r2=0.05))
-    clusters = [
-        (0.0, 0.0, 4.5, 1.8, leaf),
-        (-1.25, 0.25, 3.95, 1.4, leaf),
-        (1.3, -0.2, 4.05, 1.45, leaf),
-        (0.25, 1.25, 4.15, 1.35, leaf_l),
-        (-0.2, -1.3, 4.0, 1.3, leaf_d),
-        (0.6, 0.4, 5.45, 1.3, leaf_l),
-        (-0.8, -0.45, 5.15, 1.25, leaf_l),
-        (0.1, 0.1, 3.6, 1.35, leaf_d),
-    ]
-    for (x, y, z, r, m) in clusters:
-        p.append(sphere("canopy", r, (x, y, z), material=m, scale=(1.05, 1.05, 0.82), subdiv=2))
-    obj = join(p, "tree_broad")
-    export(obj, "tree_broad.glb")
-
-
-def build_tree_pine():
-    reset()
-    bark, leaf, leaf_d = mat("bark"), mat("foliage"), mat("foliage_deep")
-    p = []
-    p.append(lathe("trunk", [(0.3, 0.0), (0.22, 1.0), (0.15, 2.2)], (0, 0, 0), 10, bark))
-    tiers = [(1.55, 1.9, 2.3, leaf_d), (1.3, 1.8, 3.35, leaf), (1.05, 1.7, 4.35, leaf_d), (0.8, 1.55, 5.3, leaf), (0.5, 1.4, 6.15, leaf)]
-    for (r, h, z, m) in tiers:
-        p.append(cyl("tier", r, h, (0, 0, z), verts=16, material=m, r2=0.04))
-    obj = join(p, "tree_pine")
-    export(obj, "tree_pine.glb")
-
-
 def build_rock():
     reset()
     rock = mat("cliff_rock")

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { appHref } from './basePath';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -40,7 +41,7 @@ async function bootV3(page: Page, query: string): Promise<string[]> {
     if (msg.type() === 'error') errors.push(msg.text());
   });
   page.on('pageerror', (err) => errors.push(String(err)));
-  await page.goto(`/v3/?${query}&intro=0`, { waitUntil: 'load' });
+  await page.goto(appHref(`/v3/?${query}&intro=0`), { waitUntil: 'load' });
   await page.waitForFunction(() => window.__pixelverse && window.__pixelverse.ready === true, null, { timeout: 120_000 });
   return errors;
 }
@@ -332,7 +333,7 @@ test.describe('M5 — the Atlas field journal', () => {
       if (msg.type() === 'error') errors.push(msg.text());
     });
     page.on('pageerror', (err) => errors.push(String(err)));
-    await page.goto('/atlas/journal/', { waitUntil: 'load' });
+    await page.goto(appHref('/atlas/journal/'), { waitUntil: 'load' });
     await expect(page.locator('h1')).toHaveText('What the island keeps.');
     await expect(page.locator('.atlas-journal-item')).toHaveCount(10 + 14 + 4);
     await expect(page.locator('#journal-keepsakes')).toContainText('Keepsakes');
@@ -340,12 +341,12 @@ test.describe('M5 — the Atlas field journal', () => {
     await expect(page.locator('#lantern-tide')).toContainText('Watched the Lantern Tide');
     await expect(page.locator('#keepers-song')).toContainText('The Keeper’s Song');
     await expect(page.getByRole('link', { name: 'Field journal' }).first()).toBeVisible();
-    await expect(page.locator('.atlas-foot').getByRole('link', { name: 'field journal' })).toHaveAttribute('href', '/atlas/journal/');
+    await expect(page.locator('.atlas-foot').getByRole('link', { name: 'field journal' })).toHaveAttribute('href', appHref('/atlas/journal/'));
     expect(errors).toEqual([]);
   });
 
   test('the Atlas cover links to the field journal', async ({ page }) => {
-    await page.goto('/atlas/', { waitUntil: 'load' });
-    await expect(page.getByRole('link', { name: /Open the field journal/ })).toHaveAttribute('href', '/atlas/journal/');
+    await page.goto(appHref('/atlas/'), { waitUntil: 'load' });
+    await expect(page.getByRole('link', { name: /Open the field journal/ })).toHaveAttribute('href', appHref('/atlas/journal/'));
   });
 });

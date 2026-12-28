@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test';
+import { appHref } from './basePath';
 
 export interface PixelverseStats {
   calls: number;
@@ -69,7 +70,7 @@ export async function boot(page: Page, query: string): Promise<string[]> {
     if (msg.type() === 'error') errors.push(msg.text());
   });
   page.on('pageerror', (err) => errors.push(String(err)));
-  await page.goto(`/?${query}`, { waitUntil: 'domcontentloaded' });
+  await page.goto(appHref(`/?${query}`), { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.__pixelverse?.ready === true, null, { timeout: 120_000 });
   return errors;
 }

@@ -9,7 +9,6 @@ import { buildVillage } from '@/game/world/village/build';
 import { Village } from '@/game/world/village/Village';
 import { buildNavGrid } from '@/game/systems/nav';
 import { cameraRuntime, facingToAngle, npcRuntimes, playerRuntime, resetPlayerRuntime } from '@/game/state/runtime';
-import { useGameStore } from '@/game/state/store';
 import { walkHeight } from '@/game/world/village/layout';
 import { SkyDome } from './SkyDome';
 import { CloudSea } from './CloudSea';
@@ -83,7 +82,7 @@ export function World({ library, sprites, art, audio, quality, reducedMotion, fr
     <>
       <SkyDome art={art} />
       <RidgeLayers art={art} />
-      <CloudSea art={art} />
+      <CloudSea />
       <IsleField art={art} />
       <CloudBanks art={art} quality={quality} />
       <Terrain library={library} lights={built.lights} />
@@ -97,7 +96,7 @@ export function World({ library, sprites, art, audio, quality, reducedMotion, fr
       <Foliage quality={quality} colliders={built.colliders} smokeSources={built.smokeSources} />
       <Lighting quality={quality} lights={built.lights} />
       <CameraRig heroShots={built.heroShots} colliders={built.colliders} reducedMotion={reducedMotion} />
-      <GameSystems built={built} navGrid={navGrid} audio={audio} frozenTime={frozenTime} reducedMotion={reducedMotion} />
+      <GameSystems built={built} navGrid={navGrid} audio={audio} frozenTime={frozenTime} />
       <PostFX quality={quality} reducedMotion={reducedMotion} />
       <Sprite library={sprites} character="traveler" runtime={playerRuntime} lantern />
       {built.npcs.map((npc) => {

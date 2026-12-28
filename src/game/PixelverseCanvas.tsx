@@ -342,7 +342,6 @@ export default function PixelverseCanvas() {
           onToggleMute={onToggleMute}
           onUnlockAudio={unlockAudio}
           onSelectShot={onSelectShot}
-          onCloseOverlay={onEscape}
           onQualityChange={onQualityChange}
           onVolumeChange={onVolumeChange}
           onReducedMotionChange={onReducedMotionChange}

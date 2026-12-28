@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { appHref } from './basePath';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -27,7 +28,7 @@ async function bootV3(page: Page, query: string): Promise<string[]> {
     if (msg.type() === 'error') errors.push(msg.text());
   });
   page.on('pageerror', (err) => errors.push(String(err)));
-  await page.goto(`/v3/?${query}&intro=0`, { waitUntil: 'load' });
+  await page.goto(appHref(`/v3/?${query}&intro=0`), { waitUntil: 'load' });
   await page.waitForFunction(() => window.__pixelverse && window.__pixelverse.ready === true, null, { timeout: 120_000 });
   return errors;
 }
@@ -91,7 +92,7 @@ test.describe('M3-V3: Project Kingdom on the Art-First HD-2D hybrid pipeline', (
     await page.getByRole('button', { name: 'View: Kingdom' }).click();
     await page.waitForFunction(() => window.__pixelverse!.stats().heroShot === null, null, { timeout: 20_000 });
     await expect(page.getByTestId('pv-prompt')).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Compare' })).toHaveAttribute('href', '/v2/');
+    await expect(page.getByRole('link', { name: 'Compare' })).toHaveAttribute('href', appHref('/v2/'));
     expect(errors).toEqual([]);
   });
 

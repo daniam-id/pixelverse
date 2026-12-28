@@ -124,7 +124,7 @@ The portfolio copy is **demonstration content** until Adam supplies the real det
 
 - **Original work.** Every shipped asset is original and reproducible from this repository: pixel-art textures, sprites and plates are code-drawn by generators in `tools/`; the 3D sets are procedural Blender scripts (`tools/blender/`); audio is live Web Audio synthesis (no audio files); the runtime is original TypeScript/React/Three.js. No AI-generated art ships; no external asset packs are used. Full table: [`docs/asset-provenance.md`](docs/asset-provenance.md).
 - **Fonts.** Pixelify Sans, Alegreya (roman + italic), Inter and JetBrains Mono are self-hosted under the **SIL Open Font License 1.1**; license files are in `public/fonts/licenses/`.
-- **Open-source stack.** Next.js 16, React 19, Three.js, @react-three/fiber, @react-three/drei, @react-three/postprocessing, postprocessing, zustand; development: TypeScript, Vitest, Playwright, axe-core, ESLint, Prettier, tsx.
+- **Open-source stack.** Next.js 16, React 19, Three.js, @react-three/fiber, @react-three/postprocessing, postprocessing, zustand; development: TypeScript, Vitest, Playwright, axe-core, ESLint, tsx.
 - **Author.** Adam Dani ([daniam-id](https://github.com/daniam-id)). Built with the Capy crew as a milestone-driven project; the decision log is in [`docs/decisions.md`](docs/decisions.md).
 
 ## Documentation

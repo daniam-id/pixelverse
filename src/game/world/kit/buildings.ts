@@ -14,7 +14,6 @@ import {
   addTimberFrame,
   addWindow,
   addWoodpile,
-  rotXZ,
 } from './parts';
 import type { Collider, KitOptions, KitPiece } from './types';
 

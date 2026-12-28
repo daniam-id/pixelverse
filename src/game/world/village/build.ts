@@ -25,7 +25,7 @@ import {
   type NpcDef,
   type PlacedPiece,
 } from './layout';
-import { HERO_SHOTS, PLAYER_START, SPRITE_PIECES } from './layout';
+import { HERO_SHOTS, PLAYER_START } from './layout';
 import { SANCTUARY, SANCTUARY_ALTAR, SANCTUARY_HUT, SANCTUARY_INTERACTABLES, SANCTUARY_KEEPER, SANCTUARY_RUNES, SANCTUARY_SPRING } from '../sanctuary/layout';
 
 const SPRITE_KINDS = new Set(['inn', 'elders-house', 'cottage', 'workshop', 'storehouse', 'windmill', 'bell-frame', 'lamp-post', 'well', 'signpost', 'fence', 'banner', 'flowerbed', 'runestone', 'cart', 'barrels-crates', 'bench']);

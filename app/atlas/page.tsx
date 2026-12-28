@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { atlasMeta } from './_components/atlasMeta';
 import Link from 'next/link';
 import { ATLAS_SECTIONS } from '@/content/atlas';
-import { SITE, SITE_URL } from '@/content/site';
+import { SITE } from '@/content/site';
 import { AtlasGlyph } from './_components/AtlasGlyph';
 import { AtlasSpread } from './_components/AtlasSpread';
 import { asset } from '@/content/paths';

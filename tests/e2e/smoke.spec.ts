@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { appHref } from './basePath';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -9,7 +10,7 @@ test('scaffold renders a WebGL canvas without console errors', async ({ page }) 
   });
   page.on('pageerror', (err) => errors.push(String(err)));
 
-  await page.goto('/');
+  await page.goto(appHref('/'));
   const canvas = page.locator('canvas');
   await expect(canvas).toBeVisible({ timeout: 60_000 });
   await page.waitForTimeout(2500);

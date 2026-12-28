@@ -11,11 +11,9 @@ import {
   KINGDOM,
   KINGDOM_BANNERS,
   KINGDOM_GATE,
-  KINGDOM_PAVILIONS,
   KINGDOM_STANDARD,
   KINGDOM_TORCHES,
   kingdomPropY,
-  type PavilionDef,
 } from '@/game/world/kingdom/layout';
 import { V3_FOG, V3_FOG_DENSITY } from './V3Terrain';
 import { glowTexture } from './runeVfx';

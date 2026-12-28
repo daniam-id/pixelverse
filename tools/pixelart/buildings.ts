@@ -51,11 +51,6 @@ export function fillPolyFn(c: PixelArt, pts: Pt[], fn: (x: number, y: number) =>
   }
 }
 
-function rampAt(t: number, ramp: readonly string[]): string {
-  const i = Math.max(0, Math.min(ramp.length - 1, Math.floor(t * ramp.length)));
-  return ramp[i];
-}
-
 function hash(x: number, y: number, seed = 1): number {
   const s = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453;
   return s - Math.floor(s);
@@ -340,7 +335,6 @@ export function drawBellPavilion(): BuildingSprite {
   // back plank panel behind the bell
   for (let y = 66; y < 118; y++) {
     for (let x = 46; x < 90; x++) {
-      const plank = Math.floor((x - 46) / 6);
       const edge = (x - 46) % 6 === 0;
       const t = (x - 46) / 44;
       let col = edge ? ART.timberDark : t < 0.4 ? ART.timberShade : ART.barkMid;
@@ -1669,7 +1663,7 @@ export function drawStorehouse(): BuildingSprite {
     c.set(x, 13, ART.tileShadow);
   }
   // hay loft gable
-  fillPolyFn(c, [[88, 64], [110, 40], [132, 64]], (x, y) => {
+  fillPolyFn(c, [[88, 64], [110, 40], [132, 64]], (x) => {
     const t = (x - 88) / 44;
     const idx = Math.min(4, Math.floor(t * 5));
     return R.plaster[idx];

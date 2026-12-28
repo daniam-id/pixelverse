@@ -43,7 +43,6 @@ export const V3_SET_MATERIALS = [
   'plaster',
   'roof_teal',
   'roof_terracotta',
-  'roof_thatch',
   'rune_glow',
   'rune_plate',
   'rune_stone',
@@ -54,16 +53,16 @@ export const V3_SET_MATERIALS = [
   'wood_planks',
 ];
 
-const DOUBLE_SIDED = new Set(['roof_teal', 'roof_terracotta', 'roof_thatch', 'fabric_red', 'fabric_teal']);
+const DOUBLE_SIDED = new Set(['roof_teal', 'roof_terracotta', 'fabric_red', 'fabric_teal']);
 const UNLIT_GLOW = new Set(['rune_glow']);
 const EMISSIVE: Record<string, { color: string; intensity: number }> = {
   window_glow: { color: '#FFB040', intensity: 0.55 },
   rune_glow: { color: '#7FE3E0', intensity: 0.95 },
 };
 /** Materials whose geometry casts a shadow-map shadow (buildings and big pieces; small props and glows do not). */
-const CASTER_MATERIALS = new Set(['plaster', 'roof_teal', 'roof_terracotta', 'roof_thatch', 'timber', 'wood_planks', 'limestone', 'weathered_stone', 'mossy_stone', 'cliff_rock']);
+const CASTER_MATERIALS = new Set(['plaster', 'roof_teal', 'roof_terracotta', 'timber', 'wood_planks', 'limestone', 'weathered_stone', 'mossy_stone', 'cliff_rock']);
 /** Medium tier merges the set by material, so it keeps the main silhouette casters only (roofs, timber, plaster, planks). */
-const MEDIUM_CASTER_MATERIALS = new Set(['plaster', 'roof_teal', 'roof_terracotta', 'roof_thatch', 'timber', 'wood_planks']);
+const MEDIUM_CASTER_MATERIALS = new Set(['plaster', 'roof_teal', 'roof_terracotta', 'timber', 'wood_planks']);
 
 export type V3SetGroup = 'village' | 'sanctuary' | 'kingdom';
 

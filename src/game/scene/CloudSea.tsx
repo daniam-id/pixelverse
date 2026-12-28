@@ -1,11 +1,10 @@
 import { useMemo } from 'react';
 import * as THREE from 'three';
-import type { ArtLibrary } from '@/game/art/artData';
 import { GLSL_COMMON, sharedUniforms } from './shared';
 
 export const CLOUD_SEA_Y = -17;
 
-export function CloudSea({ art }: { art: ArtLibrary }) {
+export function CloudSea() {
   const material = useMemo(() => {
     return new THREE.ShaderMaterial({
       uniforms: {
@@ -65,7 +64,7 @@ export function CloudSea({ art }: { art: ArtLibrary }) {
       `,
       fog: false,
     });
-  }, [art]);
+  }, []);
 
   return (
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, CLOUD_SEA_Y, 0]} material={material} renderOrder={-50} frustumCulled={false}>

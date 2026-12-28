@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import { appHref } from './basePath';
 import zlib from 'node:zlib';
 
 const ROOMS: { href: string; label: string; heading: RegExp }[] = [
@@ -18,7 +19,7 @@ test.describe('M4 — the Atlas (quick-access mode)', () => {
     });
     page.on('pageerror', (e) => errors.push(String(e)));
     for (const room of ROOMS) {
-      const res = await page.goto(room.href, { waitUntil: 'load' });
+      const res = await page.goto(appHref(room.href), { waitUntil: 'load' });
       expect(res?.status(), `${room.href} status`).toBe(200);
       await expect(page.getByRole('heading', { level: 1 })).toContainText(room.heading);
       await expect(page.locator('header.atlas-top')).toBeVisible();
@@ -46,7 +47,7 @@ test.describe('M4 — the Atlas (quick-access mode)', () => {
       expect(overflow, `${room.href} horizontal overflow`).toBeLessThanOrEqual(0);
       const currentLink = page.locator('nav.atlas-index a[aria-current="page"]');
       if (room.href === '/atlas/') await expect(currentLink).toHaveCount(0);
-      else await expect(currentLink).toHaveAttribute('href', room.href);
+      else await expect(currentLink).toHaveAttribute('href', appHref(room.href));
     }
     expect(errors).toEqual([]);
   });
@@ -65,7 +66,7 @@ test.describe('M4 — the Atlas (quick-access mode)', () => {
       return (a + 0.05) / (b + 0.05);
     };
     for (const href of ['/atlas/', '/atlas/skills/']) {
-      await page.goto(href, { waitUntil: 'load' });
+      await page.goto(appHref(href), { waitUntil: 'load' });
       const samples = await page.evaluate(() => {
         const pick = (sel: string) => {
           const el = document.querySelector(sel);
@@ -96,7 +97,7 @@ test.describe('M4 — the Atlas (quick-access mode)', () => {
     const res = await request.get('/atlas/og-card.png');
     expect(res.status()).toBe(200);
     expect(res.headers()['content-type']).toContain('image/png');
-    await page.goto('/atlas/', { waitUntil: 'load' });
+    await page.goto(appHref('/atlas/'), { waitUntil: 'load' });
     const image = await page.locator('meta[property="og:image"]').getAttribute('content');
     expect(image).toContain('/atlas/og-card.png');
   });
@@ -104,18 +105,18 @@ test.describe('M4 — the Atlas (quick-access mode)', () => {
   test('content is readable with JavaScript switched off', async ({ browser }) => {
     const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1280, height: 900 } });
     const page = await ctx.newPage();
-    await page.goto('/atlas/projects/', { waitUntil: 'load' });
+    await page.goto(appHref('/atlas/projects/'), { waitUntil: 'load' });
     await expect(page.getByRole('heading', { name: 'Atlas Engine' })).toBeVisible();
     await expect(page.getByText('Demonstration content').first()).toBeVisible();
-    await page.goto('/atlas/skills/', { waitUntil: 'load' });
+    await page.goto(appHref('/atlas/skills/'), { waitUntil: 'load' });
     await expect(page.getByText('Rune of Light').first()).toBeVisible();
-    await page.goto('/atlas/', { waitUntil: 'load' });
+    await page.goto(appHref('/atlas/'), { waitUntil: 'load' });
     await expect(page.getByRole('link', { name: /Enter Adventure Mode/ })).toBeVisible();
     await ctx.close();
   });
 
   test('keyboard: skip link, focus ring and the index count as navigation', async ({ page }) => {
-    await page.goto('/atlas/skills/', { waitUntil: 'load' });
+    await page.goto(appHref('/atlas/skills/'), { waitUntil: 'load' });
     await page.keyboard.press('Tab');
     const focused = await page.evaluate(() => document.activeElement?.className ?? '');
     expect(focused).toContain('atlas-skip');
@@ -124,13 +125,13 @@ test.describe('M4 — the Atlas (quick-access mode)', () => {
     const afterSkip = await page.evaluate(() => document.activeElement?.id ?? '');
     expect(afterSkip).toBe('atlas-main');
     const current = page.locator('nav.atlas-index a[aria-current="page"]');
-    await expect(current).toHaveAttribute('href', '/atlas/skills/');
+    await expect(current).toHaveAttribute('href', appHref('/atlas/skills/'));
     expect(await current.evaluate((el) => getComputedStyle(el).borderColor)).not.toBe('rgba(0, 0, 0, 0)');
   });
 
   test('mobile 390x844: no horizontal overflow and the room content is readable', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/atlas/projects/', { waitUntil: 'load' });
+    await page.goto(appHref('/atlas/projects/'), { waitUntil: 'load' });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(0);
     await expect(page.getByRole('heading', { name: 'Atlas Engine' })).toBeVisible();
@@ -140,7 +141,7 @@ test.describe('M4 — the Atlas (quick-access mode)', () => {
   });
 
   test('the Atlas ships no 3D engine and stays inside the 150 KB gzip JS budget', async ({ page }) => {
-    await page.goto('/atlas/', { waitUntil: 'load' });
+    await page.goto(appHref('/atlas/'), { waitUntil: 'load' });
     await page.waitForTimeout(400);
     const urls: string[] = await page.evaluate(() => performance.getEntriesByType('resource').map((e) => e.name).filter((u) => u.endsWith('.js')));
     expect(urls.length).toBeGreaterThan(0);
@@ -162,10 +163,10 @@ test.describe('M4 — the Cloud Parting, the Atlas key and the help panel', () =
       if (m.type() === 'error') errors.push(m.text());
     });
     page.on('pageerror', (e) => errors.push(String(e)));
-    await page.goto('/v3/?quality=low', { waitUntil: 'load' });
+    await page.goto(appHref('/v3/?quality=low'), { waitUntil: 'load' });
     await expect(page.getByTestId('v3-intro')).toBeVisible();
     await expect(page.getByTestId('v3-intro-skip')).toBeVisible();
-    await expect(page.getByTestId('v3-intro-atlas')).toHaveAttribute('href', '/atlas/');
+    await expect(page.getByTestId('v3-intro-atlas')).toHaveAttribute('href', appHref('/atlas/'));
     await page.getByTestId('v3-intro-skip').click();
     await expect(page.getByTestId('v3-intro')).toHaveCount(0);
     expect(await page.evaluate(() => window.localStorage.getItem('pv-intro-seen'))).toBe('1');
@@ -178,14 +179,14 @@ test.describe('M4 — the Cloud Parting, the Atlas key and the help panel', () =
   });
 
   test('M opens the in-game Atlas, H opens help, Esc closes both', async ({ page }) => {
-    await page.goto('/v3/?quality=low&intro=0', { waitUntil: 'load' });
+    await page.goto(appHref('/v3/?quality=low&intro=0'), { waitUntil: 'load' });
     await page.waitForFunction(() => window.__pixelverse && window.__pixelverse.ready === true, null, { timeout: 120_000 });
     await page.keyboard.press('m');
     await expect(page.getByTestId('v3-atlas')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'The Atlas' })).toBeVisible();
     await page.getByTestId('v3-atlas-tab-skills').click();
     await expect(page.getByTestId('v3-atlas-room-skills')).toContainText('Rune of Light');
-    await expect(page.getByTestId('v3-atlas-full')).toHaveAttribute('href', '/atlas/');
+    await expect(page.getByTestId('v3-atlas-full')).toHaveAttribute('href', appHref('/atlas/'));
     await page.keyboard.press('Escape');
     await expect(page.getByTestId('v3-atlas')).toHaveCount(0);
     await page.keyboard.press('h');
