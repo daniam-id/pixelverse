@@ -1,4 +1,5 @@
 import { SANCTUARY_CENTER, SANCTUARY_RADIUS, SANCTUARY_Y, terrainHeight } from '../terrain';
+import { SKILLS, type RuneId } from '@/content/skills';
 import type { Facing, HeroShot, InteractableDef, NpcDef, TreePlacement, RockPlacement } from '../village/layout';
 
 export const SANCTUARY = {
@@ -10,7 +11,7 @@ export const SANCTUARY = {
   runeRing: 6.4,
 };
 
-export type RuneId = 'rune-light' | 'rune-motion' | 'rune-sound' | 'rune-weather' | 'rune-making' | 'rune-gravity';
+export type { RuneId };
 
 export interface RuneDef {
   id: RuneId;
@@ -24,56 +25,10 @@ export interface RuneDef {
   glyph: number;
 }
 
-const RUNE_SPECS: { id: RuneId; name: string; skill: string; label: string; body: string; glyph: number }[] = [
-  {
-    id: 'rune-light',
-    name: 'Rune of Light',
-    skill: 'Light-bending prism',
-    label: 'Touch the Rune of Light',
-    body: 'A prism turns one lantern beam into a fan of colour. The Sanctuary keeps it as a reminder that the same fact can be shown in many lights.',
-    glyph: 0,
-  },
-  {
-    id: 'rune-motion',
-    name: 'Rune of Motion',
-    skill: 'Orbiting stones',
-    label: 'Touch the Rune of Motion',
-    body: 'Five stones circle a quiet core, each on its own path. Motion here is not haste — it is balance.',
-    glyph: 1,
-  },
-  {
-    id: 'rune-sound',
-    name: 'Rune of Sound',
-    skill: 'Singing crystals',
-    label: 'Touch the Rune of Sound',
-    body: 'Three crystals hum in a chord that changes with the wind. Listen closely and the Sanctuary answers.',
-    glyph: 2,
-  },
-  {
-    id: 'rune-weather',
-    name: 'Rune of Weather',
-    skill: 'Weather bubble',
-    label: 'Touch the Rune of Weather',
-    body: 'A small rain cloud drifts inside a glass bubble. The Keeper says it has been drizzling there since the island first rose.',
-    glyph: 3,
-  },
-  {
-    id: 'rune-making',
-    name: 'Rune of Making',
-    skill: 'Self-assembling golem',
-    label: 'Touch the Rune of Making',
-    body: 'Loose stones remember the shape of a helper and gather into it. When the work is done they rest again.',
-    glyph: 4,
-  },
-  {
-    id: 'rune-gravity',
-    name: 'Rune of Gravity',
-    skill: 'Gravity well',
-    label: 'Touch the Rune of Gravity',
-    body: 'A dark pearl pulls a ring of motes into a slow spiral. Nothing falls in; everything finds its orbit.',
-    glyph: 5,
-  },
-];
+/** Rune copy comes from the shared content model (src/content/skills.ts) — one source for the game and the Atlas. */
+const RUNE_SPECS: { id: RuneId; name: string; skill: string; label: string; body: string; glyph: number }[] = SKILLS.map(
+  (skill) => ({ id: skill.id, name: skill.name, skill: skill.skill, label: skill.label, body: skill.body, glyph: skill.glyph }),
+);
 
 /** Rune stations around the altar, placed so the six effects read clearly in the hero framing. */
 const RUNE_POSITIONS: Record<RuneId, { x: number; z: number }> = {

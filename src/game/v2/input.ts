@@ -28,21 +28,29 @@ export interface V2InputHandlers {
   onToggleMute: () => void;
   onEscape: () => void;
   onPointerWorld?: (clientX: number, clientY: number) => void;
+  /** Opens the Atlas overlay (M). Falls back to toggling mute where no Atlas exists. */
+  onToggleAtlas?: () => void;
+  /** Opens the always-available help panel (H or ?). */
+  onToggleHelp?: () => void;
+  /** True while a full-screen panel owns the keyboard (Atlas, help, opening). */
+  isBlocked?: () => boolean;
 }
 
 export function attachV2Input(el: HTMLElement, handlers: V2InputHandlers): () => void {
   const onKeyDown = (e: KeyboardEvent) => {
     const k = e.key.toLowerCase();
-    if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift'].includes(k)) {
+    const blocked = handlers.isBlocked?.() ?? false;
+    if (!blocked && ['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift'].includes(k)) {
       v2Input.keys.add(k);
       if (k.startsWith('arrow')) e.preventDefault();
     }
-    if (k === 'e' && !e.repeat) {
+    if (!blocked && k === 'e' && !e.repeat) {
       v2Input.interactQueued = true;
       handlers.onInteract();
     }
-    if (k === 'b' && !e.repeat) handlers.onToggleHero();
-    if (k === 'm' && !e.repeat) handlers.onToggleMute();
+    if (!blocked && k === 'b' && !e.repeat) handlers.onToggleHero();
+    if (k === 'm' && !e.repeat) (handlers.onToggleAtlas ?? handlers.onToggleMute)();
+    if ((k === 'h' || k === '?') && !e.repeat) handlers.onToggleHelp?.();
     if (k === 'escape') handlers.onEscape();
   };
   const onKeyUp = (e: KeyboardEvent) => {
@@ -59,6 +67,7 @@ export function attachV2Input(el: HTMLElement, handlers: V2InputHandlers): () =>
   let pointerId = -1;
 
   const onPointerDown = (e: PointerEvent) => {
+    if (handlers.isBlocked?.()) return;
     if (e.button !== 0 && e.pointerType === 'mouse') return;
     pointerId = e.pointerId;
     downX = e.clientX;
@@ -91,6 +100,7 @@ export function attachV2Input(el: HTMLElement, handlers: V2InputHandlers): () =>
   };
   const onWheel = (e: WheelEvent) => {
     e.preventDefault();
+    if (handlers.isBlocked?.()) return;
     v2Input.wheel += Math.sign(e.deltaY);
   };
   const onContext = (e: Event) => e.preventDefault();

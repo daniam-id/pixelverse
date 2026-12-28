@@ -1,0 +1,83 @@
+'use client';
+
+import { useEffect, useRef } from 'react';
+import Link from 'next/link';
+import './v3atlas.css';
+
+/**
+ * Help & controls — always one key away (H or ?), from the first visit onward.
+ * The inline control hint fades after the first time the visitor actually moves.
+ */
+export function V3Help({ onClose, onOpenAtlas }: { onClose: () => void; onOpenAtlas: () => void }) {
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    closeRef.current?.focus();
+  }, []);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [onClose]);
+
+  return (
+    <div className="v3-help-scrim" data-testid="v3-help" role="dialog" aria-modal="true" aria-label="Help and controls">
+      <div className="v3-help">
+        <div className="v3-help-head">
+          <h2>Help &amp; Controls</h2>
+          <button type="button" className="v3-help-close" ref={closeRef} data-testid="v3-help-close" onClick={onClose}>
+            Close <kbd>Esc</kbd>
+          </button>
+        </div>
+        <p>The island is yours to walk. Nothing here can be failed — follow the path, touch what glows, and read what the place tells you.</p>
+        <dl className="v3-help-keys">
+          <dt>Move</dt>
+          <dd>
+            <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or arrows · click or tap the ground
+          </dd>
+          <dt>Sprint</dt>
+          <dd>
+            <kbd>Shift</kbd>
+          </dd>
+          <dt>Interact</dt>
+          <dd>
+            <kbd>E</kbd> or the USE button on touch
+          </dd>
+          <dt>Camera</dt>
+          <dd>Drag to orbit · wheel or pinch to zoom</dd>
+          <dt>Atlas</dt>
+          <dd>
+            <kbd>M</kbd> — the map room, from anywhere
+          </dd>
+          <dt>Help</dt>
+          <dd>
+            <kbd>H</kbd> — this panel, always available
+          </dd>
+          <dt>Close a panel</dt>
+          <dd>
+            <kbd>Esc</kbd>
+          </dd>
+        </dl>
+        <div className="v3-help-links">
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+              onOpenAtlas();
+            }}
+            data-testid="v3-help-atlas"
+          >
+            Open the Atlas
+          </button>
+          <Link href="/atlas/">Full Atlas page ↗</Link>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -19,7 +19,8 @@ import {
 } from '@/game/world/kingdom/layout';
 import { V3_FOG, V3_FOG_DENSITY } from './V3Terrain';
 import { glowTexture } from './runeVfx';
-import { Dioramas } from './dioramas';
+/** The three pavilion miniatures are only ever seen up close — the module loads when the traveler reaches the Kingdom. */
+const Dioramas = lazy(() => import('./dioramas').then((m) => ({ default: m.Dioramas })));
 
 const BANNER_POLE_TOP = 4.8;
 const STANDARD_TOP = 8.44;
@@ -531,6 +532,7 @@ export interface V3KingdomProps {
 /** Project Kingdom life: banners + gust, great doors, pop-up dioramas, torches and the Journey Tower beacon. */
 export function V3Kingdom({ doorRefs }: V3KingdomProps) {
   const open = useRef(0);
+  const [near, setNear] = useState(false);
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.1);
     const rt = v2Runtime;
@@ -543,12 +545,27 @@ export function V3Kingdom({ doorRefs }: V3KingdomProps) {
     if (l) l.rotation.y = a;
     if (r) r.rotation.y = Math.PI - a;
   });
+  useEffect(() => {
+    if (near) return;
+    const check = () => {
+      const rt = v2Runtime;
+      if (rt.district === 'kingdom' || rt.district === 'bridge' || rt.heroShot === 'kingdom' || Math.hypot(rt.x - KINGDOM.x, rt.z - KINGDOM.z) < 30) {
+        setNear(true);
+      }
+    };
+    const id = window.setInterval(check, 400);
+    return () => window.clearInterval(id);
+  }, [near]);
   return (
     <group name="v3-kingdom">
       <Banners />
       <Flames />
       <Beacon />
-      <Dioramas />
+      {near && (
+        <Suspense fallback={null}>
+          <Dioramas />
+        </Suspense>
+      )}
     </group>
   );
 }

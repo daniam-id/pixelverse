@@ -9,6 +9,24 @@ import type { QualityTier } from '@/game/systems/quality';
 import { V3HUD, V3Loading } from './V3HUD';
 
 const SceneV3 = dynamic(() => import('./SceneV3').then((m) => m.SceneV3), { ssr: false });
+const V3Intro = dynamic(() => import('./V3Intro').then((m) => m.V3Intro), { ssr: false });
+const V3AtlasOverlay = dynamic(() => import('./V3AtlasOverlay').then((m) => m.V3AtlasOverlay), { ssr: false });
+const V3Help = dynamic(() => import('./V3Help').then((m) => m.V3Help), { ssr: false });
+
+const INTRO_KEY = 'pv-intro-seen';
+
+/** The Cloud Parting plays on a first visit, and whenever ?intro=1 asks for it. */
+function introWanted(shot: string | null, hud: boolean): boolean {
+  if (typeof window === 'undefined') return false;
+  const q = new URLSearchParams(window.location.search);
+  if (q.get('intro') === '1') return true;
+  if (q.get('intro') === '0' || shot !== null || !hud) return false;
+  try {
+    return window.localStorage.getItem(INTRO_KEY) !== '1';
+  } catch {
+    return true;
+  }
+}
 import { attachV2Input, v2Input } from '@/game/v2/input';
 import { v2Emit, v2Runtime, v2SetHeroShot, type V2HeroShot } from '@/game/v2/state';
 import { V3_PLAYER_START } from './layout';
@@ -21,10 +39,11 @@ interface Boot {
   mute: boolean;
   quality: QualityTier;
   frozenTime: number | null;
+  intro: boolean;
 }
 
 function readBoot(): Boot {
-  if (typeof window === 'undefined') return { heroShot: null, hud: true, mute: false, quality: 'high', frozenTime: null };
+  if (typeof window === 'undefined') return { heroShot: null, hud: true, mute: false, quality: 'high', frozenTime: null, intro: false };
   const q = new URLSearchParams(window.location.search);
   const qualityRaw = q.get('quality');
   const quality: QualityTier = qualityRaw === 'low' || qualityRaw === 'medium' ? qualityRaw : 'high';
@@ -33,7 +52,8 @@ function readBoot(): Boot {
   const shot = q.get('shot');
   const heroShot: V2HeroShot | null =
     shot === 'sanctuary' ? 'sanctuary' : shot === 'kingdom' ? 'kingdom' : shot === 'green' || shot === 'benchmark' || q.get('hero') === '1' ? 'green' : null;
-  return { heroShot, hud: q.get('hud') !== '0', mute: q.get('mute') === '1', quality, frozenTime: t };
+  const hud = q.get('hud') !== '0';
+  return { heroShot, hud, mute: q.get('mute') === '1', quality, frozenTime: t, intro: introWanted(shot, hud) };
 }
 
 export function V3Game() {
@@ -43,6 +63,13 @@ export function V3Game() {
   const [error, setError] = useState<string | null>(null);
   const [muted, setMuted] = useState(boot.mute);
   const [heroShot, setHeroShot] = useState<V2HeroShot | null>(boot.heroShot);
+  const [introOn, setIntroOn] = useState(boot.intro);
+  const [atlasOpen, setAtlasOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const modal = useRef({ atlas: false, help: false, intro: boot.intro });
+  modal.current.atlas = atlasOpen;
+  modal.current.help = helpOpen;
+  modal.current.intro = introOn;
   const audioRef = useRef<AudioLike | null>(null);
   const audioUnlocked = useRef(false);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -140,7 +167,22 @@ export function V3Game() {
       onInteract,
       onToggleHero,
       onToggleMute,
+      onToggleAtlas: () => {
+        if (!modal.current.intro) setAtlasOpen((open) => !open);
+      },
+      onToggleHelp: () => {
+        if (!modal.current.intro) setHelpOpen((open) => !open);
+      },
+      isBlocked: () => modal.current.atlas || modal.current.help || modal.current.intro,
       onEscape: () => {
+        if (modal.current.atlas) {
+          setAtlasOpen(false);
+          return;
+        }
+        if (modal.current.help) {
+          setHelpOpen(false);
+          return;
+        }
         if (v2Runtime.dialogue || v2Runtime.project) {
           v2Runtime.dialogue = null;
           v2Runtime.focus = null;
@@ -225,6 +267,9 @@ export function V3Game() {
           projectPulse: rt.projectPulse,
           ready: rt.ready,
           audioUnlocked: audioUnlocked.current,
+          intro: modal.current.intro,
+          atlas: modal.current.atlas,
+          help: modal.current.help,
         };
       },
       treeOcclusion() {
@@ -255,7 +300,7 @@ export function V3Game() {
   }, []);
 
   return (
-    <main className="pv-root v3-root" data-testid="pixelverse-root" data-variant="v3">
+    <main className="pv-root v3-root" data-testid="pixelverse-root" data-variant="v3" data-intro={introOn ? 'true' : 'false'}>
       <div ref={stageRef} className="v3-stage-wrap">
         {sprites && (
           <SceneV3
@@ -269,7 +314,20 @@ export function V3Game() {
           />
         )}
       </div>
-      {!ready && !error && <V3Loading visible note="Raising the handcrafted set…" />}
+      {!ready && !error && !introOn && <V3Loading visible note="Raising the handcrafted set…" />}
+      {introOn && (
+        <V3Intro
+          sceneReady={ready}
+          onDone={() => {
+            setIntroOn(false);
+            try {
+              window.localStorage.setItem(INTRO_KEY, '1');
+            } catch {
+              /* private mode: the opening simply plays again next visit */
+            }
+          }}
+        />
+      )}
       {error && (
         <div className="pv-loading-screen" role="alert">
           <div className="pv-loading-inner">
@@ -278,15 +336,19 @@ export function V3Game() {
           </div>
         </div>
       )}
-      {sprites && (
+      {sprites && !introOn && (
         <V3HUD
           onInteract={onInteract}
           onToggleHero={onToggleHero}
           onToggleMute={onToggleMute}
           onProjectAction={onProjectAction}
           onCloseProject={onCloseProject}
+          onOpenAtlas={() => setAtlasOpen(true)}
+          onOpenHelp={() => setHelpOpen(true)}
         />
       )}
+      {atlasOpen && <V3AtlasOverlay onClose={() => setAtlasOpen(false)} />}
+      {helpOpen && <V3Help onClose={() => setHelpOpen(false)} onOpenAtlas={() => setAtlasOpen(true)} />}
       {sprites && <span className="v3-hidden-state" data-muted={muted} data-hero={heroShot !== null} data-shot={heroShot ?? 'play'} />}
     </main>
   );
