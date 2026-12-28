@@ -19,4 +19,4 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? '').replace(/\/$/, 
 /** Shown wherever demonstration content stands in for real details. */
 export const DEMO_LABEL = 'Demonstration content';
 export const DEMO_NOTE =
-  'Sample text and sample case studies stand in until the real details are supplied. Edit the typed files in src/content/.';
+  'Sample text and sample case studies stand in until the real details are supplied.';

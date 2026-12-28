@@ -104,7 +104,7 @@ function V3ProjectPanel({ id, onAction, onClose }: { id: string; onAction: () =>
                   <a href={l.href} target="_blank" rel="noreferrer">{l.label} ↗</a>
                 </li>
               ) : (
-                <li key={l.label} className="v3-project-link-idle">{l.label} — to be linked</li>
+                <li key={l.label} className="v3-project-link-idle">{l.label} — demonstration link</li>
               ),
             )}
           </ul>

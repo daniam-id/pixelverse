@@ -1,0 +1,75 @@
+# PIXELVERSE — Production backlog
+
+Minor visual and polish items recorded from milestone reviews. None of these block a
+milestone gate; they are picked up opportunistically during later work rather than in
+dedicated refinement loops.
+
+## Performance headroom (gradual target)
+
+| Route | Hard limit | Headroom target (−10 %) | Measured at M4 merge | Gap to target |
+|---|---:|---:|---:|---:|
+| Game `/v3/` (first visit, all JS) | 600 KB gzip | **540 KB gzip** | 595.9 KB | 55.9 KB |
+| Atlas `/atlas/` | 150 KB gzip | **135 KB gzip** | 139.2 KB | 4.2 KB |
+
+Measured reproducibly with `node scripts/measure-bundle.mjs` (gzip level 9 over every
+`.js` the route fetches). Hard limits are unchanged and must not be relaxed; the targets
+are reached gradually with lazy loading, code splitting, dependency optimisation and
+district-specific asset loading — never by removing functionality or artistic quality.
+
+Levers, in order of expected gain:
+
+- **Game route:** the three district modules (`V3Kingdom`, `V3Sanctuary`, `V3Terrain`
+  extensions) and the post-processing stack are still in the boot chunk; lazy-loading the
+  Kingdom and Sanctuary gameplay modules behind the district registry would cut the
+  largest share. `three` (~139 KB gzip) and `@react-three/fiber` (~100 KB gzip) are the
+  floor for the 3D route.
+- **Atlas route:** the 139 KB is the Next.js App Router client runtime + React; the pages
+  themselves are static. Options: drop the client runtime from the Atlas route (plain
+  static HTML with no hydration), or trim unused Next client chunks.
+
+## Visual polish (from the M4 blind review, Subagent 32)
+
+- **Opening cloud curtain:** reads as two blurred panes with a visible 50/50 seam; a single
+  continuous bank with a soft centre join would sell the parting better.
+- **Atlas chart:** labels cluster around the north of the island (Journey Tower / Archive
+  Islet / Project Kingdom); the chart is sparser than the brief's "star-chart lines" ideal
+  — more constellation lines and marginalia would enrich it.
+- **Mobile Atlas:** the chart and index still sit above the room heading (compacted to a
+  280 px chart + horizontal index strip at M4).
+- **Control hint:** fades after ~1.6 s of cumulative movement; could fade on the first
+  deliberate move.
+
+## Visual polish (from the M3-V3.1 blind reviews, Subagent 31)
+
+- **Great hall rose window:** out of frame in its own dialogue view and reads as a gold
+  seal in the hero; raise the hall framing and give the window amber panes with twelve
+  dark mullions.
+- **Pavilion interiors:** the Atlas and Orrery rooms are still flat plaster with flat
+  lighting (the Forge has a light shaft); add timber/plaster variation and a light shaft.
+- **Journey Tower beacon:** a flat translucent wedge; a tapered, graded beam would read
+  better. The lookout prompt also stays over the toast during the panorama.
+- **Gate threshold:** the traveler's head grazes the gatehouse lintel for ~1 m at
+  z ≈ −24.6..−25.6 (transient, not a blocking occlusion).
+- **Mobile project panel:** covers the miniature; consider a shorter demo card or a lower
+  sheet.
+- **Torch and brazier flames:** plain orange ellipsoids.
+- **Desktop project panel:** Outcomes/Media/Links sit below the fold at 1280×720 with only
+  a thin scrollbar as the cue.
+- **Duplicated hint:** the panel footer says "Press E or USE to try it" while the hint bar
+  says "E interact".
+
+## Visual polish (from the M2-V3.3 blind review, Subagent 28)
+
+- Sanctuary base materials: paving, altar crystal, cliff walls, pines (partly addressed in
+  M3-V3.1).
+- Village bridge / stream / guard-torch placement (partly addressed in M3-V3.1).
+
+## Pending verification
+
+- **Real-GPU frame rate** is unverified on this device (SwiftShader software rasterizer
+  only). All frame-time figures are proxies; the 60 FPS desktop and 30 FPS mobile targets
+  stay explicitly pending until hardware measurements exist.
+- **Audio** has not been auditioned by ear (evaluation is by construction and signal
+  analysis).
+- **Real portfolio content** is not yet available; every sample string is labelled
+  demonstration content until Adam supplies authentic details.

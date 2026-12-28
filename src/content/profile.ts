@@ -32,14 +32,14 @@ export const PROFILE: ProfileDef = {
   role: 'Design-minded builder',
   headline: 'A portfolio you can walk through.',
   intro: [
-    'This is sample copy, written to show the shape of the About section: a few short paragraphs that say who you are, how you work, and what you want a visitor to leave with. Replace it with your own words in src/content/profile.ts and both the village and this page change together.',
+    'This is sample copy, written to show the shape of the About section: a few short paragraphs that say who you are, how you work, and what you want a visitor to leave with. When the real words arrive, both the village and this page change together.',
     'The Origin Village keeps the long version — the Elder, the memory wall and the keepsakes you pick up on the way. The Atlas keeps the short one: the version a visitor can read in thirty seconds, on any device, without waiting for a scene to load.',
     'What the two share is the way they were made: the world is the argument. Every place in it shows a piece of the work rather than describing it, and every fact on this page is written once in a typed file and read wherever it belongs.',
   ],
   facts: [
     { label: 'Role', value: 'Design-minded builder' },
     { label: 'Working on', value: 'Interactive worlds, tools and interfaces' },
-    { label: 'Based', value: 'Add your city in src/content/profile.ts' },
+    { label: 'Based', value: 'City to be confirmed' },
     { label: 'Open to', value: 'Collaborations and interesting problems' },
   ],
   keepsakes: [

@@ -62,7 +62,7 @@ export default function AtlasCover() {
           <h2 className="atlas-h2">How it is made</h2>
           <ul className="atlas-note-list">
             <li>
-              <strong>One content model.</strong> Every fact is typed once in <code>src/content/</code> and read by both the Atlas and the world.
+              <strong>One content model.</strong> Every fact is typed once in a single content file and read by both the Atlas and the world.
             </li>
             <li>
               <strong>Static by default.</strong> The Atlas is plain HTML and CSS — it reads with JavaScript switched off, and it ships no 3D engine.

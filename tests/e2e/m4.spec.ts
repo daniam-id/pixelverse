@@ -28,6 +28,20 @@ test.describe('M4 — the Atlas (quick-access mode)', () => {
       expect(await page.title()).toMatch(/Atlas/);
       expect(await page.locator('meta[name="description"]').getAttribute('content')).toBeTruthy();
       expect(await page.locator('meta[property="og:title"]').getAttribute('content')).toBeTruthy();
+      for (const prop of ['og:type', 'og:url', 'og:image', 'og:site_name', 'og:image:alt']) {
+        expect(await page.locator(`meta[property="${prop}"]`).getAttribute('content'), `${room.href} ${prop}`).toBeTruthy();
+      }
+      expect(await page.locator('meta[name="twitter:card"]').getAttribute('content')).toBe('summary_large_image');
+      expect(await page.locator('link[rel="canonical"]').getAttribute('href')).toContain(room.href);
+      // the first heading on the page is the room's h1 (no h2 before it)
+      const headingOrder = await page.evaluate(() => {
+        const hs = [...document.querySelectorAll('h1,h2,h3,h4,h5,h6')].map((h) => h.tagName);
+        return hs[0];
+      });
+      expect(headingOrder, `${room.href} first heading`).toBe('H1');
+      // user-facing copy never points at source files or reads as a placeholder
+      const text = await page.evaluate(() => document.body.innerText);
+      expect(text).not.toMatch(/src\/content|to be linked|placeholder|lorem|to be filled/i);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(overflow, `${room.href} horizontal overflow`).toBeLessThanOrEqual(0);
       const currentLink = page.locator('nav.atlas-index a[aria-current="page"]');
@@ -35,6 +49,56 @@ test.describe('M4 — the Atlas (quick-access mode)', () => {
       else await expect(currentLink).toHaveAttribute('href', room.href);
     }
     expect(errors).toEqual([]);
+  });
+
+  test('text contrast meets WCAG AA on the parchment pages', async ({ page }) => {
+    const ratio = (fg: string, bg: string) => {
+      const lum = (hex: string) => {
+        const m = hex.match(/\d+/g)!.map(Number).slice(0, 3);
+        const [r, g, b] = m.map((v) => {
+          const c = v / 255;
+          return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const [a, b] = [lum(fg), lum(bg)].sort((x, y) => y - x);
+      return (a + 0.05) / (b + 0.05);
+    };
+    for (const href of ['/atlas/', '/atlas/skills/']) {
+      await page.goto(href, { waitUntil: 'load' });
+      const samples = await page.evaluate(() => {
+        const pick = (sel: string) => {
+          const el = document.querySelector(sel);
+          if (!el) return null;
+          const cs = getComputedStyle(el);
+          return { color: cs.color, size: parseFloat(cs.fontSize), weight: cs.fontWeight };
+        };
+        return {
+          numeral: pick('.atlas-index-numeral'),
+          cardNumeral: pick('.atlas-card-numeral'),
+          blurb: pick('.atlas-index-blurb'),
+          kicker: pick('.atlas-kicker'),
+          body: pick('.atlas-lede'),
+        };
+      });
+      // worst-case parchment behind the text is the darkest page tone (#e7d3a9)
+      const parchment = 'rgb(231, 211, 169)';
+      for (const [name, s] of Object.entries(samples)) {
+        if (!s) continue;
+        const r = ratio(s.color, parchment);
+        const large = s.size >= 24 || (s.size >= 18.66 && Number(s.weight) >= 700);
+        expect(r, `${href} ${name} contrast ${r.toFixed(2)}`).toBeGreaterThanOrEqual(large ? 3 : 4.5);
+      }
+    }
+  });
+
+  test('the Open Graph card is served and every room links it', async ({ page, request }) => {
+    const res = await request.get('/atlas/og-card.png');
+    expect(res.status()).toBe(200);
+    expect(res.headers()['content-type']).toContain('image/png');
+    await page.goto('/atlas/', { waitUntil: 'load' });
+    const image = await page.locator('meta[property="og:image"]').getAttribute('content');
+    expect(image).toContain('/atlas/og-card.png');
   });
 
   test('content is readable with JavaScript switched off', async ({ browser }) => {
