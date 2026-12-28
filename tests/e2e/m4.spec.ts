@@ -94,7 +94,7 @@ test.describe('M4 — the Atlas (quick-access mode)', () => {
   });
 
   test('the Open Graph card is served and every room links it', async ({ page, request }) => {
-    const res = await request.get('/atlas/og-card.png');
+    const res = await request.get(appHref('/atlas/og-card.png'));
     expect(res.status()).toBe(200);
     expect(res.headers()['content-type']).toContain('image/png');
     await page.goto(appHref('/atlas/'), { waitUntil: 'load' });
