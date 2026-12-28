@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { v2Runtime, v2Subscribe, v2CloseDialogue } from '@/game/v2/state';
+import { v2Input } from '@/game/v2/input';
 import { DEMO_NOTE, getProject } from '@/content/projects';
 import { PHASE_LABEL, dayState } from './dayNight';
 import '@/game/ui/ui.css';
@@ -44,15 +45,22 @@ function hintsWanted(): boolean {
 /** Pavilion inspection: the project presentation system (overview, problem, solution, stack, outcomes, media, links). */
 function V3ProjectPanel({ id, onAction, onClose }: { id: string; onAction: () => void; onClose: () => void }) {
   const project = getProject(id);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    closeRef.current?.focus();
+    return () => {
+      document.querySelector<HTMLElement>('.v3-stage canvas')?.focus();
+    };
+  }, []);
   if (!project) return null;
   return (
-    <aside className="v3-project" role="dialog" aria-label={`${project.order} — ${project.name}`} data-testid="pv-project">
+    <div className="v3-project" role="dialog" aria-modal="false" aria-label={`${project.order} — ${project.name}`} data-testid="pv-project">
       <div className="v3-project-head">
         <div>
           <div className="v3-project-order">{project.order} · {project.kind}</div>
           <h2 className="v3-project-name">{project.name}</h2>
         </div>
-        <button type="button" className="v3-project-close" aria-label="Close project" data-testid="pv-project-close" onPointerDown={(e) => e.stopPropagation()} onClick={onClose}>
+        <button type="button" className="v3-project-close" ref={closeRef} aria-keyshortcuts="Escape" data-testid="pv-project-close" onPointerDown={(e) => e.stopPropagation()} onClick={onClose}>
           Close <kbd>Esc</kbd>
         </button>
       </div>
@@ -63,7 +71,7 @@ function V3ProjectPanel({ id, onAction, onClose }: { id: string; onAction: () =>
           <span>{DEMO_NOTE}</span>
         </div>
       )}
-      <div className="v3-project-body">
+      <div className="v3-project-body" role="region" aria-label="Project details" tabIndex={0}>
         <section data-section="overview">
           <h3>Overview</h3>
           <p>{project.overview}</p>
@@ -120,7 +128,7 @@ function V3ProjectPanel({ id, onAction, onClose }: { id: string; onAction: () =>
         </button>
         <span className="v3-project-hint">Press E or USE to try it</span>
       </div>
-    </aside>
+    </div>
   );
 }
 
@@ -198,8 +206,17 @@ export function V3HUD({ onInteract, onToggleHero, onToggleMute, onProjectAction,
   const place = PLACES[view];
   const viewLabel = rt.heroShot === null ? 'View: Play' : rt.heroShot === 'green' ? 'View: Benchmark' : rt.heroShot === 'sanctuary' ? 'View: Sanctuary' : 'View: Kingdom';
   const openedAt = useRef(0);
+  const dialogueCloseRef = useRef<HTMLButtonElement>(null);
+  const hadDialogue = useRef(false);
   useEffect(() => {
-    if (dialogue) openedAt.current = performance.now();
+    if (dialogue) {
+      openedAt.current = performance.now();
+      hadDialogue.current = true;
+      dialogueCloseRef.current?.focus();
+    } else if (hadDialogue.current) {
+      hadDialogue.current = false;
+      document.querySelector<HTMLElement>('.v3-stage canvas')?.focus();
+    }
   }, [dialogue]);
   if (!rt.hud) return perf ? <V3PerfOverlay /> : null;
 
@@ -247,7 +264,7 @@ export function V3HUD({ onInteract, onToggleHero, onToggleMute, onProjectAction,
           <button
             type="button"
             className="pv-icon-btn v3-text-btn"
-            aria-label={rt.muted ? 'Unmute sound' : 'Mute sound'}
+            aria-label={rt.muted ? 'Sound off — turn sound on' : 'Sound on — mute sound'}
             aria-pressed={rt.muted}
             onClick={onToggleMute}
           >
@@ -319,15 +336,16 @@ export function V3HUD({ onInteract, onToggleHero, onToggleMute, onProjectAction,
       )}
 
       {dialogue && (
-        <div className="pv-dialogue" role="dialog" aria-modal="false" aria-label={dialogue.title} data-testid="pv-dialogue">
+        <div className="pv-dialogue" role="dialog" aria-modal="false" aria-label={dialogue.title} aria-describedby="pv-dialogue-body" data-testid="pv-dialogue">
           <div className="pv-dialogue-head">
             <div className="pv-dialogue-title">{dialogue.title}</div>
           </div>
-          <p className="pv-dialogue-body">{dialogue.body}</p>
+          <p id="pv-dialogue-body" className="pv-dialogue-body">{dialogue.body}</p>
           <div className="pv-dialogue-foot">
             <button
               type="button"
               className="pv-dialogue-close"
+              ref={dialogueCloseRef}
               onPointerDown={(e) => e.stopPropagation()}
               onClick={() => {
                 if (performance.now() - openedAt.current < 350) return;
@@ -344,15 +362,79 @@ export function V3HUD({ onInteract, onToggleHero, onToggleMute, onProjectAction,
 
       {!dialogue && !project && !rt.hero && (
         <div className="v3-touch-hint" aria-hidden="true">
-          Tap the ground to walk · Tap USE to interact
+          Drag the stick or tap the ground to walk · Tap USE to interact
         </div>
       )}
+      {!dialogue && !project && !rt.hero && <V3Joystick />}
       {!dialogue && !rt.hero && (
-        <button type="button" className="pv-mobile-interact" aria-label="Interact" onPointerDown={(e) => { e.preventDefault(); onInteract(); }}>
+        <button type="button" className="pv-mobile-interact" aria-label="Use — interact" onPointerDown={(e) => { e.preventDefault(); onInteract(); }}>
           USE
         </button>
       )}
       {perf && <V3PerfOverlay />}
+    </div>
+  );
+}
+
+/** Touch movement stick: drag to walk (feeds the same input vector as WASD). */
+function V3Joystick() {
+  const baseRef = useRef<HTMLDivElement>(null);
+  const knobRef = useRef<HTMLDivElement>(null);
+  const activeId = useRef<number | null>(null);
+
+  const update = (clientX: number, clientY: number) => {
+    const base = baseRef.current;
+    if (!base) return;
+    const rect = base.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    let dx = clientX - cx;
+    let dy = clientY - cy;
+    const max = rect.width * 0.34;
+    const len = Math.hypot(dx, dy);
+    if (len > max) {
+      dx = (dx / len) * max;
+      dy = (dy / len) * max;
+    }
+    v2Input.joyX = dx / max;
+    v2Input.joyY = dy / max;
+    if (knobRef.current) knobRef.current.style.transform = `translate(${dx}px, ${dy}px)`;
+  };
+
+  const end = () => {
+    activeId.current = null;
+    v2Input.joyX = 0;
+    v2Input.joyY = 0;
+    if (knobRef.current) knobRef.current.style.transform = 'translate(0px, 0px)';
+  };
+
+  useEffect(() => end, []);
+
+  return (
+    <div
+      ref={baseRef}
+      className="pv-joystick v3-joystick"
+      role="group"
+      aria-label="Movement joystick — drag to walk"
+      data-testid="v3-joystick"
+      onPointerDown={(e) => {
+        try {
+          e.currentTarget.setPointerCapture?.(e.pointerId);
+        } catch {
+          /* synthetic or already-released pointer: the drag still works without capture */
+        }
+        activeId.current = e.pointerId;
+        update(e.clientX, e.clientY);
+      }}
+      onPointerMove={(e) => {
+        if (activeId.current === e.pointerId) update(e.clientX, e.clientY);
+      }}
+      onPointerUp={(e) => {
+        if (activeId.current === e.pointerId) end();
+      }}
+      onPointerCancel={end}
+    >
+      <div ref={knobRef} className="pv-joystick-knob" />
     </div>
   );
 }

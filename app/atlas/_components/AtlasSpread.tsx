@@ -5,9 +5,9 @@ import { AtlasMap } from './AtlasMap';
 export function AtlasSpread({ active, children }: { active: AtlasSectionId | 'cover' | 'journal'; children: React.ReactNode }) {
   return (
     <div className="atlas-spread">
-      <div className="atlas-page atlas-page-left">
+      <aside className="atlas-page atlas-page-left" aria-label="Island chart and index">
         <AtlasMap active={active} />
-      </div>
+      </aside>
       <div className="atlas-gutter" aria-hidden="true" />
       <main id="atlas-main" className="atlas-page atlas-page-right" tabIndex={-1}>
         {children}

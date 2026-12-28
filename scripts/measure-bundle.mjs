@@ -5,7 +5,7 @@
 //
 // Serves out/ on an ephemeral port, loads each route in the cached Chromium, and sums
 // the gzip -9 size of every .js file the page actually fetched. Deterministic: same
-// build + same route => same numbers. Writes renders/m5/bundle.json and prints a table.
+// build + same route => same numbers. Writes renders/m6/bundle.json and prints a table.
 import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -114,8 +114,8 @@ const result = {
     atlasNoThree: atlas.threeJs || atlasProjects.threeJs ? 'FAIL' : 'pass',
   },
 };
-fs.mkdirSync(path.join(ROOT, 'renders/m5'), { recursive: true });
-fs.writeFileSync(path.join(ROOT, 'renders/m5/bundle.json'), JSON.stringify(result, null, 2));
+fs.mkdirSync(path.join(ROOT, 'renders/m6'), { recursive: true });
+fs.writeFileSync(path.join(ROOT, 'renders/m6/bundle.json'), JSON.stringify(result, null, 2));
 for (const r of [gameFirst, gameReturning, atlas, atlasProjects]) {
   console.log(`${r.route.padEnd(28)} js ${String(r.jsGzipKB).padStart(6)} KB gzip (${r.jsFiles} files)  css ${r.cssGzipKB} KB  three=${r.threeJs}  errors=${r.errors.length}`);
 }

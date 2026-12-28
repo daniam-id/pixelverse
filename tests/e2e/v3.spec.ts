@@ -332,6 +332,12 @@ test.describe('M3-V3: Project Kingdom on the Art-First HD-2D hybrid pipeline', (
       await expect(page.getByTestId('pv-project')).toBeVisible();
       await expect(page.getByTestId('pv-project')).toHaveAttribute('aria-label', 'Project I — Atlas Engine');
       await expect(page.getByTestId('pv-project')).toContainText('Atlas Engine');
+      await expect
+        .poll(async () => {
+          const b = await page.getByTestId('pv-project').boundingBox();
+          return b ? Math.round(b.x) : -999;
+        }, { timeout: 8000 })
+        .toBeGreaterThanOrEqual(0);
       const panel = await page.getByTestId('pv-project').boundingBox();
       expect(panel).not.toBeNull();
       expect(panel!.y + panel!.height).toBeLessThanOrEqual(844);

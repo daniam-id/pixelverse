@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -77,6 +77,16 @@ function Waystones({ quality }: { quality: QualityTier }) {
   const rings = useMemo(() => groundRings(WAYSTONES, 0.55, 0.78, 0.05), []);
   const runes = useRef<(THREE.Mesh | null)[]>([]);
   const ringMat = useRef<THREE.MeshBasicMaterial>(null);
+  const lowRuneMat = useRef<THREE.MeshBasicMaterial>(null);
+  const lowRunes = useMemo(() => {
+    if (quality === 'high') return null;
+    const geos = WAYSTONES.map((w) => {
+      const g = new THREE.OctahedronGeometry(0.2, 0);
+      g.translate(w.x, v3WalkHeight(w.x, w.z) + 2.15, w.z);
+      return g;
+    });
+    return merge(geos);
+  }, [quality]);
   useFrame(() => {
     const t = sharedUniforms.uTime.value;
     let unlockedCount = 0;
@@ -90,6 +100,7 @@ function Waystones({ quality }: { quality: QualityTier }) {
       m.rotation.y = t * (unlocked ? 0.9 : 0.2) + i;
       m.scale.setScalar(unlocked ? 1 + 0.08 * Math.sin(t * 2.2 + i) : 0.8);
     });
+    if (lowRuneMat.current) lowRuneMat.current.opacity = unlockedCount > 0 ? 0.75 + 0.25 * Math.sin(t * 2.2) : 0.22;
     if (ringMat.current) ringMat.current.opacity = unlockedCount > 0 ? 0.34 + 0.1 * Math.sin(t * 1.6) : 0.12;
   });
   return (
@@ -100,18 +111,24 @@ function Waystones({ quality }: { quality: QualityTier }) {
       <mesh geometry={bands}>
         <meshBasicMaterial color="#7FE3E0" transparent opacity={0.5} fog={false} toneMapped={false} />
       </mesh>
-      {WAYSTONES.map((w, i) => (
-        <mesh
-          key={w.id}
-          ref={(el) => {
-            runes.current[i] = el;
-          }}
-          position={[w.x, v3WalkHeight(w.x, w.z) + 2.15, w.z]}
-        >
-          <octahedronGeometry args={[0.2, 0]} />
-          <meshBasicMaterial color="#7FE3E0" transparent opacity={0.6} fog={false} toneMapped={false} />
+      {lowRunes ? (
+        <mesh geometry={lowRunes}>
+          <meshBasicMaterial ref={lowRuneMat} color="#7FE3E0" transparent opacity={0.6} fog={false} toneMapped={false} />
         </mesh>
-      ))}
+      ) : (
+        WAYSTONES.map((w, i) => (
+          <mesh
+            key={w.id}
+            ref={(el) => {
+              runes.current[i] = el;
+            }}
+            position={[w.x, v3WalkHeight(w.x, w.z) + 2.15, w.z]}
+          >
+            <octahedronGeometry args={[0.2, 0]} />
+            <meshBasicMaterial color="#7FE3E0" transparent opacity={0.6} fog={false} toneMapped={false} />
+          </mesh>
+        ))
+      )}
       {quality !== 'low' && (
         <mesh geometry={rings}>
           <meshBasicMaterial ref={ringMat} color="#7FE3E0" transparent opacity={0.2} depthWrite={false} blending={THREE.AdditiveBlending} fog={false} />
@@ -154,9 +171,11 @@ function Crystals({ quality }: { quality: QualityTier }) {
   });
   return (
     <group name="v3-crystals">
-      <mesh geometry={pedestals}>
-        <meshToonMaterial color="#6E6288" />
-      </mesh>
+      {quality !== 'low' && (
+        <mesh geometry={pedestals}>
+          <meshToonMaterial color="#6E6288" />
+        </mesh>
+      )}
       {quality !== 'low' &&
         CRYSTALS.map((c, i) => (
           <sprite key={`cg${i}`} position={[c.x, v3WalkHeight(c.x, c.z) + 1.35, c.z]} scale={[2.0, 2.0, 1]}>
@@ -186,7 +205,7 @@ function Crystals({ quality }: { quality: QualityTier }) {
 
 const GARDEN_TREE = { x: 32.4, z: -16.2 };
 
-function SkyGarden() {
+function SkyGarden({ quality }: { quality: QualityTier }) {
   const ty = v3WalkHeight(GARDEN_TREE.x, GARDEN_TREE.z);
   const tree = useMemo(() => {
     const treeX = GARDEN_TREE.x;
@@ -206,10 +225,25 @@ function SkyGarden() {
       g.translate(x, y, z);
       geos.push(paint(g, color));
     }
+    if (quality === 'low') {
+      const spots: [number, number][] = [
+        [33.2, -15.0],
+        [34.1, -15.6],
+        [33.0, -16.0],
+        [34.4, -16.4],
+        [32.8, -14.6],
+        [33.8, -14.4],
+      ];
+      spots.forEach(([fx, fz], i) => {
+        const g = new THREE.SphereGeometry(0.2, 6, 5);
+        g.translate(fx, v3WalkHeight(fx, fz) + 0.2, fz);
+        geos.push(paint(g, i % 2 ? '#FFD98A' : '#FF9EC4'));
+      });
+    }
     const merged = merge(geos);
     merged.computeVertexNormals();
     return merged;
-  }, [ty]);
+  }, [ty, quality]);
   const flowers = useMemo(() => {
     const spots: [number, number][] = [
       [33.2, -15.0],
@@ -231,9 +265,11 @@ function SkyGarden() {
       <mesh geometry={tree}>
         <meshToonMaterial vertexColors />
       </mesh>
-      <mesh geometry={flowers}>
-        <meshBasicMaterial vertexColors fog={false} />
-      </mesh>
+      {quality !== 'low' && (
+        <mesh geometry={flowers}>
+          <meshBasicMaterial vertexColors fog={false} />
+        </mesh>
+      )}
     </group>
   );
 }
@@ -302,12 +338,28 @@ function BeaconPath({ quality }: { quality: QualityTier }) {
 }
 
 export function V3Living({ sanctuaryNear, kingdomNear, quality }: { sanctuaryNear: boolean; kingdomNear: boolean; quality: QualityTier }) {
+  const [sanctuaryLoaded, setSanctuaryLoaded] = useState(sanctuaryNear);
+  const [kingdomLoaded, setKingdomLoaded] = useState(kingdomNear);
+  useEffect(() => {
+    if (sanctuaryNear) setSanctuaryLoaded(true);
+  }, [sanctuaryNear]);
+  useEffect(() => {
+    if (kingdomNear) setKingdomLoaded(true);
+  }, [kingdomNear]);
   return (
     <>
       <Waystones quality={quality} />
-      <SkyGarden />
-      {sanctuaryNear && <Crystals quality={quality} />}
-      {kingdomNear && <BeaconPath quality={quality} />}
+      <SkyGarden quality={quality} />
+      {sanctuaryLoaded && (
+        <group visible={sanctuaryNear}>
+          <Crystals quality={quality} />
+        </group>
+      )}
+      {kingdomLoaded && (
+        <group visible={kingdomNear}>
+          <BeaconPath quality={quality} />
+        </group>
+      )}
     </>
   );
 }

@@ -24,6 +24,9 @@ export interface SkillDef {
   glyph: number;
 }
 
+/** Demonstration content: the six runes are sample copy until Adam's real skills land. Set false when they are real. */
+export const SKILLS_DEMO = true;
+
 export const SKILLS: SkillDef[] = [
   {
     id: 'rune-light',

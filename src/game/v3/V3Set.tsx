@@ -61,6 +61,8 @@ const EMISSIVE: Record<string, { color: string; intensity: number }> = {
 };
 /** Materials whose geometry casts a shadow-map shadow (buildings and big pieces; small props and glows do not). */
 const CASTER_MATERIALS = new Set(['plaster', 'roof_teal', 'roof_terracotta', 'roof_thatch', 'timber', 'wood_planks', 'limestone', 'weathered_stone', 'mossy_stone', 'cliff_rock']);
+/** Medium tier merges the set by material, so it keeps the main silhouette casters only (roofs, timber, plaster, planks). */
+const MEDIUM_CASTER_MATERIALS = new Set(['plaster', 'roof_teal', 'roof_terracotta', 'roof_thatch', 'timber', 'wood_planks']);
 
 export type V3SetGroup = 'village' | 'sanctuary' | 'kingdom';
 
@@ -173,7 +175,7 @@ export function V3Set({ bellRef, doorRefs, quality = 'high' }: V3SetProps) {
   const mats = useToonMaterials(V3_SET_MATERIALS);
   const [templates, setTemplates] = useState<Map<string, THREE.Group> | null>(null);
   const groupRefs = useRef(new Map<string, THREE.Mesh>());
-  const splitGroups = quality !== 'low';
+  const splitGroups = quality === 'high';
 
   useEffect(() => {
     let cancelled = false;
@@ -300,7 +302,7 @@ export function V3Set({ bellRef, doorRefs, quality = 'high' }: V3SetProps) {
     const active = activeSetGroup();
     for (const [key, mesh] of groupRefs.current) {
       const [group, material] = key.split(':');
-      mesh.castShadow = splitGroups && group === active && CASTER_MATERIALS.has(material);
+      mesh.castShadow = (splitGroups ? CASTER_MATERIALS.has(material) && group === active : MEDIUM_CASTER_MATERIALS.has(material));
     }
   });
 
@@ -312,7 +314,7 @@ export function V3Set({ bellRef, doorRefs, quality = 'high' }: V3SetProps) {
           key={key}
           geometry={geo}
           material={mats.get(material)!}
-          castShadow={splitGroups && group === 'village' && CASTER_MATERIALS.has(material)}
+          castShadow={splitGroups ? CASTER_MATERIALS.has(material) && group === 'village' : MEDIUM_CASTER_MATERIALS.has(material)}
           receiveShadow
           ref={(m) => {
             if (m) groupRefs.current.set(key, m);

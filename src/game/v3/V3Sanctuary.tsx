@@ -773,7 +773,7 @@ function SpringAndWaterfall({ lowDetail }: { lowDetail: boolean }) {
           <meshBasicMaterial map={flowTex.fall2} transparent opacity={0.4} side={THREE.DoubleSide} color="#BFE8E4" depthWrite={false} />
         </mesh>
       )}
-      {lipMat ? <mesh geometry={lipGeo} material={lipMat} position={[lx, ly, lz]} quaternion={fall.lipQuat} /> : null}
+      {lipMat && !lowDetail ? <mesh geometry={lipGeo} material={lipMat} position={[lx, ly, lz]} quaternion={fall.lipQuat} /> : null}
       {foam && !lowDetail ? (
         <mesh geometry={foam}>
           <meshBasicMaterial vertexColors transparent opacity={0.6} depthWrite={false} />
@@ -932,7 +932,7 @@ export function V3Sanctuary({ quality }: { quality: 'high' | 'medium' | 'low' })
       ) : null}
       <RuneBillboards kind="sprite" />
       {!lowDetail && <RuneBillboards kind="halo" />}
-      <RuneHearts />
+      {!lowDetail && <RuneHearts />}
     </group>
   );
 }

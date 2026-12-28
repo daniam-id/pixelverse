@@ -169,14 +169,16 @@ export function V3Game() {
   }, []);
 
   const openJournal = useCallback((tab?: JournalTab) => {
-    if (modal.current.intro) return;
+    if (modal.current.intro || modal.current.atlas || modal.current.help) return;
+    if (v2Runtime.dialogue || v2Runtime.project) return;
     setJournalTab(tab ?? 'keepsakes');
     setJournalSeen(v2Runtime.keepsakes.length + v2Runtime.discoveries.length);
     setJournalOpen(true);
   }, []);
 
   const onToggleJournal = useCallback(() => {
-    if (modal.current.intro) return;
+    if (modal.current.intro || modal.current.atlas || modal.current.help) return;
+    if (v2Runtime.dialogue || v2Runtime.project) return;
     if (!modal.current.journal) setJournalSeen(v2Runtime.keepsakes.length + v2Runtime.discoveries.length);
     setJournalOpen((open) => !open);
   }, []);
@@ -207,10 +209,14 @@ export function V3Game() {
       onToggleHero,
       onToggleMute,
       onToggleAtlas: () => {
-        if (!modal.current.intro) setAtlasOpen((open) => !open);
+        if (modal.current.intro || modal.current.journal || modal.current.help) return;
+        if (v2Runtime.dialogue || v2Runtime.project) return;
+        setAtlasOpen((open) => !open);
       },
       onToggleHelp: () => {
-        if (!modal.current.intro) setHelpOpen((open) => !open);
+        if (modal.current.intro || modal.current.journal || modal.current.atlas) return;
+        if (v2Runtime.dialogue || v2Runtime.project) return;
+        setHelpOpen((open) => !open);
       },
       onToggleJournal,
       isBlocked: () => modal.current.atlas || modal.current.help || modal.current.journal || modal.current.intro,
@@ -402,6 +408,15 @@ export function V3Game() {
 
   return (
     <main className="pv-root v3-root" data-testid="pixelverse-root" data-variant="v3" data-intro={introOn ? 'true' : 'false'}>
+      <a className="v3-skip" href="/atlas/">
+        Skip the island — open the Atlas
+      </a>
+      <h1 className="v3-sr">PIXELVERSE — the island above the clouds</h1>
+      <p id="v3-scene-desc" className="v3-sr">
+        A handcrafted HD-2D island above the clouds: walk Origin Village, climb to the Skill Sanctuary and cross the gorge to Project Kingdom. Move with W A S D or the
+        arrow keys, or click the ground; press E to interact, J for the Journal, M for the Atlas, H for help. The Atlas at /atlas/ has the profile, projects, skills,
+        experience and contact pages in plain text.
+      </p>
       <div ref={stageRef} className="v3-stage-wrap">
         {sprites && (
           <SceneV3
@@ -445,8 +460,16 @@ export function V3Game() {
           onToggleMute={onToggleMute}
           onProjectAction={onProjectAction}
           onCloseProject={onCloseProject}
-          onOpenAtlas={() => setAtlasOpen(true)}
-          onOpenHelp={() => setHelpOpen(true)}
+          onOpenAtlas={() => {
+            if (modal.current.intro || modal.current.journal || modal.current.help) return;
+            if (v2Runtime.dialogue || v2Runtime.project) return;
+            setAtlasOpen(true);
+          }}
+          onOpenHelp={() => {
+            if (modal.current.intro || modal.current.journal || modal.current.atlas) return;
+            if (v2Runtime.dialogue || v2Runtime.project) return;
+            setHelpOpen(true);
+          }}
           onOpenJournal={() => openJournal()}
           journalNew={Math.max(0, v2Runtime.keepsakes.length + v2Runtime.discoveries.length - journalSeen)}
         />
@@ -462,7 +485,15 @@ export function V3Game() {
         />
       )}
       {atlasOpen && <V3AtlasOverlay onClose={() => setAtlasOpen(false)} />}
-      {helpOpen && <V3Help onClose={() => setHelpOpen(false)} onOpenAtlas={() => setAtlasOpen(true)} />}
+      {helpOpen && (
+        <V3Help
+          onClose={() => setHelpOpen(false)}
+          onOpenAtlas={() => {
+            setHelpOpen(false);
+            setAtlasOpen(true);
+          }}
+        />
+      )}
       {sprites && (
         <span
           className="v3-hidden-state"

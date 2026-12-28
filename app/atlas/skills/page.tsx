@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { atlasMeta } from '../_components/atlasMeta';
 import Link from 'next/link';
-import { SKILLS, SKILL_GROUPS, skillById } from '@/content/skills';
+import { SKILLS, SKILLS_DEMO, SKILL_GROUPS, skillById } from '@/content/skills';
 import { DEMO_LABEL, DEMO_NOTE } from '@/content/site';
 import { RuneGlyph } from '../_components/AtlasGlyph';
 import { AtlasKicker, AtlasSpread, DemoBand } from '../_components/AtlasSpread';
@@ -18,7 +18,7 @@ export default function SkillsPage() {
           In the Skill Sanctuary each skill is a living effect on a rune stone. Here are the same six, grouped, with the craft each one
           stands for. The icons are the runes themselves.
         </p>
-        <DemoBand label={DEMO_LABEL}>{DEMO_NOTE}</DemoBand>
+        {SKILLS_DEMO && <DemoBand label={DEMO_LABEL}>{DEMO_NOTE}</DemoBand>}
 
         {SKILL_GROUPS.map((group) => (
           <section key={group.id} className="atlas-skill-group" aria-labelledby={`group-${group.id}`}>
