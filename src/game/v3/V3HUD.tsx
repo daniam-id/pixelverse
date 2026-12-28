@@ -7,6 +7,7 @@ import { DEMO_NOTE, getProject } from '@/content/projects';
 import { PHASE_LABEL, dayState } from './dayNight';
 import '@/game/ui/ui.css';
 import './v3.css';
+import { asset } from '@/content/paths';
 
 type V3District = 'village' | 'sanctuary' | 'stair' | 'bridge' | 'kingdom';
 
@@ -226,7 +227,7 @@ export function V3HUD({ onInteract, onToggleHero, onToggleMute, onProjectAction,
         <div className="v3-top-left">
           <div className="pv-loc">
             <div className="pv-loc-mark" aria-hidden="true">
-              <img src="/assets/ui/mark.svg" alt="" width={26} height={26} />
+              <img src={asset('/assets/ui/mark.svg')} alt="" width={26} height={26} />
             </div>
             <div>
               <div className="pv-loc-title">{place.title}</div>
@@ -305,7 +306,7 @@ export function V3HUD({ onInteract, onToggleHero, onToggleMute, onProjectAction,
           >
             ?
           </button>
-          <a className="pv-icon-btn v3-text-btn v3-compare" href="/v2/" title="Compare with the M1-V2 experiments">
+          <a className="pv-icon-btn v3-text-btn v3-compare" href={asset('/v2/')} title="Compare with the M1-V2 experiments">
             Compare
           </a>
         </div>
@@ -444,7 +445,7 @@ export function V3Loading({ visible, note }: { visible: boolean; note?: string }
   return (
     <div className="pv-loading-screen" role="status" aria-busy="true" data-testid="pv-loading">
       <div className="pv-loading-inner">
-        <img className="pv-loading-logo" src="/assets/ui/wordmark.svg" alt="PIXELVERSE" width={710} height={168} />
+        <img className="pv-loading-logo" src={asset('/assets/ui/wordmark.svg')} alt="PIXELVERSE" width={710} height={168} />
         <div className="pv-loading-sub">Every Adventure Tells a Story</div>
         <div className="pv-loading-bar">
           <span />

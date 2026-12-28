@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { asset } from '@/content/paths';
 
 export interface ArtAtlasManifest {
   file: string;
@@ -62,7 +63,7 @@ function configure(tex: THREE.Texture, repeat: boolean): THREE.Texture {
   return tex;
 }
 
-export async function loadArtLibrary(basePath = '/art'): Promise<ArtLibrary> {
+export async function loadArtLibrary(basePath = asset('/art')): Promise<ArtLibrary> {
   const loader = new THREE.TextureLoader();
   try {
     const res = await fetch(`${basePath}/manifest.json`);

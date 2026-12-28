@@ -9,6 +9,7 @@ import { AudioEngine } from '@/game/audio';
 import type { AudioLike } from '@/game/systems/GameSystems';
 import type { QualityTier } from '@/game/systems/quality';
 import { V2HUD, V2Loading } from './V2HUD';
+import { asset } from '@/content/paths';
 
 const SceneA = dynamic(() => import('./SceneA').then((m) => m.SceneA), { ssr: false });
 const Scene3D = dynamic(() => import('./Scene3D').then((m) => m.Scene3D), { ssr: false });
@@ -78,7 +79,7 @@ export function V2Game({ variant }: V2GameProps) {
           import('@/game/art/artData'),
         ]);
         const [library, sprites, art] = await Promise.all([
-          loadMaterialLibrary(),
+          loadMaterialLibrary(asset('/assets/textures')),
           loadSpriteLibrary(),
           variant === 'b' ? loadArtLibrary() : Promise.resolve(null),
         ]);

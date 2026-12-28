@@ -1,0 +1,55 @@
+{
+  "measuredAt": "2026-12-28T08:16:38.775Z",
+  "method": "scripts/measure-bundle.mjs — Chromium loads the route from out/, every fetched .js is gzipped at level 9 and summed",
+  "budgets": {
+    "gameHardKB": 600,
+    "gameTargetKB": 540,
+    "atlasHardKB": 150,
+    "atlasTargetKB": 135
+  },
+  "routes": {
+    "gameFirstVisit": {
+      "route": "/v3/?quality=low",
+      "jsFiles": 20,
+      "jsGzipKB": 586.5,
+      "jsRawKB": 1942,
+      "cssGzipKB": 8.7,
+      "threeJs": true,
+      "errors": []
+    },
+    "gameReturning": {
+      "route": "/v3/?quality=low&intro=0",
+      "jsFiles": 19,
+      "jsGzipKB": 584,
+      "jsRawKB": 1936.9,
+      "cssGzipKB": 7.8,
+      "threeJs": true,
+      "errors": []
+    },
+    "atlasCover": {
+      "route": "/atlas/",
+      "jsFiles": 8,
+      "jsGzipKB": 139.2,
+      "jsRawKB": 461.4,
+      "cssGzipKB": 5.4,
+      "threeJs": false,
+      "errors": []
+    },
+    "atlasProjects": {
+      "route": "/atlas/projects/",
+      "jsFiles": 8,
+      "jsGzipKB": 139.2,
+      "jsRawKB": 461.4,
+      "cssGzipKB": 5.4,
+      "threeJs": false,
+      "errors": []
+    }
+  },
+  "verdict": {
+    "gameHard": "pass",
+    "gameTarget": "above target (headroom goal)",
+    "atlasHard": "pass",
+    "atlasTarget": "above target (headroom goal)",
+    "atlasNoThree": "pass"
+  }
+}

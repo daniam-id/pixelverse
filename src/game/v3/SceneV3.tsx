@@ -64,6 +64,7 @@ import { v3AssetState, v3GlowState } from './V3Set';
 import { DAY_SECONDS, dayState, lanternLevel, windowGlow, tideComplete, phaseOf } from './dayNight';
 import { SKY_GARDEN, WAYSTONES, discover, grantKeepsake, nightNow, openChest, touchCrystal, waystoneForDistrict } from './journal';
 import { V3Living } from './V3Living';
+import { asset } from '@/content/paths';
 
 /** The Journey Tower beacon sweeps every 12 s; the beam crosses the lookout in the first 4 s. */
 function beaconPassing(): boolean {
@@ -1033,10 +1034,10 @@ export function SceneV3({ sprites, quality, audio, frozenTime, onReady, onStats,
   return (
     <div ref={stageRef} className="v3-stage">
       <div ref={plateRefs.sky} className="v3-plate v3-plate-sky" aria-hidden="true">
-        <img src="/v3/sky.png?v=33" alt="" draggable={false} />
+        <img src={asset('/v3/sky.png?v=33')} alt="" draggable={false} />
       </div>
       <div ref={plateRefs.clouds} className="v3-plate v3-plate-clouds" aria-hidden="true">
-        <img src="/v3/clouds.png?v=33" alt="" draggable={false} />
+        <img src={asset('/v3/clouds.png?v=33')} alt="" draggable={false} />
       </div>
       <div ref={plateRefs.haze} className="v3-plate v3-plate-haze" aria-hidden="true" />
       <div className="v3-skywash v3-skywash-day" aria-hidden="true" />
@@ -1084,7 +1085,7 @@ export function SceneV3({ sprites, quality, audio, frozenTime, onReady, onStats,
         <V3PostFX quality={quality} />
       </Canvas>
       <div ref={plateRefs.fore} className="v3-plate v3-plate-fore" aria-hidden="true">
-        <img src="/v3/fore.png?v=33" alt="" draggable={false} />
+        <img src={asset('/v3/fore.png?v=33')} alt="" draggable={false} />
       </div>
       <div ref={veilRef} className="v3-veil" aria-hidden="true" />
       <div className="v3-grade" aria-hidden="true" />

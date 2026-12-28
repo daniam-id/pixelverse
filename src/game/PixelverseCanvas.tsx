@@ -4,6 +4,7 @@ import { Canvas, useThree } from '@react-three/fiber';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { loadMaterialLibrary, type MaterialLibrary } from '@/game/world/materials';
+import { asset } from '@/content/paths';
 import { loadSpriteLibrary, type SpriteLibrary } from '@/game/characters/spriteData';
 import { loadArtLibrary, type ArtLibrary } from '@/game/art/artData';
 import { World } from '@/game/scene/World';
@@ -144,7 +145,7 @@ export default function PixelverseCanvas() {
     let cancelled = false;
     (async () => {
       try {
-        const [library, sprites, art] = await Promise.all([loadMaterialLibrary(), loadSpriteLibrary(), loadArtLibrary()]);
+        const [library, sprites, art] = await Promise.all([loadMaterialLibrary(asset('/assets/textures')), loadSpriteLibrary(), loadArtLibrary()]);
         if (cancelled) return;
         setAssets({ library, sprites, art });
       } catch (err) {

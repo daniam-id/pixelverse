@@ -6,6 +6,7 @@ import { inputState } from '@/game/systems/input';
 import { HERO_SHOTS } from '@/game/world/village/layout';
 import type { QualityTier } from '@/game/systems/quality';
 import './ui.css';
+import { asset } from '@/content/paths';
 
 export interface GameUIProps {
   muted: boolean;
@@ -182,7 +183,7 @@ export function GameUI({
       <div className="pv-hud-top">
         <div className="pv-loc">
           <div className="pv-loc-mark" aria-hidden="true">
-            <img src="/assets/ui/mark.svg" alt="" width={26} height={26} />
+            <img src={asset('/assets/ui/mark.svg')} alt="" width={26} height={26} />
           </div>
           <div>
             <div className="pv-loc-title">{sanctuaryView ? 'Skill Sanctuary' : 'Origin Village'}</div>
@@ -449,7 +450,7 @@ export function LoadingScreen({ visible, note }: { visible: boolean; note?: stri
   return (
     <div className="pv-loading-screen" role="status" aria-busy="true" data-testid="pv-loading">
       <div className="pv-loading-inner">
-        <img className="pv-loading-logo" src="/assets/ui/wordmark.svg" alt="PIXELVERSE" width={710} height={168} />
+        <img className="pv-loading-logo" src={asset('/assets/ui/wordmark.svg')} alt="PIXELVERSE" width={710} height={168} />
         <div className="pv-loading-sub">Every Adventure Tells a Story</div>
         <div className="pv-loading-bar">
           <span />

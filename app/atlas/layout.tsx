@@ -4,6 +4,7 @@ import './atlas.css';
 import { SITE, SITE_URL } from '@/content/site';
 import { ATLAS_SECTIONS } from '@/content/atlas';
 import { ATLAS_SITE_NAME, atlasMeta } from './_components/atlasMeta';
+import { asset } from '@/content/paths';
 
 const layoutMeta = atlasMeta(
   `The Atlas — ${SITE.name}`,
@@ -28,7 +29,7 @@ export default function AtlasLayout({ children }: { children: React.ReactNode })
       </a>
       <header className="atlas-top">
         <Link href="/atlas/" className="atlas-brand">
-          <img src="/assets/ui/mark.svg" alt="" width={30} height={30} />
+          <img src={asset('/assets/ui/mark.svg')} alt="" width={30} height={30} />
           <span className="atlas-brand-name">
             PIXELVERSE <em>Atlas</em>
           </span>

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { PALETTE } from '@/game/theme/palette';
+import { asset } from '@/content/paths';
 
 export const ANIMS = [
   'idle_down',
@@ -122,7 +123,7 @@ function makeFallbackTexture(id: string): THREE.Texture {
   return tex;
 }
 
-export async function loadSpriteLibrary(basePath = '/assets/sprites'): Promise<SpriteLibrary> {
+export async function loadSpriteLibrary(basePath = asset('/assets/sprites')): Promise<SpriteLibrary> {
   const loader = new THREE.TextureLoader();
   try {
     const res = await fetch(`${basePath}/manifest.json`);
