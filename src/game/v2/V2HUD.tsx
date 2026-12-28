@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { v2Runtime, v2Subscribe, v2Dialogue, type V2Variant } from './state';
 import '@/game/ui/ui.css';
 import './v2.css';
+import { asset } from '@/content/paths';
 
 export const VARIANT_META: Record<V2Variant, { code: string; name: string; short: string }> = {
   a: { code: 'A', name: 'Hand-painted 2D', short: 'Layered parallax plates · depth-aware sprites' },
@@ -38,7 +39,7 @@ export function V2HUD({ variant, onInteract, onToggleHero, onToggleMute }: V2HUD
         <div className="v2-top-left">
           <div className="pv-loc">
             <div className="pv-loc-mark" aria-hidden="true">
-              <img src="/assets/ui/mark.svg" alt="" width={26} height={26} />
+              <img src={asset('/assets/ui/mark.svg')} alt="" width={26} height={26} />
             </div>
             <div>
               <div className="pv-loc-title">Origin Village</div>
@@ -70,7 +71,7 @@ export function V2HUD({ variant, onInteract, onToggleHero, onToggleMute }: V2HUD
           >
             {rt.muted ? 'Sound off' : 'Sound on'}
           </button>
-          <a className="pv-icon-btn v2-text-btn" href="/v2/" title="Compare all three experiments">
+          <a className="pv-icon-btn v2-text-btn" href={asset('/v2/')} title="Compare all three experiments">
             Compare
           </a>
         </div>
@@ -128,7 +129,7 @@ export function V2Loading({ visible, note }: { visible: boolean; note?: string }
   return (
     <div className="pv-loading-screen" role="status" aria-busy="true" data-testid="pv-loading">
       <div className="pv-loading-inner">
-        <img className="pv-loading-logo" src="/assets/ui/wordmark.svg" alt="PIXELVERSE" width={710} height={168} />
+        <img className="pv-loading-logo" src={asset('/assets/ui/wordmark.svg')} alt="PIXELVERSE" width={710} height={168} />
         <div className="pv-loading-sub">Every Adventure Tells a Story</div>
         <div className="pv-loading-bar">
           <span />

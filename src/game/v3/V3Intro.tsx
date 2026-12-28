@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import './v3intro.css';
+import { asset } from '@/content/paths';
 
 /**
  * The Cloud Parting — the opening of PIXELVERSE.
@@ -125,7 +126,7 @@ export function V3Intro({ sceneReady, onDone }: { sceneReady: boolean; onDone: (
       mark = img;
       markSize = { w: mw, h: mh };
     };
-    img.src = '/assets/ui/wordmark.svg';
+    img.src = asset('/assets/ui/wordmark.svg');
 
     let start = 0;
     let t = 0;
@@ -284,7 +285,7 @@ export function V3Intro({ sceneReady, onDone }: { sceneReady: boolean; onDone: (
           <button type="button" className="v3-intro-skip" data-testid="v3-intro-skip" onPointerDown={(e) => e.stopPropagation()} onClick={skip}>
             Skip intro <kbd>Esc</kbd>
           </button>
-          <a className="v3-intro-atlas" href="/atlas/" data-testid="v3-intro-atlas" onPointerDown={(e) => e.stopPropagation()}>
+          <a className="v3-intro-atlas" href={asset('/atlas/')} data-testid="v3-intro-atlas" onPointerDown={(e) => e.stopPropagation()}>
             Skip to the Atlas
           </a>
         </div>

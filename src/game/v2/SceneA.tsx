@@ -12,6 +12,7 @@ import {
 } from './layout';
 import { v2Input, readMoveVector } from './input';
 import { v2Dialogue, v2Emit, v2Runtime, v2SetPrompt, v2Toast } from './state';
+import { asset } from '@/content/paths';
 
 interface SpriteManifest {
   frameWidth: number;
@@ -50,18 +51,18 @@ function hexToRgba(hex: string, a: number): string {
 }
 
 async function loadAssets(): Promise<Assets> {
-  const world: AWorld = await fetch('/v2/a/world.json').then((r) => r.json());
+  const world: AWorld = await fetch(asset('/v2/a/world.json')).then((r) => r.json());
   const [sky, back, ground, fore, manifest] = await Promise.all([
-    loadImage('/v2/a/sky.png'),
-    loadImage('/v2/a/back.png'),
-    loadImage('/v2/a/ground.png'),
-    loadImage('/v2/a/fore.png'),
-    fetch('/assets/sprites/manifest.json').then((r) => r.json() as Promise<SpriteManifest>),
+    loadImage(asset('/v2/a/sky.png')),
+    loadImage(asset('/v2/a/back.png')),
+    loadImage(asset('/v2/a/ground.png')),
+    loadImage(asset('/v2/a/fore.png')),
+    fetch(asset('/assets/sprites/manifest.json')).then((r) => r.json() as Promise<SpriteManifest>),
   ]);
   const props = new Map<string, HTMLImageElement>();
-  await Promise.all(world.props.map(async (p) => props.set(p.id, await loadImage(`/v2/a/${p.file}`))));
+  await Promise.all(world.props.map(async (p) => props.set(p.id, await loadImage(asset(`/v2/a/${p.file}`)))));
   const sprites = new Map<string, HTMLImageElement>();
-  await Promise.all(['traveler', 'elder', 'child', 'keeper', 'herald'].map(async (id) => sprites.set(id, await loadImage(`/assets/sprites/${id}.png`))));
+  await Promise.all(['traveler', 'elder', 'child', 'keeper', 'herald'].map(async (id) => sprites.set(id, await loadImage(asset(`/assets/sprites/${id}.png`)))));
   return { world, sky, back, ground, fore, props, sprites, manifest };
 }
 

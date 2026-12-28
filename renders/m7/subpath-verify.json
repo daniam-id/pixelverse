@@ -1,0 +1,395 @@
+{
+ "basePath": "/pixelverse",
+ "site": "https://daniam-id.github.io/pixelverse",
+ "routes": {
+  "root": {
+   "url": "/pixelverse/",
+   "status": 200,
+   "requests": 120,
+   "bytes": 120,
+   "badLinks": [],
+   "outside": [],
+   "errors": [],
+   "info": {
+    "title": "PIXELVERSE — Every Adventure Tells a Story",
+    "canonical": null,
+    "ogUrl": "https://daniam-id.github.io/pixelverse/",
+    "ogImage": "https://daniam-id.github.io/pixelverse/atlas/og-card.png",
+    "twitterImage": "https://daniam-id.github.io/pixelverse/atlas/og-card.png",
+    "icon": "/pixelverse/icon.svg?icon.0d99jtg30vp_z.svg",
+    "skip": null,
+    "atlasLink": null,
+    "h1": null,
+    "fonts": [
+     "Pixelify Sans",
+     "Alegreya",
+     "Inter"
+    ],
+    "text": 200
+   }
+  },
+  "v3": {
+   "url": "/pixelverse/v3/?quality=low&intro=0&clockrate=0",
+   "status": 200,
+   "requests": 122,
+   "bytes": 122,
+   "badLinks": [],
+   "outside": [],
+   "errors": [],
+   "info": {
+    "title": "PIXELVERSE — Every Adventure Tells a Story",
+    "canonical": null,
+    "ogUrl": "https://daniam-id.github.io/pixelverse/",
+    "ogImage": "https://daniam-id.github.io/pixelverse/atlas/og-card.png",
+    "twitterImage": "https://daniam-id.github.io/pixelverse/atlas/og-card.png",
+    "icon": "/pixelverse/icon.svg?icon.0d99jtg30vp_z.svg",
+    "skip": "/pixelverse/atlas/",
+    "atlasLink": "/pixelverse/atlas/",
+    "h1": "PIXELVERSE — the island above the clouds",
+    "fonts": [
+     "Pixelify Sans",
+     "Alegreya",
+     "Inter"
+    ],
+    "text": 690
+   }
+  },
+  "atlas": {
+   "url": "/pixelverse/atlas/",
+   "status": 200,
+   "requests": 17,
+   "bytes": 17,
+   "badLinks": [],
+   "outside": [],
+   "errors": [],
+   "info": {
+    "title": "The Atlas — the quick-access map room",
+    "canonical": "https://daniam-id.github.io/pixelverse/atlas/",
+    "ogUrl": "https://daniam-id.github.io/pixelverse/atlas/",
+    "ogImage": "https://daniam-id.github.io/pixelverse/atlas/og-card.png",
+    "twitterImage": "https://daniam-id.github.io/pixelverse/atlas/og-card.png",
+    "icon": "/pixelverse/icon.svg?icon.0d99jtg30vp_z.svg",
+    "skip": "#atlas-main",
+    "atlasLink": null,
+    "h1": "The whole world, on one page.",
+    "fonts": [
+     "Pixelify Sans",
+     "Alegreya",
+     "Alegreya",
+     "Inter"
+    ],
+    "text": 2222
+   }
+  },
+  "atlas-profile": {
+   "url": "/pixelverse/atlas/profile/",
+   "status": 200,
+   "requests": 41,
+   "bytes": 41,
+   "badLinks": [],
+   "outside": [],
+   "errors": [],
+   "info": {
+    "title": "Profile · PIXELVERSE Atlas",
+    "canonical": "https://daniam-id.github.io/pixelverse/atlas/profile/",
+    "ogUrl": "https://daniam-id.github.io/pixelverse/atlas/profile/",
+    "ogImage": "https://daniam-id.github.io/pixelverse/atlas/og-card.png",
+    "twitterImage": "https://daniam-id.github.io/pixelverse/atlas/og-card.png",
+    "icon": "/pixelverse/icon.svg?icon.0d99jtg30vp_z.svg",
+    "skip": "#atlas-main",
+    "atlasLink": null,
+    "h1": "A portfolio you can walk through.",
+    "fonts": [
+     "Pixelify Sans",
+     "Alegreya",
+     "Alegreya",
+     "Inter"
+    ],
+    "text": 2748
+   }
+  },
+  "atlas-projects": {
+   "url": "/pixelverse/atlas/projects/",
+   "status": 200,
+   "requests": 41,
+   "bytes": 41,
+   "badLinks": [],
+   "outside": [],
+   "errors": [],
+   "info": {
+    "title": "Projects · PIXELVERSE Atlas",
+    "canonical": "https://daniam-id.github.io/pixelverse/atlas/projects/",
+    "ogUrl": "https://daniam-id.github.io/pixelverse/atlas/projects/",
+    "ogImage": "https://daniam-id.github.io/pixelverse/atlas/og-card.png",
+    "twitterImage": "https://daniam-id.github.io/pixelverse/atlas/og-card.png",
+    "icon": "/pixelverse/icon.svg?icon.0d99jtg30vp_z.svg",
+    "skip": "#atlas-main",
+    "atlasLink": null,
+    "h1": "Three pavilions, three case studies.",
+    "fonts": [
+     "Pixelify Sans",
+     "Alegreya",
+     "Alegreya",
+     "Inter"
+    ],
+    "text": 5172
+   }
+  },
+  "atlas-skills": {
+   "url": "/pixelverse/atlas/skills/",
+   "status": 200,
+   "requests": 41,
+   "bytes": 41,
+   "badLinks": [],
+   "outside": [],
+   "errors": [],
+   "info": {
+    "title": "Skills · PIXELVERSE Atlas",
+    "canonical": "https://daniam-id.github.io/pixelverse/atlas/skills/",
+    "ogUrl": "https://daniam-id.github.io/pixelverse/atlas/skills/",
+    "ogImage": "https://daniam-id.github.io/pixelverse/atlas/og-card.png",
+    "twitterImage": "https://daniam-id.github.io/pixelverse/atlas/og-card.png",
+    "icon": "/pixelverse/icon.svg?icon.0d99jtg30vp_z.svg",
+    "skip": "#atlas-main",
+    "atlasLink": null,
+    "h1": "Six runes, six crafts.",
+    "fonts": [
+     "Pixelify Sans",
+     "Alegreya",
+     "Alegreya",
+     "Inter"
+    ],
+    "text": 3330
+   }
+  },
+  "atlas-experience": {
+   "url": "/pixelverse/atlas/experience/",
+   "status": 200,
+   "requests": 41,
+   "bytes": 41,
+   "badLinks": [],
+   "outside": [],
+   "errors": [],
+   "info": {
+    "title": "Experience · PIXELVERSE Atlas",
+    "canonical": "https://daniam-id.github.io/pixelverse/atlas/experience/",
+    "ogUrl": "https://daniam-id.github.io/pixelverse/atlas/experience/",
+    "ogImage": "https://daniam-id.github.io/pixelverse/atlas/og-card.png",
+    "twitterImage": "https://daniam-id.github.io/pixelverse/atlas/og-card.png",
+    "icon": "/pixelverse/icon.svg?icon.0d99jtg30vp_z.svg",
+    "skip": "#atlas-main",
+    "atlasLink": null,
+    "h1": "The road so far.",
+    "fonts": [
+     "Pixelify Sans",
+     "Alegreya",
+     "Alegreya",
+     "Inter"
+    ],
+    "text": 2009
+   }
+  },
+  "atlas-contact": {
+   "url": "/pixelverse/atlas/contact/",
+   "status": 200,
+   "requests": 41,
+   "bytes": 41,
+   "badLinks": [],
+   "outside": [],
+   "errors": [],
+   "info": {
+    "title": "Contact · PIXELVERSE Atlas",
+    "canonical": "https://daniam-id.github.io/pixelverse/atlas/contact/",
+    "ogUrl": "https://daniam-id.github.io/pixelverse/atlas/contact/",
+    "ogImage": "https://daniam-id.github.io/pixelverse/atlas/og-card.png",
+    "twitterImage": "https://daniam-id.github.io/pixelverse/atlas/og-card.png",
+    "icon": "/pixelverse/icon.svg?icon.0d99jtg30vp_z.svg",
+    "skip": "#atlas-main",
+    "atlasLink": null,
+    "h1": "Say hello.",
+    "fonts": [
+     "Pixelify Sans",
+     "Alegreya",
+     "Alegreya",
+     "Inter"
+    ],
+    "text": 1760
+   }
+  },
+  "atlas-journal": {
+   "url": "/pixelverse/atlas/journal/",
+   "status": 200,
+   "requests": 42,
+   "bytes": 42,
+   "badLinks": [],
+   "outside": [],
+   "errors": [],
+   "info": {
+    "title": "Field journal · PIXELVERSE Atlas",
+    "canonical": "https://daniam-id.github.io/pixelverse/atlas/journal/",
+    "ogUrl": "https://daniam-id.github.io/pixelverse/atlas/journal/",
+    "ogImage": "https://daniam-id.github.io/pixelverse/atlas/og-card.png",
+    "twitterImage": "https://daniam-id.github.io/pixelverse/atlas/og-card.png",
+    "icon": "/pixelverse/icon.svg?icon.0d99jtg30vp_z.svg",
+    "skip": "#atlas-main",
+    "atlasLink": null,
+    "h1": "What the island keeps.",
+    "fonts": [
+     "Pixelify Sans",
+     "Alegreya",
+     "Alegreya",
+     "Inter",
+     "JetBrains Mono"
+    ],
+    "text": 6633
+   }
+  },
+  "v2-index": {
+   "url": "/pixelverse/v2/",
+   "status": 200,
+   "requests": 13,
+   "bytes": 13,
+   "badLinks": [],
+   "outside": [],
+   "errors": [],
+   "info": {
+    "title": "PIXELVERSE — M1-V2 Pipeline Experiments",
+    "canonical": null,
+    "ogUrl": "https://daniam-id.github.io/pixelverse/",
+    "ogImage": "https://daniam-id.github.io/pixelverse/atlas/og-card.png",
+    "twitterImage": "https://daniam-id.github.io/pixelverse/atlas/og-card.png",
+    "icon": "/pixelverse/icon.svg?icon.0d99jtg30vp_z.svg",
+    "skip": null,
+    "atlasLink": null,
+    "h1": "The Village Green, three ways",
+    "fonts": [
+     "Pixelify Sans",
+     "Alegreya",
+     "Inter"
+    ],
+    "text": 865
+   }
+  },
+  "v2-a": {
+   "url": "/pixelverse/v2/a/",
+   "status": 200,
+   "requests": 55,
+   "bytes": 55,
+   "badLinks": [],
+   "outside": [],
+   "errors": [],
+   "info": {
+    "title": "PIXELVERSE — Every Adventure Tells a Story",
+    "canonical": null,
+    "ogUrl": "https://daniam-id.github.io/pixelverse/",
+    "ogImage": "https://daniam-id.github.io/pixelverse/atlas/og-card.png",
+    "twitterImage": "https://daniam-id.github.io/pixelverse/atlas/og-card.png",
+    "icon": "/pixelverse/icon.svg?icon.0d99jtg30vp_z.svg",
+    "skip": null,
+    "atlasLink": null,
+    "h1": null,
+    "fonts": [
+     "Pixelify Sans",
+     "Alegreya",
+     "Inter"
+    ],
+    "text": 229
+   }
+  },
+  "v2-b": {
+   "url": "/pixelverse/v2/b/",
+   "status": 200,
+   "requests": 145,
+   "bytes": 145,
+   "badLinks": [],
+   "outside": [],
+   "errors": [],
+   "info": {
+    "title": "PIXELVERSE — Every Adventure Tells a Story",
+    "canonical": null,
+    "ogUrl": "https://daniam-id.github.io/pixelverse/",
+    "ogImage": "https://daniam-id.github.io/pixelverse/atlas/og-card.png",
+    "twitterImage": "https://daniam-id.github.io/pixelverse/atlas/og-card.png",
+    "icon": "/pixelverse/icon.svg?icon.0d99jtg30vp_z.svg",
+    "skip": null,
+    "atlasLink": null,
+    "h1": null,
+    "fonts": [
+     "Pixelify Sans",
+     "Alegreya",
+     "Inter"
+    ],
+    "text": 236
+   }
+  },
+  "v2-c": {
+   "url": "/pixelverse/v2/c/",
+   "status": 200,
+   "requests": 133,
+   "bytes": 133,
+   "badLinks": [],
+   "outside": [],
+   "errors": [],
+   "info": {
+    "title": "PIXELVERSE — Every Adventure Tells a Story",
+    "canonical": null,
+    "ogUrl": "https://daniam-id.github.io/pixelverse/",
+    "ogImage": "https://daniam-id.github.io/pixelverse/atlas/og-card.png",
+    "twitterImage": "https://daniam-id.github.io/pixelverse/atlas/og-card.png",
+    "icon": "/pixelverse/icon.svg?icon.0d99jtg30vp_z.svg",
+    "skip": null,
+    "atlasLink": null,
+    "h1": null,
+    "fonts": [
+     "Pixelify Sans",
+     "Alegreya",
+     "Inter"
+    ],
+    "text": 237
+   }
+  }
+ },
+ "static": {
+  "notFound": {
+   "status": 404,
+   "title": "Page not found — PIXELVERSE",
+   "h1": "This path leads off the island.",
+   "links": [
+    "/pixelverse/v3/",
+    "/pixelverse/atlas/"
+   ],
+   "text": "PIXELVERSE · 404\n\nThis path leads off the island.\n\nThe page you were looking for is not here. The island is still where "
+  },
+  "og-card": {
+   "status": 200,
+   "ok": true,
+   "bytes": 330125
+  },
+  "robots": {
+   "status": 200,
+   "ok": true,
+   "bytes": 84
+  },
+  "sitemap": {
+   "status": 200,
+   "ok": true,
+   "bytes": 1302
+  },
+  "nojekyll": {
+   "status": 200,
+   "ok": true,
+   "bytes": 0
+  },
+  "icon": {
+   "status": 200,
+   "ok": true,
+   "bytes": 496
+  },
+  "atlasNoJs": {
+   "ok": true,
+   "bytes": 52937
+  }
+ },
+ "failures": [],
+ "ok": true
+}

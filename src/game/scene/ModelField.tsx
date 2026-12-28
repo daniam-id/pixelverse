@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { MaterialLibrary, MaterialId } from '@/game/world/materials';
 import { groundY } from '@/game/world/village/layout';
+import { asset } from '@/content/paths';
 
 const MODEL_MATERIALS: Record<string, MaterialId> = {
   stone: 'limestone',
@@ -41,7 +42,7 @@ export function ModelField({ library }: { library: MaterialLibrary }) {
   useEffect(() => {
     let cancelled = false;
     const loader = new GLTFLoader();
-    Promise.all(MODELS.map((m) => loader.loadAsync(`/models/${m.file}`))).then((gltfs) => {
+    Promise.all(MODELS.map((m) => loader.loadAsync(asset(`/models/${m.file}`)))).then((gltfs) => {
       if (cancelled) return;
       const groups = gltfs.map((g, i) => {
         const root = g.scene;

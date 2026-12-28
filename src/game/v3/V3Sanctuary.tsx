@@ -20,6 +20,7 @@ import { terrainHeight } from '@/game/world/terrain';
 import { V3_CONSTELLATION } from './layout';
 import { loadV3Texture, makeGradientMap } from './V3Set';
 import { RUNE_EFFECT_COLORS, glowTexture, makeRuneEffectAtlas } from './runeVfx';
+import { asset } from '@/content/paths';
 
 const basic = (color: string, opts: THREE.MeshBasicMaterialParameters = {}) => new THREE.MeshBasicMaterial({ color, ...opts });
 
@@ -654,7 +655,7 @@ function SpringAndWaterfall({ lowDetail }: { lowDetail: boolean }) {
       t.needsUpdate = true;
       return t;
     };
-    Promise.all([loader.loadAsync('/v3/textures/waterfall.png?v=36'), loader.loadAsync('/v3/textures/water.png?v=36')])
+    Promise.all([loader.loadAsync(asset('/v3/textures/waterfall.png?v=36')), loader.loadAsync(asset('/v3/textures/water.png?v=36'))])
       .then(([fall, water]) => {
         if (cancelled) return;
         const fallTex = prep(fall, 1, 3);

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import './index.css';
+import { asset } from '@/content/paths';
 
 export const metadata: Metadata = {
   title: 'PIXELVERSE — M1-V2 Pipeline Experiments',
@@ -42,7 +43,7 @@ export default function Page() {
         </p>
         <div className="v2-index-grid">
           {CARDS.map((c) => (
-            <a key={c.href} href={c.href} className={`v2-index-card v2-index-${c.tone}`}>
+            <a key={c.href} href={asset(c.href)} className={`v2-index-card v2-index-${c.tone}`}>
               <span className="v2-index-code">Experiment {c.code}</span>
               <span className="v2-index-name">{c.name}</span>
               <span className="v2-index-desc">{c.desc}</span>

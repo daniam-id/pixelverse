@@ -8,6 +8,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { v2Runtime } from '@/game/v2/state';
 import { KINGDOM_GATE } from '@/game/world/kingdom/layout';
 import { V3_PLACEMENTS, v3GroundY, type V3Placement } from './layout';
+import { asset } from '@/content/paths';
 
 export const V3_MODEL_FILES = Array.from(new Set([...V3_PLACEMENTS.map((p) => p.model), 'bell', 'kingdom_door']));
 /** Which district a model file belongs to — new districts register here and join the deferred load queue. */
@@ -101,7 +102,7 @@ export function makeGradientMap(): THREE.DataTexture {
 }
 
 export function loadV3Texture(loader: THREE.TextureLoader, name: string): Promise<THREE.Texture> {
-  return loader.loadAsync(`/v3/textures/${name}.png?v=36`).then((tex) => {
+  return loader.loadAsync(asset(`/v3/textures/${name}.png?v=36`)).then((tex) => {
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.wrapS = THREE.RepeatWrapping;
     tex.wrapT = THREE.RepeatWrapping;
@@ -180,7 +181,7 @@ export function V3Set({ bellRef, doorRefs, quality = 'high' }: V3SetProps) {
   useEffect(() => {
     let cancelled = false;
     const loader = new GLTFLoader();
-    const load = (files: string[]) => Promise.all(files.map((f) => loader.loadAsync(`/models/v3/${f}.glb?v=36`).then((g) => [f, g.scene] as const)));
+    const load = (files: string[]) => Promise.all(files.map((f) => loader.loadAsync(asset(`/models/v3/${f}.glb?v=36`)).then((g) => [f, g.scene] as const)));
     // Phase 1: the village + sanctuary set (what the first frame shows). Phase 2: every other district
     // in turn, fetched after the first frame so a new district never lengthens the initial boot.
     load(V3_CORE_MODEL_FILES)

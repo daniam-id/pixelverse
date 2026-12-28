@@ -9,6 +9,7 @@ import { v2Runtime } from '@/game/v2/state';
 import { V3_TREES, v3GroundY } from './layout';
 import { treeHalfWidth } from './treeFade';
 import { V3_FOG, V3_FOG_COLOR, V3_FOG_DENSITY } from './V3Terrain';
+import { asset } from '@/content/paths';
 
 const ATLAS_COLS = 4;
 const ATLAS_ROWS = 2;
@@ -52,7 +53,7 @@ export function V3Trees({ quality }: { quality: 'high' | 'medium' | 'low' }) {
   useEffect(() => {
     let cancelled = false;
     new THREE.TextureLoader()
-      .loadAsync('/art/trees.png')
+      .loadAsync(asset('/art/trees.png'))
       .then((t) => {
         if (cancelled) return;
         t.colorSpace = THREE.SRGBColorSpace;

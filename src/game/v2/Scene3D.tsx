@@ -33,6 +33,7 @@ import {
 } from './layout';
 import { v2Input, readMoveVector } from './input';
 import { v2Dialogue, v2Runtime, v2SetPrompt, v2Toast } from './state';
+import { asset } from '@/content/paths';
 
 const LIGHTS: PointLightDef[] = [
   { x: -0.2, y: 2.3, z: -1.6, color: '#FFB45A', intensity: 10, distance: 9 },
@@ -404,10 +405,10 @@ export function Scene3D({ mode, library, sprites, art, quality, audio, frozenTim
       {mode === 'c' && plateRefs && (
         <>
           <div ref={plateRefs.sky} className="v2-plate v2-plate-sky" aria-hidden="true">
-            <img src="/v2/c/sky.png" alt="" draggable={false} />
+            <img src={asset('/v2/c/sky.png')} alt="" draggable={false} />
           </div>
           <div ref={plateRefs.clouds} className="v2-plate v2-plate-clouds" aria-hidden="true">
-            <img src="/v2/c/clouds.png" alt="" draggable={false} />
+            <img src={asset('/v2/c/clouds.png')} alt="" draggable={false} />
           </div>
         </>
       )}
@@ -444,7 +445,7 @@ export function Scene3D({ mode, library, sprites, art, quality, audio, frozenTim
       </Canvas>
       {mode === 'c' && plateRefs && (
         <div ref={plateRefs.fore} className="v2-plate v2-plate-fore" aria-hidden="true">
-          <img src="/v2/c/fore.png" alt="" draggable={false} />
+          <img src={asset('/v2/c/fore.png')} alt="" draggable={false} />
         </div>
       )}
       <div className={`v2-grade v2-grade-${mode}`} aria-hidden="true" />

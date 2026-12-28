@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { MaterialLibrary, MaterialId, MaterialVariantOptions } from '@/game/world/materials';
 import { V2_PLACEMENTS, v2GroundY } from './layout';
+import { asset } from '@/content/paths';
 
 const DIRECT: Record<string, MaterialId> = {
   limestone: 'limestone',
@@ -107,7 +108,7 @@ export function V2Set({ library, quality, bellRef }: V2SetProps) {
   useEffect(() => {
     let cancelled = false;
     const loader = new GLTFLoader();
-    Promise.all(V2_MODEL_FILES.map((f) => loader.loadAsync(`/models/v2/${f}.glb`).then((g) => [f, g.scene] as const)))
+    Promise.all(V2_MODEL_FILES.map((f) => loader.loadAsync(asset(`/models/v2/${f}.glb`)).then((g) => [f, g.scene] as const)))
       .then((entries) => {
         if (cancelled) return;
         const map = new Map<string, THREE.Group>();

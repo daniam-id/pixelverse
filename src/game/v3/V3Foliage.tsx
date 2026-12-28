@@ -8,6 +8,7 @@ import { createGrassTuftGeometry } from '@/game/world/kit';
 import type { Collider } from '@/game/world/kit';
 import { GREEN_CENTER, KINGDOM_CENTER, KINGDOM_Y, SANCTUARY_CENTER, SANCTUARY_RADIUS, nearestPath, nearestStream, terrainHeight, terrainNormal } from '@/game/world/terrain';
 import { V3_FOG_COLOR, V3_FOG_DENSITY } from './V3Terrain';
+import { asset } from '@/content/paths';
 
 function rng(seed: number): () => number {
   let a = seed >>> 0;
@@ -153,7 +154,7 @@ export function V3Foliage({
   useEffect(() => {
     let cancelled = false;
     const loader = new THREE.TextureLoader();
-    Promise.all([loader.loadAsync('/v3/textures/grass_tuft.png?v=33'), loader.loadAsync('/v3/textures/flower_tuft.png?v=33')])
+    Promise.all([loader.loadAsync(asset('/v3/textures/grass_tuft.png?v=33')), loader.loadAsync(asset('/v3/textures/flower_tuft.png?v=33'))])
       .then(([g, f]) => {
         if (cancelled) return;
         for (const t of [g, f]) {

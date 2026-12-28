@@ -6,10 +6,10 @@ dedicated refinement loops.
 
 ## Performance headroom (gradual target)
 
-| Route | Hard limit | Headroom target (−10 %) | Measured at M4 merge | Measured at M5 | Measured at M6 | Gap to target |
+| Route | Hard limit | Headroom target (−10 %) | Measured at M4 merge | Measured at M5 | Measured at M6 | Measured at M7 | Gap to target |
 |---|---:|---:|---:|---:|---:|---:|
-| Game `/v3/` (first visit, all JS) | 600 KB gzip | **540 KB gzip** | 595.9 KB | 585.2 KB | **586.0 KB** | 46.0 KB |
-| Atlas `/atlas/` | 150 KB gzip | **135 KB gzip** | 139.2 KB | 137.2 KB (worst route 139.2 KB) | **139.2 KB** (worst route 139.2 KB) | 4.2 KB |
+| Game `/v3/` (first visit, all JS) | 600 KB gzip | **540 KB gzip** | 595.9 KB | 585.2 KB | 586.0 KB | **586.5 KB** | 46.5 KB |
+| Atlas `/atlas/` | 150 KB gzip | **135 KB gzip** | 139.2 KB | 137.2 KB (worst route 139.2 KB) | 139.2 KB (worst route 139.2 KB) | **139.2 KB** (worst route 139.2 KB) | 4.2 KB |
 
 Measured reproducibly with `node scripts/measure-bundle.mjs` (gzip level 9 over every
 `.js` the route fetches). Hard limits are unchanged and must not be relaxed; the targets
@@ -29,6 +29,17 @@ Levers, in order of expected gain:
 - **Atlas route:** the 139 KB is the Next.js App Router client runtime + React; the pages
   themselves are static. Options: drop the client runtime from the Atlas route (plain
   static HTML with no hydration), or trim unused Next client chunks.
+- **M7 evaluation (left in the backlog):** the two remaining levers were checked on the
+  M7 build and deliberately not taken inside a ship milestone — lazy-loading the
+  Kingdom/Sanctuary gameplay modules and the post stack would change the boot sequence
+  and the district-nearness contract that M6's soak and visual-regression evidence
+  covers; dropping hydration on the static Atlas pages would replace the App Router
+  shell and its client-side navigation with hand-written pages. Both are larger than
+  "low-risk with zero regression" and are the first candidates for a future
+  performance milestone. M7 itself recovered the game route from 597.1 KB to 586.5 KB
+  by keeping `asset()` out of the `loadMaterialLibrary` default parameter (see
+  `docs/decisions.md` D-030) and by using plain anchors in the 404 page instead of
+  `next/link`.
 
 ## QA findings (from M6, 2026-12-28)
 
@@ -110,3 +121,16 @@ Levers, in order of expected gain:
   analysis).
 - **Real portfolio content** is not yet available; every sample string is labelled
   demonstration content until Adam supplies authentic details.
+
+## Ship notes (M7, 2026-12-28)
+
+- **Deploy target:** GitHub Pages, public repository, project site at
+  https://daniam-id.github.io/pixelverse/ (subpath `/pixelverse/`), deployed by
+  `.github/workflows/pages.yml` on push to `main` and `workflow_dispatch`. The workflow
+  is inert until Pages is enabled with Source: GitHub Actions.
+- **Rollback target:** annotated tag `v1.0.0` on the merged `main` commit; procedure in
+  `docs/deploy.md`.
+- **Secret scan:** clean (working tree + full history) — table in `docs/deploy.md`.
+- **Still open for Adam:** real portfolio content (`docs/content-intake.md`), a
+  real-hardware `?perf=1` run (`docs/m1-v3-hardware-verification.md`), and an audio
+  listening pass.

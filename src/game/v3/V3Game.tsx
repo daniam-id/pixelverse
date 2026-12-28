@@ -34,6 +34,7 @@ import { dayState, parseClock } from './dayNight';
 import type { JournalTab } from './V3Journal';
 import { sanctuaryTreeOcclusion } from './treeFade';
 import './v3.css';
+import { asset } from '@/content/paths';
 
 interface Boot {
   heroShot: V2HeroShot | null;
@@ -408,7 +409,7 @@ export function V3Game() {
 
   return (
     <main className="pv-root v3-root" data-testid="pixelverse-root" data-variant="v3" data-intro={introOn ? 'true' : 'false'}>
-      <a className="v3-skip" href="/atlas/">
+      <a className="v3-skip" href={asset('/atlas/')}>
         Skip the island — open the Atlas
       </a>
       <h1 className="v3-sr">PIXELVERSE — the island above the clouds</h1>

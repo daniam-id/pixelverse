@@ -1,8 +1,8 @@
 {
   "name": "pixelverse",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
-  "description": "PIXELVERSE — a handcrafted HD-2D interactive portfolio world.",
+  "description": "PIXELVERSE \u2014 a handcrafted HD-2D interactive portfolio world.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -15,7 +15,9 @@
     "assets:sprites": "tsx tools/sprites/export.ts",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "perf": "tsx scripts/perf.ts"
+    "perf": "tsx scripts/perf.ts",
+    "build:pages": "NEXT_PUBLIC_BASE_PATH=/pixelverse NEXT_PUBLIC_SITE_URL=https://daniam-id.github.io/pixelverse next build",
+    "verify:subpath": "node scripts/verify-subpath.mjs"
   },
   "dependencies": {
     "@react-three/drei": "10.7.9",
