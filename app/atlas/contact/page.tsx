@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { atlasMeta } from '../_components/atlasMeta';
 import Link from 'next/link';
 import { CONTACT } from '@/content/contact';
-import { DEMO_LABEL, DEMO_NOTE, SITE, SITE_URL } from '@/content/site';
+import { DEMO_LABEL, DEMO_NOTE, SITE } from '@/content/site';
 import { AtlasKicker, AtlasSpread, DemoBand } from '../_components/AtlasSpread';
 
 export const metadata: Metadata = atlasMeta('Contact', 'Where to write to Adam — the contact room of the PIXELVERSE Atlas.', '/atlas/contact/');

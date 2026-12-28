@@ -313,7 +313,7 @@ function CloudLayerMesh({ art, layer, quality }: { art: ArtLibrary; layer: Cloud
     mesh.frustumCulled = false;
     mesh.renderOrder = layer.order;
     return mesh;
-  }, [art, layer, quality, tex]);
+  }, [layer, quality, tex]);
 
   if (!tex) return null;
   return <primitive object={mesh} />;

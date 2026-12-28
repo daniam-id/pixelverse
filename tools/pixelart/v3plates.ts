@@ -180,32 +180,6 @@ function texRoofTerracotta(): PixelArt {
   return c;
 }
 
-function texThatch(): PixelArt {
-  const c = new PixelArt(T, T);
-  const base = '#BFA066';
-  const hi = '#DCC282';
-  const lo = '#96794A';
-  const seam = '#6B5A44';
-  fill(c, base);
-  for (let row = 0; row < 4; row++) {
-    const y0 = row * 16;
-    for (let x = 0; x < T; x++) {
-      const wave = Math.round(Math.sin(x * 0.35 + row * 1.7) * 1.2);
-      const bottom = y0 + 14 + wave;
-      for (let y = y0; y <= bottom; y++) {
-        let col = base;
-        if (y === y0) col = seam;
-        else if (y === y0 + 1 || y === y0 + 2) col = hi;
-        else if (y >= bottom - 1) col = lo;
-        else if ((x + row * 5) % 7 === 0) col = lo;
-        else if ((x + row * 3) % 11 === 3) col = hi;
-        c.set(x, y % T, col);
-      }
-    }
-  }
-  return c;
-}
-
 function texLimestone(): PixelArt {
   const c = new PixelArt(T, T);
   const mortar = mixHex(ART.stoneShade, ART.rockDark, 0.3);
@@ -284,7 +258,6 @@ function texCliffRock(): PixelArt {
   const hi = ART.rockHi;
   const dark = ART.rockDark;
   const mid = ART.rockMid;
-  const deep = ART.rockDeep;
   const bands = [7, 5, 9, 6, 8, 5, 7, 6, 5, 6];
   const tones = [
     mixHex(warm, hi, 0.36),
@@ -325,22 +298,6 @@ function texCliffRock(): PixelArt {
       }
     }
     y0 += h;
-  }
-  return c;
-}
-
-function texBark(): PixelArt {
-  const c = new PixelArt(T, T);
-  fill(c, ART.barkMid);
-  const rnd = mulberry32(81);
-  for (let x = 0; x < T; x++) {
-    const n = Math.sin(x * 0.55 + Math.sin(x * 0.13) * 2.2);
-    const col = n > 0.5 ? ART.barkWarm : n < -0.5 ? ART.barkDark : ART.barkMid;
-    for (let y = 0; y < T; y++) c.set(x, y, (y + Math.floor(Math.sin(x * 0.3) * 3) + T) % 16 === 0 ? ART.barkDark : col);
-  }
-  for (let i = 0; i < 8; i++) {
-    const x = Math.floor(rnd() * T);
-    for (let y = 0; y < T; y++) if (rnd() > 0.72) c.set(x, y, ART.barkLight);
   }
   return c;
 }
@@ -1164,12 +1121,10 @@ function main(): void {
     wood_planks: texWoodPlanks(),
     roof_teal: texRoof(ART.roofTealMid, ART.roofTealLight, ART.roofTealDeep, ART.roofTealShadow),
     roof_terracotta: texRoofTerracotta(),
-    roof_thatch: texThatch(),
     limestone: texLimestone(),
     weathered_stone: texWeatheredStone(),
     mossy_stone: texMossyStone(),
     cliff_rock: texCliffRock(),
-    bark: texBark(),
     fabric_red: texFabric(ART.clothRed, ART.clothRedDark, ART.clothRedHi),
     fabric_teal: texFabric(ART.clothTeal, ART.clothTealDark, ART.roofTealLight),
     fabric_cream: texFabric(ART.clothCream, ART.clothShade, ART.plasterHi),

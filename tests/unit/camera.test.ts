@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   CAMERA_LIMITS,
   cameraPositionFor,
-  clamp,
   createOrbitState,
   dampOrbit,
   orbitBy,

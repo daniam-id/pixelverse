@@ -51,8 +51,6 @@ const browser = await chromium.launch({
   args: ['--enable-unsafe-swiftshader', '--use-gl=angle', '--use-angle=swiftshader', '--ignore-gpu-blocklist', '--enable-webgl', '--disable-dev-shm-usage', '--no-sandbox'],
 });
 
-const gzipKB = (buf) => +(zlib.gzipSync(buf, { level: 9 }).length / 1024).toFixed(1);
-
 async function measure(route, waitMs) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   const errors = [];

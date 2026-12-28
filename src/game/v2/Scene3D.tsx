@@ -428,7 +428,7 @@ export function Scene3D({ mode, library, sprites, art, quality, audio, frozenTim
           <>
             <SkyDome art={art} />
             <RidgeLayers art={art} />
-            <CloudSea art={art} />
+            <CloudSea />
             <IsleField art={art} />
             <CloudBanks art={art} quality={quality} />
           </>

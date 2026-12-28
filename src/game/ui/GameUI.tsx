@@ -17,7 +17,6 @@ export interface GameUIProps {
   onToggleMute: () => void;
   onUnlockAudio: () => void;
   onSelectShot: (id: string | null) => void;
-  onCloseOverlay: () => void;
   onQualityChange: (q: QualityTier) => void;
   onVolumeChange: (v: number) => void;
   onReducedMotionChange: (v: boolean) => void;
@@ -150,7 +149,6 @@ export function GameUI({
   onToggleMute,
   onUnlockAudio,
   onSelectShot,
-  onCloseOverlay,
   onQualityChange,
   onVolumeChange,
   onReducedMotionChange,

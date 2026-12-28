@@ -1,7 +1,7 @@
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { COLORS, GLSL_COMMON, sharedUniforms } from './shared';
+import { COLORS, sharedUniforms } from './shared';
 import {
   makeBirdTexture,
   makeButterflyTexture,
@@ -11,8 +11,8 @@ import {
   makeLeafTexture,
   makeSmokeTexture,
 } from './proceduralTextures';
-import { createGrassTuftGeometry } from '@/game/world/kit';
-import type { Collider } from '@/game/world/kit';
+import { createGrassTuftGeometry } from '@/game/world/kit/grassTuft';
+import type { Collider } from '@/game/world/kit/types';
 import { GREEN_CENTER, nearestPath, nearestStream, terrainHeight, terrainNormal } from '@/game/world/terrain';
 import { TREES, type TreePlacement } from '@/game/world/village/layout';
 

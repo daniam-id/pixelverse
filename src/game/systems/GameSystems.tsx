@@ -33,7 +33,6 @@ export interface GameSystemsProps {
   navGrid: NavGrid;
   audio: AudioLike | null;
   frozenTime: number | null;
-  reducedMotion: boolean;
 }
 
 export interface PerfStats {
@@ -54,7 +53,7 @@ export function findNearestInteractable(x: number, z: number, list: (Interactabl
   return best;
 }
 
-export function GameSystems({ built, navGrid, audio, frozenTime, reducedMotion }: GameSystemsProps) {
+export function GameSystems({ built, navGrid, audio, frozenTime }: GameSystemsProps) {
   const { camera, gl, scene } = useThree();
   const lastPromptId = useRef<string | null>(null);
   const lastInteractAt = useRef(0);
@@ -358,7 +357,7 @@ export function GameSystems({ built, navGrid, audio, frozenTime, reducedMotion }
     return () => {
       delete (window as unknown as { __pixelverse?: typeof api }).__pixelverse;
     };
-  }, [camera, gl, scene]);
+  }, [camera, gl, scene, audio]);
 
   return null;
 }

@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { boot, expectNoErrors, stats } from './helpers';
+import { appHref } from './basePath';
 
 test.use({ viewport: { width: 1280, height: 720 } });
 
@@ -83,21 +84,21 @@ test.describe('quality gates — bundle, assets, accessibility, perf artifact', 
     await expectNoErrors(errors);
   });
 
-  test('perf artifact covers all three tiers with measured frame times', async () => {
-    const file = path.resolve('renders/m1/perf.json');
-    expect(fs.existsSync(file), 'run `npm run perf` to generate renders/m1/perf.json').toBe(true);
-    const perf = JSON.parse(fs.readFileSync(file, 'utf8')) as {
-      tiers: Record<string, { frameMs: { avg: number; p95: number; samples: number }; mainCalls: number; triangles: number; renderer: string }>;
-    };
-    for (const tier of ['high', 'medium', 'low']) {
-      const t = perf.tiers[tier];
-      expect(t, `missing tier ${tier}`).toBeTruthy();
-      expect(t.frameMs.samples).toBeGreaterThan(2);
-      expect(t.frameMs.avg).toBeGreaterThan(0);
-      expect(t.mainCalls).toBeGreaterThan(0);
-      expect(t.triangles).toBeGreaterThan(0);
-      expect(t.renderer.length).toBeGreaterThan(0);
-    }
+  test('V3 low tier stays within the draw-call, triangle and texture budgets', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('console', (m) => {
+      if (m.type() === 'error') errors.push(m.text());
+    });
+    page.on('pageerror', (e) => errors.push(String(e)));
+    await page.goto(appHref('/v3/?quality=low&intro=0&clockrate=0'), { waitUntil: 'load' });
+    await page.waitForFunction(() => window.__pixelverse?.ready === true, null, { timeout: 120_000 });
+    await page.waitForTimeout(1500);
+    const s = await stats(page);
+    expect(s.quality).toBe('low');
+    expect(s.calls).toBeLessThanOrEqual(70);
+    expect(s.triangles).toBeLessThanOrEqual(150_000);
+    expect(s.textures).toBeLessThanOrEqual(120);
+    expect(errors).toEqual([]);
   });
 
   test('low tier keeps frame times bounded on the software renderer', async ({ page }) => {

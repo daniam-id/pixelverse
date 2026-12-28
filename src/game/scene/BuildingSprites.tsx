@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import * as THREE from 'three';
 import type { ArtLibrary } from '@/game/art/artData';
-import { COLORS, sharedUniforms } from './shared';
+import { COLORS } from './shared';
 import { makeBlobShadowTexture } from './proceduralTextures';
 import { SPRITE_PIECES, groundY } from '@/game/world/village/layout';
 import type { QualityTier } from '@/game/systems/quality';

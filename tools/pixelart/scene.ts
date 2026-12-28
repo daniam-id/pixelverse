@@ -250,7 +250,6 @@ export function drawRidges(c: PixelArt, a: Assets, horizonY: number): void {
 
 export function drawCloudSea(c: PixelArt, a: Assets, topY: number): void {
   // calm base: large soft billows in flat bands, no dither, fading to pale haze at the horizon
-  const bands = [ART.cloudVioletLight, ART.cloudPeachDeep, ART.cloudPeach, ART.cloudCream, ART.cloudSun];
   const rnd = mulberry32(77);
   const billows: { x: number; y: number; rx: number; ry: number; band: number }[] = [];
   for (let i = 0; i < 46; i++) {
