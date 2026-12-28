@@ -5,8 +5,8 @@ import Link from 'next/link';
 import { ATLAS_SECTIONS, type AtlasSectionId } from '@/content/atlas';
 import { PROFILE } from '@/content/profile';
 import { PROJECTS } from '@/content/projects';
-import { SKILLS } from '@/content/skills';
-import { EXPERIENCE } from '@/content/experience';
+import { SKILLS, SKILLS_DEMO } from '@/content/skills';
+import { EXPERIENCE, EXPERIENCE_DEMO } from '@/content/experience';
 import { CONTACT } from '@/content/contact';
 import { DEMO_LABEL, DEMO_NOTE } from '@/content/site';
 import { runeGlyphPath, sectionGlyphPath } from '@/content/glyphPaths';
@@ -55,6 +55,7 @@ export function V3AtlasOverlay({ onClose }: { onClose: () => void }) {
   }, [onClose]);
 
   const active = ATLAS_SECTIONS.find((s) => s.id === room) ?? ATLAS_SECTIONS[0];
+  const demo = PROFILE.demonstration || PROJECTS.some((p) => p.demonstration) || SKILLS_DEMO || EXPERIENCE_DEMO || CONTACT.demonstration;
 
   return (
     <div className="v3-atlas-scrim" data-testid="v3-atlas" role="dialog" aria-modal="true" aria-label="The Atlas">
@@ -95,10 +96,12 @@ export function V3AtlasOverlay({ onClose }: { onClose: () => void }) {
           </nav>
 
           <section className="v3-atlas-room" aria-label={active.title} data-testid={`v3-atlas-room-${active.id}`}>
-            <p className="v3-atlas-rule">
-              <span className="v3-atlas-chip">{DEMO_LABEL}</span>
-              <span>{DEMO_NOTE}</span>
-            </p>
+            {demo && (
+              <p className="v3-atlas-rule">
+                <span className="v3-atlas-chip">{DEMO_LABEL}</span>
+                <span>{DEMO_NOTE}</span>
+              </p>
+            )}
 
             {room === 'profile' && (
               <>

@@ -9,7 +9,10 @@ Until the real content arrives, every sample section is labelled **Demonstration
 content** in the Atlas (the band at the top of each page) and in the game (the
 "Demonstration case study" chip in the project panel, the note in the in-game Atlas
 overlay, and the band on `/atlas/journal/`). The labels disappear on their own when
-the matching `demonstration` flag is set to `false`.
+the matching flag is set to `false`: `PROFILE.demonstration`, each
+`PROJECTS[i].demonstration`, `SKILLS_DEMO`, `EXPERIENCE_DEMO`,
+`CONTACT.demonstration`, and `JOURNAL_DEMO` (the in-game Atlas note stays while any
+of the sections it shows is still demonstration).
 
 ## What to supply
 
@@ -50,7 +53,8 @@ Six runes (`rune-light`, `rune-motion`, `rune-sound`, `rune-weather`, `rune-maki
 `rune-gravity`). For each: `name`, `skill` (the effect the rune demonstrates), `label`
 (interaction prompt), `body` (Sanctuary dialogue + Atlas entry), `craft` (how you
 practise it), `tools[]` (3–6 tools). `SKILL_GROUPS` groups them on `/atlas/skills/`.
-The Sanctuary rune stones, glyphs and constellation read from the same file.
+The Sanctuary rune stones, glyphs and constellation read from the same file. Set
+`SKILLS_DEMO = false` in the same file when the six entries are real.
 
 ### 4. Experience — `src/content/experience.ts`
 
@@ -68,7 +72,9 @@ links are real.
 ### 6. Site metadata — `src/content/site.ts`
 
 `SITE.name`, `owner`, `title`, `description`, `tagline`. `NEXT_PUBLIC_SITE_URL` is the
-deploy URL used for canonical/OG links (set it at build time).
+deploy URL used for canonical/OG links (set it at build time). `JOURNAL_DEMO` lives in
+the same file: set it to `false` when the field journal entries are final (removes the
+band from `/atlas/journal/`).
 
 ### 7. Optional world content (already authored, safe to keep)
 
@@ -82,10 +88,10 @@ These are world fiction, not claims about Adam, so they can ship as they are.
 ## How to land the real content
 
 1. Edit the files above (typed — `npx tsc --noEmit` catches a missing field).
-2. Flip the matching `demonstration` flags to `false` (`PROFILE`, each `PROJECTS[i]`,
-   `CONTACT`, `EXPERIENCE_DEMO`). The Demonstration content bands and the
-   "Demonstration case study" chip disappear; the field journal keeps its band only
-   while any of the content it shows is still demonstration.
+2. Flip the matching flags to `false` (`PROFILE`, each `PROJECTS[i]`, `SKILLS_DEMO`,
+   `CONTACT`, `EXPERIENCE_DEMO`, `JOURNAL_DEMO`). The Demonstration content bands and
+   the "Demonstration case study" chip disappear; the in-game Atlas note stays only
+   while any of the sections it shows is still demonstration.
 3. Run `npx vitest run` (the content tests check counts, ids, glyphs and that every
    demonstration flag is a boolean) and `npx playwright test tests/e2e/m4.spec.ts
    tests/e2e/m5.spec.ts` (the Atlas and field-journal tests).

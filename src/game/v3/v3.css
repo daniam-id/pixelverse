@@ -126,6 +126,16 @@
   justify-content: center;
 }
 
+.v3-ui .v3-help-btn {
+  min-width: 44px;
+}
+
+@media (max-width: 900px) {
+  .v3-ui .v3-text-btn {
+    padding: 0 8px;
+  }
+}
+
 .v3-ui a.v3-compare {
   font-family: var(--pv-body);
   font-size: 12px;
@@ -646,9 +656,10 @@
     max-width: calc(100vw - 150px);
   }
   .v3-ui .v3-text-btn {
-    height: 34px;
-    min-height: 34px;
-    padding: 0 7px;
+    height: 44px;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 8px;
     font-size: 10px;
   }
   .v3-ui .v3-clock {
@@ -703,7 +714,7 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #8a6a2c;
+  color: #6b4f2f;
 }
 
 .v3-project-name {
@@ -797,7 +808,7 @@
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #8a6a2c;
+  color: #6b4f2f;
 }
 
 .v3-project-body p {
@@ -880,7 +891,7 @@
 .v3-project-link-idle {
   font-family: var(--pv-ui, Inter), sans-serif;
   font-size: 12px;
-  color: #7a6648;
+  color: #6b5638;
 }
 
 .v3-project-foot {

@@ -9,7 +9,8 @@ import { PROJECTS } from '@/content/projects';
 import { CONTACT } from '@/content/contact';
 import { PROFILE } from '@/content/profile';
 import { EXPERIENCE, EXPERIENCE_DEMO } from '@/content/experience';
-import { DEMO_LABEL, DEMO_NOTE } from '@/content/site';
+import { SKILLS, SKILLS_DEMO } from '@/content/skills';
+import { DEMO_LABEL, DEMO_NOTE, JOURNAL_DEMO } from '@/content/site';
 
 const at = (x: number, z: number, district = 'village', heroShot: string | null = null): DistrictNearState => ({ heroShot, district, x, z });
 
@@ -74,6 +75,9 @@ describe('M6 — content readiness', () => {
     expect(EXPERIENCE_DEMO).toBe(true);
     expect(CONTACT.demonstration).toBe(true);
     expect(PROJECTS.every((p) => p.demonstration === true)).toBe(true);
+    expect(SKILLS_DEMO).toBe(true);
+    expect(JOURNAL_DEMO).toBe(true);
+    expect(SKILLS.length).toBe(6);
     expect(DEMO_LABEL.length).toBeGreaterThan(5);
     expect(DEMO_NOTE.length).toBeGreaterThan(20);
   });
@@ -93,6 +97,8 @@ describe('M6 — content readiness', () => {
       expect(doc, `docs/content-intake.md does not mention ${file}`).toContain(file);
     }
     expect(doc).toContain('demonstration');
+    expect(doc).toContain('SKILLS_DEMO');
+    expect(doc).toContain('JOURNAL_DEMO');
     expect(EXPERIENCE.length).toBeGreaterThan(1);
   });
 });

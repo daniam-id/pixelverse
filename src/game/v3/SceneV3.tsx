@@ -1055,6 +1055,7 @@ export function SceneV3({ sprites, quality, audio, frozenTime, onReady, onStats,
           gl.domElement.setAttribute('role', 'img');
           gl.domElement.setAttribute('aria-label', 'PIXELVERSE island — a handcrafted HD-2D world above the clouds');
           gl.domElement.setAttribute('aria-describedby', 'v3-scene-desc');
+          gl.domElement.setAttribute('tabindex', '-1');
         }}
       >
         <fogExp2 attach="fog" args={[V3_FOG_COLOR, V3_FOG_DENSITY]} />

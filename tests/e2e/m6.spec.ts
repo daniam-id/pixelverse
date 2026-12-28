@@ -146,6 +146,15 @@ test.describe('M6 — accessibility', () => {
     await page.waitForTimeout(500);
     await expect(page.getByTestId('v3-help')).toBeVisible();
     expect(await page.evaluate(() => (document.activeElement as HTMLElement | null)?.getAttribute('data-testid') ?? '')).toBe('v3-help-close');
+    await page.keyboard.press('Shift+Tab');
+    expect(await page.evaluate(() => (document.activeElement?.textContent ?? '').trim())).toContain('Field journal');
+    let helpTrapped = true;
+    for (let i = 0; i < 10; i++) {
+      await page.keyboard.press('Tab');
+      const inside = await page.evaluate(() => !!document.activeElement?.closest('[data-testid="v3-help"]'));
+      if (!inside) helpTrapped = false;
+    }
+    expect(helpTrapped).toBe(true);
     await page.keyboard.press('Escape');
     await page.waitForTimeout(300);
     await expect(page.getByTestId('v3-help')).toHaveCount(0);
@@ -156,6 +165,56 @@ test.describe('M6 — accessibility', () => {
     await page.keyboard.press('Escape');
     await page.waitForTimeout(300);
     await expect(page.getByTestId('v3-atlas')).toHaveCount(0);
+
+    await page.keyboard.press('j');
+    await page.waitForTimeout(500);
+    await expect(page.getByTestId('v3-journal')).toBeVisible();
+    await page.keyboard.press('m');
+    await page.waitForTimeout(300);
+    await expect(page.getByTestId('v3-atlas')).toHaveCount(0);
+    await page.keyboard.press('h');
+    await page.waitForTimeout(300);
+    await expect(page.getByTestId('v3-help')).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+    await expect(page.getByTestId('v3-journal')).toHaveCount(0);
+
+    await page.keyboard.press('m');
+    await page.waitForTimeout(500);
+    await expect(page.getByTestId('v3-atlas')).toBeVisible();
+    await page.keyboard.press('h');
+    await page.waitForTimeout(300);
+    await expect(page.getByTestId('v3-help')).toHaveCount(0);
+    await page.keyboard.press('j');
+    await page.waitForTimeout(300);
+    await expect(page.getByTestId('v3-journal')).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+    await expect(page.getByTestId('v3-atlas')).toHaveCount(0);
+
+    await page.keyboard.press('h');
+    await page.waitForTimeout(500);
+    await expect(page.getByTestId('v3-help')).toBeVisible();
+    await page.getByTestId('v3-help-atlas').click();
+    await page.waitForTimeout(500);
+    await expect(page.getByTestId('v3-help')).toHaveCount(0);
+    await expect(page.getByTestId('v3-atlas')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+    await expect(page.getByTestId('v3-atlas')).toHaveCount(0);
+
+    await page.evaluate(() => window.__pixelverse!.teleport(-3.4, 5.0));
+    await page.waitForFunction(() => (window.__pixelverse!.getState() as unknown as M6State).prompt === 'Read the signpost', null, { timeout: 30_000 });
+    await page.keyboard.press('e');
+    await page.waitForTimeout(600);
+    const dialogue = page.getByTestId('pv-dialogue');
+    await expect(dialogue).toBeVisible();
+    expect(await page.evaluate(() => (document.activeElement as HTMLElement | null)?.className ?? '')).toContain('pv-dialogue-close');
+    expect(await dialogue.getAttribute('aria-describedby')).toBe('pv-dialogue-body');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(400);
+    await expect(dialogue).toHaveCount(0);
+    expect(await page.evaluate(() => document.activeElement?.tagName ?? '')).toBe('CANVAS');
     expect(errors, `console errors: ${errors.join(' | ')}`).toEqual([]);
   });
 
@@ -209,7 +268,7 @@ test.describe('M6 — mobile', () => {
         const cs = getComputedStyle(el);
         return { x: r.x, y: r.y, w: r.width, h: r.height, right: r.right, bottom: r.bottom, display: cs.display, vis: cs.visibility };
       };
-      const sels = ['.pv-hud-top', '.v3-badge', '.v3-clock', '.v3-actions', '.pv-joystick', '.pv-mobile-interact', '.pv-hint', '.v3-touch-hint', '.pv-toast', '.pv-prompt'];
+      const sels = ['.pv-hud-top', '.v3-badge', '.v3-clock', '.v3-actions', '.pv-actions', '.pv-loc', '.pv-joystick', '.pv-mobile-interact', '.pv-hint', '.v3-touch-hint', '.pv-toast', '.pv-prompt'];
       const rects: Record<string, ReturnType<typeof rect>> = {};
       for (const s of sels) rects[s] = rect(s);
       const overflow = document.documentElement.scrollWidth - vw;
@@ -227,6 +286,11 @@ test.describe('M6 — mobile', () => {
         ['.pv-hint', '.pv-joystick'],
         ['.pv-hint', '.pv-mobile-interact'],
         ['.v3-actions', '.pv-joystick'],
+        ['.pv-loc', '.pv-actions'],
+        ['.pv-actions', '.pv-joystick'],
+        ['.pv-actions', '.pv-mobile-interact'],
+        ['.pv-actions', '.pv-toast'],
+        ['.pv-actions', '.pv-prompt'],
         ['.pv-toast', '.pv-joystick'],
         ['.pv-toast', '.pv-mobile-interact'],
         ['.v3-touch-hint', '.pv-joystick'],
@@ -245,6 +309,20 @@ test.describe('M6 — mobile', () => {
     expect(layout.joystick).not.toBeNull();
     expect(layout.joystick!.w).toBeGreaterThanOrEqual(80);
     expect(layout.use).not.toBeNull();
+
+    const hudButtons = await page.evaluate(() =>
+      Array.from(document.querySelectorAll('.pv-actions .v3-text-btn'))
+        .map((el) => {
+          const r = el.getBoundingClientRect();
+          return { text: (el.textContent ?? '').trim(), w: Math.round(r.width), h: Math.round(r.height) };
+        })
+        .filter((b) => b.w > 0 && b.h > 0),
+    );
+    expect(hudButtons.length).toBeGreaterThan(3);
+    for (const b of hudButtons) {
+      expect(b.h, `${b.text} height`).toBeGreaterThanOrEqual(44);
+      expect(b.w, `${b.text} width`).toBeGreaterThanOrEqual(44);
+    }
 
     const joy = await page.getByTestId('v3-joystick').boundingBox();
     expect(joy).not.toBeNull();
@@ -324,7 +402,7 @@ test.describe('M6 — mobile', () => {
         const cs = getComputedStyle(el);
         return { x: r.x, y: r.y, w: r.width, h: r.height, right: r.right, bottom: r.bottom, display: cs.display, vis: cs.visibility };
       };
-      const sels = ['.pv-hud-top', '.v3-badge', '.v3-clock', '.v3-actions', '.pv-joystick', '.pv-mobile-interact', '.pv-hint', '.v3-touch-hint', '.pv-toast', '.pv-prompt'];
+      const sels = ['.pv-hud-top', '.v3-badge', '.v3-clock', '.v3-actions', '.pv-actions', '.pv-loc', '.pv-joystick', '.pv-mobile-interact', '.pv-hint', '.v3-touch-hint', '.pv-toast', '.pv-prompt'];
       const rects: Record<string, ReturnType<typeof rect>> = {};
       for (const s of sels) rects[s] = rect(s);
       const overflow = document.documentElement.scrollWidth - vw;
@@ -342,6 +420,11 @@ test.describe('M6 — mobile', () => {
         ['.pv-hint', '.pv-joystick'],
         ['.pv-hint', '.pv-mobile-interact'],
         ['.v3-actions', '.pv-joystick'],
+        ['.pv-loc', '.pv-actions'],
+        ['.pv-actions', '.pv-joystick'],
+        ['.pv-actions', '.pv-mobile-interact'],
+        ['.pv-actions', '.pv-toast'],
+        ['.pv-actions', '.pv-prompt'],
         ['.pv-toast', '.pv-joystick'],
         ['.pv-toast', '.pv-mobile-interact'],
         ['.v3-touch-hint', '.pv-joystick'],
@@ -409,8 +492,27 @@ test.describe('M6 — content readiness', () => {
     await expect(panel).toBeVisible();
     await expect(page.getByTestId('pv-project-demo')).toContainText('Demonstration case study');
     await expect(page.getByTestId('pv-project-demo')).toContainText('sample content until the real project notes are added');
-    await page.getByTestId('pv-project-close').click();
+    expect(await page.evaluate(() => (document.activeElement as HTMLElement | null)?.getAttribute('data-testid') ?? '')).toBe('pv-project-close');
+    expect(
+      await page.evaluate(() => {
+        const el = document.querySelector('.v3-project-body');
+        return { role: el?.getAttribute('role'), tab: el?.getAttribute('tabindex'), label: el?.getAttribute('aria-label') };
+      }),
+    ).toEqual({ role: 'region', tab: '0', label: 'Project details' });
+    expect(await axeViolations(page), 'v3 project panel').toEqual([]);
+    await page.keyboard.press('j');
     await page.waitForTimeout(300);
+    await expect(page.getByTestId('v3-journal')).toHaveCount(0);
+    await page.keyboard.press('m');
+    await page.waitForTimeout(300);
+    await expect(page.getByTestId('v3-atlas')).toHaveCount(0);
+    await page.keyboard.press('h');
+    await page.waitForTimeout(300);
+    await expect(page.getByTestId('v3-help')).toHaveCount(0);
+    await page.getByTestId('pv-project-close').click();
+    await page.waitForTimeout(400);
+    await expect(panel).toHaveCount(0);
+    expect(await page.evaluate(() => document.activeElement?.tagName ?? '')).toBe('CANVAS');
 
     await page.keyboard.press('m');
     await page.waitForTimeout(600);

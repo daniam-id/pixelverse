@@ -5,7 +5,7 @@ import { KEEPSAKES } from '@/content/keepsakes';
 import { DISCOVERIES } from '@/content/discoveries';
 import { THREADS } from '@/content/threads';
 import { keepsakeGlyphPath } from '@/content/glyphPaths';
-import { DEMO_LABEL, DEMO_NOTE } from '@/content/site';
+import { DEMO_LABEL, DEMO_NOTE, JOURNAL_DEMO } from '@/content/site';
 import { AtlasKicker, AtlasSpread, DemoBand } from '../_components/AtlasSpread';
 
 export const metadata: Metadata = atlasMeta(
@@ -25,7 +25,7 @@ export default function JournalPage() {
           threads are light errands the people of the island mention in passing. In the world, the Journal (<kbd>J</kbd>) ticks them off as you go —
           this page is the whole field guide, readable without loading the scene.
         </p>
-        <DemoBand label={DEMO_LABEL}>{DEMO_NOTE}</DemoBand>
+        {JOURNAL_DEMO && <DemoBand label={DEMO_LABEL}>{DEMO_NOTE}</DemoBand>}
 
         <section className="atlas-journal-section" aria-labelledby="journal-keepsakes">
           <h2 className="atlas-h2" id="journal-keepsakes">

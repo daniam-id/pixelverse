@@ -169,14 +169,16 @@ export function V3Game() {
   }, []);
 
   const openJournal = useCallback((tab?: JournalTab) => {
-    if (modal.current.intro) return;
+    if (modal.current.intro || modal.current.atlas || modal.current.help) return;
+    if (v2Runtime.dialogue || v2Runtime.project) return;
     setJournalTab(tab ?? 'keepsakes');
     setJournalSeen(v2Runtime.keepsakes.length + v2Runtime.discoveries.length);
     setJournalOpen(true);
   }, []);
 
   const onToggleJournal = useCallback(() => {
-    if (modal.current.intro) return;
+    if (modal.current.intro || modal.current.atlas || modal.current.help) return;
+    if (v2Runtime.dialogue || v2Runtime.project) return;
     if (!modal.current.journal) setJournalSeen(v2Runtime.keepsakes.length + v2Runtime.discoveries.length);
     setJournalOpen((open) => !open);
   }, []);
@@ -207,10 +209,14 @@ export function V3Game() {
       onToggleHero,
       onToggleMute,
       onToggleAtlas: () => {
-        if (!modal.current.intro) setAtlasOpen((open) => !open);
+        if (modal.current.intro || modal.current.journal || modal.current.help) return;
+        if (v2Runtime.dialogue || v2Runtime.project) return;
+        setAtlasOpen((open) => !open);
       },
       onToggleHelp: () => {
-        if (!modal.current.intro) setHelpOpen((open) => !open);
+        if (modal.current.intro || modal.current.journal || modal.current.atlas) return;
+        if (v2Runtime.dialogue || v2Runtime.project) return;
+        setHelpOpen((open) => !open);
       },
       onToggleJournal,
       isBlocked: () => modal.current.atlas || modal.current.help || modal.current.journal || modal.current.intro,
@@ -454,8 +460,16 @@ export function V3Game() {
           onToggleMute={onToggleMute}
           onProjectAction={onProjectAction}
           onCloseProject={onCloseProject}
-          onOpenAtlas={() => setAtlasOpen(true)}
-          onOpenHelp={() => setHelpOpen(true)}
+          onOpenAtlas={() => {
+            if (modal.current.intro || modal.current.journal || modal.current.help) return;
+            if (v2Runtime.dialogue || v2Runtime.project) return;
+            setAtlasOpen(true);
+          }}
+          onOpenHelp={() => {
+            if (modal.current.intro || modal.current.journal || modal.current.atlas) return;
+            if (v2Runtime.dialogue || v2Runtime.project) return;
+            setHelpOpen(true);
+          }}
           onOpenJournal={() => openJournal()}
           journalNew={Math.max(0, v2Runtime.keepsakes.length + v2Runtime.discoveries.length - journalSeen)}
         />
@@ -471,7 +485,15 @@ export function V3Game() {
         />
       )}
       {atlasOpen && <V3AtlasOverlay onClose={() => setAtlasOpen(false)} />}
-      {helpOpen && <V3Help onClose={() => setHelpOpen(false)} onOpenAtlas={() => setAtlasOpen(true)} />}
+      {helpOpen && (
+        <V3Help
+          onClose={() => setHelpOpen(false)}
+          onOpenAtlas={() => {
+            setHelpOpen(false);
+            setAtlasOpen(true);
+          }}
+        />
+      )}
       {sprites && (
         <span
           className="v3-hidden-state"

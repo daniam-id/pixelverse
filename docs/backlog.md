@@ -32,9 +32,9 @@ Levers, in order of expected gain:
 
 ## QA findings (from M6, 2026-12-28)
 
-- **Real-GPU frame rate:** unverified (SwiftShader only). Mobile Low proxy is 12.3 fps
-  (72.3 ms portrait / 82.7 ms landscape) — the ≥ 30 FPS mobile gate needs a hardware pass
-  (`docs/m1-v3-hardware-verification.md`).
+- **Real-GPU frame rate:** unverified (SwiftShader only). Mobile Low proxy is 16.2 fps
+  portrait (75.0 ms avg / 168.8 ms p95) and 11.9 fps landscape (87.9 ms / 263.0 ms) —
+  the ≥ 30 FPS mobile gate needs a hardware pass (`docs/m1-v3-hardware-verification.md`).
 - **Audio listening pass:** still pending (evaluation by construction and signal analysis).
 - **Real portfolio content:** pending; `docs/content-intake.md` lists what Adam must supply
   and how to flip the demonstration flags.

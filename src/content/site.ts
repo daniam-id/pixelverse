@@ -20,3 +20,6 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? '').replace(/\/$/, 
 export const DEMO_LABEL = 'Demonstration content';
 export const DEMO_NOTE =
   'Sample text and sample case studies stand in until the real details are supplied.';
+
+/** Field journal sample flag: set false when the keepsakes, discoveries and threads are final. */
+export const JOURNAL_DEMO = true;
