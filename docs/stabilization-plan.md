@@ -3,7 +3,7 @@
 **Baseline:** v1.0.0 — `main` `2ed92aedb5a2ff5ad74073fa602959a356232ef9`, annotated tag `v1.0.0`, GitHub Release `v1.0.0`, live at https://daniam-id.github.io/pixelverse/
 **Audit:** [`reports/post-release-audit-v1.0.0.md`](../reports/post-release-audit-v1.0.0.md) (2026-12-28) · **Status:** proposed — fixes wait for Adam's approval; the audit PR carries the report and docs only.
 **Done in S0 (audit PR):** audit report; tunnel URL sweep + tunnel retirement; `docs/deploy.md` / `docs/release-notes.md` rollback corrections (verified by drill); `docs/m1-v3-hardware-verification.md` numbers and hardware-pass instructions; `docs/content-intake.md` corrections; this plan; GitHub Release `v1.0.0` from the existing tag.
-**Done in S1–S6 (v1.0.x):** merged in PRs #12–#17 (`main` `c8861f99`). **S7 (automated quality enforcement):** PR #PRNUM — `.github/workflows/quality.yml`, bundle budget gate, subpath E2E, proposed protection settings (awaiting Adam's approval).
+**Done in S1–S6 (v1.0.x):** merged in PRs #12–#17 (`main` `c8861f99`). **S7 (automated quality enforcement):** PR #18 — `.github/workflows/quality.yml`, bundle budget gate, subpath E2E, proposed protection settings (awaiting Adam's approval).
 
 ## Principles
 

@@ -180,6 +180,28 @@ Baseline `main` `2ed92ae` (tag `v1.0.0`), live at https://daniam-id.github.io/pi
 | Security & licensing | Secret scan; GitHub settings; licence | Secret scan clean (tree + full history, 0 tokens, `npm audit` 0); scanning/push protection/Dependabot and branch/tag rulesets were disabled at audit time (enabled after); no `LICENSE` at audit time (added in S2) | findings → S1/S2 | §A |
 | Docs & evidence | URL sweep; rollback drill; stale docs | 42 tunnel URLs in 19 files rewritten; rollback drill: tag deploy rejected by the `github-pages` environment policy, re-run of the last known-good run on `main` succeeded; docs corrected | pass | §B6, §J |
 
+## Gate results (S7 — automated quality enforcement, 2026-12-28)
+
+Branch `s7-quality-enforcement`, PR #18. Workflow `.github/workflows/quality.yml`, single job/check `quality`.
+
+| Check | Result | Evidence |
+|---|---|---|
+| PR run on the clean code head `f23ddbd8` | **success** | run `52318847648` (16.6 min) — typecheck, lint 0/0, unit 257, PQF 10, root build, bundle 581.9 / 139.2 KB, root E2E 61, subpath build + `verify:subpath`, subpath E2E 24 |
+| Local gate on `f23ddbd8` | **pass** | tsc clean · lint 0/0 · vitest 257/257 · pqf:test 10/10 · build OK · bundle 581.9 / 139.2 KB · pqf:bundle PASS · playwright 61 passed (6.5 min) · build:pages + verify:subpath passed · subpath E2E 24 passed (2.6 min) |
+| Final head (revert + docs only) | **success** | same tree as `f23ddbd8` plus docs; PR #18 `quality` check — run ID in the PR body |
+
+**Intentional regression demonstrations** — temporary commits on the PR branch, each reverted before the next; the final head contains none of them (tree identical to `f23ddbd8` plus docs):
+
+| Regression | Commit | Run | Failing step | Failure |
+|---|---|---|---|---|
+| Base-path: plain `<a href="/atlas/profile/">` instead of `<Link>` on the Atlas cover | `8ae45d53` | `52322029631` | `Verify subpath build` | `FAIL atlas: root-absolute links outside /pixelverse/: /atlas/profile/` — the root E2E suite passed first |
+| Bundle budget: 42 KiB incompressible probe imported by `/v3/` | `8f028adf` | `52323913968` | `Bundle budget gate` | `FAIL game first visit JS gzip bytes: measured 639386, limit 614400`; `FAIL atlas projects JS gzip bytes: measured 185958, limit 153600` |
+| Type error: `const typeProbe: number = 'not a number'` | `c134c2bd` | `52324474237` | `Typecheck` | `error TS2322: Type 'string' is not assignable to type 'number'` |
+| Lint error: conditional `useState` | `7dd89edf` | `52324690359` | `Lint` | `react-hooks/rules-of-hooks` error, exit 1 |
+| Unit failure: `DEMO_LABEL` changed to `'Demo content'` | `ff35fdba` | `52324920016` | `Unit tests` | `tests/unit/m4atlas.test.ts` — `expected 'Demo content' to be 'Demonstration content'` |
+
+Run URLs: `https://github.com/daniam-id/pixelverse/actions/runs/<id>`. The base-path run shows the root E2E suite passing before `Verify subpath build` fails — the root build cannot see base-path regressions; the subpath steps catch them.
+
 ## Notes on measurement definitions
 
 - **Main-pass draw calls** (`stats().mainCalls`) counts visible meshes in the scene graph — the number an artist controls. **Total GPU calls** (`stats().calls`) is `renderer.info.render.calls` accumulated across the shadow map, main pass, bloom mip chain and grade pass in one frame (`gl.info.autoReset = false`, reset at frame start).
