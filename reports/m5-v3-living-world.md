@@ -108,9 +108,8 @@ E2E (`tests/e2e/m5.spec.ts`): day/night clock chip + night stranger + bell at du
 ## 4. Known limitations
 
 - Real-GPU FPS is unverified (SwiftShader only); audio has not been auditioned by ear (evaluation by construction and signal analysis).
-- The night sky is the golden-hour sky plate under a dark veil rather than a separate moonlit plate; the night reads as a deep blue evening with lit windows and lanterns.
+- The night sky is the golden-hour sky plate under a dark veil rather than a separate moonlit plate (no stars); the night reads as a deep blue evening with lit windows and lanterns. The NightLayer pad is a 24 s four-chord loop; fireflies are subtle (3–4 px specks, 8 at low tier).
 - The sky-garden tree is a low-poly blossom tree (merged faceted icosahedrons) next to the pixel-art pines; the crystals and waystones are procedural shapes with plinths, bands and glow sprites rather than pixel-textured props.
-- The night sky is the golden-hour plate under a dark veil (no stars); the NightLayer pad is a 24 s four-chord loop; fireflies are subtle (3–4 px specks, 8 at low tier).
 - The beacon path stones are visual only (not walkable) and are framed in the kingdom play camera at the lookout, not in the lookout panorama.
 - The Journal is session state (no persistence across reloads), like the rest of the V3 runtime.
 - The field journal page is demonstration content, labelled as such.
