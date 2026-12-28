@@ -5,6 +5,7 @@
   "triangles": { "high": 400000, "medium": 250000, "low": 150000 },
   "textures": 120,
   "javascriptGzipBytes": 614400,
+  "atlasJavascriptGzipBytes": 153600,
   "runtimeAssetBytes": 31457280,
   "hardwareTargets": { "desktopFps": 60, "mobileFps": 30, "highReadyMs": 3000 }
 }

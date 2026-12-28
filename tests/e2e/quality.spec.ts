@@ -7,6 +7,14 @@ import { appHref } from './basePath';
 
 test.use({ viewport: { width: 1280, height: 720 } });
 
+const budgets = JSON.parse(fs.readFileSync(path.resolve('scripts/pqf/budgets.json'), 'utf8')) as {
+  javascriptGzipBytes: number;
+  runtimeAssetBytes: number;
+  drawCalls: { low: number };
+  triangles: { low: number };
+  textures: number;
+};
+
 function gzipSize(file: string): number {
   return zlib.gzipSync(fs.readFileSync(file)).length;
 }
@@ -22,7 +30,7 @@ function dirSize(dir: string): number {
 }
 
 test.describe('quality gates — bundle, assets, accessibility, perf artifact', () => {
-  test('initial JS is within 600 KB gzip and assets within 30 MB', async () => {
+  test('initial JS and runtime assets stay within the PQF budgets', async () => {
     const outDir = path.resolve('out');
     const html = fs.readFileSync(path.join(outDir, 'index.html'), 'utf8');
     const scripts = [...html.matchAll(/src="(\/_next\/static\/[^"]+\.js)"/g)].map((m) => m[1]);
@@ -33,9 +41,9 @@ test.describe('quality gates — bundle, assets, accessibility, perf artifact', 
       expect(fs.existsSync(file), `missing chunk ${src}`).toBe(true);
       jsGzip += gzipSize(file);
     }
-    expect(jsGzip).toBeLessThanOrEqual(600 * 1024);
+    expect(jsGzip).toBeLessThanOrEqual(budgets.javascriptGzipBytes);
     const assetsSize = dirSize(path.join(outDir, 'assets')) + dirSize(path.join(outDir, 'fonts')) + dirSize(path.join(outDir, 'art'));
-    expect(assetsSize).toBeLessThanOrEqual(30 * 1024 * 1024);
+    expect(assetsSize).toBeLessThanOrEqual(budgets.runtimeAssetBytes);
     fs.mkdirSync(path.resolve('renders/m1'), { recursive: true });
     fs.writeFileSync(
       path.resolve('renders/m1/bundle-size.json'),
@@ -95,9 +103,9 @@ test.describe('quality gates — bundle, assets, accessibility, perf artifact', 
     await page.waitForTimeout(1500);
     const s = await stats(page);
     expect(s.quality).toBe('low');
-    expect(s.calls).toBeLessThanOrEqual(70);
-    expect(s.triangles).toBeLessThanOrEqual(150_000);
-    expect(s.textures).toBeLessThanOrEqual(120);
+    expect(s.calls).toBeLessThanOrEqual(budgets.drawCalls.low);
+    expect(s.triangles).toBeLessThanOrEqual(budgets.triangles.low);
+    expect(s.textures).toBeLessThanOrEqual(budgets.textures);
     expect(errors).toEqual([]);
   });
 

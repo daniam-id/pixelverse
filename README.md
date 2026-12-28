@@ -97,11 +97,12 @@ renders/             Approved captures, diffs, perf/soak/bundle/visual-regressio
 
 ## Quality and verification
 
+- **PR quality gate:** [`.github/workflows/quality.yml`](.github/workflows/quality.yml) runs on every pull request as one job, `quality`: typecheck, lint (0 errors / 0 warnings), 257 unit tests, PQF core tests, root build, bundle budget gate (`npm run pqf:bundle`: game ≤ 600 KiB, Atlas ≤ 150 KiB, no three.js in the Atlas), 61 root E2E tests, the `/pixelverse/` subpath build + `verify:subpath`, and 24 subpath E2E tests (`PW_BASE_PATH=/pixelverse`). What it enforces and what stays manual is in [`docs/pqf-operations.md`](docs/pqf-operations.md).
 - **Accessibility:** axe-core 4.14.1 — 0 violations on 19 states/pages; manual contrast ≥ 5.28:1; skip links; Journal, Atlas and Help focus traps; modal guards; canvas role/label/description; `prefers-reduced-motion` and `?reduced=1`.
 - **Mobile:** 390×844 portrait and 844×390 landscape — touch joystick, tap-to-move, camera drag, USE, 44×44 HUD targets, no overflow or overlap, Journal fits.
 - **Performance budgets:** draw calls high 139 / medium 96 / low 69 (budgets 150 / 100 / 70); triangles high 138,447 / medium 163,585 / low 123,381 (budgets 400k / 250k / 150k); benchmark ready 1.70–1.96 s; game 586.5 KB gzip (hard 600 KB); Atlas 139.2 KB gzip (hard 150 KB, no Three.js); assets 9.97 MB (the `renders/m6/perf.json` subset: assets + fonts + art + models + v3; `public/` total is 10.92 MB); 10-minute memory soak pass; zero console errors.
 - **Visual regression:** 27 captures vs the approved M5 baselines plus a deterministic A/B (M5 build vs M6 build, settled camera): A/B ≤ 3.19 MAD / ≤ 7.74 %; Atlas and Journal identical; no regressions.
-- **Tests:** 257 unit tests (18 files), 61 E2E tests (9 files), typecheck clean, lint 0 errors.
+- **Tests:** 257 unit tests (18 files), 61 E2E tests (9 files), 10 PQF core tests, typecheck clean, lint 0 errors / 0 warnings.
 - **Blind reviews:** every milestone was reviewed by a fresh, blind reviewer; the scores and the M6 QA review are in [`docs/release-notes.md`](docs/release-notes.md) and [`docs/quality-gates.md`](docs/quality-gates.md).
 
 ## Deploy and rollback

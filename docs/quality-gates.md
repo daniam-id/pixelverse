@@ -5,13 +5,20 @@ Every gate below is measured by an automated test or a recorded artifact in this
 ## How to reproduce
 
 ```bash
-npm run build          # static export → out/
+npm ci                 # install exactly what package-lock.json pins
+npx tsc --noEmit       # typecheck
+npm run lint           # eslint: 0 errors, 0 warnings
 npm test               # vitest: palette, textures, sprites, pixelart, audio, kit, movement, nav, camera
-npm run perf           # Playwright + SwiftShader perf harness → renders/m1/perf.json
-npx playwright test    # e2e: smoke, rendering, gameplay, audio, quality
+npm run pqf:test       # PQF core checks (node --test)
+npm run build          # static export → out/
+node scripts/measure-bundle.mjs   # gzip bundle measurement → renders/m7/bundle.json
+npm run pqf:bundle     # bundle budget gate over renders/m7/bundle.json + scripts/pqf/budgets.json
+npx playwright test    # e2e: smoke, rendering, gameplay, audio, quality, M4–M6
+npm run build:pages && npm run verify:subpath   # /pixelverse/ export + subpath checks
+PW_BASE_PATH=/pixelverse npx playwright test --config playwright.subpath.config.ts tests/e2e/m4.spec.ts tests/e2e/m5.spec.ts tests/e2e/v3.spec.ts
 ```
 
-The Playwright config launches the cached Chromium with SwiftShader (`--enable-unsafe-swiftshader --use-gl=angle --use-angle=swiftshader`) and serves `out/` on `127.0.0.1:4399`.
+`.github/workflows/quality.yml` runs exactly these commands on every pull request as one job, `quality` (see "Automated enforcement (S7)" below). The Playwright config launches the cached Chromium with SwiftShader (`--enable-unsafe-swiftshader --use-gl=angle --use-angle=swiftshader`) and serves `out/` on `127.0.0.1:4399`; `playwright.subpath.config.ts` serves the subpath build under `/pixelverse/` on `127.0.0.1:4417`.
 
 ## Normative gate matrix (PQF 1.0)
 
@@ -20,13 +27,13 @@ The single normative reference for what a change must pass. Budgets come from `s
 | Gate | Criterion | Limit / target | Source of truth | When |
 |---|---|---|---|---|
 | Typecheck | `npx tsc --noEmit` | 0 errors | `tsconfig.json` | every PR |
-| Lint | `npm run lint` | 0 errors; no new warnings (the 26 pre-existing warnings are tracked in TD-12 and removed in S3) | `eslint.config.mjs` | every PR |
+| Lint | `npm run lint` | 0 errors; 0 warnings (the 26 pre-existing warnings were removed in S3, TD-12 done) | `eslint.config.mjs` | every PR |
 | Unit tests | `npx vitest run` | all pass | `tests/unit/` | every PR |
-| PQF core tests | `npm run pqf:test` | all pass | `tests/pqf/core.test.mjs` | every PR touching `scripts/pqf/` or budgets |
-| E2E | `npx playwright test` | all pass (root build; `PW_BASE_PATH=/pixelverse` for the subpath build) | `tests/e2e/`, `playwright.config.ts` | every PR |
+| PQF core tests | `npm run pqf:test` | all pass | `tests/pqf/core.test.mjs` | every PR (quality.yml) |
+| E2E | `npx playwright test` (root build) + `PW_BASE_PATH=/pixelverse npx playwright test --config playwright.subpath.config.ts tests/e2e/m4.spec.ts tests/e2e/m5.spec.ts tests/e2e/v3.spec.ts` (subpath build) | all pass | `tests/e2e/`, `playwright.config.ts`, `playwright.subpath.config.ts` | every PR |
 | Build | `npm run build` | static export succeeds: 16 routes + `robots.txt` + `sitemap.xml` + `404.html` | `next.config.ts` | every PR |
-| Subpath build | `npm run build:pages && npm run verify:subpath` | all checks pass | `scripts/verify-subpath.mjs` | every PR touching routes, assets, metadata or `app/` |
-| Bundle | game `/v3/` ≤ 600 KB gzip; Atlas `/atlas/` ≤ 150 KB gzip with no three.js | hard limits; headroom targets 540 / 135 KB tracked in `docs/backlog.md` | `scripts/measure-bundle.mjs`, `scripts/pqf/budgets.json` | every PR touching `src/`, `app/` or dependencies |
+| Subpath build | `npm run build:pages && npm run verify:subpath` | all checks pass | `scripts/verify-subpath.mjs` | every PR (quality.yml) |
+| Bundle | game `/v3/` ≤ 600 KB gzip; Atlas `/atlas/` and `/atlas/projects/` ≤ 150 KB gzip with no three.js | hard limits; headroom targets 540 / 135 KB tracked in `docs/backlog.md` | `scripts/measure-bundle.mjs` → `renders/m7/bundle.json`, gated by `npm run pqf:bundle` (`scripts/pqf/check-bundle.mjs`) against `scripts/pqf/budgets.json` | every PR (quality.yml) |
 | Draw calls | high ≤ 150, medium ≤ 100, low ≤ 70 | `scripts/pqf/budgets.json` | `?perf=1` / `window.__pixelverse.stats()` | every PR touching rendering, assets or quality tiers |
 | Triangles | high ≤ 400k, medium ≤ 250k, low ≤ 150k | `scripts/pqf/budgets.json` | same | same |
 | Textures | ≤ 120 | `scripts/pqf/budgets.json` | same | same |
@@ -38,6 +45,28 @@ The single normative reference for what a change must pass. Budgets come from `s
 | Evidence | exact SHA, commands, artifacts, limitations in the PR/report | `.github/pull_request_template.md` | every PR |
 
 **Waivers:** an owner-approved PR comment with exact SHA, scenario, justification, expiry and linked follow-up; a waiver never becomes a machine PASS. **Unmeasured checks are PENDING, not PASS.**
+
+### Automated enforcement (S7)
+
+`.github/workflows/quality.yml` (job `quality`) runs on every pull request and on `workflow_dispatch`. It is the only required check once Adam approves the ruleset change in `docs/pqf-operations.md` ("Proposed repository protection settings").
+
+| Enforced automatically by `quality.yml` | How |
+|---|---|
+| Typecheck, lint (0 errors / 0 warnings), unit tests, PQF core tests | `npx tsc --noEmit`, `npm run lint`, `npx vitest run`, `npm run pqf:test` |
+| Root build and bundle budgets | `npm run build`, `node scripts/measure-bundle.mjs`, `npm run pqf:bundle` (game ≤ 600 KiB, Atlas ≤ 150 KiB, no three.js in the Atlas) |
+| Root E2E: smoke, rendering, gameplay, audio, quality, M4–M6 | `npx playwright test` — includes axe-core 0 violations, keyboard/focus, contrast, mobile 390×844, V3 low-tier draw-call/triangle/texture budgets, initial JS and runtime asset budgets |
+| Subpath build, subpath checks and base-path E2E | `npm run build:pages`, `npm run verify:subpath`, `PW_BASE_PATH=/pixelverse npx playwright test --config playwright.subpath.config.ts tests/e2e/m4.spec.ts tests/e2e/m5.spec.ts tests/e2e/v3.spec.ts` |
+
+| Still manual or human judgment | Why / where |
+|---|---|
+| Visual regression against the approved baseline | M6 evidence is the current reference; pinned baseline + same-runner comparator land in v1.1.0 (`measure.mjs`, `compare.mjs`) |
+| Independent code review, fresh visual review, verifier | Required by risk level (`docs/constitution.md` §8, `AGENTS.md`); art, camera feel and gameplay quality are not machine-judgeable |
+| Real hardware fps and thermals | `docs/m1-v3-hardware-verification.md` — PENDING until Adam's laptop + phone pass |
+| Audio listening pass | `reports/post-release-audit-v1.0.0.md` §F checklist — PENDING |
+| Waivers and owner acceptance | Owner-approved PR comment with SHA, scenario, justification, expiry, follow-up |
+| Content and artistic direction | `docs/content-intake.md`, copy, art and scope decisions |
+| Post-deploy live check | `pages.yml` deploys `main`; the `docs/deploy.md` checklist is manual |
+| Review of workflow changes | A PR that edits `quality.yml` can weaken its own checks; the optional `workflows` rule in `docs/pqf-operations.md` pins the workflow from `main` |
 
 ## Gate results (Milestone 1)
 

@@ -5,6 +5,7 @@
 - Base and candidate SHA:
 
 ## Evidence
+- [ ] `quality` workflow green on the final head (or manual gate results recorded below)
 - [ ] Build, typecheck, lint, unit / PQF tests
 - [ ] Relevant E2E and V3 structural budgets
 - [ ] Approved baseline and visual comparison (hero + play + mobile as relevant)
