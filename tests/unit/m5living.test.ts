@@ -12,6 +12,7 @@ import {
   parseClock,
   phaseOf,
   tideActive,
+  tideComplete,
   windowGlow,
 } from '@/game/v3/dayNight';
 import {
@@ -104,9 +105,32 @@ describe('M5 day/night clock', () => {
     expect(night.ambientScale).toBeLessThan(0.7);
     expect(night.veilOpacity).toBeGreaterThanOrEqual(0.45);
     expect(night.fireflies).toBe(1);
-    expect(windowGlow(0.3 * DAY_SECONDS)).toBeCloseTo(1.6, 5);
-    expect(windowGlow(0.78 * DAY_SECONDS)).toBeCloseTo(0.55 + 0.05 * 1.05, 5);
+    expect(windowGlow(0.3 * DAY_SECONDS)).toBeCloseTo(2.2, 5);
+    expect(windowGlow(0.78 * DAY_SECONDS)).toBeCloseTo((0.55 + dayState(0.78 * DAY_SECONDS).glow * 1.05) * 0.25, 5);
     expect(nightNow()).toBe(0);
+  });
+
+  it('makes day bright and cool, and dawn pink and distinct from dusk', () => {
+    const day = dayState(0.78 * DAY_SECONDS);
+    expect(day.phase).toBe('day');
+    expect(day.daylight).toBe(1);
+    expect(day.night).toBe(0);
+    expect(day.sunScale).toBeGreaterThan(1.1);
+    expect(day.ambientScale).toBeGreaterThan(1.1);
+    expect(day.veilOpacity).toBe(0);
+    expect(day.sunTint).toBe('#fffcf4');
+    expect(day.fireflies).toBe(0);
+    const dawn = dayState(0.63 * DAY_SECONDS);
+    const dusk = dayState(0.17 * DAY_SECONDS);
+    expect(dawn.phase).toBe('dawn');
+    expect(dawn.dawn).toBe(1);
+    expect(dawn.daylight).toBeLessThan(0.3);
+    expect(dawn.night).toBeLessThan(dusk.night);
+    expect(dawn.sunTint).toBe('#ffe2d8');
+    expect(dawn.sunTint).not.toBe(dusk.sunTint);
+    expect(dawn.veil).not.toBe(dusk.veil);
+    expect(dawn.veilOpacity).toBeLessThan(dusk.veilOpacity);
+    expect(dawn.sunScale).toBeGreaterThan(dusk.sunScale);
   });
 
   it('is continuous across the whole day and wraps cleanly at 600 s', () => {
@@ -159,7 +183,16 @@ describe('M5 Lantern Tide', () => {
     const late = TIDE_START_CLOCK + TIDE_SPAN + 0.2;
     expect(lanternLevel(late, 11.6, 5.6)).toBeCloseTo(1.45, 5);
     expect(lanternLevel(0.3 * DAY_SECONDS, -20, 20)).toBeCloseTo(1.45, 5);
-    expect(lanternLevel(0.78 * DAY_SECONDS, 0, 0)).toBeCloseTo(0.55, 5);
+    expect(lanternLevel(0.78 * DAY_SECONDS, 0, 0)).toBeCloseTo(0.15, 5);
+  });
+
+  it('marks the tide complete only once the wave has reached the farthest lamp', () => {
+    const done = TIDE_START_CLOCK + TIDE_SPAN;
+    expect(tideComplete(done - 0.1)).toBe(false);
+    expect(tideComplete(done + 0.1)).toBe(true);
+    expect(tideComplete(done + 3.9)).toBe(true);
+    expect(tideComplete(done + 4.5)).toBe(false);
+    expect(tideActive(done + 0.1)).toBe(false);
   });
 });
 
@@ -193,14 +226,14 @@ describe('M5 content — keepsakes, discoveries, threads', () => {
   it('ships 3–4 threads that update from world facts and never fail', () => {
     expect(THREADS.length).toBeGreaterThanOrEqual(3);
     expect(THREADS.length).toBeLessThanOrEqual(4);
-    const empty = { metElder: false, metKeeper: false, runesLit: 0, sanctuaryWoken: false, crystalSolved: false, kingdomEntered: false, pavilionsInspected: 0 };
+    const empty = { metElder: false, metKeeper: false, runesLit: 0, sanctuaryWoken: false, crystalFound: false, crystalSolved: false, kingdomEntered: false, pavilionsInspected: 0 };
     for (const t of THREADS) {
       expect(t.steps.length).toBeGreaterThanOrEqual(2);
       const p = threadProgress(t, empty);
       expect(p.done).toBe(false);
       expect(p.doneCount).toBe(0);
     }
-    const full = { metElder: true, metKeeper: true, runesLit: 6, sanctuaryWoken: true, crystalSolved: true, kingdomEntered: true, pavilionsInspected: 3 };
+    const full = { metElder: true, metKeeper: true, runesLit: 6, sanctuaryWoken: true, crystalFound: true, crystalSolved: true, kingdomEntered: true, pavilionsInspected: 3 };
     for (const t of THREADS) {
       const p = threadProgress(t, full);
       expect(p.done).toBe(true);
@@ -209,6 +242,11 @@ describe('M5 content — keepsakes, discoveries, threads', () => {
     const partial = threadProgress(THREADS[0], { ...empty, metElder: true });
     expect(partial.doneCount).toBe(1);
     expect(partial.done).toBe(false);
+    const song = THREADS.find((t) => t.id === 'keepers-song')!;
+    const found = threadProgress(song, { ...empty, crystalFound: true });
+    expect(found.steps.find((st) => st.id === 'find-crystals')!.done).toBe(true);
+    expect(found.steps.find((st) => st.id === 'solve-song')!.done).toBe(false);
+    expect(found.done).toBe(false);
   });
 
   it('places 4–5 chests, each holding a real keepsake', () => {

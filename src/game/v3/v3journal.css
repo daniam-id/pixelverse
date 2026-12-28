@@ -377,6 +377,9 @@
     text-overflow: ellipsis;
     max-width: 150px;
   }
+  .v3-journal-phase {
+    display: none;
+  }
   .v3-journal-title h2 {
     font-size: 20px;
     white-space: nowrap;
@@ -388,20 +391,20 @@
     font-size: 11px;
   }
   .v3-journal-tabs {
-    padding: 8px 10px 0;
-    gap: 4px;
+    padding: 8px 8px 0;
+    gap: 3px;
     flex-wrap: nowrap;
     overflow-x: auto;
   }
   .v3-journal-tab {
-    padding: 0 6px;
+    padding: 0 5px;
     min-height: 32px;
-    gap: 4px;
-    font-size: 10.5px;
+    gap: 3px;
+    font-size: 10px;
     white-space: nowrap;
   }
   .v3-journal-count {
-    font-size: 9px;
+    font-size: 8.5px;
     padding: 1px 3px;
   }
   .v3-journal-body {

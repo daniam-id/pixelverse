@@ -481,7 +481,14 @@ export const V3_INTERACTABLES: V3Interactable[] = [
   ...SANCTUARY_INTERACTABLES.map((it) => {
     const base = { id: it.id, label: it.label, x: it.x, z: it.z, r: it.radius, title: it.title, body: it.body };
     if (it.kind === 'rune') return { ...base, kind: 'rune' as const };
-    if (it.kind === 'npc') return { ...base, kind: 'npc' as const, npc: 'keeper-sanctuary' };
+    if (it.kind === 'npc') {
+      return {
+        ...base,
+        kind: 'npc' as const,
+        npc: 'keeper-sanctuary',
+        body: `${it.body} The three song-crystals stand behind my hut — touch them in the order the constellation shows.`,
+      };
+    }
     return { ...base, kind: 'plaque' as const };
   }),
   ...KINGDOM_INTERACTABLES.map((it) => {

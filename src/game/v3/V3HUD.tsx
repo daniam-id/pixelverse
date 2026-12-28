@@ -26,6 +26,8 @@ export interface V3HUDProps {
   onOpenAtlas: () => void;
   onOpenHelp: () => void;
   onOpenJournal: () => void;
+  /** Keepsakes and discoveries found since the Journal was last opened. */
+  journalNew: number;
 }
 
 const HINTS_KEY = 'pv-hints-seen';
@@ -155,7 +157,7 @@ function perfEnabled(): boolean {
   return new URLSearchParams(window.location.search).get('perf') === '1';
 }
 
-export function V3HUD({ onInteract, onToggleHero, onToggleMute, onProjectAction, onCloseProject, onOpenAtlas, onOpenHelp, onOpenJournal }: V3HUDProps) {
+export function V3HUD({ onInteract, onToggleHero, onToggleMute, onProjectAction, onCloseProject, onOpenAtlas, onOpenHelp, onOpenJournal, journalNew }: V3HUDProps) {
   const [, force] = useState(0);
   const [now, setNow] = useState(() => performance.now() / 1000);
   const [perf] = useState(perfEnabled);
@@ -254,15 +256,15 @@ export function V3HUD({ onInteract, onToggleHero, onToggleMute, onProjectAction,
           <button
             type="button"
             className="pv-icon-btn v3-text-btn"
-            aria-label="Open the Journal (J)"
+            aria-label={journalNew > 0 ? `Open the Journal (J) — ${journalNew} new` : 'Open the Journal (J)'}
             title="Journal (J) — keepsakes, discoveries, threads, travel"
             data-testid="v3-journal-btn"
             onClick={onOpenJournal}
           >
             Journal
-            {rt.keepsakes.length + rt.discoveries.length > 0 && (
-              <span className="v3-journal-badge" aria-hidden="true">
-                {rt.keepsakes.length + rt.discoveries.length}
+            {journalNew > 0 && (
+              <span className="v3-journal-badge" data-testid="v3-journal-badge" aria-hidden="true">
+                {journalNew}
               </span>
             )}
           </button>

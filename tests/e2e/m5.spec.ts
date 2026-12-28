@@ -102,7 +102,7 @@ test.describe('M5 — the living world', () => {
 
     // dusk: the bell at dusk and the Lantern Tide wave
     await teleport(page, -2.2, 0.4);
-    await setClock(page, 72.5);
+    await setClock(page, 77.2);
     await page.waitForFunction(() => (window.__pixelverse!.getState() as unknown as M5State).lanternTideSeen === true, null, { timeout: 15_000 });
     await expect(clockChip).toHaveAttribute('data-phase', 'dusk');
     await waitForPrompt(page, 'Ring the village bell');
@@ -191,6 +191,7 @@ test.describe('M5 — the living world', () => {
     await waitForPrompt(page, 'Talk to the Sanctuary Keeper');
     await pressInteract(page);
     await expect(page.getByTestId('pv-dialogue')).toContainText('Sanctuary Keeper');
+    await expect(page.getByTestId('pv-dialogue')).toContainText('song-crystals');
     s = await state(page);
     expect(s.metKeeper).toBe(true);
     expect(s.discoveries).toContain('keeper-met');
@@ -310,6 +311,11 @@ test.describe('M5 — the living world', () => {
       expect(panel!.x).toBeGreaterThanOrEqual(0);
       expect(panel!.x + panel!.width).toBeLessThanOrEqual(390);
       expect(panel!.y + panel!.height).toBeLessThanOrEqual(844);
+      const tabsOverflow = await page.evaluate(() => {
+        const el = document.querySelector('.v3-journal-tabs');
+        return el ? el.scrollWidth - el.clientWidth : 0;
+      });
+      expect(tabsOverflow).toBeLessThanOrEqual(1);
       fs.mkdirSync(path.resolve('renders/m5'), { recursive: true });
       await page.screenshot({ path: path.resolve('renders/m5/mobile-journal.png') });
       await page.getByTestId('v3-journal-close').tap();

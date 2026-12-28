@@ -8,8 +8,8 @@ dedicated refinement loops.
 
 | Route | Hard limit | Headroom target (−10 %) | Measured at M4 merge | Measured at M5 | Gap to target |
 |---|---:|---:|---:|---:|---:|
-| Game `/v3/` (first visit, all JS) | 600 KB gzip | **540 KB gzip** | 595.9 KB | **584.3 KB** | 44.3 KB |
-| Atlas `/atlas/` | 150 KB gzip | **135 KB gzip** | 139.2 KB | **139.2 KB** | 4.2 KB |
+| Game `/v3/` (first visit, all JS) | 600 KB gzip | **540 KB gzip** | 595.9 KB | **585.2 KB** | 45.2 KB |
+| Atlas `/atlas/` | 150 KB gzip | **135 KB gzip** | 139.2 KB | **137.2 KB** (worst route 139.2 KB) | 2.2 KB |
 
 Measured reproducibly with `node scripts/measure-bundle.mjs` (gzip level 9 over every
 `.js` the route fetches). Hard limits are unchanged and must not be relaxed; the targets
@@ -29,6 +29,21 @@ Levers, in order of expected gain:
 - **Atlas route:** the 139 KB is the Next.js App Router client runtime + React; the pages
   themselves are static. Options: drop the client runtime from the Atlas route (plain
   static HTML with no hydration), or trim unused Next client chunks.
+
+## Visual polish (from the M5 blind review, Subagent 33)
+
+- **Night sky:** the night is the golden-hour sky plate under a dark veil (warm horizon band
+  in the village, mauve kingdom night vs deep-blue village night, no stars). A dedicated
+  night sky plate or a star layer would make the night sky as authored as the golden one.
+- **NightLayer loop:** the night pad is a 24 s four-chord loop (~12 cycles over a 5-minute
+  night); a longer progression or variation would wear better.
+- **Fireflies:** subtle — 3–4 px specks, 8 at low tier; slightly larger/brighter sprites or
+  a few more at low tier would make the dusk "fireflies rise" moment land.
+- **Living-world props:** waystones and crystals now have plinths/bands/pedestals and glow
+  sprites, and the sky-garden tree is faceted, but they are still procedural shapes next to
+  the pixel-art world; pixel-textured props would close the gap.
+- **Headroom targets:** game 585.2 KB vs 540 KB target; Atlas 137.2 KB cover / 139.2 KB worst route vs 135 KB target
+  (hard limits pass) — see the headroom table above.
 
 ## Visual polish (from the M4 blind review, Subagent 32)
 

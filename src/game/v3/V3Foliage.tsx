@@ -75,6 +75,7 @@ const TUFT_VERT = /* glsl */ `
   attribute float aPhase;
   attribute float aTint;
   uniform float uTime;
+  uniform float uReduced;
   varying vec2 vUv;
   varying float vTint;
   varying vec3 vWorld;
@@ -85,9 +86,10 @@ const TUFT_VERT = /* glsl */ `
     float sx = length(instanceMatrix[0].xyz);
     float sy = length(instanceMatrix[1].xyz);
     vec3 p = position * vec3(sx, sy, sx);
+    float still = 1.0 - uReduced;
     float sway = sin(uTime * 1.8 + aPhase + center.x * 0.4) * 0.5 + sin(uTime * 3.1 + aPhase * 2.0) * 0.25;
-    p.x += sway * uv.y * 0.18 * sy;
-    p.z += cos(uTime * 1.4 + aPhase) * uv.y * 0.07 * sy;
+    p.x += sway * uv.y * 0.18 * sy * still;
+    p.z += cos(uTime * 1.4 + aPhase) * uv.y * 0.07 * sy * still;
     vec3 wp = center + p;
     vWorld = wp;
     gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
@@ -119,6 +121,7 @@ function makeTuftMaterial(map: THREE.Texture): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     uniforms: {
       uTime: sharedUniforms.uTime,
+      uReduced: sharedUniforms.uReduced,
       uMap: { value: map },
       uSunColor: { value: COLORS.sunGold },
       uAmbient: { value: new THREE.Color('#8A7AA8') },
@@ -259,7 +262,7 @@ export function V3Foliage({
         varying float vAlpha;
         void main() {
           vec3 p = position;
-          float sway = 1.0 - uReduced * 0.85;
+          float sway = 1.0 - uReduced;
           p.x += sin(uTime * 0.5 + aPhase) * 1.4 * sway;
           p.y += sin(uTime * 0.8 + aPhase * 1.7) * 0.5 * sway + uNight * 1.5;
           p.z += cos(uTime * 0.4 + aPhase * 0.8) * 1.4 * sway;
@@ -305,16 +308,18 @@ export function V3Foliage({
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     geo.setAttribute('aPhase', new THREE.BufferAttribute(phase, 1));
     const mat = new THREE.ShaderMaterial({
-      uniforms: { uTime: sharedUniforms.uTime, uMap: { value: t } },
+      uniforms: { uTime: sharedUniforms.uTime, uReduced: sharedUniforms.uReduced, uMap: { value: t } },
       vertexShader: /* glsl */ `
         attribute float aPhase;
         uniform float uTime;
+        uniform float uReduced;
         varying float vAlpha;
         void main() {
           vec3 p = position;
-          p.x += sin(uTime * 0.22 + aPhase) * 1.8 + uTime * 0.12;
-          p.y += sin(uTime * 0.4 + aPhase * 2.0) * 0.6;
-          p.z += cos(uTime * 0.18 + aPhase * 1.3) * 1.4;
+          float still = 1.0 - uReduced;
+          p.x += (sin(uTime * 0.22 + aPhase) * 1.8 + uTime * 0.12) * still;
+          p.y += sin(uTime * 0.4 + aPhase * 2.0) * 0.6 * still;
+          p.z += cos(uTime * 0.18 + aPhase * 1.3) * 1.4 * still;
           p.x = mod(p.x + 20.0, 40.0) - 20.0;
           vec4 mv = modelViewMatrix * vec4(p, 1.0);
           gl_PointSize = (42.0 / max(1.0, -mv.z)) * 1.5;

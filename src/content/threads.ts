@@ -66,6 +66,7 @@ export interface JournalState {
   metKeeper: boolean;
   runesLit: number;
   sanctuaryWoken: boolean;
+  crystalFound: boolean;
   crystalSolved: boolean;
   kingdomEntered: boolean;
   pavilionsInspected: number;
@@ -83,7 +84,7 @@ export function threadProgress(thread: ThreadDef, s: JournalState): ThreadProgre
     'talk-keeper': s.metKeeper,
     'light-three': s.runesLit >= 3,
     'light-six': s.sanctuaryWoken,
-    'find-crystals': s.crystalSolved,
+    'find-crystals': s.crystalFound,
     'solve-song': s.crystalSolved,
     'enter-kingdom': s.kingdomEntered,
     'inspect-one': s.pavilionsInspected >= 1,

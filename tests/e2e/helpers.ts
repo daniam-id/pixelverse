@@ -47,6 +47,7 @@ export interface PixelverseApi {
   teleport(x: number, z: number): void;
   interact(): void;
   setClock?(clock: number | string): void;
+  setCamera?(yaw?: number, dist?: number): void;
   openJournal?(tab?: string): void;
   closeJournal?(): void;
   stats(): PixelverseStats;

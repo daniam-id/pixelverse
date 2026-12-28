@@ -157,6 +157,7 @@ export function journalState(): JournalState {
     metKeeper: v2Runtime.metKeeper,
     runesLit: v2Runtime.runesLit.length,
     sanctuaryWoken: v2Runtime.sanctuaryWoken,
+    crystalFound: v2Runtime.crystalSeq.length > 0 || v2Runtime.crystalSolved,
     crystalSolved: v2Runtime.crystalSolved,
     kingdomEntered: v2Runtime.kingdomEntered,
     pavilionsInspected: v2Runtime.pavilionsInspected.length,

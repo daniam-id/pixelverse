@@ -88,7 +88,7 @@ export function V3Journal({
       <div className="v3-journal" ref={panelRef}>
         <header className="v3-journal-head">
           <div className="v3-journal-title">
-            <span className="v3-journal-kicker">Carried with you · {phase}</span>
+            <span className="v3-journal-kicker">Carried with you<span className="v3-journal-phase"> · {phase}</span></span>
             <h2>The Journal</h2>
           </div>
           <div className="v3-journal-head-actions">

@@ -79,6 +79,7 @@ export function V3Game() {
   const [helpOpen, setHelpOpen] = useState(false);
   const [journalOpen, setJournalOpen] = useState(false);
   const [journalTab, setJournalTab] = useState<JournalTab>('keepsakes');
+  const [journalSeen, setJournalSeen] = useState(0);
   const modal = useRef({ atlas: false, help: false, intro: boot.intro, journal: false });
   modal.current.atlas = atlasOpen;
   modal.current.help = helpOpen;
@@ -170,11 +171,13 @@ export function V3Game() {
   const openJournal = useCallback((tab?: JournalTab) => {
     if (modal.current.intro) return;
     setJournalTab(tab ?? 'keepsakes');
+    setJournalSeen(v2Runtime.keepsakes.length + v2Runtime.discoveries.length);
     setJournalOpen(true);
   }, []);
 
   const onToggleJournal = useCallback(() => {
     if (modal.current.intro) return;
+    if (!modal.current.journal) setJournalSeen(v2Runtime.keepsakes.length + v2Runtime.discoveries.length);
     setJournalOpen((open) => !open);
   }, []);
 
@@ -281,6 +284,10 @@ export function V3Game() {
       setClock(clock: number | string) {
         const next = typeof clock === 'number' ? clock : parseClock(clock);
         if (next !== null) v2SetClock(next);
+      },
+      setCamera(yaw?: number, dist?: number) {
+        if (typeof yaw === 'number') v2Runtime.targetYaw = Math.min(Math.PI / 4 + 0.36, Math.max(Math.PI / 4 - 0.36, yaw));
+        if (typeof dist === 'number') v2Runtime.targetDist = Math.min(24, Math.max(13, dist));
       },
       openJournal(tab?: JournalTab) {
         openJournal(tab);
@@ -441,6 +448,7 @@ export function V3Game() {
           onOpenAtlas={() => setAtlasOpen(true)}
           onOpenHelp={() => setHelpOpen(true)}
           onOpenJournal={() => openJournal()}
+          journalNew={Math.max(0, v2Runtime.keepsakes.length + v2Runtime.discoveries.length - journalSeen)}
         />
       )}
       {journalOpen && (

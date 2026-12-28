@@ -185,6 +185,9 @@
   position: absolute;
   pointer-events: none;
   will-change: transform;
+  filter: brightness(calc(1 + 0.1 * var(--dn-day, 0) + 0.03 * var(--dn-dawn, 0)))
+    saturate(calc(1 - 0.22 * var(--dn-day, 0) - 0.08 * var(--dn-dawn, 0)))
+    hue-rotate(calc(-12deg * var(--dn-day, 0) - 24deg * var(--dn-dawn, 0)));
 }
 
 .v3-plate img {
@@ -237,6 +240,24 @@
     rgba(246, 231, 200, 0.34) 56%,
     rgba(244, 181, 130, 0) 100%
   );
+}
+
+.v3-skywash {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.v3-skywash-day {
+  background: linear-gradient(180deg, #4f8fdc 0%, #7fb6ec 24%, #c4e1f7 48%, #e6f2fb 68%, rgba(230, 242, 251, 0) 92%);
+  opacity: calc(var(--dn-day, 0) * 0.9);
+}
+
+.v3-skywash-dawn {
+  background: linear-gradient(180deg, #8a68c0 0%, #d68fb8 26%, #ffc4c2 50%, #ffe2d0 68%, rgba(255, 226, 208, 0) 92%);
+  opacity: calc(var(--dn-dawn, 0) * 0.86);
 }
 
 .v3-plate-fore {

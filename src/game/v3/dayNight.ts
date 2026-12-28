@@ -23,6 +23,10 @@ export interface DayState {
   phase: DayPhase;
   /** 0 = full daylight, 1 = deep night. */
   night: number;
+  /** 0..1 bright-day factor: cools the sky plates, lifts the sun and dims the lanterns. */
+  daylight: number;
+  /** 0..1 pink-lavender dawn factor, distinct from the amber dusk. */
+  dawn: number;
   /** 0..1 lantern / firefly glow. */
   glow: number;
   /** Multiplier on the mood's sun intensity. */
@@ -43,6 +47,8 @@ export interface DayState {
 interface Key {
   f: number;
   night: number;
+  daylight: number;
+  dawn: number;
   glow: number;
   sunScale: number;
   sunTint: [number, number, number];
@@ -54,16 +60,16 @@ interface Key {
 }
 
 const KEYS: Key[] = [
-  { f: 0.0, night: 0, glow: 0.15, sunScale: 1, sunTint: [255, 255, 255], ambientScale: 1, veil: [0, 0, 0], veilOpacity: 0, fireflies: 0.15, elevation: 0.326 },
-  { f: 0.1, night: 0, glow: 0.2, sunScale: 0.98, sunTint: [255, 246, 236], ambientScale: 1, veil: [0, 0, 0], veilOpacity: 0, fireflies: 0.2, elevation: 0.3 },
-  { f: 0.17, night: 0.42, glow: 1, sunScale: 0.72, sunTint: [255, 190, 150], ambientScale: 0.86, veil: [58, 42, 92], veilOpacity: 0.22, fireflies: 0.9, elevation: 0.12 },
-  { f: 0.25, night: 1, glow: 1, sunScale: 0.36, sunTint: [150, 172, 232], ambientScale: 0.62, veil: [16, 22, 54], veilOpacity: 0.58, fireflies: 1, elevation: 0.5 },
-  { f: 0.55, night: 1, glow: 1, sunScale: 0.36, sunTint: [150, 172, 232], ambientScale: 0.62, veil: [16, 22, 54], veilOpacity: 0.58, fireflies: 1, elevation: 0.5 },
-  { f: 0.63, night: 0.32, glow: 0.7, sunScale: 0.78, sunTint: [255, 205, 170], ambientScale: 0.86, veil: [60, 42, 82], veilOpacity: 0.18, fireflies: 0.5, elevation: 0.14 },
-  { f: 0.72, night: 0, glow: 0.05, sunScale: 1.06, sunTint: [255, 248, 236], ambientScale: 1.04, veil: [0, 0, 0], veilOpacity: 0, fireflies: 0, elevation: 0.72 },
-  { f: 0.86, night: 0, glow: 0.05, sunScale: 1.06, sunTint: [255, 248, 236], ambientScale: 1.04, veil: [0, 0, 0], veilOpacity: 0, fireflies: 0, elevation: 0.66 },
-  { f: 0.95, night: 0, glow: 0.12, sunScale: 1.02, sunTint: [255, 250, 240], ambientScale: 1, veil: [0, 0, 0], veilOpacity: 0, fireflies: 0.1, elevation: 0.4 },
-  { f: 1.0, night: 0, glow: 0.15, sunScale: 1, sunTint: [255, 255, 255], ambientScale: 1, veil: [0, 0, 0], veilOpacity: 0, fireflies: 0.15, elevation: 0.326 },
+  { f: 0.0, night: 0, daylight: 0, dawn: 0, glow: 0.15, sunScale: 1, sunTint: [255, 255, 255], ambientScale: 1, veil: [0, 0, 0], veilOpacity: 0, fireflies: 0.15, elevation: 0.326 },
+  { f: 0.1, night: 0, daylight: 0, dawn: 0, glow: 0.2, sunScale: 0.98, sunTint: [255, 246, 236], ambientScale: 1, veil: [0, 0, 0], veilOpacity: 0, fireflies: 0.2, elevation: 0.3 },
+  { f: 0.17, night: 0.46, daylight: 0, dawn: 0, glow: 1, sunScale: 0.68, sunTint: [255, 186, 140], ambientScale: 0.82, veil: [58, 42, 92], veilOpacity: 0.24, fireflies: 0.9, elevation: 0.12 },
+  { f: 0.25, night: 1, daylight: 0, dawn: 0, glow: 1, sunScale: 0.36, sunTint: [150, 172, 232], ambientScale: 0.62, veil: [16, 22, 54], veilOpacity: 0.58, fireflies: 1, elevation: 0.5 },
+  { f: 0.55, night: 1, daylight: 0, dawn: 0, glow: 1, sunScale: 0.36, sunTint: [150, 172, 232], ambientScale: 0.62, veil: [16, 22, 54], veilOpacity: 0.58, fireflies: 1, elevation: 0.5 },
+  { f: 0.63, night: 0.2, daylight: 0.25, dawn: 1, glow: 0.6, sunScale: 0.92, sunTint: [255, 226, 216], ambientScale: 1.0, veil: [86, 74, 124], veilOpacity: 0.1, fireflies: 0.35, elevation: 0.2 },
+  { f: 0.68, night: 0, daylight: 1, dawn: 0, glow: 0.03, sunScale: 1.16, sunTint: [255, 252, 244], ambientScale: 1.14, veil: [0, 0, 0], veilOpacity: 0, fireflies: 0, elevation: 0.78 },
+  { f: 0.86, night: 0, daylight: 1, dawn: 0, glow: 0.02, sunScale: 1.18, sunTint: [255, 252, 244], ambientScale: 1.16, veil: [0, 0, 0], veilOpacity: 0, fireflies: 0, elevation: 0.74 },
+  { f: 0.95, night: 0, daylight: 0, dawn: 0, glow: 0.12, sunScale: 1.02, sunTint: [255, 250, 240], ambientScale: 1, veil: [0, 0, 0], veilOpacity: 0, fireflies: 0.1, elevation: 0.4 },
+  { f: 1.0, night: 0, daylight: 0, dawn: 0, glow: 0.15, sunScale: 1, sunTint: [255, 255, 255], ambientScale: 1, veil: [0, 0, 0], veilOpacity: 0, fireflies: 0.15, elevation: 0.326 },
 ];
 
 const AZIMUTH0 = Math.atan2(0.44, -0.66);
@@ -111,6 +117,8 @@ export function dayState(clock: number): DayState {
     frac,
     phase: phaseOf(frac),
     night: lerp(a.night, b.night, t),
+    daylight: lerp(a.daylight, b.daylight, t),
+    dawn: lerp(a.dawn, b.dawn, t),
     glow: lerp(a.glow, b.glow, t),
     sunScale: lerp(a.sunScale, b.sunScale, t),
     sunTint: hex([lerp(a.sunTint[0], b.sunTint[0], t), lerp(a.sunTint[1], b.sunTint[1], t), lerp(a.sunTint[2], b.sunTint[2], t)]),
@@ -133,6 +141,13 @@ export function tideActive(clock: number): boolean {
   return c >= TIDE_START_CLOCK && c <= TIDE_START_CLOCK + TIDE_SPAN;
 }
 
+/** True for a few seconds once the wave has reached the farthest lamp. */
+export function tideComplete(clock: number): boolean {
+  const c = normalizeClock(clock);
+  const done = TIDE_START_CLOCK + TIDE_SPAN;
+  return c >= done && c <= done + 4;
+}
+
 /**
  * Lantern multiplier for a lamp at (x, z): 1 at golden hour (the approved look), a wave
  * from the windmill to the shore at dusk, 1.45 through the night, dimmer in daylight.
@@ -150,14 +165,20 @@ export function lanternLevel(clock: number, x: number, z: number): number {
   }
   if (frac < 0.58) return nightLevel;
   if (frac < 0.68) return lerp(nightLevel, 0.55, clamp01((frac - 0.58) / 0.1));
-  if (frac < 0.88) return 0.55;
+  if (frac < 0.74) return lerp(0.55, 0.15, clamp01((frac - 0.68) / 0.06));
+  if (frac < 0.86) return 0.15;
+  if (frac < 0.88) return lerp(0.15, 0.55, clamp01((frac - 0.86) / 0.02));
   return lerp(0.55, 1, clamp01((frac - 0.88) / 0.12));
 }
 
-/** Window-glow emissive intensity for the set at a clock time. */
+/**
+ * Window-glow emissive intensity for the set at a clock time. Night windows burn brighter
+ * so they still read through the night veil; daylight windows are nearly out.
+ */
 export function windowGlow(clock: number): number {
   const s = dayState(clock);
-  return 0.55 + s.glow * 1.05;
+  const lit = 0.55 + s.glow * 1.05 + Math.max(0, s.glow - 0.5) * 1.2;
+  return lit * (1 - 0.75 * s.daylight);
 }
 
 /** Parse a `?clock=` query value: a fraction 0..1, seconds, or a phase name. */

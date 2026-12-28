@@ -59,7 +59,7 @@ import {
 } from '@/game/v2/state';
 import { inspectOccluders, inspectView, kingdomOccluders, resolveOrbit } from './cameraSolver';
 import { v3AssetState, v3GlowState } from './V3Set';
-import { DAY_SECONDS, dayState, lanternLevel, windowGlow, tideActive, phaseOf } from './dayNight';
+import { DAY_SECONDS, dayState, lanternLevel, windowGlow, tideComplete, phaseOf } from './dayNight';
 import { SKY_GARDEN, WAYSTONES, discover, grantKeepsake, nightNow, openChest, touchCrystal, waystoneForDistrict } from './journal';
 import { V3Living } from './V3Living';
 
@@ -528,7 +528,7 @@ function V3Rig({ sprites, audio, frozenTime, bellRef, onReady, onStats }: RigPro
 
     // ── living world: lantern tide, sky-garden, beacon path, night stranger, NPC night schedule ──
     const night = dayState(rt.clock).night;
-    if (district === 'village' && tideActive(rt.clock) && !rt.lanternTideSeen) {
+    if (district === 'village' && tideComplete(rt.clock) && !rt.lanternTideSeen) {
       rt.lanternTideSeen = true;
       discover('lantern-tide', (n) => audio?.playSfx(n));
       audio?.playSfx('lantern-tide');
@@ -792,6 +792,10 @@ function V3Lights({ quality }: { quality: QualityTier }) {
   const warmHemiGround = useMemo(() => new THREE.Color('#8474C0'), []);
   const coolHemiGround = useMemo(() => new THREE.Color('#5A62A8'), []);
   const roseHemiGround = useMemo(() => new THREE.Color('#9A6A8E'), []);
+  const daySun = useMemo(() => new THREE.Color('#FFFDF6'), []);
+  const dawnSun = useMemo(() => new THREE.Color('#FFD2C4'), []);
+  const dayFog = useMemo(() => new THREE.Color('#BFD8F2'), []);
+  const dawnFog = useMemo(() => new THREE.Color('#E8B4C8'), []);
   const nightSun = useMemo(() => new THREE.Color('#8FA6E8'), []);
   const nightFill = useMemo(() => new THREE.Color('#5A6AB0'), []);
   const nightHemiSky = useMemo(() => new THREE.Color('#3E4E92'), []);
@@ -838,6 +842,8 @@ function V3Lights({ quality }: { quality: QualityTier }) {
     const k = 1 - Math.exp(-Math.min(delta, 0.1) * 2.2);
     const moodSun = m === 'sanctuary' ? coolSun : m === 'kingdom' ? roseSun : warmSun;
     tmp.copy(moodSun).lerp(nightSun, dn.night * 0.85);
+    tmp.lerp(daySun, dn.daylight * 0.85);
+    tmp.lerp(dawnSun, dn.dawn * 0.7);
     l.color.lerp(tmp, k);
     const baseIntensity = m === 'sanctuary' ? 1.85 : m === 'kingdom' ? 2.05 : 2.15;
     l.intensity += (baseIntensity * dn.sunScale - l.intensity) * k;
@@ -858,6 +864,8 @@ function V3Lights({ quality }: { quality: QualityTier }) {
       ambRef.current.intensity += (0.26 * dn.ambientScale - ambRef.current.intensity) * k;
     }
     tmp.copy(m === 'sanctuary' ? COOL_FOG : m === 'kingdom' ? ROSE_FOG : WARM_FOG).lerp(nightFog, dn.night * 0.82);
+    tmp.lerp(dayFog, dn.daylight * 0.6);
+    tmp.lerp(dawnFog, dn.dawn * 0.5);
     V3_FOG.color.lerp(tmp, k);
     const fog = scene.fog as THREE.FogExp2 | null;
     if (fog) fog.color.copy(V3_FOG.color);
@@ -955,7 +963,11 @@ function PlateDriver({
       veilRef.current.style.opacity = dn.veilOpacity.toFixed(3);
       veilRef.current.style.backgroundColor = dn.veil;
     }
-    if (stageRef.current) stageRef.current.style.setProperty('--dn-night', dn.night.toFixed(3));
+    if (stageRef.current) {
+      stageRef.current.style.setProperty('--dn-night', dn.night.toFixed(3));
+      stageRef.current.style.setProperty('--dn-day', dn.daylight.toFixed(3));
+      stageRef.current.style.setProperty('--dn-dawn', dn.dawn.toFixed(3));
+    }
     if (reduced) {
       // static sky: no parallax drift, the plates stay where they are
       for (const el of [plateRefs.sky.current, plateRefs.clouds.current, plateRefs.haze.current, plateRefs.fore.current]) {
@@ -1033,6 +1045,8 @@ export function SceneV3({ sprites, quality, audio, frozenTime, onReady, onStats,
         <img src="/v3/clouds.png?v=33" alt="" draggable={false} />
       </div>
       <div ref={plateRefs.haze} className="v3-plate v3-plate-haze" aria-hidden="true" />
+      <div className="v3-skywash v3-skywash-day" aria-hidden="true" />
+      <div className="v3-skywash v3-skywash-dawn" aria-hidden="true" />
       <Canvas
         style={{ position: 'absolute', inset: 0, zIndex: 2 }}
         shadows={quality === 'low' ? false : 'percentage'}

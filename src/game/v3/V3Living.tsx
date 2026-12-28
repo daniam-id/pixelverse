@@ -54,11 +54,23 @@ function Waystones({ quality }: { quality: QualityTier }) {
     const geos: THREE.BufferGeometry[] = [];
     for (const w of WAYSTONES) {
       const y = v3WalkHeight(w.x, w.z);
+      const plinth = new THREE.CylinderGeometry(0.5, 0.58, 0.2, 6);
+      plinth.translate(w.x, y + 0.1, w.z);
       const body = new THREE.CylinderGeometry(0.24, 0.4, 1.5, 6);
-      body.translate(w.x, y + 0.75, w.z);
+      body.translate(w.x, y + 0.95, w.z);
       const cap = new THREE.CylinderGeometry(0.3, 0.26, 0.16, 6);
-      cap.translate(w.x, y + 1.56, w.z);
-      geos.push(body, cap);
+      cap.translate(w.x, y + 1.76, w.z);
+      geos.push(plinth, body, cap);
+    }
+    return merge(geos);
+  }, []);
+  const bands = useMemo(() => {
+    const geos: THREE.BufferGeometry[] = [];
+    for (const w of WAYSTONES) {
+      const y = v3WalkHeight(w.x, w.z);
+      const band = new THREE.CylinderGeometry(0.31, 0.34, 0.12, 6);
+      band.translate(w.x, y + 1.2, w.z);
+      geos.push(band);
     }
     return merge(geos);
   }, []);
@@ -85,13 +97,16 @@ function Waystones({ quality }: { quality: QualityTier }) {
       <mesh geometry={stones}>
         <meshToonMaterial color="#8C7B5E" />
       </mesh>
+      <mesh geometry={bands}>
+        <meshBasicMaterial color="#7FE3E0" transparent opacity={0.5} fog={false} toneMapped={false} />
+      </mesh>
       {WAYSTONES.map((w, i) => (
         <mesh
           key={w.id}
           ref={(el) => {
             runes.current[i] = el;
           }}
-          position={[w.x, v3WalkHeight(w.x, w.z) + 1.95, w.z]}
+          position={[w.x, v3WalkHeight(w.x, w.z) + 2.15, w.z]}
         >
           <octahedronGeometry args={[0.2, 0]} />
           <meshBasicMaterial color="#7FE3E0" transparent opacity={0.6} fog={false} toneMapped={false} />
@@ -109,6 +124,19 @@ function Waystones({ quality }: { quality: QualityTier }) {
 function Crystals({ quality }: { quality: QualityTier }) {
   const refs = useRef<(THREE.Mesh | null)[]>([]);
   const rings = useMemo(() => groundRings(CRYSTALS, 0.42, 0.62, 0.05), []);
+  const glow = useMemo(() => glowTexture(), []);
+  const pedestals = useMemo(() => {
+    const geos: THREE.BufferGeometry[] = [];
+    for (const c of CRYSTALS) {
+      const y = v3WalkHeight(c.x, c.z);
+      const base = new THREE.CylinderGeometry(0.3, 0.42, 0.5, 6);
+      base.translate(c.x, y + 0.25, c.z);
+      const lip = new THREE.CylinderGeometry(0.36, 0.32, 0.1, 6);
+      lip.translate(c.x, y + 0.55, c.z);
+      geos.push(base, lip);
+    }
+    return merge(geos);
+  }, []);
   useFrame(() => {
     const t = sharedUniforms.uTime.value;
     CRYSTALS.forEach((c, i) => {
@@ -126,6 +154,15 @@ function Crystals({ quality }: { quality: QualityTier }) {
   });
   return (
     <group name="v3-crystals">
+      <mesh geometry={pedestals}>
+        <meshToonMaterial color="#6E6288" />
+      </mesh>
+      {quality !== 'low' &&
+        CRYSTALS.map((c, i) => (
+          <sprite key={`cg${i}`} position={[c.x, v3WalkHeight(c.x, c.z) + 1.35, c.z]} scale={[2.0, 2.0, 1]}>
+            <spriteMaterial map={glow} color="#B48CFF" transparent opacity={0.5} depthWrite={false} blending={THREE.AdditiveBlending} fog={false} />
+          </sprite>
+        ))}
       {CRYSTALS.map((c, i) => (
         <mesh
           key={c.id}
@@ -169,7 +206,9 @@ function SkyGarden() {
       g.translate(x, y, z);
       geos.push(paint(g, color));
     }
-    return merge(geos);
+    const merged = merge(geos);
+    merged.computeVertexNormals();
+    return merged;
   }, [ty]);
   const flowers = useMemo(() => {
     const spots: [number, number][] = [
@@ -223,6 +262,15 @@ function BeaconPath({ quality }: { quality: QualityTier }) {
     });
     return merge(geos);
   }, [points]);
+  const halos = useMemo(() => {
+    const geos = points.map((p) => {
+      const g = new THREE.CircleGeometry(0.78, 10);
+      g.rotateX(-Math.PI / 2);
+      g.translate(p.x, p.y - 0.01, p.z);
+      return g;
+    });
+    return merge(geos);
+  }, [points]);
   useFrame((_, delta) => {
     const g = group.current;
     if (!g) return;
@@ -236,6 +284,11 @@ function BeaconPath({ quality }: { quality: QualityTier }) {
       <mesh geometry={discs}>
         <meshBasicMaterial color="#FFE9A8" transparent opacity={0.95} fog={false} toneMapped={false} depthWrite={false} />
       </mesh>
+      {quality === 'low' && (
+        <mesh geometry={halos}>
+          <meshBasicMaterial color="#FFD98A" transparent opacity={0.32} fog={false} toneMapped={false} depthWrite={false} blending={THREE.AdditiveBlending} />
+        </mesh>
+      )}
       {quality !== 'low' &&
         points.map((p, i) =>
           i % 2 === 0 ? (
