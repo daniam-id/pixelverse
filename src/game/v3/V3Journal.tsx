@@ -125,6 +125,7 @@ export function V3Journal({
         <div
           className="v3-journal-body"
           role="tabpanel"
+          tabIndex={0}
           id={`v3-journal-panel-${tab}`}
           aria-labelledby={`v3-journal-tab-${tab}`}
           data-testid={`v3-journal-panel-${tab}`}

@@ -1,0 +1,208 @@
+{
+  "measuredAt": "2026-12-28",
+  "renderer": "SwiftShader (software rasterizer) — proxies only; real-GPU FPS unverified",
+  "budgets": {
+    "high": {
+      "calls": 150,
+      "triangles": 400000
+    },
+    "medium": {
+      "calls": 100,
+      "triangles": 250000
+    },
+    "low": {
+      "calls": 70,
+      "triangles": 150000
+    }
+  },
+  "tiers": {
+    "high": {
+      "village": {
+        "calls": 77,
+        "mainCalls": 85,
+        "triangles": 126971,
+        "textures": 65,
+        "geometries": 54,
+        "frameMsAvg": 596,
+        "frameMsP95": 1729,
+        "fps": 1.5,
+        "district": "village",
+        "loadMs": 2481
+      },
+      "sanctuary": {
+        "calls": 139,
+        "mainCalls": 105,
+        "triangles": 138447,
+        "textures": 79,
+        "geometries": 102,
+        "frameMsAvg": 683.7,
+        "frameMsP95": 1826,
+        "fps": 1.4,
+        "district": "sanctuary",
+        "loadMs": 2481
+      },
+      "kingdom": {
+        "calls": 85,
+        "mainCalls": 90,
+        "triangles": 116697,
+        "textures": 81,
+        "geometries": 105,
+        "frameMsAvg": 666.3,
+        "frameMsP95": 1826,
+        "fps": 1.8,
+        "district": "kingdom",
+        "loadMs": 2481
+      },
+      "errors": []
+    },
+    "medium": {
+      "village": {
+        "calls": 57,
+        "mainCalls": 59,
+        "triangles": 157847,
+        "textures": 49,
+        "geometries": 71,
+        "frameMsAvg": 365.6,
+        "frameMsP95": 1150.1,
+        "fps": 2.2,
+        "district": "village",
+        "loadMs": 1658
+      },
+      "sanctuary": {
+        "calls": 96,
+        "mainCalls": 64,
+        "triangles": 163585,
+        "textures": 63,
+        "geometries": 96,
+        "frameMsAvg": 450.8,
+        "frameMsP95": 1253.5,
+        "fps": 1.8,
+        "district": "sanctuary",
+        "loadMs": 1658
+      },
+      "kingdom": {
+        "calls": 58,
+        "mainCalls": 64,
+        "triangles": 154919,
+        "textures": 65,
+        "geometries": 99,
+        "frameMsAvg": 456.9,
+        "frameMsP95": 1253.5,
+        "fps": 2.1,
+        "district": "kingdom",
+        "loadMs": 1658
+      },
+      "errors": []
+    },
+    "low": {
+      "village": {
+        "calls": 48,
+        "mainCalls": 56,
+        "triangles": 119911,
+        "textures": 46,
+        "geometries": 69,
+        "frameMsAvg": 332.7,
+        "frameMsP95": 1178.1,
+        "fps": 3.3,
+        "district": "village",
+        "loadMs": 1718
+      },
+      "sanctuary": {
+        "calls": 69,
+        "mainCalls": 67,
+        "triangles": 123381,
+        "textures": 57,
+        "geometries": 86,
+        "frameMsAvg": 390.4,
+        "frameMsP95": 1178.1,
+        "fps": 2,
+        "district": "sanctuary",
+        "loadMs": 1718
+      },
+      "kingdom": {
+        "calls": 45,
+        "mainCalls": 61,
+        "triangles": 116715,
+        "textures": 59,
+        "geometries": 89,
+        "frameMsAvg": 380.5,
+        "frameMsP95": 1178.1,
+        "fps": 3.9,
+        "district": "kingdom",
+        "loadMs": 1718
+      },
+      "errors": []
+    }
+  },
+  "assets": {
+    "assetsBytes": 335729,
+    "fontsBytes": 176107,
+    "artBytes": 594271,
+    "modelsBytes": 8152864,
+    "v3Bytes": 707338,
+    "totalBytes": 9966309
+  },
+  "benchmarkLoad": {
+    "high": {
+      "wallMs": 3817,
+      "loadMs": 1764,
+      "calls": 83,
+      "mainCalls": 85,
+      "triangles": 151155
+    },
+    "medium": {
+      "wallMs": 2950,
+      "loadMs": 1696,
+      "calls": 57,
+      "mainCalls": 59,
+      "triangles": 157847
+    },
+    "low": {
+      "wallMs": 3170,
+      "loadMs": 1963,
+      "calls": 48,
+      "mainCalls": 56,
+      "triangles": 119911
+    }
+  },
+  "beaconPathHigh": {
+    "calls": 83,
+    "mainCalls": 93,
+    "triangles": 111545,
+    "textures": 70,
+    "geometries": 92,
+    "frameMsAvg": 476.3,
+    "frameMsP95": 1316,
+    "fps": 2,
+    "district": "kingdom",
+    "loadMs": 2576
+  },
+  "mobileLow": {
+    "portrait": {
+      "calls": 45,
+      "mainCalls": 56,
+      "triangles": 119839,
+      "textures": 44,
+      "geometries": 66,
+      "frameMsAvg": 75,
+      "frameMsP95": 168.8,
+      "fps": 16.2,
+      "district": "village",
+      "loadMs": 1149,
+      "errors": []
+    },
+    "landscape": {
+      "calls": 48,
+      "mainCalls": 56,
+      "triangles": 119911,
+      "textures": 47,
+      "geometries": 70,
+      "frameMsAvg": 87.9,
+      "frameMsP95": 263,
+      "fps": 11.9,
+      "district": "village",
+      "loadMs": 1084,
+      "errors": []
+    }
+  }
+}

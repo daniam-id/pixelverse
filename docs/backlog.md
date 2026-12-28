@@ -6,10 +6,10 @@ dedicated refinement loops.
 
 ## Performance headroom (gradual target)
 
-| Route | Hard limit | Headroom target (−10 %) | Measured at M4 merge | Measured at M5 | Gap to target |
-|---|---:|---:|---:|---:|---:|
-| Game `/v3/` (first visit, all JS) | 600 KB gzip | **540 KB gzip** | 595.9 KB | **585.2 KB** | 45.2 KB |
-| Atlas `/atlas/` | 150 KB gzip | **135 KB gzip** | 139.2 KB | **137.2 KB** (worst route 139.2 KB) | 2.2 KB |
+| Route | Hard limit | Headroom target (−10 %) | Measured at M4 merge | Measured at M5 | Measured at M6 | Gap to target |
+|---|---:|---:|---:|---:|---:|---:|
+| Game `/v3/` (first visit, all JS) | 600 KB gzip | **540 KB gzip** | 595.9 KB | 585.2 KB | **586.0 KB** | 46.0 KB |
+| Atlas `/atlas/` | 150 KB gzip | **135 KB gzip** | 139.2 KB | 137.2 KB (worst route 139.2 KB) | **139.2 KB** (worst route 139.2 KB) | 4.2 KB |
 
 Measured reproducibly with `node scripts/measure-bundle.mjs` (gzip level 9 over every
 `.js` the route fetches). Hard limits are unchanged and must not be relaxed; the targets
@@ -29,6 +29,25 @@ Levers, in order of expected gain:
 - **Atlas route:** the 139 KB is the Next.js App Router client runtime + React; the pages
   themselves are static. Options: drop the client runtime from the Atlas route (plain
   static HTML with no hydration), or trim unused Next client chunks.
+
+## QA findings (from M6, 2026-12-28)
+
+- **Real-GPU frame rate:** unverified (SwiftShader only). Mobile Low proxy is 12.3 fps
+  (72.3 ms portrait / 82.7 ms landscape) — the ≥ 30 FPS mobile gate needs a hardware pass
+  (`docs/m1-v3-hardware-verification.md`).
+- **Audio listening pass:** still pending (evaluation by construction and signal analysis).
+- **Real portfolio content:** pending; `docs/content-intake.md` lists what Adam must supply
+  and how to flip the demonstration flags.
+- **Low-tier visual trade-offs:** the four waystone runes merge into one static mesh (opacity
+  pulse only, no rotation/scale), crystal pedestals are skipped, sky-garden flowers fold into
+  the tree mesh, rune hearts and the waterfall lip are skipped. These keep low ≤ 69 calls.
+- **Medium-tier trade-offs:** to stay under the 100-call budget, medium merges the set by
+  material (30 meshes), merges the waystone runes, limits set shadow casters to roofs/timber/
+  plaster/planks and drops the bloom pass; it keeps 1024² shadows and the full living set.
+- **Low-tier `mainCalls`:** peaks at 72 at the sky-garden (both the kingdom and sanctuary
+  modules are mounted there because the sky-garden sits between them); the budgeted GPU
+  `calls` metric there is 50, and the village start is 56.
+- **Headroom targets:** game 586.0 KB vs 540 KB; Atlas 139.2 KB vs 135 KB (hard limits pass).
 
 ## Visual polish (from the M5 blind review, Subagent 33)
 

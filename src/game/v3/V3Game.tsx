@@ -402,6 +402,15 @@ export function V3Game() {
 
   return (
     <main className="pv-root v3-root" data-testid="pixelverse-root" data-variant="v3" data-intro={introOn ? 'true' : 'false'}>
+      <a className="v3-skip" href="/atlas/">
+        Skip the island — open the Atlas
+      </a>
+      <h1 className="v3-sr">PIXELVERSE — the island above the clouds</h1>
+      <p id="v3-scene-desc" className="v3-sr">
+        A handcrafted HD-2D island above the clouds: walk Origin Village, climb to the Skill Sanctuary and cross the gorge to Project Kingdom. Move with W A S D or the
+        arrow keys, or click the ground; press E to interact, J for the Journal, M for the Atlas, H for help. The Atlas at /atlas/ has the profile, projects, skills,
+        experience and contact pages in plain text.
+      </p>
       <div ref={stageRef} className="v3-stage-wrap">
         {sprites && (
           <SceneV3

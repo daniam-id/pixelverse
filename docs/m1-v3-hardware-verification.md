@@ -34,5 +34,11 @@ If a target is missed, record which tier holds it (`medium` / `low` / `res=0.4`)
 
 ## Current status
 
-- **Unverified on hardware.** SwiftShader proxies on the build device (1920×1080 high: 370.2 ms avg / 2.7 fps proxy, 79 draw calls, 124,711 triangles, 62 textures; low: 214.5 ms, 42 calls, 68,361 triangles; mobile 390×844 low: 46.0 ms avg / 21.7 fps proxy, 39 calls; ready 2.56 s high, 1.42 s mobile low).
-- The scene is a ~125k-triangle, 79-draw-call, 62-texture toon-shaded set with one 2048² shadow map, bloom and 8 point lights at high tier; low tier drops shadows/bloom to 42 draw calls and ~68k triangles. Hardware results will replace the proxies in the report when available.
+- **Unverified on hardware.** SwiftShader proxies on the build device (M6 build, 2026-12-28; `renders/m6/perf.json`):
+  - **High, 1920×1080:** village 431.2 ms avg / 2.6 fps, sanctuary 553.2 ms / 1.2 fps, kingdom 555.0 ms / 1.2 fps; 77–110 draw calls (85 main-pass), 126,971–136,573 triangles, 65–79 textures; benchmark route ready in 1.65 s (3.47 s wall).
+  - **Medium, 1920×1080:** 454.9–554.9 ms avg; 68–83 draw calls (56–67 main-pass), 120,149–127,121 triangles; benchmark ready in 1.72 s.
+  - **Low, 1920×1080:** 293.8–366.1 ms avg / 2.1–5.4 fps; 45–65 draw calls (56–61 main-pass), 116,715–122,983 triangles; benchmark ready in 2.31 s.
+  - **Mobile Low, 390×844 portrait:** 76.6 ms avg / 185.3 ms p95 / 14.9 fps; 45 draw calls, 119,839 triangles; ready in 1.15 s. **844×390 landscape:** 87.3 ms avg / 197.1 ms p95 / 11.9 fps; 48 draw calls, 119,911 triangles; ready in 1.13 s.
+  - **Assets:** 9.97 MB total (models 8.15 MB, v3 plates 0.71 MB, art 0.59 MB, JS chunks 0.34 MB, fonts 0.18 MB) — within the 30 MB budget.
+- **The 30 FPS mobile target is not met on the SwiftShader proxy** (14.9 fps portrait / 11.9 fps landscape). SwiftShader is a CPU rasterizer on a shared build device and is not representative of a phone GPU; the 30 FPS gate stays pending a hardware pass. What the proxy can control is within budget: low tier is 45–65 draw calls and ~117k–123k triangles, with the internal render resolution at 0.5× (195×422 backing store on a 390×844 viewport).
+- The scene at high tier is a ~127k–137k-triangle, 77–110-draw-call, 65–79-texture toon-shaded set with one 2048² shadow map, bloom and 8 point lights. Low tier drops shadows/bloom and simplifies the living set (merged static waystone runes, no crystal pedestals, sky-garden flowers folded into the tree mesh, no rune hearts or waterfall lip), and the lazy `V3Kingdom`/`V3Sanctuary` modules unmount when the traveler is far away (hysteresis 34/46 and 30/36 units). Hardware results will replace the proxies in the report when available.

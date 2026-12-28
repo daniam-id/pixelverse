@@ -27,7 +27,7 @@ export function V3PostFX({ quality }: { quality: 'high' | 'medium' | 'low' }) {
 
   return (
     <EffectComposer multisampling={0} enableNormalPass={false} frameBufferType={THREE.HalfFloatType}>
-      {quality !== 'low' ? (
+      {quality === 'high' ? (
         <Bloom mipmapBlur intensity={0.2} luminanceThreshold={0.92} luminanceSmoothing={0.3} radius={0.6} />
       ) : (
         <></>

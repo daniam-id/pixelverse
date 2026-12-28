@@ -12,6 +12,8 @@ import type { PointLightDef } from '@/game/scene/Lighting';
 import { sharedUniforms, SUN_DIRECTION } from '@/game/scene/shared';
 import { cameraOffset } from '@/game/systems/camera';
 import { SANCTUARY } from '@/game/world/sanctuary/layout';
+import { districtNear, districtNearInitial } from './districtNear';
+import { countVisibleMeshes } from './visibility';
 import { KINGDOM, KINGDOM_GATE, KINGDOM_LOOKOUT, KINGDOM_PAVILIONS } from '@/game/world/kingdom/layout';
 import { terrainHeight } from '@/game/world/terrain';
 import { V3Set } from './V3Set';
@@ -745,12 +747,7 @@ function V3Rig({ sprites, audio, frozenTime, bellRef, onReady, onStats }: RigPro
     rt.geometries = gl.info.memory.geometries;
     statTick.current++;
     if (statTick.current % 6 === 0) {
-      let mainCalls = 0;
-      scene.traverse((o) => {
-        const m = o as THREE.Mesh;
-        if (m.isMesh && m.visible) mainCalls++;
-      });
-      rt.mainCalls = mainCalls;
+      rt.mainCalls = countVisibleMeshes(scene);
     }
     onStats?.({ calls: rt.calls, mainCalls: rt.mainCalls, triangles: rt.triangles, textures: rt.textures, geometries: rt.geometries });
 
@@ -996,33 +993,30 @@ function PlateDriver({
   return null;
 }
 
-/** True once the traveler is in (or near) a district, or a hero shot of it is on screen. */
-function useDistrictNear(which: 'sanctuary' | 'kingdom'): boolean {
-  const [near, setNear] = useState(() => {
-    const rt = v2Runtime;
-    if (which === 'kingdom') return rt.heroShot === 'kingdom' || rt.district === 'kingdom' || rt.district === 'bridge';
-    return rt.heroShot === 'sanctuary' || rt.district === 'sanctuary' || rt.district === 'stair';
-  });
+/**
+ * Tracks whether the traveler is in (or near) a district, or a hero shot frames it.
+ * The module mounts on the first approach and then stays mounted, hidden when far:
+ * unmounting would drop its memoised geometries and textures without disposing them.
+ */
+function useDistrictNear(which: 'sanctuary' | 'kingdom'): { loaded: boolean; near: boolean } {
+  const [near, setNear] = useState(() => districtNearInitial(which, v2Runtime));
+  const [loaded, setLoaded] = useState(near);
   useEffect(() => {
-    if (near) return;
-    const check = () => {
-      const rt = v2Runtime;
-      if (which === 'kingdom') {
-        if (rt.heroShot === 'kingdom' || rt.district === 'kingdom' || rt.district === 'bridge' || Math.hypot(rt.x - KINGDOM.x, rt.z - KINGDOM.z) < 34) setNear(true);
-      } else if (rt.heroShot === 'sanctuary' || rt.district === 'sanctuary' || rt.district === 'stair' || Math.hypot(rt.x - SANCTUARY.x, rt.z - SANCTUARY.z) < 30) {
-        setNear(true);
-      }
-    };
-    const id = window.setInterval(check, 350);
+    const id = window.setInterval(() => setNear((was) => districtNear(which, v2Runtime, was)), 350);
     return () => window.clearInterval(id);
-  }, [near, which]);
-  return near;
+  }, [which]);
+  useEffect(() => {
+    if (near) setLoaded(true);
+  }, [near]);
+  return { loaded, near };
 }
 
 export function SceneV3({ sprites, quality, audio, frozenTime, onReady, onStats, reduced, plateRefs }: SceneV3Props) {
   const bellRef = useRef<THREE.Group | null>(null);
-  const kingdomNear = useDistrictNear('kingdom');
-  const sanctuaryNear = useDistrictNear('sanctuary');
+  const kingdom = useDistrictNear('kingdom');
+  const sanctuary = useDistrictNear('sanctuary');
+  const kingdomNear = kingdom.near;
+  const sanctuaryNear = sanctuary.near;
   const doorRefs = useMemo(() => ({ left: { current: null } as React.RefObject<THREE.Group | null>, right: { current: null } as React.RefObject<THREE.Group | null> }), []);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const veilRef = useRef<HTMLDivElement | null>(null);
@@ -1058,6 +1052,9 @@ export function SceneV3({ sprites, quality, audio, frozenTime, onReady, onStats,
           gl.outputColorSpace = THREE.SRGBColorSpace;
           gl.info.autoReset = false;
           gl.setClearColor(0x000000, 0);
+          gl.domElement.setAttribute('role', 'img');
+          gl.domElement.setAttribute('aria-label', 'PIXELVERSE island — a handcrafted HD-2D world above the clouds');
+          gl.domElement.setAttribute('aria-describedby', 'v3-scene-desc');
         }}
       >
         <fogExp2 attach="fog" args={[V3_FOG_COLOR, V3_FOG_DENSITY]} />
@@ -1066,15 +1063,19 @@ export function SceneV3({ sprites, quality, audio, frozenTime, onReady, onStats,
         <V3Trees quality={quality} />
         <V3Foliage quality={quality} colliders={COLLIDERS} smokeSources={SMOKE} />
         <V3Set bellRef={bellRef} doorRefs={doorRefs} quality={quality} />
-        {kingdomNear && (
-          <Suspense fallback={null}>
-            <V3Kingdom quality={quality} doorRefs={doorRefs} />
-          </Suspense>
+        {kingdom.loaded && (
+          <group visible={kingdomNear}>
+            <Suspense fallback={null}>
+              <V3Kingdom quality={quality} doorRefs={doorRefs} />
+            </Suspense>
+          </group>
         )}
-        {sanctuaryNear && (
-          <Suspense fallback={null}>
-            <V3Sanctuary quality={quality} />
-          </Suspense>
+        {sanctuary.loaded && (
+          <group visible={sanctuaryNear}>
+            <Suspense fallback={null}>
+              <V3Sanctuary quality={quality} />
+            </Suspense>
+          </group>
         )}
         <V3Living sanctuaryNear={sanctuaryNear} kingdomNear={kingdomNear} quality={quality} />
         <V3Rig sprites={sprites} audio={audio} frozenTime={frozenTime} bellRef={bellRef} onReady={onReady} onStats={onStats} />

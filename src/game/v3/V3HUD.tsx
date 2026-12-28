@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { v2Runtime, v2Subscribe, v2CloseDialogue } from '@/game/v2/state';
+import { v2Input } from '@/game/v2/input';
 import { DEMO_NOTE, getProject } from '@/content/projects';
 import { PHASE_LABEL, dayState } from './dayNight';
 import '@/game/ui/ui.css';
@@ -247,7 +248,7 @@ export function V3HUD({ onInteract, onToggleHero, onToggleMute, onProjectAction,
           <button
             type="button"
             className="pv-icon-btn v3-text-btn"
-            aria-label={rt.muted ? 'Unmute sound' : 'Mute sound'}
+            aria-label={rt.muted ? 'Sound off — turn sound on' : 'Sound on — mute sound'}
             aria-pressed={rt.muted}
             onClick={onToggleMute}
           >
@@ -344,15 +345,79 @@ export function V3HUD({ onInteract, onToggleHero, onToggleMute, onProjectAction,
 
       {!dialogue && !project && !rt.hero && (
         <div className="v3-touch-hint" aria-hidden="true">
-          Tap the ground to walk · Tap USE to interact
+          Drag the stick or tap the ground to walk · Tap USE to interact
         </div>
       )}
+      {!dialogue && !project && !rt.hero && <V3Joystick />}
       {!dialogue && !rt.hero && (
-        <button type="button" className="pv-mobile-interact" aria-label="Interact" onPointerDown={(e) => { e.preventDefault(); onInteract(); }}>
+        <button type="button" className="pv-mobile-interact" aria-label="Use — interact" onPointerDown={(e) => { e.preventDefault(); onInteract(); }}>
           USE
         </button>
       )}
       {perf && <V3PerfOverlay />}
+    </div>
+  );
+}
+
+/** Touch movement stick: drag to walk (feeds the same input vector as WASD). */
+function V3Joystick() {
+  const baseRef = useRef<HTMLDivElement>(null);
+  const knobRef = useRef<HTMLDivElement>(null);
+  const activeId = useRef<number | null>(null);
+
+  const update = (clientX: number, clientY: number) => {
+    const base = baseRef.current;
+    if (!base) return;
+    const rect = base.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    let dx = clientX - cx;
+    let dy = clientY - cy;
+    const max = rect.width * 0.34;
+    const len = Math.hypot(dx, dy);
+    if (len > max) {
+      dx = (dx / len) * max;
+      dy = (dy / len) * max;
+    }
+    v2Input.joyX = dx / max;
+    v2Input.joyY = dy / max;
+    if (knobRef.current) knobRef.current.style.transform = `translate(${dx}px, ${dy}px)`;
+  };
+
+  const end = () => {
+    activeId.current = null;
+    v2Input.joyX = 0;
+    v2Input.joyY = 0;
+    if (knobRef.current) knobRef.current.style.transform = 'translate(0px, 0px)';
+  };
+
+  useEffect(() => end, []);
+
+  return (
+    <div
+      ref={baseRef}
+      className="pv-joystick v3-joystick"
+      role="group"
+      aria-label="Movement joystick — drag to walk"
+      data-testid="v3-joystick"
+      onPointerDown={(e) => {
+        try {
+          e.currentTarget.setPointerCapture?.(e.pointerId);
+        } catch {
+          /* synthetic or already-released pointer: the drag still works without capture */
+        }
+        activeId.current = e.pointerId;
+        update(e.clientX, e.clientY);
+      }}
+      onPointerMove={(e) => {
+        if (activeId.current === e.pointerId) update(e.clientX, e.clientY);
+      }}
+      onPointerUp={(e) => {
+        if (activeId.current === e.pointerId) end();
+      }}
+      onPointerCancel={end}
+    >
+      <div ref={knobRef} className="pv-joystick-knob" />
     </div>
   );
 }

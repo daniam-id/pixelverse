@@ -103,11 +103,13 @@
 }
 
 .v3-atlas-close kbd,
-.v3-help-close kbd {
+.v3-help .v3-help-close kbd {
   margin-left: 6px;
   padding: 1px 5px;
   border-radius: 3px;
   border: 1px solid rgba(246, 231, 200, 0.45);
+  background: rgba(246, 231, 200, 0.16);
+  color: var(--parch-hi);
   font-family: 'JetBrains Mono', ui-monospace, monospace;
   font-size: 10.5px;
 }
@@ -393,7 +395,7 @@
   --ink: #2b2118;
   --parch: #f3e6c9;
   --parch-hi: #f9f0da;
-  --sepia: #7a5c39;
+  --sepia: #6b4f2f;
   --wax: #a63a32;
 
   width: min(620px, 100%);

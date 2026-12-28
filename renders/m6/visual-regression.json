@@ -1,0 +1,832 @@
+{
+  "measuredAt": "2026-12-28",
+  "baselines": {
+    "approvedJpg": "renders/m5/*.jpg (approved M5 baselines)",
+    "losslessOriginals": "~/.capy/work/pvscratch/m5/*.png (the same captures before JPEG conversion)"
+  },
+  "method": "PIL RGB mean-absolute-difference (0-255) and % of pixels with max channel diff > 16. Primary verdict uses the lossless M5 PNG originals (the approved JPGs add 1.0-4.4 MAD / up to 12% > 16 of JPEG ringing on text pages, shown as jpegNoiseFloor). pass = MAD <= 2.0 and pct>16 <= 1.0%; review = MAD <= 5.0 and pct>16 <= 5.0%; fail otherwise. A/B: M5 build (main 3d406b5) vs M6 build captured with the same deterministic script (camera settled to target yaw) on the same machine.",
+  "thresholds": {
+    "pass": {
+      "mad": 2.0,
+      "pctOver16": 1.0
+    },
+    "review": {
+      "mad": 5.0,
+      "pctOver16": 5.0
+    }
+  },
+  "shots": [
+    {
+      "name": "atlas-cover",
+      "baselineJpg": "renders/m5/atlas-cover.jpg",
+      "baselinePng": ".capy/work/pvscratch/m5/atlas-cover.png",
+      "m6": ".capy/work/pvscratch/m6/renders/atlas-cover.png",
+      "size": [
+        1440,
+        900
+      ],
+      "vsPng": {
+        "mad": 0.003,
+        "pctOver16": 0.007
+      },
+      "vsJpg": {
+        "mad": 1.961,
+        "pctOver16": 4.093
+      },
+      "jpegNoiseFloor": {
+        "mad": 1.959,
+        "pctOver16": 4.087
+      },
+      "status": "pass",
+      "note": "identical to the M5 lossless capture (the JPG baseline adds compression noise)"
+    },
+    {
+      "name": "atlas-journal",
+      "baselineJpg": "renders/m5/atlas-journal.jpg",
+      "baselinePng": ".capy/work/pvscratch/m5/atlas-journal.png",
+      "m6": ".capy/work/pvscratch/m6/renders/atlas-journal.png",
+      "size": [
+        1440,
+        900
+      ],
+      "vsPng": {
+        "mad": 0.009,
+        "pctOver16": 0.0
+      },
+      "vsJpg": {
+        "mad": 2.259,
+        "pctOver16": 5.063
+      },
+      "jpegNoiseFloor": {
+        "mad": 2.259,
+        "pctOver16": 5.063
+      },
+      "status": "pass",
+      "note": "identical to the M5 lossless capture"
+    },
+    {
+      "name": "atlas-journal-full",
+      "baselineJpg": "renders/m5/atlas-journal-full.jpg",
+      "baselinePng": ".capy/work/pvscratch/m5/atlas-journal-full.png",
+      "m6": ".capy/work/pvscratch/m6/renders/atlas-journal-full.png",
+      "size": [
+        1440,
+        4784
+      ],
+      "vsPng": {
+        "mad": 0.0,
+        "pctOver16": 0.0
+      },
+      "vsJpg": {
+        "mad": 1.731,
+        "pctOver16": 3.566
+      },
+      "jpegNoiseFloor": {
+        "mad": 1.731,
+        "pctOver16": 3.566
+      },
+      "status": "pass",
+      "note": "identical to the M5 lossless capture"
+    },
+    {
+      "name": "atlas-journal-mobile",
+      "baselineJpg": "renders/m5/atlas-journal-mobile.jpg",
+      "baselinePng": ".capy/work/pvscratch/m5/atlas-journal-mobile.png",
+      "m6": ".capy/work/pvscratch/m6/renders/atlas-journal-mobile.png",
+      "size": [
+        780,
+        1688
+      ],
+      "vsPng": {
+        "mad": 0.0,
+        "pctOver16": 0.0
+      },
+      "vsJpg": {
+        "mad": 1.465,
+        "pctOver16": 1.451
+      },
+      "jpegNoiseFloor": {
+        "mad": 1.465,
+        "pctOver16": 1.451
+      },
+      "status": "pass",
+      "note": "identical to the M5 lossless capture"
+    },
+    {
+      "name": "atlas-journal-mobile-2",
+      "baselineJpg": "renders/m5/atlas-journal-mobile-2.jpg",
+      "baselinePng": ".capy/work/pvscratch/m5/atlas-journal-mobile-2.png",
+      "m6": ".capy/work/pvscratch/m6/renders/atlas-journal-mobile-2.png",
+      "size": [
+        780,
+        1688
+      ],
+      "vsPng": {
+        "mad": 0.07,
+        "pctOver16": 0.0
+      },
+      "vsJpg": {
+        "mad": 1.337,
+        "pctOver16": 0.255
+      },
+      "jpegNoiseFloor": {
+        "mad": 1.335,
+        "pctOver16": 0.256
+      },
+      "status": "pass",
+      "note": "identical to the M5 lossless capture"
+    },
+    {
+      "name": "beacon-path",
+      "baselineJpg": "renders/m5/beacon-path.jpg",
+      "baselinePng": ".capy/work/pvscratch/m5/beacon-path.png",
+      "m6": ".capy/work/pvscratch/m6/renders/beacon-path.png",
+      "size": [
+        1440,
+        900
+      ],
+      "vsPng": {
+        "mad": 2.065,
+        "pctOver16": 5.669
+      },
+      "vsJpg": {
+        "mad": 3.688,
+        "pctOver16": 7.473
+      },
+      "jpegNoiseFloor": {
+        "mad": 2.231,
+        "pctOver16": 2.504
+      },
+      "status": "fail",
+      "note": "beacon sweep phase (shader time); two M6 captures differ by 10.44 MAD, settled re-capture 3.52 MAD vs M5",
+      "diff": "renders/m6/diffs/beacon-path-diff.png"
+    },
+    {
+      "name": "beacon-path-low",
+      "baselineJpg": "renders/m5/beacon-path-low.jpg",
+      "baselinePng": ".capy/work/pvscratch/m5/beacon-path-low.png",
+      "m6": ".capy/work/pvscratch/m6/renders/beacon-path-low.png",
+      "size": [
+        1440,
+        900
+      ],
+      "vsPng": {
+        "mad": 1.014,
+        "pctOver16": 2.986
+      },
+      "vsJpg": {
+        "mad": 2.986,
+        "pctOver16": 5.295
+      },
+      "jpegNoiseFloor": {
+        "mad": 2.24,
+        "pctOver16": 2.585
+      },
+      "status": "review",
+      "note": "beacon sweep phase (shader time) + low-tier living-set simplification",
+      "diff": "renders/m6/diffs/beacon-path-low-diff.png"
+    },
+    {
+      "name": "beacon-path-panorama",
+      "baselineJpg": "renders/m5/beacon-path-panorama.jpg",
+      "baselinePng": ".capy/work/pvscratch/m5/beacon-path-panorama.png",
+      "m6": ".capy/work/pvscratch/m6/renders/beacon-path-panorama.png",
+      "size": [
+        1440,
+        900
+      ],
+      "vsPng": {
+        "mad": 0.413,
+        "pctOver16": 0.536
+      },
+      "vsJpg": {
+        "mad": 1.712,
+        "pctOver16": 2.308
+      },
+      "jpegNoiseFloor": {
+        "mad": 1.36,
+        "pctOver16": 1.738
+      },
+      "status": "pass",
+      "note": "identical"
+    },
+    {
+      "name": "crystals",
+      "baselineJpg": "renders/m5/crystals.jpg",
+      "baselinePng": ".capy/work/pvscratch/m5/crystals.png",
+      "m6": ".capy/work/pvscratch/m6/renders/crystals.png",
+      "size": [
+        1440,
+        900
+      ],
+      "vsPng": {
+        "mad": 15.84,
+        "pctOver16": 42.502
+      },
+      "vsJpg": {
+        "mad": 16.685,
+        "pctOver16": 44.654
+      },
+      "jpegNoiseFloor": {
+        "mad": 3.043,
+        "pctOver16": 4.459
+      },
+      "status": "fail",
+      "note": "camera lerp timing in the capture script (setCamera target not converged at SwiftShader frame rate); see A/B deterministic capture",
+      "diff": "renders/m6/diffs/crystals-diff.png"
+    },
+    {
+      "name": "dawn-village",
+      "baselineJpg": "renders/m5/dawn-village.jpg",
+      "baselinePng": ".capy/work/pvscratch/m5/dawn-village.png",
+      "m6": ".capy/work/pvscratch/m6/renders/dawn-village.png",
+      "size": [
+        1440,
+        900
+      ],
+      "vsPng": {
+        "mad": 0.362,
+        "pctOver16": 0.724
+      },
+      "vsJpg": {
+        "mad": 4.158,
+        "pctOver16": 9.952
+      },
+      "jpegNoiseFloor": {
+        "mad": 3.936,
+        "pctOver16": 9.485
+      },
+      "status": "pass",
+      "note": "animation phase only"
+    },
+    {
+      "name": "day-village",
+      "baselineJpg": "renders/m5/day-village.jpg",
+      "baselinePng": ".capy/work/pvscratch/m5/day-village.png",
+      "m6": ".capy/work/pvscratch/m6/renders/day-village.png",
+      "size": [
+        1440,
+        900
+      ],
+      "vsPng": {
+        "mad": 1.243,
+        "pctOver16": 2.863
+      },
+      "vsJpg": {
+        "mad": 5.157,
+        "pctOver16": 13.96
+      },
+      "jpegNoiseFloor": {
+        "mad": 4.413,
+        "pctOver16": 12.0
+      },
+      "status": "review",
+      "note": "animation phase + low-tier living-set simplification",
+      "diff": "renders/m6/diffs/day-village-diff.png"
+    },
+    {
+      "name": "dusk-kingdom",
+      "baselineJpg": "renders/m5/dusk-kingdom.jpg",
+      "baselinePng": ".capy/work/pvscratch/m5/dusk-kingdom.png",
+      "m6": ".capy/work/pvscratch/m6/renders/dusk-kingdom.png",
+      "size": [
+        1440,
+        900
+      ],
+      "vsPng": {
+        "mad": 0.29,
+        "pctOver16": 0.391
+      },
+      "vsJpg": {
+        "mad": 2.526,
+        "pctOver16": 2.947
+      },
+      "jpegNoiseFloor": {
+        "mad": 2.397,
+        "pctOver16": 2.643
+      },
+      "status": "pass",
+      "note": "identical"
+    },
+    {
+      "name": "dusk-lantern-tide",
+      "baselineJpg": "renders/m5/dusk-lantern-tide.jpg",
+      "baselinePng": ".capy/work/pvscratch/m5/dusk-lantern-tide.png",
+      "m6": ".capy/work/pvscratch/m6/renders/dusk-lantern-tide.png",
+      "size": [
+        1440,
+        900
+      ],
+      "vsPng": {
+        "mad": 0.447,
+        "pctOver16": 0.996
+      },
+      "vsJpg": {
+        "mad": 4.391,
+        "pctOver16": 10.517
+      },
+      "jpegNoiseFloor": {
+        "mad": 4.116,
+        "pctOver16": 9.844
+      },
+      "status": "pass",
+      "note": "animation phase + low-tier living-set simplification"
+    },
+    {
+      "name": "dusk-village",
+      "baselineJpg": "renders/m5/dusk-village.jpg",
+      "baselinePng": ".capy/work/pvscratch/m5/dusk-village.png",
+      "m6": ".capy/work/pvscratch/m6/renders/dusk-village.png",
+      "size": [
+        1440,
+        900
+      ],
+      "vsPng": {
+        "mad": 1.533,
+        "pctOver16": 3.569
+      },
+      "vsJpg": {
+        "mad": 4.667,
+        "pctOver16": 10.586
+      },
+      "jpegNoiseFloor": {
+        "mad": 3.758,
+        "pctOver16": 7.979
+      },
+      "status": "review",
+      "note": "animation phase + low-tier living-set simplification",
+      "diff": "renders/m6/diffs/dusk-village-diff.png"
+    },
+    {
+      "name": "golden-village",
+      "baselineJpg": "renders/m5/golden-village.jpg",
+      "baselinePng": ".capy/work/pvscratch/m5/golden-village.png",
+      "m6": ".capy/work/pvscratch/m6/renders/golden-village.png",
+      "size": [
+        1440,
+        900
+      ],
+      "vsPng": {
+        "mad": 0.944,
+        "pctOver16": 2.387
+      },
+      "vsJpg": {
+        "mad": 4.996,
+        "pctOver16": 13.256
+      },
+      "jpegNoiseFloor": {
+        "mad": 4.424,
+        "pctOver16": 11.488
+      },
+      "status": "review",
+      "note": "animation phase (clouds, water, banners, NPCs, grass) + low-tier living-set simplification; run-to-run noise 2.04 MAD"
+    },
+    {
+      "name": "journal-discoveries",
+      "baselineJpg": "renders/m5/journal-discoveries.jpg",
+      "baselinePng": ".capy/work/pvscratch/m5/journal-discoveries.png",
+      "m6": ".capy/work/pvscratch/m6/renders/journal-discoveries.png",
+      "size": [
+        1440,
+        900
+      ],
+      "vsPng": {
+        "mad": 0.157,
+        "pctOver16": 0.0
+      },
+      "vsJpg": {
+        "mad": 1.186,
+        "pctOver16": 0.321
+      },
+      "jpegNoiseFloor": {
+        "mad": 1.108,
+        "pctOver16": 0.322
+      },
+      "status": "pass",
+      "note": "identical (Journal parchment unchanged)"
+    },
+    {
+      "name": "journal-keepsakes",
+      "baselineJpg": "renders/m5/journal-keepsakes.jpg",
+      "baselinePng": ".capy/work/pvscratch/m5/journal-keepsakes.png",
+      "m6": ".capy/work/pvscratch/m6/renders/journal-keepsakes.png",
+      "size": [
+        1440,
+        900
+      ],
+      "vsPng": {
+        "mad": 0.338,
+        "pctOver16": 0.034
+      },
+      "vsJpg": {
+        "mad": 1.268,
+        "pctOver16": 0.332
+      },
+      "jpegNoiseFloor": {
+        "mad": 1.043,
+        "pctOver16": 0.298
+      },
+      "status": "pass",
+      "note": "identical (Journal parchment unchanged)"
+    },
+    {
+      "name": "journal-threads",
+      "baselineJpg": "renders/m5/journal-threads.jpg",
+      "baselinePng": ".capy/work/pvscratch/m5/journal-threads.png",
+      "m6": ".capy/work/pvscratch/m6/renders/journal-threads.png",
+      "size": [
+        1440,
+        900
+      ],
+      "vsPng": {
+        "mad": 0.111,
+        "pctOver16": 0.002
+      },
+      "vsJpg": {
+        "mad": 1.167,
+        "pctOver16": 0.35
+      },
+      "jpegNoiseFloor": {
+        "mad": 1.102,
+        "pctOver16": 0.351
+      },
+      "status": "pass",
+      "note": "identical (Journal parchment unchanged)"
+    },
+    {
+      "name": "journal-travel",
+      "baselineJpg": "renders/m5/journal-travel.jpg",
+      "baselinePng": ".capy/work/pvscratch/m5/journal-travel.png",
+      "m6": ".capy/work/pvscratch/m6/renders/journal-travel.png",
+      "size": [
+        1440,
+        900
+      ],
+      "vsPng": {
+        "mad": 0.142,
+        "pctOver16": 0.016
+      },
+      "vsJpg": {
+        "mad": 1.006,
+        "pctOver16": 0.2
+      },
+      "jpegNoiseFloor": {
+        "mad": 0.932,
+        "pctOver16": 0.182
+      },
+      "status": "pass",
+      "note": "identical (Journal parchment unchanged)"
+    },
+    {
+      "name": "mobile-journal",
+      "baselineJpg": "renders/m5/mobile-journal.jpg",
+      "baselinePng": ".capy/worktrees/jam_01MAQ1X9E1A0TMKVB3ZZRF1YTG/pixelverse/renders/m5/mobile-journal.png",
+      "m6": ".capy/work/pvscratch/m6/mobile-journal-dpr1.png",
+      "size": [
+        390,
+        844
+      ],
+      "vsPng": {
+        "mad": 0.277,
+        "pctOver16": 0.162
+      },
+      "vsJpg": {
+        "mad": 2.188,
+        "pctOver16": 1.084
+      },
+      "jpegNoiseFloor": {
+        "mad": 1.959,
+        "pctOver16": 0.919
+      },
+      "status": "pass",
+      "note": "mobile Journal unchanged; the M6 capture is the mobile-audit screenshot at 2x DPR (resampled), so only antialiasing differs"
+    },
+    {
+      "name": "night-kingdom",
+      "baselineJpg": "renders/m5/night-kingdom.jpg",
+      "baselinePng": ".capy/work/pvscratch/m5/night-kingdom.png",
+      "m6": ".capy/work/pvscratch/m6/renders/night-kingdom.png",
+      "size": [
+        1440,
+        900
+      ],
+      "vsPng": {
+        "mad": 0.218,
+        "pctOver16": 0.161
+      },
+      "vsJpg": {
+        "mad": 1.625,
+        "pctOver16": 0.798
+      },
+      "jpegNoiseFloor": {
+        "mad": 1.543,
+        "pctOver16": 0.694
+      },
+      "status": "pass",
+      "note": "identical within animation phase"
+    },
+    {
+      "name": "night-sanctuary",
+      "baselineJpg": "renders/m5/night-sanctuary.jpg",
+      "baselinePng": ".capy/work/pvscratch/m5/night-sanctuary.png",
+      "m6": ".capy/work/pvscratch/m6/renders/night-sanctuary.png",
+      "size": [
+        1440,
+        900
+      ],
+      "vsPng": {
+        "mad": 0.491,
+        "pctOver16": 1.115
+      },
+      "vsJpg": {
+        "mad": 1.922,
+        "pctOver16": 1.322
+      },
+      "jpegNoiseFloor": {
+        "mad": 1.674,
+        "pctOver16": 0.48
+      },
+      "status": "review",
+      "note": "expected low-tier simplification: rune hearts and waterfall lip skipped at low tier (0.35 MAD)"
+    },
+    {
+      "name": "night-stranger",
+      "baselineJpg": "renders/m5/night-stranger.jpg",
+      "baselinePng": ".capy/work/pvscratch/m5/night-stranger.png",
+      "m6": ".capy/work/pvscratch/m6/renders/night-stranger.png",
+      "size": [
+        1440,
+        900
+      ],
+      "vsPng": {
+        "mad": 0.44,
+        "pctOver16": 1.207
+      },
+      "vsJpg": {
+        "mad": 2.763,
+        "pctOver16": 3.835
+      },
+      "jpegNoiseFloor": {
+        "mad": 2.544,
+        "pctOver16": 3.018
+      },
+      "status": "review",
+      "note": "animation phase + low-tier living-set simplification"
+    },
+    {
+      "name": "night-village",
+      "baselineJpg": "renders/m5/night-village.jpg",
+      "baselinePng": ".capy/work/pvscratch/m5/night-village.png",
+      "m6": ".capy/work/pvscratch/m6/renders/night-village.png",
+      "size": [
+        1440,
+        900
+      ],
+      "vsPng": {
+        "mad": 1.179,
+        "pctOver16": 2.735
+      },
+      "vsJpg": {
+        "mad": 3.126,
+        "pctOver16": 5.294
+      },
+      "jpegNoiseFloor": {
+        "mad": 2.431,
+        "pctOver16": 3.014
+      },
+      "status": "review",
+      "note": "animation phase + low-tier living-set simplification",
+      "diff": "renders/m6/diffs/night-village-diff.png"
+    },
+    {
+      "name": "reduced-night",
+      "baselineJpg": "renders/m5/reduced-night.jpg",
+      "baselinePng": ".capy/work/pvscratch/m5/reduced-night.png",
+      "m6": ".capy/work/pvscratch/m6/renders/reduced-night.png",
+      "size": [
+        1440,
+        900
+      ],
+      "vsPng": {
+        "mad": 0.829,
+        "pctOver16": 1.791
+      },
+      "vsJpg": {
+        "mad": 2.952,
+        "pctOver16": 4.545
+      },
+      "jpegNoiseFloor": {
+        "mad": 2.483,
+        "pctOver16": 3.022
+      },
+      "status": "review",
+      "note": "animation phase + low-tier living-set simplification"
+    },
+    {
+      "name": "sky-garden",
+      "baselineJpg": "renders/m5/sky-garden.jpg",
+      "baselinePng": ".capy/work/pvscratch/m5/sky-garden.png",
+      "m6": ".capy/work/pvscratch/m6/renders/sky-garden.png",
+      "size": [
+        1440,
+        900
+      ],
+      "vsPng": {
+        "mad": 14.295,
+        "pctOver16": 34.509
+      },
+      "vsJpg": {
+        "mad": 15.641,
+        "pctOver16": 37.407
+      },
+      "jpegNoiseFloor": {
+        "mad": 2.727,
+        "pctOver16": 5.125
+      },
+      "status": "fail",
+      "note": "camera lerp timing in the capture script (setCamera target not converged at SwiftShader frame rate); see A/B deterministic capture",
+      "diff": "renders/m6/diffs/sky-garden-diff.png"
+    },
+    {
+      "name": "waystone-village",
+      "baselineJpg": "renders/m5/waystone-village.jpg",
+      "baselinePng": ".capy/work/pvscratch/m5/waystone-village.png",
+      "m6": ".capy/work/pvscratch/m6/renders/waystone-village.png",
+      "size": [
+        1440,
+        900
+      ],
+      "vsPng": {
+        "mad": 3.267,
+        "pctOver16": 7.575
+      },
+      "vsJpg": {
+        "mad": 6.302,
+        "pctOver16": 15.597
+      },
+      "jpegNoiseFloor": {
+        "mad": 4.184,
+        "pctOver16": 10.731
+      },
+      "status": "fail",
+      "note": "expected low-tier simplification: waystone runes merged into one static mesh (no rotation/scale pulse); run-to-run noise 5.15 MAD, settled re-capture 2.70 MAD vs M5",
+      "diff": "renders/m6/diffs/waystone-village-diff.png"
+    }
+  ],
+  "summary": {
+    "total": 27,
+    "pass": 15,
+    "review": 8,
+    "fail": 4
+  },
+  "abDeterministic": {
+    "method": "M5 build vs M6 build, same script, camera settled to target yaw, 1440x900",
+    "shots": [
+      {
+        "name": "beacon-path-low",
+        "mad": 0.392,
+        "pctOver16": 0.899
+      },
+      {
+        "name": "beacon-path-panorama",
+        "mad": 0.404,
+        "pctOver16": 0.529
+      },
+      {
+        "name": "crystals",
+        "mad": 1.667,
+        "pctOver16": 3.871
+      },
+      {
+        "name": "dawn-village",
+        "mad": 1.952,
+        "pctOver16": 4.732
+      },
+      {
+        "name": "day-village",
+        "mad": 3.129,
+        "pctOver16": 7.124
+      },
+      {
+        "name": "dusk-kingdom",
+        "mad": 0.384,
+        "pctOver16": 0.75
+      },
+      {
+        "name": "dusk-lantern-tide",
+        "mad": 1.569,
+        "pctOver16": 3.801
+      },
+      {
+        "name": "dusk-village",
+        "mad": 1.881,
+        "pctOver16": 4.462
+      },
+      {
+        "name": "golden-village",
+        "mad": 0.67,
+        "pctOver16": 1.536
+      },
+      {
+        "name": "night-kingdom",
+        "mad": 0.181,
+        "pctOver16": 0.099
+      },
+      {
+        "name": "night-sanctuary",
+        "mad": 0.144,
+        "pctOver16": 0.372
+      },
+      {
+        "name": "night-stranger",
+        "mad": 2.942,
+        "pctOver16": 7.743
+      },
+      {
+        "name": "night-village",
+        "mad": 0.552,
+        "pctOver16": 1.34
+      },
+      {
+        "name": "reduced-night",
+        "mad": 0.48,
+        "pctOver16": 1.302
+      },
+      {
+        "name": "sky-garden",
+        "mad": 0.455,
+        "pctOver16": 0.915
+      },
+      {
+        "name": "waystone-village",
+        "mad": 3.192,
+        "pctOver16": 7.389
+      }
+    ]
+  },
+  "recheck": {
+    "method": "M6 re-captures with longer settle / second run, to separate timing noise from content change",
+    "shots": [
+      {
+        "name": "crystals",
+        "recapture": "crystals-settled",
+        "vsM5Png": {
+          "mad": 16.755,
+          "pctOver16": 44.829
+        },
+        "vsFirstM6Capture": {
+          "mad": 5.831,
+          "pctOver16": 14.245
+        }
+      },
+      {
+        "name": "sky-garden",
+        "recapture": "sky-garden-settled",
+        "vsM5Png": {
+          "mad": 32.729,
+          "pctOver16": 71.182
+        },
+        "vsFirstM6Capture": {
+          "mad": 34.235,
+          "pctOver16": 72.479
+        }
+      },
+      {
+        "name": "beacon-path",
+        "recapture": "beacon-path-b",
+        "vsM5Png": {
+          "mad": 3.52,
+          "pctOver16": 10.607
+        },
+        "vsFirstM6Capture": {
+          "mad": 4.529,
+          "pctOver16": 14.872
+        }
+      },
+      {
+        "name": "waystone-village",
+        "recapture": "waystone-village-b",
+        "vsM5Png": {
+          "mad": 2.702,
+          "pctOver16": 6.192
+        },
+        "vsFirstM6Capture": {
+          "mad": 4.508,
+          "pctOver16": 10.437
+        }
+      },
+      {
+        "name": "golden-village",
+        "recapture": "golden-village-b",
+        "vsM5Png": {
+          "mad": 1.794,
+          "pctOver16": 4.312
+        },
+        "vsFirstM6Capture": {
+          "mad": 2.208,
+          "pctOver16": 5.434
+        }
+      }
+    ]
+  }
+}
