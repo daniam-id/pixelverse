@@ -20,6 +20,8 @@ export {
   KINGDOM_PROGRESSION,
   AmbientPlayer,
   MusicPlayer,
+  NightLayer,
+  NIGHT_INSTRUMENT_FACTOR,
   buildKingdomScore,
   buildOriginVillageScore,
   buildSanctuaryScore,

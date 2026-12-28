@@ -51,6 +51,37 @@ export interface V2Runtime {
   projectPulse: number;
   /** Shared-clock time of the last signature interaction. */
   projectPulseAt: number;
+  /** Seconds into the ten-minute day (0 = golden hour). */
+  clock: number;
+  /** How fast the clock runs: 1 normal, 0 frozen (captures and tests). */
+  clockRate: number;
+  /** Keepsakes collected (ids from src/content/keepsakes.ts). */
+  keepsakes: string[];
+  /** Discoveries made (ids from src/content/discoveries.ts). */
+  discoveries: string[];
+  /** Chests opened (ids). */
+  chestsOpened: string[];
+  /** Waystones unlocked (ids). */
+  waystones: string[];
+  /** Districts visited at least once. */
+  visited: V2District[];
+  metElder: boolean;
+  metKeeper: boolean;
+  metHerald: boolean;
+  metStranger: boolean;
+  /** Order the Keeper's Song crystals were touched in. */
+  crystalSeq: string[];
+  crystalSolved: boolean;
+  skyGardenFound: boolean;
+  beaconPathFound: boolean;
+  lanternTideSeen: boolean;
+  bellAtDusk: boolean;
+  /** Pavilion ids inspected at least once. */
+  pavilionsInspected: string[];
+  /** The Keeper's music box has been wound. */
+  musicBox: boolean;
+  /** Lantern colour reward (null until earned). */
+  lanternColor: string | null;
   ready: boolean;
   loadMs: number;
   frameMs: number;
@@ -100,6 +131,26 @@ export const v2Runtime: V2Runtime = {
   project: null,
   projectPulse: 0,
   projectPulseAt: -100,
+  clock: 0,
+  clockRate: 1,
+  keepsakes: [],
+  discoveries: [],
+  chestsOpened: [],
+  waystones: [],
+  visited: [],
+  metElder: false,
+  metKeeper: false,
+  metHerald: false,
+  metStranger: false,
+  crystalSeq: [],
+  crystalSolved: false,
+  skyGardenFound: false,
+  beaconPathFound: false,
+  lanternTideSeen: false,
+  bellAtDusk: false,
+  pavilionsInspected: [],
+  musicBox: false,
+  lanternColor: null,
   ready: false,
   loadMs: 0,
   frameMs: 16,
@@ -203,4 +254,40 @@ export function v2CloseDialogue(): void {
   v2Runtime.focus = null;
   v2Runtime.project = null;
   v2Emit();
+}
+
+/** Sets the island clock (seconds into the ten-minute day). */
+export function v2SetClock(clock: number): void {
+  v2Runtime.clock = clock;
+  v2Emit();
+}
+
+/** Records a keepsake; returns false when it was already held. */
+export function v2AddKeepsake(id: string): boolean {
+  if (v2Runtime.keepsakes.includes(id)) return false;
+  v2Runtime.keepsakes = [...v2Runtime.keepsakes, id];
+  v2Emit();
+  return true;
+}
+
+/** Records a discovery; returns false when it was already made. */
+export function v2AddDiscovery(id: string): boolean {
+  if (v2Runtime.discoveries.includes(id)) return false;
+  v2Runtime.discoveries = [...v2Runtime.discoveries, id];
+  v2Emit();
+  return true;
+}
+
+/** Marks a district as visited and unlocks its waystone. */
+export function v2VisitDistrict(d: V2District, waystone: string): void {
+  let changed = false;
+  if (!v2Runtime.visited.includes(d)) {
+    v2Runtime.visited = [...v2Runtime.visited, d];
+    changed = true;
+  }
+  if (!v2Runtime.waystones.includes(waystone)) {
+    v2Runtime.waystones = [...v2Runtime.waystones, waystone];
+    changed = true;
+  }
+  if (changed) v2Emit();
 }

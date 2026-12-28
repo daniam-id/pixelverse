@@ -51,6 +51,10 @@ export function V3Help({ onClose, onOpenAtlas }: { onClose: () => void; onOpenAt
           </dd>
           <dt>Camera</dt>
           <dd>Drag to orbit · wheel or pinch to zoom</dd>
+          <dt>Journal</dt>
+          <dd>
+            <kbd>J</kbd> — keepsakes, discoveries, threads and the waystone map
+          </dd>
           <dt>Atlas</dt>
           <dd>
             <kbd>M</kbd> — the map room, from anywhere
@@ -76,6 +80,7 @@ export function V3Help({ onClose, onOpenAtlas }: { onClose: () => void; onOpenAt
             Open the Atlas
           </button>
           <Link href="/atlas/">Full Atlas page ↗</Link>
+          <Link href="/atlas/journal/">Field journal ↗</Link>
         </div>
       </div>
     </div>

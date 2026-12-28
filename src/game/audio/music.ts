@@ -296,6 +296,18 @@ export const MUSIC_MIX = {
   },
 } as const;
 
+/** How each instrument's bus moves as night falls (1 = unchanged). */
+export const NIGHT_INSTRUMENT_FACTOR: Record<InstrumentId, number> = {
+  harp: 0.9,
+  harpHigh: 1.22,
+  flute: 0.42,
+  pad: 1.38,
+  bass: 1.0,
+  shaker: 0.32,
+  frameDrum: 0.55,
+  sparkle: 1.35,
+};
+
 const HARP_A1 = [0, 1, 2, 3, 4, 5, 4, 2];
 const HARP_A2 = [0, 2, 1, 3, 4, 6, 5, 3];
 const HARP_B1 = [0, 2, 3, 4, 5, 6, 7, 6];
@@ -1407,6 +1419,20 @@ export class MusicPlayer {
     }
   }
 
+  /** Slides every instrument bus toward its night level (0 = day, 1 = night). */
+  setNightMix(mix: number): void {
+    if (this.stopped) return;
+    const v = clamp(mix, 0, 1);
+    const now = this.ctx.currentTime;
+    for (const [instrument, bus] of this.buses) {
+      const base = MUSIC_MIX.instruments[instrument];
+      const target = base * (1 + (NIGHT_INSTRUMENT_FACTOR[instrument] - 1) * v);
+      bus.gain.cancelScheduledValues(now);
+      bus.gain.setValueAtTime(bus.gain.value, now);
+      bus.gain.linearRampToValueAtTime(target, now + 1.4);
+    }
+  }
+
   stop(fadeSeconds = 0.5): void {
     if (this.stopped) return;
     this.stopped = true;
@@ -1454,11 +1480,17 @@ export class AmbientPlayer {
   private segmentStart = 0;
   private segmentSeed = 1;
   private stopped = false;
+  private nightMix = 0;
 
   constructor(ctx: AudioContextLike, destination: AudioNodeLike, noiseBuffer: AudioBufferLike) {
     this.ctx = ctx;
     this.destination = destination;
     this.noiseBuffer = noiseBuffer;
+  }
+
+  /** Birds quiet down and the evening insects come forward as night falls. */
+  setNightMix(mix: number): void {
+    this.nightMix = clamp(mix, 0, 1);
   }
 
   start(): void {
@@ -1608,7 +1640,7 @@ export class AmbientPlayer {
       modGain.connect(carrier.frequency);
       const env = ctx.createGain();
       env.gain.setValueAtTime(0, t0);
-      env.gain.linearRampToValueAtTime(0.07, t0 + 0.012);
+      env.gain.linearRampToValueAtTime(0.07 * (1 - 0.8 * this.nightMix), t0 + 0.012);
       env.gain.linearRampToValueAtTime(0.0001, t0 + 0.09);
       env.gain.setValueAtTime(0, t0 + 0.1);
       const pan = ctx.createStereoPanner();
@@ -1639,7 +1671,7 @@ export class AmbientPlayer {
     g2.gain.value = 0.25;
     const env = ctx.createGain();
     env.gain.setValueAtTime(0, when);
-    env.gain.linearRampToValueAtTime(0.02, when + 0.03);
+    env.gain.linearRampToValueAtTime(0.02 * (0.35 + 0.85 * this.nightMix), when + 0.03);
     env.gain.exponentialRampToValueAtTime(0.0003, when + 0.35);
     env.gain.setValueAtTime(0, when + 0.37);
     const pan = ctx.createStereoPanner();
@@ -1690,3 +1722,155 @@ export class AmbientPlayer {
   }
 }
 
+/** Warm night layer: a slow pad progression and soft lantern bells that fade in with the dark. */
+export class NightLayer {
+  private readonly ctx: AudioContextLike;
+  private readonly destination: AudioNodeLike;
+  private readonly reverbInput: AudioNodeLike;
+  private outputGain: GainNodeLike | null = null;
+  private readonly tracked: TrackedSource[] = [];
+  private timer: ReturnType<typeof setInterval> | null = null;
+  private nextChordAt = 0;
+  private chordIndex = 0;
+  private mix = 0;
+  private stopped = false;
+
+  constructor(ctx: AudioContextLike, destination: AudioNodeLike, reverbInput: AudioNodeLike) {
+    this.ctx = ctx;
+    this.destination = destination;
+    this.reverbInput = reverbInput;
+  }
+
+  start(): void {
+    if (this.stopped) return;
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+    const output = ctx.createGain();
+    output.gain.setValueAtTime(0, now);
+    output.gain.linearRampToValueAtTime(this.mix * NIGHT_LAYER_LEVEL, now + 1.5);
+    output.connect(this.destination);
+    const send = ctx.createGain();
+    send.gain.value = 0.4;
+    output.connect(send);
+    send.connect(this.reverbInput);
+    this.outputGain = output;
+    this.nextChordAt = now + 0.2;
+    this.chordIndex = 0;
+    this.timer = safeInterval(() => this.tick(), 250);
+  }
+
+  setMix(mix: number): void {
+    this.mix = clamp(mix, 0, 1);
+    const output = this.outputGain;
+    if (!output || this.stopped) return;
+    const now = this.ctx.currentTime;
+    output.gain.cancelScheduledValues(now);
+    output.gain.setValueAtTime(output.gain.value, now);
+    output.gain.linearRampToValueAtTime(this.mix * NIGHT_LAYER_LEVEL, now + 1.6);
+  }
+
+  private tick(): void {
+    if (this.stopped) return;
+    const horizon = this.ctx.currentTime + 1.5;
+    while (this.nextChordAt < horizon) {
+      this.scheduleChord(this.nextChordAt, this.chordIndex);
+      this.nextChordAt += NIGHT_CHORD_SECONDS;
+      this.chordIndex++;
+    }
+    const cutoff = this.ctx.currentTime - 1;
+    while (this.tracked.length > 0 && this.tracked[0].endsAt < cutoff) this.tracked.shift();
+  }
+
+  private scheduleChord(when: number, index: number): void {
+    const ctx = this.ctx;
+    const output = this.outputGain;
+    if (!output) return;
+    const notes = NIGHT_CHORDS[index % NIGHT_CHORDS.length];
+    const dur = NIGHT_CHORD_SECONDS;
+    const attack = 1.6;
+    const release = 2.4;
+    const end = when + dur + release;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 820;
+    filter.Q.value = webAudioQ('lowpass', 0.5);
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0, when);
+    env.gain.linearRampToValueAtTime(0.5, when + attack);
+    env.gain.setValueAtTime(0.5, when + dur);
+    env.gain.linearRampToValueAtTime(0, end);
+    filter.connect(env);
+    env.connect(output);
+    for (const midi of notes) {
+      const freq = midiToFreq(midi);
+      for (const detune of [-5, 5]) {
+        const osc = ctx.createOscillator();
+        osc.type = 'triangle';
+        osc.frequency.value = freq;
+        osc.detune.value = detune;
+        const g = ctx.createGain();
+        g.gain.value = 0.2;
+        osc.connect(g);
+        g.connect(filter);
+        osc.start(when);
+        osc.stop(end + 0.05);
+        trackSource(this.tracked, osc, end);
+      }
+    }
+    const bell = ctx.createOscillator();
+    bell.type = 'sine';
+    bell.frequency.value = midiToFreq(notes[notes.length - 1] + 24);
+    const bellEnv = ctx.createGain();
+    bellEnv.gain.setValueAtTime(0, when + 0.6);
+    bellEnv.gain.linearRampToValueAtTime(0.12, when + 0.66);
+    bellEnv.gain.exponentialRampToValueAtTime(0.0005, when + 2.4);
+    bellEnv.gain.setValueAtTime(0, when + 2.45);
+    bell.connect(bellEnv);
+    bellEnv.connect(output);
+    bell.start(when + 0.6);
+    bell.stop(when + 2.5);
+    trackSource(this.tracked, bell, when + 2.5);
+  }
+
+  stop(fadeSeconds = 0.6): void {
+    if (this.stopped) return;
+    this.stopped = true;
+    if (this.timer) {
+      clearInterval(this.timer);
+      this.timer = null;
+    }
+    const now = this.ctx.currentTime;
+    const output = this.outputGain;
+    if (output) {
+      output.gain.cancelScheduledValues(now);
+      output.gain.setValueAtTime(output.gain.value, now);
+      output.gain.linearRampToValueAtTime(0, now + fadeSeconds);
+    }
+    const stopAt = now + fadeSeconds + 0.02;
+    for (const source of this.tracked) {
+      try {
+        source.node.stop(stopAt);
+      } catch {
+        // source may already have ended
+      }
+    }
+    this.tracked.length = 0;
+    safeTimeout(() => {
+      output?.disconnect();
+    }, (fadeSeconds + 0.15) * 1000);
+  }
+
+  get isStopped(): boolean {
+    return this.stopped;
+  }
+}
+
+const NIGHT_LAYER_LEVEL = 0.42;
+const NIGHT_CHORD_SECONDS = 6;
+/** Dmaj9 · Bm7 · Gmaj7 · A6 — the same progression the village score resolves to, an octave lower. */
+const NIGHT_CHORDS: number[][] = [
+  [50, 57, 62, 66],
+  [47, 54, 62, 69],
+  [43, 50, 59, 66],
+  [45, 52, 61, 66],
+];

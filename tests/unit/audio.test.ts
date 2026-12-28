@@ -751,6 +751,14 @@ describe('audio sfx — recipes and envelopes', () => {
       'prompt',
       'rune',
       'gust',
+      'keepsake',
+      'discovery',
+      'waystone',
+      'crystal-a',
+      'crystal-b',
+      'crystal-c',
+      'music-box',
+      'lantern-tide',
     ]);
     expect(Object.keys(SFX_RECIPES).sort()).toEqual([...SFX_IDS].sort());
     for (const id of SFX_IDS) {
@@ -1124,7 +1132,7 @@ const totalSources = (ctx: MockAudioContext) => ctx.oscillators.length + ctx.buf
 describe('audio engine — SSR safety and lifecycle', () => {
   it('constructs safely without AudioContext and degrades gracefully', async () => {
     const engine = new AudioEngine();
-    expect(engine.getState()).toEqual({ unlocked: false, muted: false, volume: 0.8, theme: 'silence' });
+    expect(engine.getState()).toEqual({ unlocked: false, muted: false, volume: 0.8, theme: 'silence', nightMix: 0 });
     await engine.unlock();
     expect(engine.getState().unlocked).toBe(false);
     expect(() => engine.playSfx('ui-click')).not.toThrow();

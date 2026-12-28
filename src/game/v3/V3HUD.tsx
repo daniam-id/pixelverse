@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { v2Runtime, v2Subscribe, v2CloseDialogue } from '@/game/v2/state';
 import { DEMO_NOTE, getProject } from '@/content/projects';
+import { PHASE_LABEL, dayState } from './dayNight';
 import '@/game/ui/ui.css';
 import './v3.css';
 
@@ -24,6 +25,7 @@ export interface V3HUDProps {
   onCloseProject: () => void;
   onOpenAtlas: () => void;
   onOpenHelp: () => void;
+  onOpenJournal: () => void;
 }
 
 const HINTS_KEY = 'pv-hints-seen';
@@ -139,7 +141,7 @@ function V3PerfOverlay() {
   const res = cv ? `${cv.width}×${cv.height}` : '—';
   return (
     <div className="v3-perf" data-testid="v3-perf" role="status">
-      <div className="v3-perf-title">M4-V3 perf · {rt.quality} tier · {rt.heroShot ?? 'play'}</div>
+      <div className="v3-perf-title">M5-V3 perf · {rt.quality} tier · {rt.heroShot ?? 'play'}</div>
       <div className="v3-perf-row"><b>{fps.toFixed(1)}</b> fps · avg {avg.toFixed(1)} ms · p95 {p95.toFixed(1)} ms</div>
       <div className="v3-perf-row">calls {rt.calls} · tris {rt.triangles.toLocaleString()} · tex {rt.textures} · geo {rt.geometries}</div>
       <div className="v3-perf-row">{vw}×{vh} @{dpr}x · render {res}</div>
@@ -153,7 +155,7 @@ function perfEnabled(): boolean {
   return new URLSearchParams(window.location.search).get('perf') === '1';
 }
 
-export function V3HUD({ onInteract, onToggleHero, onToggleMute, onProjectAction, onCloseProject, onOpenAtlas, onOpenHelp }: V3HUDProps) {
+export function V3HUD({ onInteract, onToggleHero, onToggleMute, onProjectAction, onCloseProject, onOpenAtlas, onOpenHelp, onOpenJournal }: V3HUDProps) {
   const [, force] = useState(0);
   const [now, setNow] = useState(() => performance.now() / 1000);
   const [perf] = useState(perfEnabled);
@@ -185,6 +187,7 @@ export function V3HUD({ onInteract, onToggleHero, onToggleMute, onProjectAction,
     return () => window.clearInterval(id);
   }, [hints]);
   const rt = v2Runtime;
+  const dn = dayState(rt.clock);
   const toastVisible = rt.toast && now - rt.toastAt < 3.4;
   const dialogue = rt.dialogue;
   const project = rt.project;
@@ -212,9 +215,16 @@ export function V3HUD({ onInteract, onToggleHero, onToggleMute, onProjectAction,
             </div>
           </div>
           <div className="v3-badge" data-testid="v3-badge">
-            <span className="v3-badge-code">M4-V3</span>
+            <span className="v3-badge-code">M5-V3</span>
             <span className="v3-badge-name">{place.title} · HD-2D Hybrid</span>
             <span className="v3-badge-sub">{place.badge}</span>
+          </div>
+          <div className="v3-clock" data-testid="v3-clock" data-phase={dn.phase} title="The island's ten-minute day">
+            <span className="v3-clock-dot" aria-hidden="true" />
+            <span className="v3-clock-phase">{PHASE_LABEL[dn.phase]}</span>
+            <span className="v3-clock-bar" aria-hidden="true">
+              <span style={{ width: `${(dn.frac * 100).toFixed(1)}%` }} />
+            </span>
           </div>
           {sanctuary && (
             <div className="v3-runes" data-testid="v3-runes">
@@ -240,6 +250,21 @@ export function V3HUD({ onInteract, onToggleHero, onToggleMute, onProjectAction,
             onClick={onToggleMute}
           >
             {rt.muted ? 'Sound off' : 'Sound on'}
+          </button>
+          <button
+            type="button"
+            className="pv-icon-btn v3-text-btn"
+            aria-label="Open the Journal (J)"
+            title="Journal (J) — keepsakes, discoveries, threads, travel"
+            data-testid="v3-journal-btn"
+            onClick={onOpenJournal}
+          >
+            Journal
+            {rt.keepsakes.length + rt.discoveries.length > 0 && (
+              <span className="v3-journal-badge" aria-hidden="true">
+                {rt.keepsakes.length + rt.discoveries.length}
+              </span>
+            )}
           </button>
           <button
             type="button"
@@ -287,7 +312,7 @@ export function V3HUD({ onInteract, onToggleHero, onToggleMute, onProjectAction,
         <div className="pv-hint" aria-hidden="true" data-testid="v3-hint">
           <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> move · <kbd>Shift</kbd> sprint · click to walk
           <br />
-          <kbd>E</kbd> interact · <kbd>M</kbd> Atlas · <kbd>H</kbd> help
+          <kbd>E</kbd> interact · <kbd>J</kbd> Journal · <kbd>M</kbd> Atlas · <kbd>H</kbd> help
         </div>
       )}
 

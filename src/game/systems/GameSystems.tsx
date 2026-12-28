@@ -13,19 +13,9 @@ import type { BuiltVillage } from '@/game/world/village/build';
 import { nearestPath, nearestStream } from '@/game/world/terrain';
 import { inSanctuary } from '@/game/world/sanctuary/layout';
 
-export type SfxId =
-  | 'step-grass'
-  | 'step-stone'
-  | 'step-wood'
-  | 'ui-click'
-  | 'ui-open'
-  | 'dialogue-blip'
-  | 'chest-open'
-  | 'bell'
-  | 'plaque'
-  | 'prompt'
-  | 'rune'
-  | 'gust';
+import type { SfxId } from '@/game/audio/types';
+
+export type { SfxId };
 
 export interface AudioLike {
   unlock(): Promise<void>;
@@ -34,7 +24,8 @@ export interface AudioLike {
   playMusic(theme: 'origin-village' | 'sanctuary' | 'kingdom' | 'silence'): void;
   playSfx(id: SfxId): void;
   setAmbient?(id: 'village' | 'none'): void;
-  getState?(): { unlocked: boolean; muted: boolean; volume: number; theme: string };
+  setNightMix?(mix: number): void;
+  getState?(): { unlocked: boolean; muted: boolean; volume: number; theme: string; nightMix?: number };
 }
 
 export interface GameSystemsProps {

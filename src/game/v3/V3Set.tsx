@@ -23,6 +23,8 @@ export const V3_CORE_MODEL_FILES = [...V3_DISTRICT_FILES.village, ...V3_DISTRICT
 export const V3_KINGDOM_MODEL_FILES = V3_DISTRICT_FILES.kingdom;
 /** Load progress, so the ready signal can wait for the kingdom set only when booting into it. */
 export const v3AssetState = { core: false, kingdom: false };
+/** The shared window-glow material, so the day/night clock can drive its emissive. */
+export const v3GlowState: { window: THREE.MeshToonMaterial | null } = { window: null };
 
 /** Every material name the v3 GLBs reference (one merged draw call each). */
 export const V3_SET_MATERIALS = [
@@ -135,6 +137,7 @@ function useToonMaterials(names: string[]): Map<string, THREE.MeshToonMaterial> 
             m.emissiveIntensity = em.intensity;
             m.emissiveMap = tex;
           }
+          if (name === 'window_glow') v3GlowState.window = m;
           out.set(name, m);
         }
         setMats(out);

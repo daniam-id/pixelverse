@@ -250,19 +250,23 @@ export function V3Foliage({
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     geo.setAttribute('aPhase', new THREE.BufferAttribute(phase, 1));
     const mat = new THREE.ShaderMaterial({
-      uniforms: { uTime: sharedUniforms.uTime, uMap: { value: t } },
+      uniforms: { uTime: sharedUniforms.uTime, uMap: { value: t }, uNight: sharedUniforms.uNight, uReduced: sharedUniforms.uReduced },
       vertexShader: /* glsl */ `
         attribute float aPhase;
         uniform float uTime;
+        uniform float uNight;
+        uniform float uReduced;
         varying float vAlpha;
         void main() {
           vec3 p = position;
-          p.x += sin(uTime * 0.5 + aPhase) * 1.4;
-          p.y += sin(uTime * 0.8 + aPhase * 1.7) * 0.5;
-          p.z += cos(uTime * 0.4 + aPhase * 0.8) * 1.4;
+          float sway = 1.0 - uReduced * 0.85;
+          p.x += sin(uTime * 0.5 + aPhase) * 1.4 * sway;
+          p.y += sin(uTime * 0.8 + aPhase * 1.7) * 0.5 * sway + uNight * 1.5;
+          p.z += cos(uTime * 0.4 + aPhase * 0.8) * 1.4 * sway;
           vec4 mv = modelViewMatrix * vec4(p, 1.0);
           gl_PointSize = (90.0 / max(1.0, -mv.z)) * 1.6;
-          vAlpha = 0.25 + 0.75 * pow(max(0.0, sin(uTime * 1.6 + aPhase * 3.0)), 2.0);
+          float pulse = 0.25 + 0.75 * pow(max(0.0, sin(uTime * 1.6 + aPhase * 3.0)), 2.0);
+          vAlpha = pulse * (0.12 + 0.88 * uNight);
           gl_Position = projectionMatrix * mv;
         }
       `,

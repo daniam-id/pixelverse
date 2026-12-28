@@ -12,7 +12,15 @@ export type SfxId =
   | 'plaque'
   | 'prompt'
   | 'rune'
-  | 'gust';
+  | 'gust'
+  | 'keepsake'
+  | 'discovery'
+  | 'waystone'
+  | 'crystal-a'
+  | 'crystal-b'
+  | 'crystal-c'
+  | 'music-box'
+  | 'lantern-tide';
 
 export type AmbientId = 'village' | 'none';
 
@@ -21,6 +29,8 @@ export interface AudioEngineState {
   muted: boolean;
   volume: number;
   theme: ThemeId;
+  /** 0 by day, 1 at night: how far the warm night layer and the night instrument mix are in. */
+  nightMix: number;
 }
 
 export const MAX_SFX_VOICES = 16;

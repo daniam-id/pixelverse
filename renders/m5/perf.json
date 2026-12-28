@@ -1,0 +1,116 @@
+{
+  "measuredAt": "2026-12-28",
+  "renderer": "SwiftShader (software rasterizer) \u2014 proxies only; real-GPU FPS unverified",
+  "gameRoute": {
+    "path": "/v3/",
+    "jsGzipKB": 584.6,
+    "jsFiles": 20,
+    "views": {
+      "high": {
+        "village": {
+          "calls": 76,
+          "mainCalls": 69,
+          "triangles": 126779,
+          "textures": 65
+        },
+        "sanctuary": {
+          "calls": 108,
+          "mainCalls": 84,
+          "triangles": 136209,
+          "textures": 69
+        },
+        "kingdom": {
+          "calls": 90,
+          "mainCalls": 106,
+          "triangles": 117137,
+          "textures": 79
+        }
+      },
+      "medium": {
+        "village": {
+          "calls": 76,
+          "mainCalls": 84,
+          "triangles": 124571,
+          "textures": 65
+        },
+        "sanctuary": {
+          "calls": 118,
+          "mainCalls": 88,
+          "triangles": 134641,
+          "textures": 70
+        },
+        "kingdom": {
+          "calls": 89,
+          "mainCalls": 111,
+          "triangles": 124439,
+          "textures": 79
+        }
+      },
+      "low": {
+        "village": {
+          "calls": 47,
+          "mainCalls": 59,
+          "triangles": 119695,
+          "textures": 46
+        },
+        "sanctuary": {
+          "calls": 62,
+          "mainCalls": 62,
+          "triangles": 122407,
+          "textures": 51
+        },
+        "kingdom": {
+          "calls": 47,
+          "mainCalls": 100,
+          "triangles": 116719,
+          "textures": 61
+        }
+      },
+      "beaconPathHigh": {
+        "calls": 86,
+        "mainCalls": 131,
+        "triangles": 111785,
+        "textures": 71
+      }
+    },
+    "boot": {
+      "drawCalls": {
+        "high": 76,
+        "low": 47
+      },
+      "triangles": {
+        "high": 126779,
+        "low": 119695
+      },
+      "textures": {
+        "max": 79
+      },
+      "mobileLowFrameMs": 73.3,
+      "mobileLowFrameP95Ms": 173.7
+    },
+    "note": "M5: living-world set pieces (waystones, sky-garden, crystals, beacon path) are merged into a handful of meshes; low tier skips the additive glow rings/sprites. Audio engine, V3Kingdom, V3Sanctuary and the Journal are lazy chunks. Measured at 1920x1080 (mobile 390x844) on SwiftShader; frame times are proxies."
+  },
+  "atlasRoute": {
+    "path": "/atlas/",
+    "jsGzipKB": 139.2,
+    "jsFiles": 8,
+    "threeJs": false,
+    "htmlGzipKB": 9.1,
+    "cssGzipKB": 5.3,
+    "fieldJournal": "/atlas/journal/ (static, 16 routes total)"
+  },
+  "budgets": {
+    "gameJsGzipKB": 600,
+    "atlasJsGzipKB": 150,
+    "drawCallsHigh": 120,
+    "drawCallsLow": 70,
+    "triangles": 150000,
+    "textures": 120,
+    "mobileLowFrameMs": 100
+  },
+  "headroomTargets": {
+    "gameJsGzipKB": 540,
+    "atlasJsGzipKB": 135,
+    "note": "gradual -10% target; hard limits unchanged"
+  }
+}

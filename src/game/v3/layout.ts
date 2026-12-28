@@ -1,4 +1,5 @@
 import { terrainHeight } from '@/game/world/terrain';
+import { CHESTS, CRYSTALS, NIGHT_STRANGER, WAYSTONES } from './journal';
 import { BRIDGE, walkHeight } from '@/game/world/village/layout';
 import {
   SANCTUARY,
@@ -55,7 +56,7 @@ export interface V3Collider {
 
 export interface V3Interactable {
   id: string;
-  kind: 'bell' | 'well' | 'sign' | 'npc' | 'chest' | 'rune' | 'plaque' | 'pavilion';
+  kind: 'bell' | 'well' | 'sign' | 'npc' | 'chest' | 'rune' | 'plaque' | 'pavilion' | 'waystone' | 'crystal' | 'stranger';
   label: string;
   x: number;
   z: number;
@@ -63,7 +64,12 @@ export interface V3Interactable {
   title?: string;
   body?: string;
   npc?: string;
+  /** Only offered after dark (the night stranger). */
+  nightOnly?: boolean;
 }
+
+/** Live NPC positions, written by the scene each frame so prompts follow the night schedule. */
+export const v3NpcPos: Record<string, { x: number; z: number }> = {};
 
 export interface V3Npc {
   id: string;
@@ -72,6 +78,10 @@ export interface V3Npc {
   x: number;
   z: number;
   facing: number;
+  /** Where the NPC spends the night (walked to as the light fades). */
+  night?: { x: number; z: number };
+  /** Only present after dark (the night stranger). */
+  nightOnly?: boolean;
 }
 
 export interface V3Tree {
@@ -169,7 +179,11 @@ export const V3_PLACEMENTS: V3Placement[] = [
   { id: 'bench-green', model: 'bench', x: 0.6, z: -5.4, rotY: -Math.PI / 2 },
   { id: 'bench-green2', model: 'bench', x: -5.4, z: 0.6, rotY: 1.3 },
   { id: 'barrels-inn', model: 'barrels_crates', x: -4.6, z: -10.4, rotY: 0.4 },
-  { id: 'chest-overlook', model: 'chest', x: -9.8, z: 15.4, rotY: 0.5 },
+  { id: 'chest-overlook', model: 'chest', x: -5.5, z: 15.8, rotY: 0.5 },
+  { id: 'chest-garden', model: 'chest', x: 33.6, z: -15.4, rotY: 0.2 },
+  { id: 'sanctuary-chest', model: 'chest', x: 48.8, z: -11.8, rotY: 0.4 },
+  { id: 'kingdom-chest-bridge', model: 'chest', x: 43.0, z: -14.5, rotY: -0.6 },
+  { id: 'kingdom-chest', model: 'chest', x: 44.0, z: -28.0, rotY: 0.9 },
   { id: 'cart-bridge', model: 'cart', x: 15.8, z: 14.6, rotY: 2.2 },
   { id: 'fence-1', model: 'fence', x: -18.2, z: -0.6, rotY: Math.PI / 2 },
   { id: 'fence-2', model: 'fence', x: -18.2, z: 1.4, rotY: Math.PI / 2 },
@@ -409,12 +423,13 @@ export const V3_COLLIDERS: V3Collider[] = [
 ];
 
 export const V3_NPCS: V3Npc[] = [
-  { id: 'elder', character: 'elder', name: 'Village Elder', x: -3.6, z: 1.8, facing: 0 },
-  { id: 'child', character: 'child', name: 'Village Child', x: -5.6, z: 2.8, facing: Math.PI / 2 },
-  { id: 'keeper', character: 'keeper', name: 'Innkeeper', x: 3.4, z: -6.0, facing: 0 },
-  { id: 'herald', character: 'herald', name: 'Bridge Herald', x: 7.8, z: 4.0, facing: -Math.PI / 2 },
+  { id: 'elder', character: 'elder', name: 'Village Elder', x: -3.6, z: 1.8, facing: 0, night: { x: -8.0, z: -5.0 } },
+  { id: 'child', character: 'child', name: 'Village Child', x: -5.6, z: 2.8, facing: Math.PI / 2, night: { x: -7.0, z: -3.4 } },
+  { id: 'keeper', character: 'keeper', name: 'Innkeeper', x: 3.4, z: -6.0, facing: 0, night: { x: 4.6, z: -7.0 } },
+  { id: 'herald', character: 'herald', name: 'Bridge Herald', x: 7.8, z: 4.0, facing: -Math.PI / 2, night: { x: 7.0, z: 5.2 } },
   { id: 'keeper-sanctuary', character: 'keeper', name: SANCTUARY_KEEPER.name, x: SANCTUARY_KEEPER.x, z: SANCTUARY_KEEPER.z, facing: -2.4 },
   { id: 'kingdom-herald', character: KINGDOM_HERALD.character, name: KINGDOM_HERALD.name, x: KINGDOM_HERALD.x, z: KINGDOM_HERALD.z, facing: -2.4 },
+  { id: 'stranger', character: 'stranger', name: 'The Night Stranger', x: NIGHT_STRANGER.x, z: NIGHT_STRANGER.z, facing: 0.4, nightOnly: true },
 ];
 
 export const V3_INTERACTABLES: V3Interactable[] = [
@@ -475,6 +490,21 @@ export const V3_INTERACTABLES: V3Interactable[] = [
     if (it.kind === 'npc') return { ...base, kind: 'npc' as const, npc: 'kingdom-herald' };
     return { ...base, kind: 'plaque' as const };
   }),
+  ...CHESTS.map((c) => ({ id: c.id, kind: 'chest' as const, label: 'Open the chest', x: c.x, z: c.z, r: 2.4, title: c.name })),
+  ...WAYSTONES.map((w) => ({ id: w.id, kind: 'waystone' as const, label: 'Touch the waystone', x: w.x, z: w.z, r: 2.4, title: w.name })),
+  ...CRYSTALS.map((c) => ({ id: c.id, kind: 'crystal' as const, label: 'Touch the crystal', x: c.x, z: c.z, r: 2.0, title: 'Keeper’s Song crystal' })),
+  {
+    id: 'night-stranger',
+    kind: 'stranger' as const,
+    label: 'Talk to the stranger',
+    x: NIGHT_STRANGER.x,
+    z: NIGHT_STRANGER.z,
+    r: NIGHT_STRANGER.r,
+    title: 'The Night Stranger',
+    body: '“I only come out when the lamps are lit. The island keeps a different face after dark — quieter, and a little more honest. Here — I have carried this journal long enough. The last line is the one that matters: the beacon shows the way to those who wait for it.”',
+    npc: 'stranger',
+    nightOnly: true,
+  },
 ];
 
 export function v3GroundY(x: number, z: number): number {
@@ -515,11 +545,15 @@ export function v3District(x: number, z: number): V2District {
   return 'village';
 }
 
-export function v3NearestInteractable(x: number, z: number): V3Interactable | null {
+export function v3NearestInteractable(x: number, z: number, night = true): V3Interactable | null {
   let best: V3Interactable | null = null;
   let bestD = Infinity;
   for (const it of V3_INTERACTABLES) {
-    const d = Math.hypot(x - it.x, z - it.z);
+    if (it.nightOnly && !night) continue;
+    const live = it.kind === 'npc' && it.npc ? v3NpcPos[it.npc] : undefined;
+    const ix = live ? live.x : it.x;
+    const iz = live ? live.z : it.z;
+    const d = Math.hypot(x - ix, z - iz);
     if (d <= it.r && d < bestD) {
       best = it;
       bestD = d;

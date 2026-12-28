@@ -39,6 +39,80 @@
   font-size: 11px;
 }
 
+.v3-clock {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  background: rgba(27, 31, 59, 0.86);
+  border: 2px solid var(--pv-ink);
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px rgba(242, 193, 78, 0.4), 3px 3px 0 rgba(16, 12, 32, 0.5);
+  font-family: var(--pv-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--pv-parchment);
+  white-space: nowrap;
+}
+
+.v3-clock-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #f2c14e;
+  box-shadow: 0 0 0 2px rgba(16, 12, 32, 0.6);
+}
+
+.v3-clock[data-phase='dusk'] .v3-clock-dot {
+  background: #f08a5d;
+}
+
+.v3-clock[data-phase='night'] .v3-clock-dot {
+  background: #9fb4ff;
+  box-shadow: 0 0 6px rgba(159, 180, 255, 0.8);
+}
+
+.v3-clock[data-phase='dawn'] .v3-clock-dot {
+  background: #ffb8a0;
+}
+
+.v3-clock[data-phase='day'] .v3-clock-dot {
+  background: #ffe9a8;
+}
+
+.v3-clock-bar {
+  position: relative;
+  width: 54px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(246, 234, 208, 0.22);
+  overflow: hidden;
+}
+
+.v3-clock-bar span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: #f2c14e;
+}
+
+.v3-journal-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 16px;
+  height: 16px;
+  margin-left: 5px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #f2c14e;
+  color: var(--pv-ink);
+  font-family: var(--pv-body);
+  font-size: 10px;
+  font-weight: 700;
+}
+
 .v3-text-btn {
   width: auto !important;
   min-width: 40px;
@@ -176,6 +250,15 @@
 .v3-plate-fore img {
   object-fit: cover;
   object-position: center bottom;
+}
+
+.v3-veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  background-color: #000;
+  opacity: 0;
 }
 
 .v3-grade {
@@ -501,6 +584,9 @@
   }
   .v3-ui .pv-actions {
     gap: 4px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    max-width: calc(100vw - 150px);
   }
   .v3-ui .v3-text-btn {
     height: 34px;
@@ -508,14 +594,22 @@
     padding: 0 7px;
     font-size: 10px;
   }
+  .v3-ui .v3-clock {
+    padding: 3px 8px;
+    font-size: 10px;
+    gap: 6px;
+  }
+  .v3-ui .v3-clock-bar {
+    width: 40px;
+  }
 }
 
 @media (max-width: 720px) {
   .v3-ui .pv-toast {
-    top: max(108px, calc(env(safe-area-inset-top) + 100px));
+    top: max(128px, calc(env(safe-area-inset-top) + 120px));
   }
   .v3-ui[data-sanctuary='true'] .pv-toast {
-    top: max(136px, calc(env(safe-area-inset-top) + 128px));
+    top: max(156px, calc(env(safe-area-inset-top) + 148px));
   }
 }
 
