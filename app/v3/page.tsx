@@ -1,7 +1,6 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import '@/game/__budgetProbe';
 
 const V3Game = dynamic(() => import('@/game/v3/V3Game').then((m) => m.V3Game), {
   ssr: false,
