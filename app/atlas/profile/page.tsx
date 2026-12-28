@@ -1,15 +1,11 @@
 import type { Metadata } from 'next';
+import { atlasMeta } from '../_components/atlasMeta';
 import Link from 'next/link';
 import { PROFILE } from '@/content/profile';
-import { DEMO_LABEL, DEMO_NOTE, SITE_URL } from '@/content/site';
+import { DEMO_LABEL, DEMO_NOTE } from '@/content/site';
 import { AtlasKicker, AtlasSpread, DemoBand } from '../_components/AtlasSpread';
 
-export const metadata: Metadata = {
-  title: 'Profile',
-  description: 'Who Adam is and how he works — the About room of the PIXELVERSE Atlas.',
-  alternates: { canonical: `${SITE_URL}/atlas/profile/` },
-  openGraph: { title: 'Profile · PIXELVERSE Atlas', description: 'Who Adam is and how he works.' },
-};
+export const metadata: Metadata = atlasMeta('Profile', 'Who Adam is and how he works — the About room of the PIXELVERSE Atlas.', '/atlas/profile/');
 
 export default function ProfilePage() {
   return (

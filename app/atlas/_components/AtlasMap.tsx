@@ -205,8 +205,8 @@ export function AtlasMap({ active }: { active: AtlasSectionId | 'cover' }) {
         </figcaption>
       </figure>
 
-      <nav className="atlas-index" aria-label="Atlas rooms">
-        <h2 className="atlas-index-head">Index</h2>
+      <nav className="atlas-index" aria-label="Atlas index">
+        <p className="atlas-index-head">Index</p>
         <ol>
           {ATLAS_SECTIONS.map((section) => (
             <li key={section.id}>

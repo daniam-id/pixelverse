@@ -1,16 +1,12 @@
 import type { Metadata } from 'next';
+import { atlasMeta } from '../_components/atlasMeta';
 import Link from 'next/link';
 import { SKILLS, SKILL_GROUPS, skillById } from '@/content/skills';
-import { DEMO_LABEL, DEMO_NOTE, SITE_URL } from '@/content/site';
+import { DEMO_LABEL, DEMO_NOTE } from '@/content/site';
 import { RuneGlyph } from '../_components/AtlasGlyph';
 import { AtlasKicker, AtlasSpread, DemoBand } from '../_components/AtlasSpread';
 
-export const metadata: Metadata = {
-  title: 'Skills',
-  description: 'The six Sanctuary runes of PIXELVERSE — light, motion, sound, weather, making and gravity — and the craft each one stands for.',
-  alternates: { canonical: `${SITE_URL}/atlas/skills/` },
-  openGraph: { title: 'Skills · PIXELVERSE Atlas', description: 'Six runes, six crafts — the Sanctuary of PIXELVERSE.' },
-};
+export const metadata: Metadata = atlasMeta('Skills', 'The six Sanctuary runes of PIXELVERSE — light, motion, sound, weather, making and gravity — and the craft each one stands for.', '/atlas/skills/');
 
 export default function SkillsPage() {
   return (

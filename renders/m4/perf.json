@@ -3,8 +3,8 @@
   "renderer": "SwiftShader (software rasterizer) \u2014 proxies only; real-GPU FPS unverified",
   "gameRoute": {
     "path": "/v3/",
-    "jsGzipKB": 599.3,
-    "jsFiles": 18,
+    "jsGzipKB": 595.9,
+    "jsFiles": 20,
     "boot": {
       "drawCalls": {
         "high": 117,
@@ -19,10 +19,10 @@
       },
       "mobileLowFrameMs": 72.9
     },
-    "note": "M3-V3.1 gameplay counters unchanged by M4; the opening adds one deferred chunk (5.3 KB gzip)."
+    "note": "M4: opening chunk 3.0 KB gzip; the pavilion dioramas module is now a lazy chunk fetched when the traveler reaches the Kingdom (3.6 KB gzip out of the boot path). Gameplay counters unchanged from M3-V3.1."
   },
   "opening": {
-    "chunkGzipKB": 5.3,
+    "chunkGzipKB": 3.0,
     "durationMs": 3050,
     "reducedMotion": "static card, 520 ms",
     "remembered": "localStorage pv-intro-seen"
@@ -43,5 +43,10 @@
     "drawCallsLow": 70,
     "triangles": 150000,
     "textures": 120
+  },
+  "reviewerSample": {
+    "gameJsGzipKB": 602.5,
+    "atlasJsGzipKB": 141.6,
+    "note": "independent blind-reviewer sample (different gzip level); ours 595.9 / 139.2"
   }
 }

@@ -52,7 +52,7 @@ async function pressInteract(page: Page): Promise<void> {
 test.describe('M3-V3: Project Kingdom on the Art-First HD-2D hybrid pipeline', () => {
   test('village: boots, walks, rings the bell, talks to the Elder and cycles views', async ({ page }) => {
     const errors = await bootV3(page, 'quality=low');
-    await expect(page.getByTestId('v3-badge')).toContainText('M3-V3');
+    await expect(page.getByTestId('v3-badge')).toContainText('M4-V3');
     await expect(page.locator('.pv-loc-title')).toHaveText('Origin Village');
     await expect(page.locator('.pv-loc-sub')).toHaveText('A Village Above the Clouds');
 

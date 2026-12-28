@@ -139,7 +139,7 @@ function V3PerfOverlay() {
   const res = cv ? `${cv.width}×${cv.height}` : '—';
   return (
     <div className="v3-perf" data-testid="v3-perf" role="status">
-      <div className="v3-perf-title">M3-V3.1 perf · {rt.quality} tier · {rt.heroShot ?? 'play'}</div>
+      <div className="v3-perf-title">M4-V3 perf · {rt.quality} tier · {rt.heroShot ?? 'play'}</div>
       <div className="v3-perf-row"><b>{fps.toFixed(1)}</b> fps · avg {avg.toFixed(1)} ms · p95 {p95.toFixed(1)} ms</div>
       <div className="v3-perf-row">calls {rt.calls} · tris {rt.triangles.toLocaleString()} · tex {rt.textures} · geo {rt.geometries}</div>
       <div className="v3-perf-row">{vw}×{vh} @{dpr}x · render {res}</div>
@@ -212,7 +212,7 @@ export function V3HUD({ onInteract, onToggleHero, onToggleMute, onProjectAction,
             </div>
           </div>
           <div className="v3-badge" data-testid="v3-badge">
-            <span className="v3-badge-code">M3-V3.1</span>
+            <span className="v3-badge-code">M4-V3</span>
             <span className="v3-badge-name">{place.title} · HD-2D Hybrid</span>
             <span className="v3-badge-sub">{place.badge}</span>
           </div>

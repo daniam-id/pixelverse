@@ -89,3 +89,19 @@ Notes on the budget work:
 - The Atlas chart is a stylised map, not a to-scale survey; the islands are placed for legibility rather than geography.
 - `SITE_URL` is optional: without `NEXT_PUBLIC_SITE_URL` the Open Graph tags carry title, description and type but no absolute URL or image.
 - Real-GPU FPS and audio auditioning remain unverified.
+
+## 5. Independent blind review and the follow-up fixes
+
+A fresh blind reviewer (Subagent 32, on-device, $0.00; rubric `renders/m4/reviewer-rubric.md`) scored the first M4 head (`16ffd72`): **8.62 overall** (material 8.4, architecture 8.4, composition 8.5, character 8.5, atmosphere 8.9, identity 9.0, gameplay 8.6, premium 8.5, stop-and-admire 8.8), **Atlas 8.50** (map-room craft 8.4, typography 8.7, readability/speed 8.9, accessibility 8.3, content 8.2); areas: opening 8.2, onboarding 8.6, in-game Atlas 8.5. Verdict **approve with minor fixes**; recommendation said it would flip to a hard fail only if the OG metadata, the placeholder-ish copy and the numeral contrast shipped.
+
+Fixes made after the review (all in the same branch):
+
+- **Open Graph metadata is now complete and unconditional** (`app/atlas/_components/atlasMeta.ts`): every room emits `og:type`, `og:url`, `og:image` (1200 × 630, `og:image:alt`), `og:site_name`, `twitter:card=summary_large_image` and a canonical link; `public/atlas/og-card.png` is emitted to `out/atlas/og-card.png` (was a 404); the preview build sets `NEXT_PUBLIC_SITE_URL` so the live tags carry absolute URLs.
+- **User-facing copy no longer points at source files**: the projects links read "— demonstration link", the contact rows read "Not published yet" / "Not linked yet" with a blurb that explains they are labelled demonstrations; the in-game sheet inherits the same typed copy.
+- **AA contrast**: the gold ordinal numerals in the index and on the cover cards are now `#7a4a10` on parchment (was `#c1902f`, 2.33:1) — the only contrast failure the reviewer found.
+- **Machine items**: HUD version chip `M4-V3` (and the perf overlay title), the index heading is a `<p>` (the first `<h1>` is now the room heading), the top-bar and index navigation labels are distinct (`Atlas rooms — top bar` / `Atlas index`).
+- **Map-room craft**: a wax seal now sits on the cover (scalloped red seal with a gold star).
+- **Mobile order**: on ≤ 980 px the chart is 280 px tall and the index becomes a horizontal strip, so the room heading is no longer ~830 px down the page.
+- **Bundle headroom**: the pavilion dioramas module (`src/game/v3/dioramas.tsx`) is now a lazy chunk fetched when the traveler reaches the Kingdom (or a Kingdom hero shot), taking 3.6 KB gzip out of the boot path: the game route measures **595.9 KB gzip** (20 files) on our script and the Atlas **139.2 KB** — under budget even by the reviewer's slightly heavier sample (602.5 / 141.6 KB).
+
+Re-verified after the fixes: `npx tsc --noEmit` clean; `npm run lint` 0 errors; `npm run build` 15 static routes; `npx vitest run` **220/220**; `npx playwright test tests/e2e/m4.spec.ts tests/e2e/v3.spec.ts` **13/13** (the v3 village test asserts the new `M4-V3` badge); renders recaptured; preview re-synced — `/atlas/`, `/atlas/og-card.png` and `/v3/` all 200.

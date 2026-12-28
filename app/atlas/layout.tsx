@@ -3,18 +3,21 @@ import Link from 'next/link';
 import './atlas.css';
 import { SITE, SITE_URL } from '@/content/site';
 import { ATLAS_SECTIONS } from '@/content/atlas';
+import { ATLAS_SITE_NAME, atlasMeta } from './_components/atlasMeta';
+
+const layoutMeta = atlasMeta(
+  `The Atlas — ${SITE.name}`,
+  `${SITE.description} The Atlas is the quick-access map room: profile, projects, skills, experience and contact, readable in seconds.`,
+  '/atlas/',
+);
 
 export const metadata: Metadata = {
   title: { default: `The Atlas — ${SITE.name}`, template: `%s · ${SITE.name} Atlas` },
-  description: `${SITE.description} The Atlas is the quick-access map room: profile, projects, skills, experience and contact, readable in seconds.`,
-  applicationName: `${SITE.name} Atlas`,
-  openGraph: {
-    type: 'website',
-    siteName: `${SITE.name} Atlas`,
-    title: `The Atlas — ${SITE.name}`,
-    description: 'The quick-access map room of PIXELVERSE: profile, projects, skills, experience and contact.',
-    ...(SITE_URL ? { url: `${SITE_URL}/atlas/`, images: [{ url: `${SITE_URL}/atlas/og-card.png`, width: 1200, height: 630, alt: 'The PIXELVERSE Atlas' }] } : {}),
-  },
+  description: layoutMeta.description,
+  applicationName: ATLAS_SITE_NAME,
+  metadataBase: SITE_URL ? new URL(SITE_URL) : undefined,
+  openGraph: layoutMeta.openGraph,
+  twitter: layoutMeta.twitter,
 };
 
 export default function AtlasLayout({ children }: { children: React.ReactNode }) {
@@ -30,7 +33,7 @@ export default function AtlasLayout({ children }: { children: React.ReactNode })
             PIXELVERSE <em>Atlas</em>
           </span>
         </Link>
-        <nav className="atlas-top-nav" aria-label="Atlas rooms">
+        <nav className="atlas-top-nav" aria-label="Atlas rooms — top bar">
           {ATLAS_SECTIONS.map((s) => (
             <Link key={s.id} href={s.href}>
               {s.label}

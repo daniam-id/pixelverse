@@ -1,15 +1,11 @@
 import type { Metadata } from 'next';
+import { atlasMeta } from '../_components/atlasMeta';
 import Link from 'next/link';
 import { EXPERIENCE, EXPERIENCE_DEMO } from '@/content/experience';
-import { DEMO_LABEL, DEMO_NOTE, SITE_URL } from '@/content/site';
+import { DEMO_LABEL, DEMO_NOTE } from '@/content/site';
 import { AtlasKicker, AtlasSpread, DemoBand } from '../_components/AtlasSpread';
 
-export const metadata: Metadata = {
-  title: 'Experience',
-  description: 'A short timeline of the road so far — the experience room of the PIXELVERSE Atlas.',
-  alternates: { canonical: `${SITE_URL}/atlas/experience/` },
-  openGraph: { title: 'Experience · PIXELVERSE Atlas', description: 'A short timeline of the road so far.' },
-};
+export const metadata: Metadata = atlasMeta('Experience', 'A short timeline of the road so far — the experience room of the PIXELVERSE Atlas.', '/atlas/experience/');
 
 export default function ExperiencePage() {
   return (

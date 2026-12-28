@@ -1,21 +1,12 @@
 import type { Metadata } from 'next';
+import { atlasMeta } from './_components/atlasMeta';
 import Link from 'next/link';
 import { ATLAS_SECTIONS } from '@/content/atlas';
 import { SITE, SITE_URL } from '@/content/site';
 import { AtlasGlyph } from './_components/AtlasGlyph';
 import { AtlasSpread } from './_components/AtlasSpread';
 
-export const metadata: Metadata = {
-  title: 'The Atlas — the quick-access map room',
-  description:
-    'The PIXELVERSE Atlas: profile, projects, skills, experience and contact on one parchment spread. No WebGL, no waiting — the whole portfolio readable in seconds.',
-  alternates: { canonical: `${SITE_URL}/atlas/` },
-  openGraph: {
-    title: `The Atlas — ${SITE.name}`,
-    description: 'The quick-access map room of PIXELVERSE: profile, projects, skills, experience and contact.',
-    ...(SITE_URL ? { url: `${SITE_URL}/atlas/`, images: [{ url: `${SITE_URL}/atlas/og-card.png`, width: 1200, height: 630, alt: 'The PIXELVERSE Atlas' }] } : {}),
-  },
-};
+export const metadata: Metadata = atlasMeta('The Atlas — the quick-access map room', 'The PIXELVERSE Atlas: profile, projects, skills, experience and contact on one parchment spread. No WebGL, no waiting — the whole portfolio readable in seconds.', '/atlas/');
 
 export default function AtlasCover() {
   return (
@@ -26,6 +17,12 @@ export default function AtlasCover() {
           <span className="atlas-kicker-rule" aria-hidden="true" />
           The map room
         </p>
+        <svg className="atlas-seal" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+          <circle cx="32" cy="32" r="30" fill="#a63a32" />
+          <circle cx="32" cy="32" r="25.5" fill="none" stroke="#f2c14e" strokeWidth="1.4" strokeDasharray="2.4 3.4" opacity="0.9" />
+          <path d="M32 10 L36.4 25.2 L52 27.6 L40.4 36.2 L44.4 51 L32 42.6 L19.6 51 L23.6 36.2 L12 27.6 L27.6 25.2 Z" fill="#f2c14e" />
+          <circle cx="32" cy="32" r="3" fill="#a63a32" />
+        </svg>
         <img className="atlas-cover-wordmark" src="/assets/ui/wordmark.svg" alt="PIXELVERSE" width={710} height={168} />
         <h1 className="atlas-display">The whole world, on one page.</h1>
         <p className="atlas-lede">

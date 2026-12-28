@@ -1,15 +1,11 @@
 import type { Metadata } from 'next';
+import { atlasMeta } from '../_components/atlasMeta';
 import Link from 'next/link';
 import { PROJECTS } from '@/content/projects';
-import { DEMO_LABEL, DEMO_NOTE, SITE_URL } from '@/content/site';
+import { DEMO_LABEL, DEMO_NOTE } from '@/content/site';
 import { AtlasKicker, AtlasSpread, DemoBand } from '../_components/AtlasSpread';
 
-export const metadata: Metadata = {
-  title: 'Projects',
-  description: 'Case studies from the three project pavilions of Project Kingdom: Atlas Engine, Lantern Forge and Star Orrery.',
-  alternates: { canonical: `${SITE_URL}/atlas/projects/` },
-  openGraph: { title: 'Projects · PIXELVERSE Atlas', description: 'Three case studies from the pavilions of Project Kingdom.' },
-};
+export const metadata: Metadata = atlasMeta('Projects', 'Case studies from the three project pavilions of Project Kingdom: Atlas Engine, Lantern Forge and Star Orrery.', '/atlas/projects/');
 
 export default function ProjectsPage() {
   const demo = PROJECTS.some((p) => p.demonstration);
@@ -80,7 +76,7 @@ export default function ProjectsPage() {
                         <a href={l.href}>{l.label}</a>
                       ) : (
                         <span className="atlas-link-pending">
-                          {l.label} <em>— add a link in src/content/projects.ts</em>
+                          {l.label} <em>— demonstration link</em>
                         </span>
                       )}
                     </li>
