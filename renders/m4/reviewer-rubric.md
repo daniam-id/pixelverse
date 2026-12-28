@@ -3,7 +3,7 @@
 Reviewer: independent art-director / front-end reviewer (blind — no author reports, decisions log, notes or prior rubrics were read).
 Branch: `m4-v3-atlas`, PR #7, head `16ffd72`.
 Date: 2026-12-28.
-Evidence base: the 26 lossless PNGs in `renders/PIXE-2/m4/`, the M3-V3.1 capture set for regression, and live Playwright runs (Chromium 1260, SwiftShader for WebGL) against `https://lid-grows-extension-sofa.trycloudflare.com`. Raw audit data: `~/.capy/work/m4review/{atlas-audit.json,game-audit.json,contrast.json}`.
+Evidence base: the 26 lossless PNGs in `renders/PIXE-2/m4/`, the M3-V3.1 capture set for regression, and live Playwright runs (Chromium 1260, SwiftShader for WebGL) against `https://daniam-id.github.io/pixelverse/`. Raw audit data: `~/.capy/work/m4review/{atlas-audit.json,game-audit.json,contrast.json}`.
 
 ---
 

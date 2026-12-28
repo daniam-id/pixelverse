@@ -1,7 +1,7 @@
 # PIXELVERSE — M3-V3.1 blind visual review
 
 Reviewer: independent, blind (no author reports, decisions log, notes, or prior rubrics consulted).
-Date: 2026-12-27. Build under review: live `/v3/` at `https://lid-grows-extension-sofa.trycloudflare.com/v3/` and the lossless capture set in `renders/PIXE-2/m3-v31/`.
+Date: 2026-12-27. Build under review: live `/v3/` at `https://daniam-id.github.io/pixelverse/v3/` and the lossless capture set in `renders/PIXE-2/m3-v31/`.
 
 ---
 

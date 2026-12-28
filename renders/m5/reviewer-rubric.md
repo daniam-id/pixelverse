@@ -3,7 +3,7 @@
 **Branch:** `m5-v3-living-world` · **PR:** #8 · **Head:** `22e8266`
 **Reviewer:** independent, blind (no author reports, decisions log, notes, or previous rubrics were opened)
 **Date:** 2026-12-28
-**Live build reviewed:** https://lid-grows-extension-sofa.trycloudflare.com (`/v3/`, `/atlas/`, `/atlas/journal/`) — verified byte-identical to the repo's `out/` chunks (all `_next/static/chunks/*.js` SHA-256 matched).
+**Live build reviewed:** https://daniam-id.github.io/pixelverse/ (`/v3/`, `/atlas/`, `/atlas/journal/`) — verified byte-identical to the repo's `out/` chunks (all `_next/static/chunks/*.js` SHA-256 matched).
 
 ---
 

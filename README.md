@@ -60,10 +60,10 @@ npm run verify:subpath # serves out/ under /pixelverse/ and checks every route, 
 
 Build-time environment variables:
 
-| Variable | Root build (dev, tunnel preview) | GitHub Pages build |
+| Variable | Root build (local dev) | GitHub Pages build |
 |---|---|---|
 | `NEXT_PUBLIC_BASE_PATH` | unset | `/pixelverse` |
-| `NEXT_PUBLIC_SITE_URL` | the preview origin | `https://daniam-id.github.io/pixelverse` |
+| `NEXT_PUBLIC_SITE_URL` | the local origin, e.g. `http://localhost:3000` | `https://daniam-id.github.io/pixelverse` |
 
 Useful URL parameters on `/v3/`: `?quality=high|medium|low`, `?clock=golden|dusk|night|dawn|day` (or seconds), `?clockrate=0` to freeze the clock, `?reduced=1` / `?reduced=0` to force or opt out of reduced motion, `?perf=1` for the read-only performance overlay, `?shot=benchmark|sanctuary|kingdom` for the hero framings, `?intro=0` to skip the opening.
 

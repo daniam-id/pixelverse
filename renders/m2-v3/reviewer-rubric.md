@@ -3,7 +3,7 @@
 
 **Reviewer:** independent blind art director / visual reviewer (Subagent 28)
 **Date:** 2026-12-27
-**Build reviewed:** live `https://lid-grows-extension-sofa.trycloudflare.com/v3/` (repo branch `m2-v3-skill-sanctuary`), one build, two locations: **Origin Village** (existing V3 benchmark) and **Skill Sanctuary** (east-cliff plateau).
+**Build reviewed:** live `https://daniam-id.github.io/pixelverse/v3/` (repo branch `m2-v3-skill-sanctuary`), one build, two locations: **Origin Village** (existing V3 benchmark) and **Skill Sanctuary** (east-cliff plateau).
 **Blindness:** I did not open `reports/`, `docs/decisions.md`, the previous `reviewer-rubric.md`, `~/.capy/artifacts/captain-capy-pixelverse/reports/`, or any author notes/decisions log. I judged only the captures, the live build, and source read solely to drive the live build (interactable coordinates, HUD selectors, `window.__pixelverse`).
 
 ---

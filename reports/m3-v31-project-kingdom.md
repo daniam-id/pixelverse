@@ -62,7 +62,7 @@ Three hand-built toon miniatures with their own identity, motion and signature i
 | Unit tests | **208/208** across 13 files (new `tests/unit/m3v31.test.ts`, 11 tests: segment/box tests, clear orbit, blocked orbit raises pitch, orbit clamps, kingdom occluder coverage, inspection framing for all three pavilions stays under the eave with a clear line, project data completeness/demonstration labelling/id look-up/link labels) | `npx vitest run` |
 | E2E tests | **35/35** (`npx playwright test`; v3 spec updated: `pv-project` panel, sections, demonstration chip, action pulse, close, mobile panel bounds) | `npx playwright test` |
 | Console errors | none in any capture, test, perf run | scripts + E2E |
-| Preview | updated in place at https://lid-grows-extension-sofa.trycloudflare.com/v3/ | `pubcheck.mjs` |
+| Preview | updated in place at https://daniam-id.github.io/pixelverse/v3/ | `pubcheck.mjs` |
 | Blind review | see §3 | `renders/m3-v31/reviewer-rubric.md` |
 
 ## 3. Independent blind review of M3-V3.1 (Subagent 30, fresh, blind)
@@ -196,7 +196,7 @@ What carries each increment, and what a new district would cost:
 | Unit tests | **214/214** across 14 files (new `cameraRegression.test.ts`, 6 tests) |
 | E2E | **35/35** (4.3 min) |
 | Perf / bundle | calls ≤ 117 high / ≤ 67 low, triangles ≤ 136,211, textures ≤ 74, JS gzip 595.6 KB, zero console errors |
-| Preview | re-synced in place at https://lid-grows-extension-sofa.trycloudflare.com/v3/ |
+| Preview | re-synced in place at https://daniam-id.github.io/pixelverse/v3/ |
 | Blind review | §8 |
 
 ## 8. Independent blind review of the release-readiness head (Subagent 31, fresh, blind)
