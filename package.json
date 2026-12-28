@@ -2,7 +2,7 @@
   "name": "pixelverse",
   "version": "1.0.0",
   "private": true,
-  "description": "PIXELVERSE — a handcrafted HD-2D interactive portfolio world.",
+  "description": "PIXELVERSE \u2014 a handcrafted HD-2D interactive portfolio world.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
