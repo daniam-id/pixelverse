@@ -188,7 +188,7 @@ Branch `s7-quality-enforcement`, PR #18. Workflow `.github/workflows/quality.yml
 |---|---|---|
 | PR run on the clean code head `f23ddbd8` | **success** | run `52318847648` (16.6 min) — typecheck, lint 0/0, unit 257, PQF 10, root build, bundle 581.9 / 139.2 KB, root E2E 61, subpath build + `verify:subpath`, subpath E2E 24 |
 | Local gate on `f23ddbd8` | **pass** | tsc clean · lint 0/0 · vitest 257/257 · pqf:test 10/10 · build OK · bundle 581.9 / 139.2 KB · pqf:bundle PASS · playwright 61 passed (6.5 min) · build:pages + verify:subpath passed · subpath E2E 24 passed (2.6 min) |
-| Final head (revert + docs only) | **success** | same tree as `f23ddbd8` plus docs; PR #18 `quality` check — run ID in the PR body |
+| Final head (revert + docs + `verify-subpath` settle fix) | **success** | PR #18 `quality` check — run ID in the PR body; tree = `f23ddbd8` + docs + the `scripts/verify-subpath.mjs` robustness fix |
 
 **Intentional regression demonstrations** — temporary commits on the PR branch, each reverted before the next; the final head contains none of them (tree identical to `f23ddbd8` plus docs):
 
@@ -201,6 +201,8 @@ Branch `s7-quality-enforcement`, PR #18. Workflow `.github/workflows/quality.yml
 | Unit failure: `DEMO_LABEL` changed to `'Demo content'` | `ff35fdba` | `52324920016` | `Unit tests` | `tests/unit/m4atlas.test.ts` — `expected 'Demo content' to be 'Demonstration content'` |
 
 Run URLs: `https://github.com/daniam-id/pixelverse/actions/runs/<id>`. The base-path run shows the root E2E suite passing before `Verify subpath build` fails — the root build cannot see base-path regressions; the subpath steps catch them.
+
+The first final-head run (`52325344724`) failed in `Verify subpath build` on a slow-runner timing flake: Next.js `<Link>` prefetches were still pending after the 6 s settle window, and a same-URL prefetch reset the document's recorded status. `scripts/verify-subpath.mjs` now keys requests by request object (no same-URL clobbering) and waits up to 20 s for pending requests; the re-run on the final head passed.
 
 ## Notes on measurement definitions
 

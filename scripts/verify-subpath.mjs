@@ -100,15 +100,15 @@ for (const route of ROUTES) {
   const page = await ctx.newPage();
   const requests = new Map();
   const errors = [];
-  page.on('request', (r) => requests.set(r.url(), { status: 0, type: r.resourceType() }));
+  page.on('request', (r) => requests.set(r, { url: r.url(), status: 0, type: r.resourceType() }));
   page.on('response', (r) => {
-    const u = r.url();
-    if (requests.has(u)) requests.get(u).status = r.status();
+    const entry = requests.get(r.request());
+    if (entry) entry.status = r.status();
   });
   page.on('requestfailed', (r) => {
-    const u = r.url();
-    if (requests.has(u)) requests.get(u).status = -1;
-    errors.push(`requestfailed ${u}`);
+    const entry = requests.get(r);
+    if (entry) entry.status = -1;
+    errors.push(`requestfailed ${r.url()}`);
   });
   page.on('console', (m) => {
     if (m.type() === 'error') errors.push(m.text());
@@ -129,7 +129,7 @@ for (const route of ROUTES) {
   } else {
     await page.waitForTimeout(600);
   }
-  for (let i = 0; i < 24; i++) {
+  for (let i = 0; i < 80; i++) {
     if (![...requests.values()].some((v) => v.status === 0)) break;
     await page.waitForTimeout(250);
   }
@@ -139,10 +139,10 @@ for (const route of ROUTES) {
   const badLinks = [...new Set(rootAbs.filter((h) => !h.startsWith(`${BASE}/`)))];
   if (badLinks.length) fail(`${route.name}: root-absolute links outside ${BASE}/: ${badLinks.slice(0, 5).join(', ')}`);
 
-  const outside = [...requests.keys()].filter((u) => !u.startsWith(base) && !u.startsWith('data:') && !u.startsWith('blob:'));
+  const outside = [...requests.values()].map((v) => v.url).filter((u) => !u.startsWith(base) && !u.startsWith('data:') && !u.startsWith('blob:'));
   if (outside.length) fail(`${route.name}: requests outside ${BASE}/: ${outside.slice(0, 5).join(', ')}`);
-  const bad = [...requests.entries()].filter(([, v]) => v.status !== 200 && v.status !== 304 && v.status !== 206);
-  if (bad.length) fail(`${route.name}: failed requests: ${bad.slice(0, 5).map(([u, v]) => `${v.status} ${u}`).join(', ')}`);
+  const bad = [...requests.values()].filter((v) => v.status !== 200 && v.status !== 304 && v.status !== 206);
+  if (bad.length) fail(`${route.name}: failed requests: ${bad.slice(0, 5).map((v) => `${v.status} ${v.url}`).join(', ')}`);
   if (errors.length) fail(`${route.name}: console/page errors: ${errors.slice(0, 3).join(' | ')}`);
 
   const info = await page.evaluate(() => {
