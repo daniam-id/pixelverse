@@ -3,11 +3,11 @@
 ## Rollout and ownership
 PQF 1.0 is the governance + measurement layer: `docs/constitution.md`, `AGENTS.md`, `docs/architecture.md`, the normative gate matrix in `docs/quality-gates.md`, the single structural budget source `scripts/pqf/budgets.json` (150/100/70 draw calls, 400k/250k/150k triangles, 120 textures, 600 KiB game JS, 150 KiB Atlas JS, 30 MiB runtime assets), the pure checks in `scripts/pqf/core.mjs` with `tests/pqf/core.test.mjs` (`npm run pqf:test`), the bundle budget gate `scripts/pqf/check-bundle.mjs` (`npm run pqf:bundle`), the PR quality workflow `.github/workflows/quality.yml`, and the PR template `.github/pull_request_template.md`.
 
-**v1.0.x (in the repo now):** docs, budgets, core checks and tests, bundle budget gate, PR template, `.pqf/` ignore, and the PR quality workflow (S7: typecheck, lint, unit, PQF tests, root build, bundle budgets, root E2E, subpath build + `verify:subpath`, subpath E2E). **v1.1.0 (not yet):** the measurement harness (`measure.mjs`), the pinned baseline manifest (`tests/baselines/manifest.json`), the visual comparator (`compare.mjs`), calibrated visual thresholds, and the required status checks / Actions hardening proposed below (awaiting Adam's approval — not applied).
+**v1.0.x (in the repo now):** docs, budgets, core checks and tests, bundle budget gate, PR template, `.pqf/` ignore, the PR quality workflow (S7: typecheck, lint, unit, PQF tests, root build, bundle budgets, root E2E, subpath build + `verify:subpath`, subpath E2E), and the repository protection settings applied on 2026-12-29 (required `quality` check on `protect-main`, `sha_pinning_required: true`). **v1.1.0 (not yet):** the measurement harness (`measure.mjs`), the pinned baseline manifest (`tests/baselines/manifest.json`), the visual comparator (`compare.mjs`), calibrated visual thresholds.
 
 ## Automated enforcement (S7)
 
-`.github/workflows/quality.yml` runs on every pull request (`opened`, `synchronize`, `reopened`) and on `workflow_dispatch`. It is one job, `quality` (30-minute timeout, `contents: read`, SHA-pinned actions, npm + Playwright browser caches, concurrency group per PR with `cancel-in-progress`), and every step reuses an existing repository script — no validation logic is duplicated in YAML:
+`.github/workflows/quality.yml` runs on every pull request (`opened`, `synchronize`, `reopened`) and on `workflow_dispatch`. It is one job, `quality` (30-minute timeout, `contents: read`, SHA-pinned actions, npm + Playwright browser caches, concurrency group per PR with `cancel-in-progress`), and every step reuses an existing repository script — no validation logic is duplicated in YAML. Since 2026-12-29 `quality` is the required status check on `protect-main` (strict up-to-date policy, no bypass actors):
 
 | Step | Command | Gate |
 |---|---|---|
@@ -35,11 +35,13 @@ PQF 1.0 is the governance + measurement layer: `docs/constitution.md`, `AGENTS.m
 - **Post-deploy live check** — `pages.yml` deploys `main` to GitHub Pages; the post-deploy checklist in `docs/deploy.md` is manual.
 - **Workflow changes** — a PR that edits `.github/workflows/quality.yml` can weaken its own checks; reviewing workflow diffs is a human gate (the optional `workflows` rule below pins the workflow from `main`).
 
-### Proposed repository protection settings (awaiting Adam's approval — NOT applied)
+### Repository protection settings (applied 2026-12-29 after Adam's approval)
 
-Audit on 2026-12-28: ruleset `protect-main` (id `30691532`) has `deletion`, `non_fast_forward` and `pull_request` (0 approvals, merge/squash/rebase, `require_extra_approval_for_unattributed_changes: true`, no bypass actors) but **no `required_status_checks`**; ruleset `protect-release-tags` (id `30691534`) protects `refs/tags/v*` (deletion, non_fast_forward, update); Actions allows all actions with `sha_pinning_required: false`; default workflow permissions are `read`; `can_approve_pull_request_reviews: false`; `allow_auto_merge: false`; environment `github-pages` allows `main` only; no classic branch protection. Nothing below has been applied.
+Audit on 2026-12-28: ruleset `protect-main` (id `30691532`) had `deletion`, `non_fast_forward` and `pull_request` (0 approvals, merge/squash/rebase, `require_extra_approval_for_unattributed_changes: true`, no bypass actors) but **no `required_status_checks`**; ruleset `protect-release-tags` (id `30691534`) protects `refs/tags/v*` (deletion, non_fast_forward, update); Actions allowed all actions with `sha_pinning_required: false`; default workflow permissions `read`; `can_approve_pull_request_reviews: false`; `allow_auto_merge: false`; environment `github-pages` allows `main` only; no classic branch protection.
 
-**1. Add the required status check to `protect-main` (recommended — the core of S7).** `PUT /repos/daniam-id/pixelverse/rulesets/30691532` with the existing rules plus `required_status_checks`:
+**Applied on 2026-12-29 (Adam approved; Captain applied):** item 1 (`required_status_checks` on `protect-main`: context `quality`, `integration_id: 15368`, `strict_required_status_checks_policy: true`, `do_not_enforce_on_create: false`, `bypass_actors: []`) and item 2 (`sha_pinning_required: true`). **Not applied:** item 3 (`allow_update_branch` stays `false`) and item 4 (the optional `workflows` rule). The payloads below are kept as the record of what was applied and what remains optional.
+
+**1. Required status check on `protect-main` (applied 2026-12-29).** `PUT /repos/daniam-id/pixelverse/rulesets/30691532` with the existing rules plus `required_status_checks`:
 
 ```json
 {
@@ -81,7 +83,7 @@ Audit on 2026-12-28: ruleset `protect-main` (id `30691532`) has `deletion`, `non
 - `bypass_actors: []` stays empty: nobody, including the owner, can merge past the check. `required_approving_review_count: 0` stays: Adam is the sole maintainer and GitHub does not allow self-approval; the PR-only rule plus the required check is the enforcement.
 - Apply with `gh api --method PUT repos/daniam-id/pixelverse/rulesets/30691532 --input protect-main.json` after `quality.yml` is on `main` (the check must have reported at least once for GitHub to offer the context; the API accepts it directly).
 
-**2. Require SHA-pinned actions at the platform level (recommended).** `PUT /repos/daniam-id/pixelverse/actions/permissions`:
+**2. Require SHA-pinned actions at the platform level (applied 2026-12-29).** `PUT /repos/daniam-id/pixelverse/actions/permissions`:
 
 ```json
 { "enabled": true, "allowed_actions": "all", "sha_pinning_required": true }
@@ -89,9 +91,9 @@ Audit on 2026-12-28: ruleset `protect-main` (id `30691532`) has `deletion`, `non
 
 This makes GitHub reject any workflow step that uses a mutable tag instead of a full commit SHA; `pages.yml` and `quality.yml` already pin every action.
 
-**3. Optional: enable "Update branch" for the strict policy.** `PATCH /repos/daniam-id/pixelverse` with `{ "allow_update_branch": true }` adds the one-click Update branch button to PRs (otherwise merge `main` into the branch locally).
+**3. Optional, not applied: enable "Update branch" for the strict policy.** `PATCH /repos/daniam-id/pixelverse` with `{ "allow_update_branch": true }` adds the one-click Update branch button to PRs (otherwise merge `main` into the branch locally).
 
-**4. Optional, after merge: require the workflow itself.** A `workflows` rule (API type `workflows`, `parameters.workflows: [{ "repository_id": <repo id>, "path": ".github/workflows/quality.yml", "ref": "refs/heads/main" }]`) makes the workflow from `main` a required check, so editing or deleting `quality.yml` in a PR cannot skip it. It requires the workflow to exist on the default branch and may be plan-gated; try it after merge and keep it only if GitHub accepts it.
+**4. Optional, not applied: require the workflow itself.** A `workflows` rule (API type `workflows`, `parameters.workflows: [{ "repository_id": <repo id>, "path": ".github/workflows/quality.yml", "ref": "refs/heads/main" }]`) makes the workflow from `main` a required check, so editing or deleting `quality.yml` in a PR cannot skip it. It requires the workflow to exist on the default branch and may be plan-gated; try it after merge and keep it only if GitHub accepts it.
 
 **Keep as-is:** `protect-release-tags` (id `30691534`), the `github-pages` environment (branch policy `main` only), `default_workflow_permissions: read`, `can_approve_pull_request_reviews: false`, `allow_auto_merge: false`, `required_approving_review_count: 0`. No classic branch protection is needed; rulesets cover `main` and `v*` tags.
 

@@ -3,7 +3,7 @@
 **Baseline:** v1.0.0 — `main` `2ed92aedb5a2ff5ad74073fa602959a356232ef9`, annotated tag `v1.0.0`, GitHub Release `v1.0.0`, live at https://daniam-id.github.io/pixelverse/
 **Audit:** [`reports/post-release-audit-v1.0.0.md`](../reports/post-release-audit-v1.0.0.md) (2026-12-28) · **Status:** proposed — fixes wait for Adam's approval; the audit PR carries the report and docs only.
 **Done in S0 (audit PR):** audit report; tunnel URL sweep + tunnel retirement; `docs/deploy.md` / `docs/release-notes.md` rollback corrections (verified by drill); `docs/m1-v3-hardware-verification.md` numbers and hardware-pass instructions; `docs/content-intake.md` corrections; this plan; GitHub Release `v1.0.0` from the existing tag.
-**Done in S1–S6 (v1.0.x):** merged in PRs #12–#17 (`main` `c8861f99`). **S7 (automated quality enforcement):** PR #18 — `.github/workflows/quality.yml`, bundle budget gate, subpath E2E, proposed protection settings (awaiting Adam's approval).
+**Done in S1–S7 (v1.0.x):** merged in PRs #12–#18 (`main` `3b298ec`); S7's protection settings were approved by Adam and applied on 2026-12-29 (required `quality` check on `protect-main`, `sha_pinning_required: true`). **Next:** v1.0.1 patch release (PR on `release-v1.0.1`).
 
 ## Principles
 
@@ -22,7 +22,7 @@
 | **S4** | Docs & evidence hygiene: sanitize internal paths (`renders/m6/visual-regression.json`, `renders/PIXE-2/...` refs), fix stale docs (hardware "unmount", backlog 586.0, deploy self-references), decide `docs/superpowers/`, add audit link | minor | S | v1.0.x | agent |
 | **S5** | SEO & metadata polish: canonical on `/`, `/v3/`, `/v2/*`; unique titles for `/v2/a|b|c`; JSON-LD; Search Console sitemap; robots.txt subpath note; cache-header note | minor | S | v1.0.x | agent |
 | **S6** | PQF 1.0 salvage: v1.0.x docs/tests (`constitution`, `AGENTS.md`, `architecture.md`, `pqf-operations.md`, PR template, normative gate matrix, `core.mjs` + `budgets.json` + `core.test.mjs`, `quality.spec.ts` replacement); v1.1.0 CI (adapted `measure.mjs`, re-pinned v1.0.0 baseline, calibrated thresholds, `quality.yml`, required checks) | major | M–L | v1.0.x + v1.1.0 | agent + Adam (branch protection) |
-| **S7** | Automated quality enforcement: PR quality workflow (`quality.yml`), bundle budget gate (`pqf:bundle`), subpath E2E in CI, proposed required status checks / Actions hardening (Adam's approval) | major | M | v1.0.x | agent + Adam (settings) |
+| **S7** | Automated quality enforcement: PR quality workflow (`quality.yml`), bundle budget gate (`pqf:bundle`), subpath E2E in CI, required status checks / Actions hardening (applied 2026-12-29) | major | M | v1.0.x | agent + Adam (settings) |
 | **S8** | Accessibility, UX & audio polish: persist mute/volume, fix any live audit findings, audio listening pass, playthrough polish | minor | S–M | v1.1.0 | agent + Adam (listening) |
 | **S9** | Performance headroom & hardware verification: Adam's laptop + phone `?perf=1` run; lazy post stack / district gameplay modules / Atlas hydration drop to reach 540 / 135 KB; 10-minute soak on the final build | minor | L | v1.1.0 | Adam (hardware) + agent |
 | **S10** | Content pass: real portfolio content via `docs/content-intake.md`, flip demonstration flags, verify live | — | M | v1.1.0 | Adam + agent |
@@ -87,7 +87,7 @@
 - **Bundle budget gate** — `scripts/pqf/check-bundle.mjs` (`npm run pqf:bundle`) reads `renders/m7/bundle.json` and `scripts/pqf/budgets.json` and exits non-zero on a hard-limit breach (game ≤ 600 KiB, Atlas cover + projects ≤ 150 KiB, no three.js in the Atlas); `evaluateBundle` lives in `scripts/pqf/core.mjs` with tests in `tests/pqf/core.test.mjs`; `atlasJavascriptGzipBytes: 153600` added to `budgets.json`; `tests/e2e/quality.spec.ts` now reads `budgets.json` instead of hardcoding the limits.
 - **Subpath E2E in CI** — `scripts/serve-out.mjs` accepts `BASE_PATH`; `playwright.subpath.config.ts` reuses `playwright.config.ts` and serves the `build:pages` output under `/pixelverse/`; the m4 + m5 + v3 specs run with `PW_BASE_PATH=/pixelverse`.
 - **Docs** — `docs/pqf-operations.md` ("Automated enforcement (S7)" + "Proposed repository protection settings"), `docs/quality-gates.md` (automated vs manual table, S7 gate results), this plan, README, PR template.
-- **Proposed repository protection settings (awaiting Adam's approval — NOT applied):** add `required_status_checks` (`context: "quality"`, `integration_id: 15368`, `strict_required_status_checks_policy: true`) to ruleset `protect-main` (id `30691532`); set `sha_pinning_required: true` on Actions permissions; optional `allow_update_branch: true`; optional `workflows` rule after merge. Exact payloads in `docs/pqf-operations.md`.
+- **Repository protection settings (approved by Adam, applied 2026-12-29):** `required_status_checks` (`context: "quality"`, `integration_id: 15368`, `strict_required_status_checks_policy: true`, `bypass_actors: []`) added to ruleset `protect-main` (id `30691532`); `sha_pinning_required: true` on Actions permissions. Not applied: `allow_update_branch`, the optional `workflows` rule. Exact payloads in `docs/pqf-operations.md`.
 - **Validation:** `quality.yml` green on the PR's final head; intentional regressions (base-path, bundle budget, lint/type/unit) each fail the relevant step on temporary commits that are reverted — run IDs in `docs/quality-gates.md` "Gate results (S7)".
 
 **Acceptance:** CI green on a test PR; the budget gate fails on a deliberate regression; a base-path regression fails the subpath E2E; docs match the workflow; protection settings proposed for Adam's approval.
@@ -119,7 +119,7 @@
 
 1. **Content pass** — real portfolio content (`docs/content-intake.md`), flip flags, verify live. Highest user value.
 2. **Hardware verification + audio listening pass** — Adam's laptop + phone `?perf=1` run; listening checklist; fix findings.
-3. **PQF 1.0 enforcement** — PR CI, bundle gate and subpath E2E landed in S7 (v1.0.x); remaining: pinned v1.0.0 baseline, calibrated visual gate, required status checks (Adam).
+3. **PQF 1.0 enforcement** — PR CI, bundle gate, subpath E2E and the required `quality` check landed in S7 (v1.0.x); remaining: pinned v1.0.0 baseline, calibrated visual gate.
 4. **Performance headroom** — reach 540 KB game / 135 KB Atlas targets (lazy post stack, lazy district gameplay modules, Atlas hydration drop) with visual regression.
 5. **Debt cleanup** — remove `/v2` experiments + legacy root (or gate), unused deps/assets, lint warnings, sanitize evidence, LICENSE + notices.
 6. **SEO / accessibility / UX polish** — canonical + JSON-LD, mute/volume persistence, playthrough polish.
@@ -135,7 +135,7 @@
 | S4 docs/evidence sanitization, stale docs, audit link | S9 hardware verification, headroom levers, soak |
 | S5 canonical/JSON-LD, Search Console, cache notes | S10 content pass |
 | S6 PQF docs/tests salvage (`constitution`, `AGENTS.md`, `architecture.md`, `pqf-operations.md`, PR template, `core.mjs` + `budgets.json` + tests) | |
-| S7 automated quality enforcement (`quality.yml`, `pqf:bundle`, subpath E2E, proposed protection settings) | |
+| S7 automated quality enforcement (`quality.yml`, `pqf:bundle`, subpath E2E, protection settings applied) | |
 
 ## Verification for every stabilization PR
 

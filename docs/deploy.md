@@ -91,11 +91,11 @@ npx wrangler pages deploy out --project-name pixelverse
 
 ## Rollback procedure
 
-**Rollback target:** the annotated tag **`v1.0.0`** on the shipped commit (the merge commit of the M7 PR on `main`). It is the known-good static export; every route, asset, OG URL and the 404 page were verified on it before tagging.
+**Rollback target:** the annotated tag **`v1.0.1`** on the shipped commit (the merge commit of the v1.0.1 release PR on `main`). It is the known-good static export; every route, asset, OG URL and the 404 page were verified on it before tagging. The previous release is **`v1.0.0`** (`2ed92ae`, the immutable baseline tag).
 
 ```bash
 git fetch --tags
-git show v1.0.0 --stat --oneline | head -5
+git show v1.0.1 --stat --oneline | head -5
 ```
 
 ### GitHub Pages
@@ -108,18 +108,18 @@ Pick one, in order of preference:
    gh run rerun <run-id> --repo daniam-id/pixelverse
    gh run watch <run-id> --repo daniam-id/pixelverse
    ```
-   Verified on 2026-12-28: re-running run `52256882671` (the v1.0.0 deploy on `main`) completed **success** and redeployed the same artifact. The previous deployments are also listed in **Actions → Deploy to GitHub Pages**.
+   Verified on 2026-12-28: re-running run `52256882671` (the v1.0.0 deploy on `main`) completed **success** and redeployed the same artifact. The previous deployments are also listed in **Actions → Deploy to GitHub Pages**. For v1.0.1, re-run the `Deploy to GitHub Pages` run on the release merge commit (or the last known-good run on `main`).
 2. **Revert the offending commit on `main`** (keeps history honest and redeploys automatically):
    ```bash
    git revert <bad-sha> && git push origin main
    ```
-3. **Tag deploy (requires a one-time environment policy change):** the `github-pages` environment's deployment branch policy allows only `main`, so `gh workflow run pages.yml --ref v1.0.0` builds but the deploy job is rejected (`Tag "v1.0.0" is not allowed to deploy to github-pages due to environment protection rules` — verified on 2026-12-28, run `52262475358`). To make tag deploys work, add a tag policy once:
+3. **Tag deploy (requires a one-time environment policy change):** the `github-pages` environment's deployment branch policy allows only `main`, so `gh workflow run pages.yml --ref v1.0.1` builds but the deploy job is rejected (`Tag "v1.0.1" is not allowed to deploy to github-pages due to environment protection rules` — verified on 2026-12-28, run `52262475358`). To make tag deploys work, add a tag policy once:
    ```bash
    gh api -X POST repos/daniam-id/pixelverse/environments/github-pages/deployment-branch-policies -f name='v*' -f type=tag
-   gh workflow run pages.yml --repo daniam-id/pixelverse --ref v1.0.0
+   gh workflow run pages.yml --repo daniam-id/pixelverse --ref v1.0.1
    ```
    (This is a settings change — decide it with Adam; it is not enabled by default.)
-4. **Local rebuild of the tag and manual artifact deploy:** `git checkout v1.0.0 && npm ci && npm run build:pages && npm run verify:subpath`, then upload `out/` as a Pages artifact from a workflow run on `main` (or push a revert commit).
+4. **Local rebuild of the tag and manual artifact deploy:** `git checkout v1.0.1 && npm ci && npm run build:pages && npm run verify:subpath`, then upload `out/` as a Pages artifact from a workflow run on `main` (or push a revert commit).
 
 ### Vercel
 
@@ -174,4 +174,4 @@ Run on the M7 branch on 2026-12-28 and re-run on `main` (`2ed92ae`) in the post-
 5. `/pixelverse/does-not-exist/` returns the branded 404 page with links to `/pixelverse/v3/` and `/pixelverse/atlas/`.
 6. `/pixelverse/robots.txt` and `/pixelverse/sitemap.xml` carry the `https://daniam-id.github.io/pixelverse` URLs (note: crawlers read `robots.txt` only at the origin root — submit the sitemap in Search Console; see Cache and headers notes).
 7. `/`, `/v3/`, `/v2/`, `/v2/a/`, `/v2/b/`, `/v2/c/` carry a `<link rel="canonical">` under `https://daniam-id.github.io/pixelverse/...` and unique titles/descriptions for `/v2/a|b|c`; the root layout emits `Person` + `WebSite` JSON-LD.
-8. Tag `v1.0.0` exists on the shipped commit (`git ls-remote --tags origin v1.0.0`).
+8. Tag `v1.0.1` exists on the shipped commit (`git ls-remote --tags origin v1.0.1`); tag `v1.0.0` remains the immutable baseline (`git ls-remote --tags origin v1.0.0`).

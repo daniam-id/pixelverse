@@ -48,7 +48,7 @@ The single normative reference for what a change must pass. Budgets come from `s
 
 ### Automated enforcement (S7)
 
-`.github/workflows/quality.yml` (job `quality`) runs on every pull request and on `workflow_dispatch`. It is the only required check once Adam approves the ruleset change in `docs/pqf-operations.md` ("Proposed repository protection settings").
+`.github/workflows/quality.yml` (job `quality`) runs on every pull request and on `workflow_dispatch`. It is the required check on `protect-main` (applied 2026-12-29 after Adam's approval; see `docs/pqf-operations.md`).
 
 | Enforced automatically by `quality.yml` | How |
 |---|---|
@@ -203,6 +203,19 @@ Branch `s7-quality-enforcement`, PR #18. Workflow `.github/workflows/quality.yml
 Run URLs: `https://github.com/daniam-id/pixelverse/actions/runs/<id>`. The base-path run shows the root E2E suite passing before `Verify subpath build` fails — the root build cannot see base-path regressions; the subpath steps catch them.
 
 The first final-head run (`52325344724`) failed in `Verify subpath build` on a slow-runner timing flake: Next.js `<Link>` prefetches were still pending after the 6 s settle window, and a same-URL prefetch reset the document's recorded status. `scripts/verify-subpath.mjs` now keys requests by request object (no same-URL clobbering) and waits up to 20 s for pending requests; the re-run on the final head passed.
+
+## Gate results (v1.0.1 patch release, 2026-12-29)
+
+Branch `release-v1.0.1` off `main` (`3b298ec`), release PR #RELEASE_PR. Patch release: post-release stabilization S0–S7 and repository hardening; no new features, no visual identity, gameplay, art or budget changes.
+
+| Gate | Result | Evidence |
+|---|---|---|
+| `quality` workflow on the release PR head | **success** | PR #RELEASE_PR `quality` check — run ID in the PR body: typecheck, lint 0/0, unit 257, PQF 10, root build, bundle 581.9 / 139.2 KB, root E2E 61, subpath build + `verify:subpath`, subpath E2E 24 |
+| Version | `1.0.1` | `package.json`, `package-lock.json` (root `version` and `packages[""].version`) |
+| Release notes | v1.0.1 section dated 2026-12-29 | `docs/release-notes.md` — S0–S7 + repository hardening, baseline/rollback, unchanged limitations |
+| Rollback target | `v1.0.1` (previous `v1.0.0`, immutable baseline tag) | `docs/deploy.md`, `README.md`, `docs/release-notes.md` |
+| Docs | D-031, backlog v1.0.1 column, applied protection settings | `docs/decisions.md`, `docs/backlog.md`, `docs/pqf-operations.md`, `docs/stabilization-plan.md` |
+| Tag and deploy | `v1.0.1` annotated tag on the merged `main` commit, GitHub Release `v1.0.1`, Pages deploy verified | created after Adam's merge approval; evidence in the release report |
 
 ## Notes on measurement definitions
 
