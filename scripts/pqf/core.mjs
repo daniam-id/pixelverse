@@ -36,7 +36,7 @@ export function validateManifest(manifest) {
 export function validateBudgets(b) {
   if (b.schema !== 1 || !positive(b.warningFraction) || b.warningFraction >= 1 ||
       !['high','medium','low'].every(t => positive(b.drawCalls?.[t]) && positive(b.triangles?.[t])) ||
-      !['textures','javascriptGzipBytes','runtimeAssetBytes'].every(k => positive(b[k]))) {
+      !['textures','javascriptGzipBytes','atlasJavascriptGzipBytes','runtimeAssetBytes'].every(k => positive(b[k]))) {
     throw new Error('Invalid structural budgets');
   }
   return b;
@@ -111,6 +111,27 @@ export function evaluateBudgets(report, budgets) {
     for (const error of s.errors) failures.push({name:p+'runtime error',error});
   }
   return { status: failures.length ? 'FAIL' : 'PASS', failures, warnings, hardware: 'PENDING' };
+}
+
+export function evaluateBundle(bundle, budgets) {
+  const failures = [];
+  const routes = bundle?.routes ?? {};
+  function jsLimit(name, route, limit) {
+    const kb = routes[route]?.jsGzipKB;
+    if (!Number.isFinite(kb) || kb < 0) {
+      failures.push({ name, measured: kb ?? null, limit });
+      return;
+    }
+    const bytes = Math.round(kb * 1024);
+    if (bytes > limit) failures.push({ name, measured: bytes, limit });
+  }
+  jsLimit('game first visit JS gzip bytes', 'gameFirstVisit', budgets.javascriptGzipBytes);
+  jsLimit('atlas cover JS gzip bytes', 'atlasCover', budgets.atlasJavascriptGzipBytes);
+  jsLimit('atlas projects JS gzip bytes', 'atlasProjects', budgets.atlasJavascriptGzipBytes);
+  for (const route of ['atlasCover', 'atlasProjects']) {
+    if (routes[route]?.threeJs !== false) failures.push({ name: route + ': three.js loaded', measured: routes[route]?.threeJs ?? null, limit: false });
+  }
+  return { status: failures.length ? 'FAIL' : 'PASS', failures };
 }
 
 export function pixelDiff(a, b, threshold) {

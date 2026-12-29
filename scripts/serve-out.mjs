@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'out');
 const port = Number(process.env.PORT || 4399);
+const basePath = (process.env.BASE_PATH ?? '').replace(/\/+$/, '');
 const types = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -27,6 +28,17 @@ const server = http.createServer((req, res) => {
   try {
     const url = new URL(req.url || '/', 'http://localhost');
     let rel = decodeURIComponent(url.pathname);
+    if (basePath) {
+      if (rel === basePath) {
+        res.writeHead(301, { location: `${basePath}/` }).end();
+        return;
+      }
+      if (!rel.startsWith(`${basePath}/`)) {
+        res.writeHead(404, { 'content-type': 'text/plain' }).end('outside basePath');
+        return;
+      }
+      rel = rel.slice(basePath.length);
+    }
     if (rel.endsWith('/')) rel += 'index.html';
     let file = path.join(root, rel);
     if (!file.startsWith(root)) {
@@ -56,5 +68,5 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(port, '127.0.0.1', () => {
-  console.log(`serving ${root} at http://127.0.0.1:${port}`);
+  console.log(`serving ${root} at http://127.0.0.1:${port}${basePath}`);
 });

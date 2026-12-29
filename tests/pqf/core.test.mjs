@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { gzipSync } from 'node:zlib';
-import { readJson, validateManifest, validateBudgets, validateEvidence, evaluateBudgets, pixelDiff, publicAssetBytes, gzipScripts } from '../../scripts/pqf/core.mjs';
+import { readJson, validateManifest, validateBudgets, validateEvidence, evaluateBudgets, evaluateBundle, pixelDiff, publicAssetBytes, gzipScripts } from '../../scripts/pqf/core.mjs';
 
 // Fixture manifest: the schema the v1.1.0 baseline will use (no baseline is pinned in v1.0.x).
 const fixtureManifest = {
@@ -37,9 +37,11 @@ test('budgets match the accepted v1.0.0 limits (per-tier draw calls and triangle
   assert.deepEqual(budget.triangles, { high: 400000, medium: 250000, low: 150000 });
   assert.equal(budget.textures, 120);
   assert.equal(budget.javascriptGzipBytes, 600 * 1024);
+  assert.equal(budget.atlasJavascriptGzipBytes, 150 * 1024);
   assert.equal(budget.runtimeAssetBytes, 30 * 1024 * 1024);
   assert.throws(() => validateBudgets({ ...budget, warningFraction: 1 }), /Invalid/);
   assert.throws(() => validateBudgets({ ...budget, triangles: 150000 }), /Invalid/);
+  assert.throws(() => validateBudgets({ ...budget, atlasJavascriptGzipBytes: 0 }), /Invalid/);
 });
 
 test('manifest and budgets include V3 desktop/mobile and all tiers', () => {
@@ -85,6 +87,26 @@ test('90% is advisory; exact limit passes', () => {
   const r = evidence(); r.scenarios[0].drawCalls = budget.drawCalls.high;
   const g = evaluateBudgets(r, budget);
   assert.equal(g.status, 'PASS'); assert.equal(g.warnings.length, 1);
+});
+
+test('bundle gate fails on a game or Atlas JS breach and on three.js in the Atlas', () => {
+  const bundle = {
+    routes: {
+      gameFirstVisit: { jsGzipKB: 600, threeJs: true },
+      gameReturning: { jsGzipKB: 590, threeJs: true },
+      atlasCover: { jsGzipKB: 150, threeJs: false },
+      atlasProjects: { jsGzipKB: 139.2, threeJs: false },
+    },
+  };
+  assert.equal(evaluateBundle(bundle, budget).status, 'PASS');
+  const game = structuredClone(bundle); game.routes.gameFirstVisit.jsGzipKB = 600.1;
+  assert.equal(evaluateBundle(game, budget).status, 'FAIL');
+  const atlas = structuredClone(bundle); atlas.routes.atlasProjects.jsGzipKB = 150.1;
+  assert.equal(evaluateBundle(atlas, budget).status, 'FAIL');
+  const three = structuredClone(bundle); three.routes.atlasCover.threeJs = true;
+  assert.equal(evaluateBundle(three, budget).status, 'FAIL');
+  const missing = { routes: { gameFirstVisit: { jsGzipKB: 600, threeJs: true } } };
+  assert.equal(evaluateBundle(missing, budget).failures.length, 4);
 });
 
 test('pixel comparator distinguishes identical and changed frames, rejects size mismatch', () => {
