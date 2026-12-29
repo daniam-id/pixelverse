@@ -4,7 +4,7 @@
 
 PIXELVERSE is a handcrafted HD-2D interactive portfolio world: a small archipelago above a sea of clouds, built as a playable indie RPG. It is Adam Dani's portfolio — but nothing about it reads like a résumé. You walk the island, ring the bell, wake the runes, and the projects are pavilions you can step into.
 
-**Live:** https://daniam-id.github.io/pixelverse/ · **Version:** v1.0.0 · **Release notes:** [`docs/release-notes.md`](docs/release-notes.md)
+**Live:** https://daniam-id.github.io/pixelverse/ · **Version:** v1.0.1 · **Release notes:** [`docs/release-notes.md`](docs/release-notes.md)
 
 ![Origin Village at golden hour](renders/m6/renders/golden-village.jpg)
 
@@ -107,7 +107,7 @@ renders/             Approved captures, diffs, perf/soak/bundle/visual-regressio
 
 ## Deploy and rollback
 
-The site deploys to **GitHub Pages** at https://daniam-id.github.io/pixelverse/ via [`.github/workflows/pages.yml`](.github/workflows/pages.yml) on every push to `main` (and `workflow_dispatch`). The rollback target is the annotated tag **`v1.0.0`**. One-step commands for GitHub Pages, Vercel and Cloudflare Pages, cache/header notes, the secret scan and the rollback procedure are in [`docs/deploy.md`](docs/deploy.md).
+The site deploys to **GitHub Pages** at https://daniam-id.github.io/pixelverse/ via [`.github/workflows/pages.yml`](.github/workflows/pages.yml) on every push to `main` (and `workflow_dispatch`). The rollback target is the annotated tag **`v1.0.1`** (previous release: `v1.0.0`, the immutable baseline tag). One-step commands for GitHub Pages, Vercel and Cloudflare Pages, cache/header notes, the secret scan and the rollback procedure are in [`docs/deploy.md`](docs/deploy.md).
 
 ## Content status
 
@@ -133,7 +133,7 @@ The portfolio copy is **demonstration content** until Adam supplies the real det
 
 | Document | What it covers |
 |---|---|
-| [`docs/release-notes.md`](docs/release-notes.md) | v1.0.0: what PIXELVERSE is, milestone history and blind scores, features, limitations, provenance, credits |
+| [`docs/release-notes.md`](docs/release-notes.md) | v1.0.1 changes since v1.0.0, plus what PIXELVERSE is, milestone history and blind scores, features, limitations, provenance, credits |
 | [`docs/deploy.md`](docs/deploy.md) | Deploy target, workflow, one-step commands per host, rollback, cache notes, secret scan |
 | [`docs/content-intake.md`](docs/content-intake.md) | What real content to send and how to land it |
 | [`docs/m1-v3-hardware-verification.md`](docs/m1-v3-hardware-verification.md) | The `?perf=1` overlay and the 5-minute hardware FPS protocol |

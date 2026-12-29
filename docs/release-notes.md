@@ -1,10 +1,32 @@
 # PIXELVERSE — Release notes
 
-**Version:** v1.0.0 · **Release date:** 2026-12-28 · **Live site:** https://daniam-id.github.io/pixelverse/ (GitHub Pages, project subpath `/pixelverse/`)
+**Version:** v1.0.1 · **Release date:** 2026-12-29 · **Previous release:** v1.0.0 (2026-12-28, immutable baseline tag) · **Live site:** https://daniam-id.github.io/pixelverse/ (GitHub Pages, project subpath `/pixelverse/`)
 
 > **Every adventure tells a story.**
 
 PIXELVERSE is a handcrafted HD-2D interactive portfolio world: a small archipelago above a sea of clouds, built as a playable indie RPG. It is Adam Dani's portfolio, but nothing about it reads like a résumé — you walk the island, ring the bell, wake the runes, and the projects are pavilions you can step into.
+
+## What changed in v1.0.1 (2026-12-29)
+
+v1.0.1 is a patch release: the post-release stabilization work (S0–S7) and repository hardening. **No new features, no visual identity, gameplay, art or budget changes** — the v1.0.0 feature set below is unchanged. Hard limits stay: game ≤ 600 KB gzip, Atlas ≤ 150 KB gzip, draw calls 150 / 100 / 70, triangles 400k / 250k / 150k, textures ≤ 120, runtime assets ≤ 30 MiB.
+
+| Item | What changed |
+|---|---|
+| **S0 — post-release audit** | `reports/post-release-audit-v1.0.0.md` and `docs/stabilization-plan.md`; 42 `*.trycloudflare.com` URLs in 19 tracked files rewritten to `https://daniam-id.github.io/pixelverse` and the tunnel retired; rollback drill verified (re-running the last known-good Pages run succeeded; tag deploy rejected by the `github-pages` environment policy); GitHub Release `v1.0.0` created from the existing annotated tag (tag object unchanged); hardware-verification and content-intake docs corrected. |
+| **S1 — workflow hardening** | `.github/workflows/pages.yml`: least-privilege job permissions (`contents: read` for build; `pages: write` + `id-token: write` for deploy only), SHA-pinned actions (checkout v7.0.1, setup-node v7.2.0, upload-pages-artifact v5.0.1 with `include-hidden-files: true` so `out/.nojekyll` ships, deploy-pages v5.0.1), `persist-credentials: false`. |
+| **S2 — licensing & provenance** | `LICENSE` (MIT, code), `LICENSE-CONTENT` (CC BY-NC-SA 4.0, art and portfolio copy, with the full legal code), `package.json` `"license": "MIT"`, `THIRD_PARTY_NOTICES.md` (MIT runtime packages, Zlib postprocessing, OFL fonts, dev tools), `docs/asset-provenance.md` rewritten (57-row table, M3–M7 rows, corrected sizes: buildings 97,079 B, v2/a 325,726 B, v3 plates 627,697 B, 30 textures 64,145 B, 43 GLBs / 71,330 triangles / 5,228,444 B, 3 themes + 20 SFX), README licence bullet. |
+| **S3 — dependency, asset & lint cleanup** | Removed unused `gsap`, `@react-three/drei`, `jsdom`, `@vitejs/plugin-react` and `prettier` (+ `.prettierrc`); lockfile regenerated (404 packages); removed dead V3 textures `bark.png` and `roof_thatch.png` with their generators; `createGrassTuftGeometry` moved to `src/game/world/kit/grassTuft.ts`; all 26 ESLint warnings fixed (**lint 0 errors / 0 warnings**); base-path-aware E2E (`tests/e2e/basePath.ts`, `PW_BASE_PATH`); stale `renders/m1/perf.json` test replaced with a V3 low-tier budget test. **Game bundle 581.9 KB gzip** (from 586.5 KB, −4.6 KB), returning 579.4 KB, Atlas 139.2 KB (worst route unchanged). |
+| **S4 — docs & evidence hygiene** | `renders/m6/visual-regression.json` paths and 23 markdown files rewritten to repo-relative paths; stale docs corrected (backlog, decisions, quality gates, visual identity, deploy, README, release notes); M3 gate and S0 audit gate sections added; 48 local links, 0 broken. |
+| **S5 — SEO & metadata** | Canonical links on `/`, `/v3/`, `/v2/`, `/v2/a|b|c`; unique titles and descriptions for the three `/v2` experiment rooms; `Person` + `WebSite` JSON-LD; emitted only when `NEXT_PUBLIC_SITE_URL` is set (the Pages build sets it); `docs/deploy.md` robots.txt project-site note, cache-control note and post-deploy checklist items. |
+| **S6 — PQF 1.0 salvage (docs/tests)** | `docs/constitution.md` (10 principles), `AGENTS.md`, `docs/architecture.md`, `docs/pqf-operations.md`, `.github/pull_request_template.md`, the normative gate matrix in `docs/quality-gates.md`, `scripts/pqf/budgets.json` (150/100/70 draw calls, 400k/250k/150k triangles, 120 textures, 600 KiB game JS, 150 KiB Atlas JS, 30 MiB runtime assets), `scripts/pqf/core.mjs` + `tests/pqf/core.test.mjs` (`npm run pqf:test`), `.pqf/` ignore. |
+| **S7 — automated quality enforcement** | `.github/workflows/quality.yml` runs on every pull request (single job/check `quality`, 30-minute timeout, `contents: read`, SHA-pinned actions, npm + Playwright caches, concurrency cancel-in-progress): typecheck, lint 0/0, unit 257, PQF 10, root build, bundle budget gate (`npm run pqf:bundle`: game ≤ 600 KiB, Atlas ≤ 150 KiB, no three.js in the Atlas), root E2E 61, subpath build + `verify:subpath`, subpath E2E 24 (`PW_BASE_PATH=/pixelverse`). Adds `scripts/pqf/check-bundle.mjs`, `playwright.subpath.config.ts`, `BASE_PATH` support in `scripts/serve-out.mjs`, a `verify-subpath.mjs` settle fix, and documents what is automated vs manual. |
+| **Repository hardening** | Secret scanning, push protection, Dependabot alerts and security updates; rulesets `protect-main` (deletion, non-fast-forward, PR-only, **required `quality` status check** with strict up-to-date policy and no bypass actors) and `protect-release-tags` (`refs/tags/v*`); Actions `sha_pinning_required: true`; default workflow permissions `read`; `can_approve_pull_request_reviews: false`; homepage, description and topics; PR #6 closed. |
+
+**Release baseline and rollback.** `v1.0.0` stays the immutable baseline tag (`bda19d8e` → `2ed92ae`). The rollback target for v1.0.1 is the annotated tag **`v1.0.1`** on the release merge commit; the previous release is `v1.0.0`. Procedure in [`docs/deploy.md`](deploy.md).
+
+**Known limitations (unchanged).** Real-GPU frame rate is unverified (SwiftShader proxies only); audio has not been auditioned by ear; every sample section is labelled Demonstration content until real content arrives; the bundle headroom targets (540 KB game / 135 KB Atlas gzip) are still above target — game 581.9 KB, Atlas 139.2 KB — while the hard limits (600 / 150 KB) pass.
+
+**Verification.** The v1.0.1 release PR's `quality` workflow run is green on the final head (typecheck, lint 0/0, unit 257, PQF 10, root build, bundle 581.9 / 139.2 KB, root E2E 61, subpath build + `verify:subpath`, subpath E2E 24); the annotated tag `v1.0.1` is created on the merged `main` commit after Adam's merge approval, and the Pages deploy is verified on that commit.
 
 ## Two doors
 
@@ -31,7 +53,7 @@ Every milestone was reviewed by a fresh, blind reviewer against a rubric written
 | **M6 — QA pass** | Accessibility, mobile, performance, visual regression, real-content readiness; one fresh independent review of the whole product | Whole-product **8.6** (M5 8.62), QA criteria avg **8.1** (accessibility 7.3, mobile 8.7, performance 8.8, visual regression 8.0, content readiness 7.6, functional 8.1); verdict request changes — 0 blocker, 3 major, 6 minor; all nine defects fixed and re-verified |
 | **M7 — Polish and ship** | Release notes, README, GitHub Pages deploy (subpath `/pixelverse/`), 404/robots/sitemap, secret scan, rollback procedure, tag `v1.0.0` | This release |
 
-## What is in v1.0.0
+## What is in v1.0.0 (unchanged in v1.0.1)
 
 **The island**
 - **Origin Village** — the bell pavilion, the inn, the Elder's house, the windmill, the well, the signpost, the villagers, the stream and the overlook.
@@ -87,7 +109,7 @@ Environment variables (build time):
 
 The deploy target is **GitHub Pages** (public repository, project site at https://daniam-id.github.io/pixelverse/), deployed by `.github/workflows/pages.yml` on every push to `main` and by `workflow_dispatch`. Full instructions, one-step commands for GitHub Pages / Vercel / Cloudflare Pages, cache notes and the rollback procedure are in [`docs/deploy.md`](deploy.md).
 
-**Rollback target:** the annotated tag **`v1.0.0`** marks the shipped commit. To roll back GitHub Pages, re-run the last known-good `Deploy to GitHub Pages` run on `main` (verified: run `52256882671` re-run succeeded) or revert the offending commit on `main` and let the workflow redeploy; deploying the tag directly needs a one-time `github-pages` environment tag policy (the default branch policy allows only `main`). Vercel and Cloudflare Pages roll back instantly to the previous deployment from their dashboards. Details in `docs/deploy.md`.
+**Rollback target:** the annotated tag **`v1.0.1`** marks the shipped commit (previous release: `v1.0.0`, the immutable baseline tag). To roll back GitHub Pages, re-run the last known-good `Deploy to GitHub Pages` run on `main` (verified on 2026-12-28: run `52256882671` re-run succeeded) or revert the offending commit on `main` and let the workflow redeploy; deploying the tag directly needs a one-time `github-pages` environment tag policy (the default branch policy allows only `main`). Vercel and Cloudflare Pages roll back instantly to the previous deployment from their dashboards. Details in `docs/deploy.md`.
 
 ## Known limitations
 
@@ -114,8 +136,12 @@ The deploy target is **GitHub Pages** (public repository, project site at https:
 | [`docs/content-intake.md`](content-intake.md) | What real content to send and how to land it |
 | [`docs/m1-v3-hardware-verification.md`](m1-v3-hardware-verification.md) | The `?perf=1` overlay and the 5-minute hardware FPS protocol |
 | [`docs/asset-provenance.md`](asset-provenance.md) | Every asset group, its method and license |
-| [`docs/quality-gates.md`](quality-gates.md) | Gate results for every milestone |
-| [`docs/decisions.md`](decisions.md) | Decision log D-001 → D-030 |
+| [`docs/quality-gates.md`](quality-gates.md) | Gate results for every milestone, the normative gate matrix and the S7 automated enforcement |
+| [`docs/pqf-operations.md`](pqf-operations.md) | PQF 1.0 operations: automated vs manual gates, protection settings, hardware protocol, debt register |
+| [`docs/constitution.md`](constitution.md) | The 10 engineering principles and decision hierarchy |
+| [`docs/architecture.md`](architecture.md) | v1.0.0 architecture snapshot |
+| [`docs/stabilization-plan.md`](stabilization-plan.md) | Post-release stabilization plan S0–S10 and the v1.1.0 roadmap |
+| [`docs/decisions.md`](decisions.md) | Decision log D-001 → D-031 |
 | [`docs/backlog.md`](backlog.md) | Remaining polish items and bundle headroom levers |
 | [`reports/m6-v3-qa.md`](../reports/m6-v3-qa.md) | The M6 QA report (accessibility, mobile, performance, visual regression, content readiness, review) |
 | [`reports/post-release-audit-v1.0.0.md`](../reports/post-release-audit-v1.0.0.md) | The v1.0.0 post-release audit (security, production, performance, PQF, debt, audio) and [`docs/stabilization-plan.md`](stabilization-plan.md) |

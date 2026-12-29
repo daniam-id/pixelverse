@@ -6,10 +6,10 @@ dedicated refinement loops.
 
 ## Performance headroom (gradual target)
 
-| Route | Hard limit | Headroom target (−10 %) | Measured at M4 merge | Measured at M5 | Measured at M6 | Measured at M7 | Gap to target |
-|---|---:|---:|---:|---:|---:|---:|
-| Game `/v3/` (first visit, all JS) | 600 KB gzip | **540 KB gzip** | 595.9 KB | 585.2 KB | 586.0 KB | **586.5 KB** | 46.5 KB |
-| Atlas `/atlas/` | 150 KB gzip | **135 KB gzip** | 139.2 KB | 137.2 KB (worst route 139.2 KB) | 139.2 KB (worst route 139.2 KB) | **139.2 KB** (worst route 139.2 KB) | 4.2 KB |
+| Route | Hard limit | Headroom target (−10 %) | Measured at M4 merge | Measured at M5 | Measured at M6 | Measured at M7 | Measured at v1.0.1 | Gap to target |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Game `/v3/` (first visit, all JS) | 600 KB gzip | **540 KB gzip** | 595.9 KB | 585.2 KB | 586.0 KB | 586.5 KB | **581.9 KB** | 41.9 KB |
+| Atlas `/atlas/` | 150 KB gzip | **135 KB gzip** | 139.2 KB | 137.2 KB (worst route 139.2 KB) | 139.2 KB (worst route 139.2 KB) | 139.2 KB (worst route 139.2 KB) | **139.2 KB** (worst route 139.2 KB) | 4.2 KB |
 
 Measured reproducibly with `node scripts/measure-bundle.mjs` (gzip level 9 over every
 `.js` the route fetches). Hard limits are unchanged and must not be relaxed; the targets
@@ -59,7 +59,7 @@ Levers, in order of expected gain:
 - **Low-tier `mainCalls`:** peaks at 72 at the sky-garden (both the kingdom and sanctuary
   modules are mounted there because the sky-garden sits between them); the budgeted GPU
   `calls` metric there is 50, and the village start is 56.
-- **Headroom targets:** game 586.5 KB vs 540 KB; Atlas 139.2 KB vs 135 KB (hard limits pass).
+- **Headroom targets:** game 581.9 KB vs 540 KB (v1.0.1; 586.5 KB at M7); Atlas 139.2 KB vs 135 KB (hard limits pass).
 
 ## Visual polish (from the M5 blind review, Subagent 33)
 
@@ -129,9 +129,24 @@ Levers, in order of expected gain:
   https://daniam-id.github.io/pixelverse/ (subpath `/pixelverse/`), deployed by
   `.github/workflows/pages.yml` on push to `main` and `workflow_dispatch`. The workflow
   is inert until Pages is enabled with Source: GitHub Actions.
-- **Rollback target:** annotated tag `v1.0.0` on the merged `main` commit; procedure in
-  `docs/deploy.md`.
+- **Rollback target:** annotated tag `v1.0.0` on the merged `main` commit (now the previous
+  release; the v1.0.1 rollback target is `v1.0.1`); procedure in `docs/deploy.md`.
 - **Secret scan:** clean (working tree + full history) — table in `docs/deploy.md`.
 - **Still open for Adam:** real portfolio content (`docs/content-intake.md`), a
   real-hardware `?perf=1` run (`docs/m1-v3-hardware-verification.md`), and an audio
   listening pass.
+
+## Patch release (v1.0.1, 2026-12-29)
+
+- **Scope:** post-release stabilization S0–S7 and repository hardening; no new features, no
+  visual identity, gameplay, art or budget changes (see `docs/release-notes.md` and
+  `docs/decisions.md` D-031).
+- **Quality gate:** `.github/workflows/quality.yml` runs on every pull request as the single
+  required `quality` check on `protect-main` (strict up-to-date policy, no bypass actors);
+  Actions requires SHA-pinned actions (`sha_pinning_required: true`).
+- **Bundle:** game 581.9 KB gzip (from 586.5 KB at M7), returning 579.4 KB, Atlas 139.2 KB
+  (worst route unchanged); hard limits pass, headroom targets still open (see above).
+- **Rollback target:** annotated tag `v1.0.1` on the release merge commit; previous release
+  `v1.0.0` (immutable baseline tag). Procedure in `docs/deploy.md`.
+- **Still open for Adam:** real portfolio content (`docs/content-intake.md`), a real-hardware
+  `?perf=1` run (`docs/m1-v3-hardware-verification.md`), and an audio listening pass.
