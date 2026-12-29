@@ -107,7 +107,7 @@ renders/             Approved captures, diffs, perf/soak/bundle/visual-regressio
 
 ## Deploy and rollback
 
-The site deploys to **GitHub Pages** at https://daniam-id.github.io/pixelverse/ via [`.github/workflows/pages.yml`](.github/workflows/pages.yml) on every push to `main` (and `workflow_dispatch`). The rollback target is the annotated tag **`v1.0.1`** (previous release: `v1.0.0`, the immutable baseline tag). One-step commands for GitHub Pages, Vercel and Cloudflare Pages, cache/header notes, the secret scan and the rollback procedure are in [`docs/deploy.md`](docs/deploy.md).
+The site deploys to **GitHub Pages** at https://daniam-id.github.io/pixelverse/ via [`.github/workflows/pages.yml`](.github/workflows/pages.yml) on every push to `main` (and `workflow_dispatch`). The current production version is v1.0.1 (`main` `d3a36d8`); the rollback target is the last verified deployment — the v1.0.0 deploy on `main` `2ed92ae`, run `52256882671` (re-run verified success on 2026-12-28). One-step commands for GitHub Pages, Vercel and Cloudflare Pages, cache/header notes, the secret scan and the rollback procedure are in [`docs/deploy.md`](docs/deploy.md).
 
 ## Content status
 

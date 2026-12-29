@@ -129,8 +129,8 @@ Levers, in order of expected gain:
   https://daniam-id.github.io/pixelverse/ (subpath `/pixelverse/`), deployed by
   `.github/workflows/pages.yml` on push to `main` and `workflow_dispatch`. The workflow
   is inert until Pages is enabled with Source: GitHub Actions.
-- **Rollback target:** annotated tag `v1.0.0` on the merged `main` commit (now the previous
-  release; the v1.0.1 rollback target is `v1.0.1`); procedure in `docs/deploy.md`.
+- **Rollback target:** annotated tag `v1.0.0` on the merged `main` commit — the last verified
+  deployment (v1.0.1 is the current production version); procedure in `docs/deploy.md`.
 - **Secret scan:** clean (working tree + full history) — table in `docs/deploy.md`.
 - **Still open for Adam:** real portfolio content (`docs/content-intake.md`), a
   real-hardware `?perf=1` run (`docs/m1-v3-hardware-verification.md`), and an audio
@@ -146,7 +146,8 @@ Levers, in order of expected gain:
   Actions requires SHA-pinned actions (`sha_pinning_required: true`).
 - **Bundle:** game 581.9 KB gzip (from 586.5 KB at M7), returning 579.4 KB, Atlas 139.2 KB
   (worst route unchanged); hard limits pass, headroom targets still open (see above).
-- **Rollback target:** annotated tag `v1.0.1` on the release merge commit; previous release
-  `v1.0.0` (immutable baseline tag). Procedure in `docs/deploy.md`.
+- **Rollback target:** the last verified deployment — the v1.0.0 deploy on `main` `2ed92ae`,
+  run `52256882671` (re-run verified success on 2026-12-28); v1.0.1 is the current production
+  version (`main` `d3a36d8`, deploy run `52442508365`). Procedure in `docs/deploy.md`.
 - **Still open for Adam:** real portfolio content (`docs/content-intake.md`), a real-hardware
   `?perf=1` run (`docs/m1-v3-hardware-verification.md`), and an audio listening pass.
