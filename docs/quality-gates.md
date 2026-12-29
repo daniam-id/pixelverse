@@ -206,11 +206,11 @@ The first final-head run (`52325344724`) failed in `Verify subpath build` on a s
 
 ## Gate results (v1.0.1 patch release, 2026-12-29)
 
-Branch `release-v1.0.1` off `main` (`3b298ec`), release PR #RELEASE_PR. Patch release: post-release stabilization S0–S7 and repository hardening; no new features, no visual identity, gameplay, art or budget changes.
+Branch `release-v1.0.1` off `main` (`3b298ec`), release PR #19. Patch release: post-release stabilization S0–S7 and repository hardening; no new features, no visual identity, gameplay, art or budget changes.
 
 | Gate | Result | Evidence |
 |---|---|---|
-| `quality` workflow on the release PR head | **success** | PR #RELEASE_PR `quality` check — run ID in the PR body: typecheck, lint 0/0, unit 257, PQF 10, root build, bundle 581.9 / 139.2 KB, root E2E 61, subpath build + `verify:subpath`, subpath E2E 24 |
+| `quality` workflow on the release PR head | **success** | PR #19 `quality` check — run ID in the PR body: typecheck, lint 0/0, unit 257, PQF 10, root build, bundle 581.9 / 139.2 KB, root E2E 61, subpath build + `verify:subpath`, subpath E2E 24 |
 | Version | `1.0.1` | `package.json`, `package-lock.json` (root `version` and `packages[""].version`) |
 | Release notes | v1.0.1 section dated 2026-12-29 | `docs/release-notes.md` — S0–S7 + repository hardening, baseline/rollback, unchanged limitations |
 | Rollback target | `v1.0.1` (previous `v1.0.0`, immutable baseline tag) | `docs/deploy.md`, `README.md`, `docs/release-notes.md` |
