@@ -95,20 +95,47 @@ const ROUTES = [
 
 const results = { basePath: BASE, site: SITE, routes: {}, static: {}, failures: [] };
 
+const QUIET_WINDOW_MS = 4000;
+const SETTLE_TIMEOUT_MS = 20_000;
+const SETTLE_POLL_MS = 100;
+
+// Next.js prefetches visible <Link> targets after hydration (on the Atlas pages the
+// header <Link href="/v3/"> pulls in the V3Game chunk), so the network can fall
+// silent for a second or more after load and then start again. Settle only after a
+// full quiet window with no pending requests and no request activity, so the late
+// prefetch burst is observed and awaited instead of being flagged as pending.
+async function settleNetwork(page, requests, activity) {
+  const deadline = Date.now() + SETTLE_TIMEOUT_MS;
+  while (Date.now() < deadline) {
+    const pending = [...requests.values()].some((v) => v.status === 0);
+    if (!pending && Date.now() - activity.last >= QUIET_WINDOW_MS) return;
+    await page.waitForTimeout(SETTLE_POLL_MS);
+  }
+}
+
 for (const route of ROUTES) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
   const requests = new Map();
   const errors = [];
-  page.on('request', (r) => requests.set(r, { url: r.url(), status: 0, type: r.resourceType() }));
+  const activity = { last: Date.now() };
+  page.on('request', (r) => {
+    requests.set(r, { url: r.url(), status: 0, type: r.resourceType() });
+    activity.last = Date.now();
+  });
   page.on('response', (r) => {
     const entry = requests.get(r.request());
     if (entry) entry.status = r.status();
+    activity.last = Date.now();
+  });
+  page.on('requestfinished', () => {
+    activity.last = Date.now();
   });
   page.on('requestfailed', (r) => {
     const entry = requests.get(r);
     if (entry) entry.status = -1;
     errors.push(`requestfailed ${r.url()}`);
+    activity.last = Date.now();
   });
   page.on('console', (m) => {
     if (m.type() === 'error') errors.push(m.text());
@@ -126,13 +153,8 @@ for (const route of ROUTES) {
       fail(`${route.name}: game did not become ready`);
     }
     await page.waitForTimeout(1500);
-  } else {
-    await page.waitForTimeout(600);
   }
-  for (let i = 0; i < 80; i++) {
-    if (![...requests.values()].some((v) => v.status === 0)) break;
-    await page.waitForTimeout(250);
-  }
+  await settleNetwork(page, requests, activity);
 
   const html = await (await fetch(url)).text();
   const rootAbs = [...html.matchAll(/(?:href|src)="(\/[^"]*)"/g)].map((m) => m[1]);
