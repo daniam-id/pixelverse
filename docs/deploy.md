@@ -32,7 +32,7 @@ npm run verify:subpath   # serves out/ under /pixelverse/ and checks every route
 - `robots.txt`, `sitemap.xml`, `.nojekyll`, `icon.svg` and `atlas/og-card.png` are present and correct;
 - the Atlas profile page is readable without JavaScript (static HTML carries the room copy).
 
-**Last verified:** 2026-12-28 on the M7 build — 13 routes 200, 0 failed requests, 0 requests outside `/pixelverse/`, 0 console errors, 404 page OK, Atlas no-JS OK (`renders/m7/subpath-verify.json`). **Live after deploy (2026-12-28):** https://daniam-id.github.io/pixelverse/ — all 9 routes 200, branded 404, `og-card.png` 200, `robots.txt` + `sitemap.xml` absolute, `/v3/` boots with 0 console errors / 0 failed requests / 0 requests outside `/pixelverse/`, absolute canonical/OG/Twitter, Atlas readable without JS; Actions run `52256882671` success (see `reports/post-release-audit-v1.0.0.md`).
+**Last verified:** 2026-12-28 on the M7 build — 13 routes 200, 0 failed requests, 0 requests outside `/pixelverse/`, 0 console errors, 404 page OK, Atlas no-JS OK (`renders/m7/subpath-verify.json`). **Live after deploy (2026-12-28):** https://daniam-id.github.io/pixelverse/ — all 9 routes 200, branded 404, `og-card.png` 200, `robots.txt` + `sitemap.xml` absolute, `/v3/` boots with 0 console errors / 0 failed requests / 0 requests outside `/pixelverse/`, absolute canonical/OG/Twitter, Atlas readable without JS; Actions run `52256882671` success (see `reports/post-release-audit-v1.0.0.md`). **Live after deploy (2026-12-29, v1.0.1):** run `52442508365` on `main` `d3a36d8` — 17 routes/static files 200, branded 404, canonical + JSON-LD on `/`, `/v3/`, `/v2/`, `/v2/a/` and `/atlas/`, live `/v3/` assets matching the release build, 7 pages in Chromium with 0 console errors / 0 failed requests / 0 requests outside `/pixelverse/`.
 
 ## GitHub Actions workflow
 
@@ -91,11 +91,16 @@ npx wrangler pages deploy out --project-name pixelverse
 
 ## Rollback procedure
 
-**Rollback target:** the annotated tag **`v1.0.1`** on the shipped commit (the merge commit of the v1.0.1 release PR on `main`). It is the known-good static export; every route, asset, OG URL and the 404 page were verified on it before tagging. The previous release is **`v1.0.0`** (`2ed92ae`, the immutable baseline tag).
+**Current production version:** v1.0.1 — `main` `d3a36d8` (merge of PR #19), deployed by run `52442508365` (push on `main`, success, 2026-12-29T03:38:20Z → 03:39:21Z) and verified live on 2026-12-29: 17 routes/static files 200, branded 404, canonical + JSON-LD on `/`, `/v3/`, `/v2/`, `/v2/a/` and `/atlas/`, live `/v3/` assets matching the release build, and 7 pages in Chromium with 0 console errors / 0 failed requests / 0 requests outside `/pixelverse/`.
+
+**Historical baseline:** the annotated tag **`v1.0.0`** (`bda19d8e` → `2ed92ae`) and GitHub Release `v1.0.0` (2026-12-28) — the immutable baseline tag, never moved.
+
+**Rollback target (last verified deployment):** the previous proven-healthy deployment — the **v1.0.0 deploy on `main` `2ed92ae`, run `52256882671`** (push on `main`, created 2026-12-28T08:28:31Z; re-run attempt 2 completed **success** 2026-12-28T09:07:45Z). If v1.0.1 has a problem, roll back to that deployment: re-run the last known-good run on `main`, or revert `main` to the previous good commit and let `pages.yml` deploy. No rollback drill has been run against v1.0.1 itself; the drill below was run against v1.0.0 on 2026-12-28.
 
 ```bash
 git fetch --tags
-git show v1.0.1 --stat --oneline | head -5
+git show v1.0.0 --stat --oneline | head -5   # historical baseline tag
+git log --oneline -5 origin/main             # current main (v1.0.1 = d3a36d8)
 ```
 
 ### GitHub Pages
@@ -108,18 +113,18 @@ Pick one, in order of preference:
    gh run rerun <run-id> --repo daniam-id/pixelverse
    gh run watch <run-id> --repo daniam-id/pixelverse
    ```
-   Verified on 2026-12-28: re-running run `52256882671` (the v1.0.0 deploy on `main`) completed **success** and redeployed the same artifact. The previous deployments are also listed in **Actions → Deploy to GitHub Pages**. For v1.0.1, re-run the `Deploy to GitHub Pages` run on the release merge commit (or the last known-good run on `main`).
+   Verified on 2026-12-28: re-running run `52256882671` (the v1.0.0 deploy on `main` `2ed92ae`) completed **success** (attempt 2, 09:07:45Z) and redeployed the same artifact. The previous deployments are also listed in **Actions → Deploy to GitHub Pages**. The v1.0.1 deployment is run `52442508365` on `main` `d3a36d8` (success, 2026-12-29); it has not been re-run or rolled back in a drill.
 2. **Revert the offending commit on `main`** (keeps history honest and redeploys automatically):
    ```bash
    git revert <bad-sha> && git push origin main
    ```
-3. **Tag deploy (requires a one-time environment policy change):** the `github-pages` environment's deployment branch policy allows only `main`, so `gh workflow run pages.yml --ref v1.0.1` builds but the deploy job is rejected (`Tag "v1.0.1" is not allowed to deploy to github-pages due to environment protection rules` — verified on 2026-12-28, run `52262475358`). To make tag deploys work, add a tag policy once:
+3. **Tag deploy (requires a one-time environment policy change):** the `github-pages` environment's deployment branch policy allows only `main`. The tag path was tested once, against **`v1.0.0`** on 2026-12-28: `gh workflow run pages.yml --ref v1.0.0` (run `52262475358`, `workflow_dispatch` on ref `v1.0.0`, head `2ed92ae`, created 2026-12-28T09:05:13Z) built the tag successfully but the deploy job failed with `Tag "v1.0.0" is not allowed to deploy to github-pages due to environment protection rules` (audit §B6). No tag-deploy test has been run against `v1.0.1`. To make tag deploys work, add a tag policy once:
    ```bash
    gh api -X POST repos/daniam-id/pixelverse/environments/github-pages/deployment-branch-policies -f name='v*' -f type=tag
    gh workflow run pages.yml --repo daniam-id/pixelverse --ref v1.0.1
    ```
    (This is a settings change — decide it with Adam; it is not enabled by default.)
-4. **Local rebuild of the tag and manual artifact deploy:** `git checkout v1.0.1 && npm ci && npm run build:pages && npm run verify:subpath`, then upload `out/` as a Pages artifact from a workflow run on `main` (or push a revert commit).
+4. **Local rebuild of the tag and manual artifact deploy:** `git checkout v1.0.1 && npm ci && npm run build:pages && npm run verify:subpath`, then upload `out/` as a Pages artifact from a workflow run on `main` (or push a revert commit). Not exercised in a drill.
 
 ### Vercel
 

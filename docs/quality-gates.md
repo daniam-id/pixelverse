@@ -213,9 +213,9 @@ Branch `release-v1.0.1` off `main` (`3b298ec`), release PR #19. Patch release: p
 | `quality` workflow on the release PR head | **success** | PR #19 `quality` check — run ID in the PR body: typecheck, lint 0/0, unit 257, PQF 10, root build, bundle 581.9 / 139.2 KB, root E2E 61, subpath build + `verify:subpath`, subpath E2E 24 |
 | Version | `1.0.1` | `package.json`, `package-lock.json` (root `version` and `packages[""].version`) |
 | Release notes | v1.0.1 section dated 2026-12-29 | `docs/release-notes.md` — S0–S7 + repository hardening, baseline/rollback, unchanged limitations |
-| Rollback target | `v1.0.1` (previous `v1.0.0`, immutable baseline tag) | `docs/deploy.md`, `README.md`, `docs/release-notes.md` |
+| Rollback target | last verified deployment: v1.0.0 deploy on `main` `2ed92ae`, run `52256882671` (re-run verified success 2026-12-28); current production v1.0.1 (`main` `d3a36d8`, run `52442508365`) | `docs/deploy.md`, `README.md`, `docs/release-notes.md`, `docs/decisions.md` |
 | Docs | D-031, backlog v1.0.1 column, applied protection settings | `docs/decisions.md`, `docs/backlog.md`, `docs/pqf-operations.md`, `docs/stabilization-plan.md` |
-| Tag and deploy | `v1.0.1` annotated tag on the merged `main` commit, GitHub Release `v1.0.1`, Pages deploy verified | created after Adam's merge approval; evidence in the release report |
+| Tag and deploy | `v1.0.1` annotated tag on the merged `main` commit (`d3a36d8`), GitHub Release `v1.0.1`, Pages deploy run `52442508365` success, live verified 2026-12-29 | created after Adam's merge approval; evidence in the release report |
 
 ## Notes on measurement definitions
 
